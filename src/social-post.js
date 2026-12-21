@@ -28,6 +28,7 @@ const PER_RUN = 1;                    // posts attempted per 15-minute run: spac
 const LEASE_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 8;               // item-specific refusals, then the item is left unposted so it can't crowd out new ones
 const RETRY_SOON = LEASE_MS + 5 * 60 * 1000;   // past the next cron run
+const UNRECORDED_HOLD_MS = 30 * 24 * 60 * 60 * 1000;   // long enough for someone to read the log and look
 // BATCH_MAX keeps a claim within D1's 100 bound parameters.
 const BATCH_MAX = 90;
 
@@ -186,9 +187,23 @@ export function makePoster(net) {
         .bind(c.kind, now, new Date().toISOString(), postId, ...keys).run();
       // `counts` is false when the failure isn't this item's fault (network, outage, credentials, rate
       // limit): the claim's attempt is given back, so an outage never uses up the cap.
+      // A give-back that fails leaves the hold below in place: logged, and the item waits it out.
       const retryAt = (ms, counts) => env.DB.prepare(`UPDATE ${net.posts} SET claimed_at = NULL, retry_at = ?3, attempts = attempts - ?4 WHERE ${these} AND posted_at IS NULL`)
-        .bind(c.kind, now, new Date(Date.now() + ms).toISOString(), counts ? 0 : 1, ...keys).run();
+        .bind(c.kind, now, new Date(Date.now() + ms).toISOString(), counts ? 0 : 1, ...keys).run()
+        .catch((err) => console.error(`${net.name} post: couldn't schedule the retry; held ${UNRECORDED_HOLD_MS / 86400e3} days`, label, err?.message ?? err));
       const backoff = Math.min(24 * 60 * 60 * 1000, LEASE_MS * 2 ** Math.min(7, attempts - 1));
+      // Held past the lease before sending: if the post goes out but recording it fails, the expired
+      // lease alone would let a later run post it again. Every outcome below replaces this hold when its
+      // own write succeeds.
+      await env.DB.prepare(`UPDATE ${net.posts} SET retry_at = ?3 WHERE ${these} AND posted_at IS NULL`)
+        .bind(c.kind, now, new Date(Date.now() + UNRECORDED_HOLD_MS).toISOString(), null, ...keys).run();
+      const record = async (postId) => {
+        try {
+          await done(postId);
+        } catch (err) {
+          console.error(`${net.name} posted, but recording it failed; held for ${UNRECORDED_HOLD_MS / 86400e3} days, not reposted`, label, err?.message ?? err);
+        }
+      };
       let out;
       try {
         out = await net.send(env, token, text);
@@ -200,7 +215,7 @@ export function makePoster(net) {
         continue;
       }
       if (out.ok) {
-        await done(out.postId ?? null);
+        await record(out.postId ?? null);
         posted++;
         continue;
       }
@@ -208,7 +223,7 @@ export function makePoster(net) {
         // The network already has this exact text from us: usually an earlier attempt that went
         // through, but an unrelated older post with the same words also lands here, so it's logged.
         console.log(`${net.name} post refused as duplicate; recorded as posted`, label);
-        await done(null);
+        await record(null);
         posted++;
         continue;
       }

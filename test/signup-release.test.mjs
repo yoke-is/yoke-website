@@ -103,6 +103,27 @@ test("release cron: no email before publication; one HTML changelog per release,
   assert.equal(sent.length, 2);
 });
 
+test("release cron: a mail the sender accepted but that couldn't be recorded isn't sent again while its lease holds", async () => {
+  const { env, sent, cron } = setup();
+  env.DB.db.prepare("INSERT INTO changelog_subscribers (email, token, status, created_at, confirmed_at, ip_hash) VALUES ('yes@example.com', ?, 'confirmed', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z', 'hash')").run("a".repeat(64));
+  entry(env, "a", "2026-12-02T00:00:00.000Z");
+  release(env, [{ tag: "v1.0.0", published: "2026-12-03T00:00:00.000Z" }]);
+  const prepare = env.DB.prepare;
+  env.DB.prepare = (sql) => {
+    if (sql.startsWith("UPDATE release_mail SET sent_at")) throw new Error("D1 down");
+    return prepare(sql);
+  };
+  await cron();
+  env.DB.prepare = prepare;
+  assert.equal(sent.length, 1);
+  const row = env.DB.db.prepare("SELECT sent_at, claimed_at, retry_at FROM release_mail").get();
+  assert.equal(row.sent_at, null);
+  assert.ok(row.claimed_at, "the claim is kept");
+  assert.equal(row.retry_at, null, "not handed back for an early retry");
+  await cron();
+  assert.equal(sent.length, 1, "not sent twice while the lease holds");
+});
+
 test("sign-up form: preference is checked by default and is submitted with a native form", () => {
   const html = readFileSync(new URL("../public/signup.html", import.meta.url), "utf8");
   assert.match(html, /action="\/api\/signup"/);

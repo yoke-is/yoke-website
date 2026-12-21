@@ -90,7 +90,7 @@ export async function sendNewPosts(env) {
   for (let i = 0; i < subs.length; i += BATCH) {
     const part = subs.slice(i, i + BATCH);
     const ids = part.map((s) => s.id);
-    // Claimed before the send and given back if it fails, as in sendNewEntries: never twice, and a
+    // Claimed before the send and given back if it fails: never twice, and a
     // failure is retried next run.
     const { results: claimed } = await env.DB.prepare(
       `UPDATE changelog_subscribers SET blog_sent_through = ?1 WHERE id IN (${ids.map(() => "?").join(",")}) AND status = 'confirmed' AND blog = 'on' AND blog_sent_through < ?1 RETURNING id`,

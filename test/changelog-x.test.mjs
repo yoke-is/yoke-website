@@ -128,11 +128,11 @@ test("X: after going live, a dry run prints exactly the next post and changes no
   assert.deepEqual(calls.map((c) => c.text), r.texts, "the live run posts what the dry run printed");
 });
 
-test("X: a dry run before migration 0010 says so instead of failing", async () => {
+test("X: a dry run before migration 0010_x_posts.sql says so instead of failing", async () => {
   const env = { DB: d1(MIGRATIONS.filter((m) => !m.startsWith("0010_x") && !m.startsWith("0011"))), X_POST_ENABLED: "dry-run", ASSETS: { fetch: async () => new Response(rss([])) } };
   const log = captureLog();
-  try { assert.deepEqual(await postNewToX(env), { skipped: "migration 0010 not applied" }); } finally { log.restore(); }
-  assert.match(log.lines[0], /apply migration 0010/);
+  try { assert.deepEqual(await postNewToX(env), { skipped: "migration 0010_x_posts.sql not applied" }); } finally { log.restore(); }
+  assert.match(log.lines[0], /apply migration 0010_x_posts\.sql/);
 });
 
 test("X: the first enabled run marks existing entries and blog posts as history and posts none", async () => {
@@ -400,6 +400,42 @@ test("X: a network error retries; X's duplicate refusal then counts as posted", 
   assert.ok(rows(env).find((x) => x.key === e.sha).posted_at);
   assert.deepEqual(await postNewToX(env), { posted: 0, failed: 0 });
   assert.equal(calls.length, 2);
+});
+
+test("X: a post that went out but couldn't be recorded isn't posted again when its lease runs out", async () => {
+  const { env } = setup();
+  addEntry(env);
+  const calls = fakeX();
+  await postNewToX(env);
+  const e = addEntry(env);
+  const prepare = env.DB.prepare;
+  env.DB.prepare = (sql) => {
+    if (/SET posted_at = \?3/.test(sql)) throw new Error("D1 down");
+    return prepare(sql);
+  };
+  const log = captureAll();
+  try { assert.deepEqual(await postNewToX(env), { posted: 1, failed: 0 }); } finally { log.restore(); env.DB.prepare = prepare; }
+  assert.equal(calls.length, 1);
+  assert.match(log.lines.join("\n"), /recording it failed/);
+  env.DB.db.prepare("UPDATE x_posts SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE key = ?").run(e.sha);
+  assert.deepEqual(await postNewToX(env), { posted: 0, failed: 0 });
+  assert.equal(calls.length, 1, "not posted twice");
+});
+
+test("X: a failed send whose retry can't be scheduled is held and logged, not retried at once", async () => {
+  const { env } = setup();
+  addEntry(env);
+  const calls = fakeX(() => new Response("down", { status: 503 }));
+  await postNewToX(env);
+  const e = addEntry(env);
+  const prepare = env.DB.prepare;
+  env.DB.prepare = (sql) => (/SET claimed_at = NULL, retry_at/.test(sql) ? { bind: () => ({ run: async () => { throw new Error("D1 down"); } }) } : prepare(sql));
+  const log = captureAll();
+  try { assert.deepEqual(await postNewToX(env), { posted: 0, failed: 1 }); } finally { log.restore(); env.DB.prepare = prepare; }
+  assert.match(log.lines.join("\n"), /couldn't schedule the retry/);
+  env.DB.db.prepare("UPDATE x_posts SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE key = ?").run(e.sha);
+  assert.deepEqual(await postNewToX(env), { posted: 0, failed: 0 });
+  assert.equal(calls.length, 1);
 });
 
 test("X: a rate limit waits until X's reset time", async () => {

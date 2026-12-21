@@ -7,7 +7,7 @@ import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
-import { handleTickets, isAdmin } from "./tickets.js";
+import { handleTickets, isAdmin, maybePurge } from "./tickets.js";
 import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
@@ -88,11 +88,31 @@ function formPage(status, message) {
   });
 }
 
+// The body's bytes, or null past max bytes; stops reading there, whatever content-length says.
+export async function readBounded(request, max) {
+  if (Number(request.headers.get("content-length")) > max) return null;
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { bytes.set(c, at); at += c.byteLength; }
+  return bytes;
+}
+
 async function readEmail(request) {
   const type = mediaType(request);
-  if (Number(request.headers.get("content-length")) > MAX_BODY) return { tooLarge: true };
-  const text = await request.text();
-  if (text.length > MAX_BODY) return { tooLarge: true };
+  const bytes = await readBounded(request, MAX_BODY);
+  if (!bytes) return { tooLarge: true };
+  const text = new TextDecoder().decode(bytes);
   if (type === "application/json") {
     try { return { email: JSON.parse(text)?.email }; } catch { return { email: null }; }
   }
@@ -202,10 +222,30 @@ const POSTHOG_ASSETS = "us-assets.i.posthog.com";
 const POSTHOG_PATHS = /^\/(e|i|batch|flags|decide|static|array)(\/|$)/;
 export const FORWARD_HEADERS = ["content-type", "content-encoding", "user-agent", "accept", "accept-encoding", "accept-language", "origin", "referer"];
 
-export async function proxyPostHog(request, url) {
+// Analytics batches are small (no session recording); anything bigger isn't from analytics.js.
+const POSTHOG_MAX_BODY = 512 * 1024;   // test/worker.test.mjs holds the same number
+
+export async function proxyPostHog(request, url, env) {
   const path = url.pathname.slice("/ph".length);
   if (!["GET", "POST", "OPTIONS"].includes(request.method) || !POSTHOG_PATHS.test(path)) {
     return new Response("Not found", { status: 404 });
+  }
+  // Best effort against floods of what's sent to PostHog: only POSTs count, so loading the script and its
+  // config never does; the key is only an in-memory limiter key (so a missing salt doesn't refuse
+  // analytics), and a limiter error lets the request through.
+  if (env.POSTHOG_RL && request.method === "POST") {
+    try {
+      const key = await sha256Hex(`${env.IP_SALT ?? ""}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+      const { success } = await env.POSTHOG_RL.limit({ key });
+      if (!success) return new Response("Too many requests", { status: 429, headers: { "retry-after": "60" } });
+    } catch (err) {
+      console.error("posthog rate limit unavailable:", err?.message ?? err);
+    }
+  }
+  let body;
+  if (request.method === "POST") {
+    body = await readBounded(request, POSTHOG_MAX_BODY);
+    if (!body) return new Response("Too large", { status: 413 });
   }
   const host = path.startsWith("/static/") ? POSTHOG_ASSETS : POSTHOG_INGEST;
   const headers = new Headers();
@@ -218,7 +258,7 @@ export async function proxyPostHog(request, url) {
   const upstream = await fetch(`https://${host}${path}${url.search}`, {
     method: request.method,
     headers,
-    body: request.method === "POST" ? request.body : undefined,
+    body,
   });
   const response = new Response(upstream.body, upstream);
   response.headers.delete("set-cookie");
@@ -233,7 +273,7 @@ export default {
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
-    if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url);
+    if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url, env);
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
@@ -251,10 +291,11 @@ export default {
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
     return env.ASSETS.fetch(request);
   },
-  // Two crons (wrangler.toml): the daily stats email, and every 15 minutes release changelog email and
-  // new blog posts by email.
+  // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
+  // changelog email and new blog posts by email.
   async scheduled(event, env, ctx) {
     if (event.cron === DIGEST_CRON) {
+      ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed:", err?.message ?? err)));
       ctx.waitUntil(sendDigest(env).then(
         (r) => console.log("digest", r.id ? `sent ${r.id}` : JSON.stringify(r)),
         (err) => console.error("digest failed:", err?.message ?? err)));

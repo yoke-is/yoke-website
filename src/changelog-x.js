@@ -192,7 +192,7 @@ const post = makePoster({
   flag: "X_POST_ENABLED",
   posts: "x_posts",
   activation: "x_post_activation",
-  migration: "0010",
+  migration: "0010_x_posts.sql",
   hasCredentials,
   blogText: blogPost,
   changelogText: changelogPost,
