@@ -45,7 +45,10 @@ const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env"]);
 
 // The one repository whose pull requests a page may cite.
 const PUBLIC_REPO = "yoke-is/yoke";
-const COLOUR = /(colou?r|fill|stroke|background|shadow|border|outline)[\w-]*\s*[:=]\s*["']?$/i;
+const AFTER_PUBLIC_REPO = /(?<![\w.\/-])yoke-is\/yoke\s*$/;
+// The property or function a colour value belongs to, from its name to the value: color: #111,
+// "background_color": "#000000", --ink: #222, border: 1px solid #111, linear-gradient(#111, #222).
+const COLOUR = /(colou?r|fill|stroke|background|shadow|border|outline|gradient|--[\w-]+)[\w-]*["']?\s*[:=(][^;{}<>]*$/i;
 
 // Returns [{ line, kind }] for one file's text; never the matched text itself.
 // Ticket ids are 8 lowercase hex characters; task ids are yoke- and 3 to 5 characters, with .N for a child.
@@ -58,15 +61,18 @@ export function findPrivateRefs(text, { file = "", names = NAMES } = {}) {
       for (const m of line.matchAll(/(?<![&\w/#])#(\d{2,})\b/g)) {
         const before = line.slice(0, m.index);
         // A pull request in the public app repository says which repository it is in.
-        if (new RegExp(`${PUBLIC_REPO}\\s*$`).test(before)) continue;
+        if (AFTER_PUBLIC_REPO.test(before)) continue;
         // A colour value, such as fill="#111" or color: #222.
         if ([3, 4, 6, 8].includes(m[1].length) && COLOUR.test(before)) continue;
         if (allowed.includes(m[0])) continue;
         add("a bare pull request number");
       }
     }
-    for (const m of line.matchAll(/([\w.-]+\/[\w.-]+)(?:#|\/(?:pull|issues)\/)\d+/g)) {
-      if (m[1] !== PUBLIC_REPO) add("a pull request in another repository");
+    for (const m of line.matchAll(/(?<![\w.\/-])([\w-]+\/[\w.-]+)#\d+\b|github\.com\/([\w-]+\/[\w.-]+)\/(?:pull|issues)\/\d+\b/g)) {
+      const repo = m[1] ?? m[2];
+      // A link to a page's numbered section, such as docs/page.html#2.
+      if (/\.(html?|md)$/.test(repo)) continue;
+      if (repo !== PUBLIC_REPO) add("a pull request in another repository");
     }
     for (const m of line.matchAll(/\byoke-[a-z0-9]{3,5}(?:\.\d+)*\b/g)) {
       const id = m[0].split(".")[0];
@@ -113,8 +119,15 @@ test("private references: each kind is caught, and ordinary text is not", () => 
   assert.deepEqual(kinds('fill="#111" and color: #222 and it&#39;s rank #1'), []);
   assert.deepEqual(kinds("PR: #123"), ["a bare pull request number"]);
   assert.deepEqual(kinds("Closes: #98 and ref=#98"), ["a bare pull request number", "a bare pull request number"]);
-  assert.deepEqual(kinds("box-shadow: 0 2px 8px #0001", { file: "public/a.css" }), []);
-  assert.deepEqual(kinds("see other-org/repo#12"), ["a pull request in another repository"]);
+  const html = { file: "public/index.html" };
+  assert.deepEqual(kinds('<p style="box-shadow: 0 2px 8px #0001; border: 1px solid #111">', html), []);
+  assert.deepEqual(kinds('"background_color": "#000000", "theme_color": "#11223344"', html), []);
+  assert.deepEqual(kinds("--ink: #222; background: linear-gradient(#111, #222)", html), []);
+  assert.deepEqual(kinds("color: #12; fill: #12345", html), ["a bare pull request number", "a bare pull request number"]);
+  assert.deepEqual(kinds("box-shadow: 0 2px 8px #12345", { file: "public/a.css" }), []);
+  assert.deepEqual(kinds("see docs/page.html#2 and docs/chat.md#12"), []);
+  assert.deepEqual(kinds("from xyoke-is/yoke #12"), ["a bare pull request number"]);
+  assert.deepEqual(kinds("see other-org/repo#12 and #34"), ["a bare pull request number", "a pull request in another repository"]);
   assert.deepEqual(kinds("https://github.com/other-org/repo/pull/12"), ["a pull request in another repository"]);
   assert.deepEqual(kinds("https://github.com/yoke-is/yoke/pull/439"), []);
   assert.deepEqual(findPrivateRefs("fine\nfrom #111"), [{ line: 2, kind: "a bare pull request number" }]);
