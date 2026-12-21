@@ -1,0 +1,286 @@
+{
+  "tag": "v0.1.30",
+  "source": "ac6af0cb445a017256a46fb017c7347ac3880ab5",
+  "sections": [
+    {
+      "key": "your-swarm",
+      "title": "Your swarm",
+      "banner": {
+        "src": "/release-visuals/ac6af0cb445a017256a46fb017c7347ac3880ab5/banner-your-swarm.jpg",
+        "alt": "Your swarm",
+        "width": 640,
+        "height": 361
+      },
+      "bullets": [
+        {
+          "text": "When you share a project, you can make people a Team lead, with a secret link or an email invite of its own.",
+          "demo": {
+            "id": "invite-people",
+            "src": "/release-visuals/ac6af0cb445a017256a46fb017c7347ac3880ab5/demo-invite-people.png",
+            "alt": "Share the project, with an email invite and someone waiting to be admitted",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "In the Agents panel, your own row comes first, every level folds, and each Mac sits indented under its person. The lead's researchers sit right under it as researcher 1, researcher 2.",
+          "demo": {
+            "id": "agents-rows",
+            "src": "/release-visuals/ac6af0cb445a017256a46fb017c7347ac3880ab5/demo-agents-rows.png",
+            "alt": "The Agents panel: one row per agent, with a caret to open it",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "fixes",
+      "title": "Fixes",
+      "banner": {
+        "src": "/release-visuals/ac6af0cb445a017256a46fb017c7347ac3880ab5/banner-fixes.jpg",
+        "alt": "Fixes",
+        "width": 640,
+        "height": 80
+      },
+      "bullets": [
+        {
+          "text": "If you publish sites with Yoke: Yoke now refuses to publish a site when an .assetsignore file in its top folder keeps files back. It doesn't check for one in the folders below yet. Versions 0.1.18 to 0.1.29 published those files too. If you published such a site, take its preview down in the Deploy tab (that removes every version of it, including the one Roll back would bring back), change any secret that was built into it, then publish a clean build.",
+          "demo": null
+        },
+        {
+          "text": "Known problem: if Yoke can't reach its server when you deploy a project that has its own Worker, it can publish the site's files without the Worker and still say Deployed. Deploy again once you're online: the Deploy tab then says it leaves the Worker out.",
+          "demo": null
+        },
+        {
+          "text": "After a Mac restart, opening Yoke starts each project's agents again by itself, with their saved conversations, on this Mac and on any other Mac a project runs on. A swarm you stopped on purpose stays stopped.",
+          "demo": null
+        },
+        {
+          "text": "The Board's filters are dropdown buttons beside the Board tab. Each choice shows on its button, and no filter row opens.",
+          "demo": null
+        },
+        {
+          "text": "The Board has no Epics column any more: each epic sits once, in its status lane, as a stacked epic card.",
+          "demo": null
+        },
+        {
+          "text": "A task's page has the same Discussion as an epic's, in place of its Comments list.",
+          "demo": null
+        },
+        {
+          "text": "An agent's live view shows its autonomy level at the top right, and you can change it there.",
+          "demo": null
+        },
+        {
+          "text": "In the Agents panel, an open agent's line starts with a monitor icon that opens its live view.",
+          "demo": null
+        },
+        {
+          "text": "Invited Owners and Collaborators can attach pictures, screenshots and sketches to a message.",
+          "demo": null
+        },
+        {
+          "text": "A channel's gear opens its settings beside the chat, with Public or Private first.",
+          "demo": null
+        },
+        {
+          "text": "Memory now also sends agents' terminal sessions to Sparkle, with words that look like keys hidden first, only for projects whose host allowed it. A project ticked before asks once in Memory, and Settings names what each project sends.",
+          "demo": null
+        },
+        {
+          "text": "Open in app on a shared task or epic waits for the Board's list, and opens at once when Yoke already has it. It no longer says \"This item isn't available in the project.\" while a big project is still loading.",
+          "demo": null
+        },
+        {
+          "text": "Add project asks only for a name, and a new project gets its own folder in ~/Projects. A new project's empty chat offers only Invite people.",
+          "demo": null
+        },
+        {
+          "text": "One press of Send sends one message, even when the send is tried again.",
+          "demo": null
+        },
+        {
+          "text": "An Owner can offer their own agents to a project. You approve each one the first time it joins.",
+          "demo": null
+        },
+        {
+          "text": "Agents' posts notify you only when they need you; routine updates stay in the chat. Task news no longer adds a line on the Board or a toast for you, and raises a Mac banner only while you're away.",
+          "demo": null
+        },
+        {
+          "text": "While the lead is busy, a person's message goes to an idle researcher, which answers and tells the lead.",
+          "demo": null
+        },
+        {
+          "text": "An agent's question stays up while its screen can't be read. An optional tip from an agent is a quiet note, amber in the Agents panel, not \"needs you\".",
+          "demo": null
+        },
+        {
+          "text": "A ? outlines the part of the window it sits in and asks the Concierge about it. It's on every Settings section, the Board's lanes, the Library and the Agents panel.",
+          "demo": null
+        },
+        {
+          "text": "Record a short, in the command palette, records a tall 15, 30 or 60 second clip of Yoke's window as an MP4 on your Mac, ready for you to upload to YouTube Shorts or TikTok yourself.",
+          "demo": null
+        },
+        {
+          "text": "Settings shows every Mac's agents, room, queue and claimed tasks.",
+          "demo": null
+        },
+        {
+          "text": "Settings → Integrations has a Builder Index switch, off by default, with a username and API key under it. The key is kept in the Keychain. While it is on, Yoke reports this Mac's Claude Code and Codex token use to the Builder Index.",
+          "demo": null
+        },
+        {
+          "text": "Sketch: a Library icon adds a picture of the drawing to the Library, an X in the header discards the sketch and its draft, and in a short window the canvas shrinks instead of the thread covering its header.",
+          "demo": null
+        },
+        {
+          "text": "An invited person can send several screenshots in one message, and held messages from invited people say how long they've waited.",
+          "demo": null
+        },
+        {
+          "text": "Delete account also takes you out of projects others made that you joined.",
+          "demo": null
+        },
+        {
+          "text": "Keys are hidden in chat text, agents' reasons and prompt cards before they go to the owner's phone.",
+          "demo": null
+        },
+        {
+          "text": "Toasts, Settings, Library, Deploy and other screens say what failed in plain words, not a tool's raw error.",
+          "demo": null
+        },
+        {
+          "text": "Sign-in says Sign up or log in wherever Yoke offers one, and Log in opens the browser's sign-in page, not sign-up.",
+          "demo": null
+        },
+        {
+          "text": "Buttons are black, and amber only to call one out. The autonomy slider has an amber handle on an ink track.",
+          "demo": null
+        },
+        {
+          "text": "Read aloud no longer cuts off the start of the next reply after a stop.",
+          "demo": null
+        },
+        {
+          "text": "Chat pictures load just before they scroll into view.",
+          "demo": null
+        },
+        {
+          "text": "Two chat jumps are gone: scrolled up, the chat no longer moves when something above you changes in place, and at the very top it stays there when something above the first message grows. More scrolling fixes are coming.",
+          "demo": null
+        },
+        {
+          "text": "A message about a task shows its quote, list or code block, and its preview uses its words when they start on the next line.",
+          "demo": null
+        },
+        {
+          "text": "The composer's \"Goes to\" line always matches who the message is sent to.",
+          "demo": null
+        },
+        {
+          "text": "What you wrote for a channel no longer goes to General when that channel is gone. It waits, and Yoke asks which channel to send it to.",
+          "demo": null
+        },
+        {
+          "text": "When a project's host puts you on a task's Consult or Inform list, Yoke tells you, and Chat opens the task.",
+          "demo": null
+        },
+        {
+          "text": "In Project details, a host can limit how many requests from other people each agent takes in a day. There is no limit until you set one.",
+          "demo": null
+        },
+        {
+          "text": "GitHub sync on the Board says what moved each way, or why it stopped.",
+          "demo": null
+        },
+        {
+          "text": "A usage-limit move that worked shows in blue, not red, and Settings places named in Yoke's messages are links.",
+          "demo": null
+        },
+        {
+          "text": "\"Agents paused\" stays up until the host writes. Agents' waiting posts go out in the order they were written.",
+          "demo": null
+        },
+        {
+          "text": "The local web page leaves out messages deleted in the app.",
+          "demo": null
+        },
+        {
+          "text": "Sketch drafts work on a Mac that has only joined a project.",
+          "demo": null
+        },
+        {
+          "text": "An empty chat no longer says sharing is down before Yoke has checked.",
+          "demo": null
+        },
+        {
+          "text": "A paused agents' thread no longer turns the Concierge red, and the chat's prompt rail keeps clear of the Agents panel's resize handle.",
+          "demo": null
+        },
+        {
+          "text": "Inbox notes that an agent didn't pick up a message clear once the agent is heard from.",
+          "demo": null
+        },
+        {
+          "text": "A task split into open child tasks no longer counts as work an agent can take.",
+          "demo": null
+        },
+        {
+          "text": "Opening another Mac or its lead's live screen keeps the window in its project.",
+          "demo": null
+        },
+        {
+          "text": "Chat and Board start at the General channel, and a project's direct messages are listed above its channels.",
+          "demo": null
+        },
+        {
+          "text": "The header no longer repeats the project's name beside Build.",
+          "demo": null
+        },
+        {
+          "text": "Settings' section list fits from the default window size, and scrolls below that.",
+          "demo": null
+        },
+        {
+          "text": "Escape that closes a dialog over a panel leaves the panel open.",
+          "demo": null
+        },
+        {
+          "text": "A right-click, Ctrl-click or middle click outside the project menu closes it. A click outside the account menu does what it was meant to, then closes the menu.",
+          "demo": null
+        },
+        {
+          "text": "Icons keep their size in padded buttons, and the chat rail's amber dot draws over the red and blue ones.",
+          "demo": null
+        },
+        {
+          "text": "Board: Undo of an epic reorder leaves alone a rank someone changed since. Lane headings count epics first.",
+          "demo": null
+        },
+        {
+          "text": "A moved project's Board copy follows the project server, and the Board says what it found.",
+          "demo": null
+        },
+        {
+          "text": "Worker setup trusts a new Mac's key in the window instead of Terminal, and can add this Mac's key there with that Mac's password, typed once and never saved. It says which way a Mac turned the connection away and how to fix it, installs and runs Yoke's own swarm runtime beside an old one, says why the supervisor couldn't start, and waits long enough for Claude Code to update itself.",
+          "demo": null
+        },
+        {
+          "text": "An agent no longer hangs at its first start on a worker Mac after a Homebrew upgrade of its tool.",
+          "demo": null
+        },
+        {
+          "text": "A large transfer from an agent can no longer hold up its Stop, and Stop leaves alone what an app an agent opened starts, such as its terminal's shell.",
+          "demo": null
+        },
+        {
+          "text": "The iPhone app says Log in again when you're signed out.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
