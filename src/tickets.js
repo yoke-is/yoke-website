@@ -11,18 +11,18 @@ const DAY = 86400e3;
 const SITE = "https://yoke.is";
 export const ticketUrl = (token) => `${SITE}/support/t/#${token}`;
 
-function newToken() {
+export function newToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-async function readJson(request) {
+export async function readJson(request, max = LIMITS.body) {
   if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return { error: [415, "json_required"] };
   }
-  if (Number(request.headers.get("content-length")) > LIMITS.body) return { error: [413, "too_large"] };
+  if (Number(request.headers.get("content-length")) > max) return { error: [413, "too_large"] };
   // Read with a running byte count, so a body sent without Content-Length can't be buffered past the cap.
   const chunks = [];
   let size = 0;
@@ -30,7 +30,7 @@ async function readJson(request) {
     const reader = request.body.getReader();
     for (let r; !(r = await reader.read()).done;) {
       size += r.value.byteLength;
-      if (size > LIMITS.body) {
+      if (size > max) {
         await reader.cancel();
         return { error: [413, "too_large"] };
       }
@@ -48,14 +48,15 @@ async function readJson(request) {
   }
 }
 
-// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit.
-async function gate(request, env) {
+// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit, counted
+// apart for each `scope`.
+export async function gate(request, env, scope = "") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
   const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
   if (env.TICKETS_RL) {
-    const { success } = await env.TICKETS_RL.limit({ key: ipHash });
+    const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
   }
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
