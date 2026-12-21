@@ -48,10 +48,13 @@ const PUBLIC_REPO = "yoke-is/yoke";
 const AFTER_PUBLIC_REPO = /(?<![\w.\/-])yoke-is\/yoke\s*$/;
 // A colour value: the property or function it belongs to, then only CSS value tokens up to it, as in
 // color: #111, "background_color": "#000000", --ink: #222, border: 1px solid #111 and
-// linear-gradient(#111, #222). Prose after the property, as in "Background: fixed in #123", is not.
-const CSS_VALUE = String.raw`(?:\s|,|["']|-?\d+(?:\.\d+)?(?:px|em|rem|%|deg)?|#[0-9a-f]{3,8}|solid|dashed|dotted|double|inset|none|transparent)*`;
+// linear-gradient(to right, rgba(0, 0, 0, .5), #222), and <meta name="theme-color" content="#111">.
+// Prose after the property, as in "Background: fixed in #123", is not. "Color: #123" still reads
+// as a colour: the two can't be told apart. Each token ends where the next can't continue it, so a
+// long run of digits can't be split many ways.
+const CSS_VALUE = String.raw`(?:\s|[,"'()/]|!important|-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|%|deg)?(?![\d.])|#[0-9a-f]{3,8}(?![0-9a-f])|(?:rgba?|hsla?|var|url)\(|--[\w-]+(?![\w-])|(?:solid|dashed|dotted|double|inset|none|transparent|to|left|right|top|bottom|center)(?![\w-]))*`;
 const COLOUR = new RegExp(
-  String.raw`(?:(?:colou?r|fill|stroke|background|shadow|border|outline)[\w-]*["']?\s*[:=]|--[\w-]+\s*:|gradient\()` + CSS_VALUE + "$",
+  String.raw`(?:(?:colou?r|fill|stroke|background|shadow|border|outline)[\w-]*["']?\s*[:=]|(?<![\w!-])--[\w-]+\s*:|gradient\(|colou?r["']\s+content=|<\w*colou?r>)` + CSS_VALUE + "$",
   "i",
 );
 
@@ -129,6 +132,13 @@ test("private references: each kind is caught, and ordinary text is not", () => 
   assert.deepEqual(kinds('"background_color": "#000000", "theme_color": "#11223344"', html), []);
   assert.deepEqual(kinds("--ink: #222; background: linear-gradient(#111, #222)", html), []);
   assert.deepEqual(kinds("color: #12; fill: #12345", html), ["a bare pull request number", "a bare pull request number"]);
+  for (const colour of [
+    "background: linear-gradient(to right, rgba(0, 0, 0, .5), #111)", "color: var(--x, #111) !important",
+    '<meta name="theme-color" content="#111111">', "<TileColor>#111111</TileColor>",
+  ]) {
+    assert.deepEqual(kinds(colour, html), [], colour);
+  }
+  assert.deepEqual(kinds("<!--fix: #123 -->", html), ["a bare pull request number"]);
   for (const prose of ["<p>Background: fixed in #123</p>", "Border: see PR #123", "Color (see #123)", "fill (#123)"]) {
     assert.deepEqual(kinds(prose, html), ["a bare pull request number"], prose);
   }
