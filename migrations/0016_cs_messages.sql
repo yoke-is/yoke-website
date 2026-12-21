@@ -1,6 +1,7 @@
 -- Messages from anyone signed in to one member of the customer success group (src/support-dm.js). One
 -- conversation per account and member. The site reads and stores the words as sent (no key is shared
--- between the two people), and the app says so. Retention: a conversation with no message for a year is
+-- between the two people), and the app says so. Removing a member deletes their conversations, messages
+-- and blocks with them (ON DELETE CASCADE). Retention: a conversation with no message for a year is
 -- deleted with its messages by the daily purge (src/tickets.js maybePurge).
 CREATE TABLE IF NOT EXISTS cs_conversations (
   id INTEGER PRIMARY KEY,

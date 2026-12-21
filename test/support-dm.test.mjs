@@ -21,6 +21,8 @@ const ACCOUNTS = {
 
 function d1() {
   const db = new DatabaseSync(":memory:");
+  // D1 enforces foreign keys, as SQLite does only when asked.
+  db.exec("PRAGMA foreign_keys = ON");
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
@@ -201,4 +203,35 @@ test("a conversation with no message for a year goes with the daily purge", asyn
   const result = await maybePurge(env, now);
   assert.deepEqual(result.messages, { conversations: 1 });
   assert.deepEqual(env.DB.db.prepare("SELECT conversation, body FROM cs_messages").all().map((r) => ({ ...r })), [{ conversation: 2, body: "new" }]);
+});
+
+test("a first message the hourly cap refuses leaves no conversation behind to count against the day", async () => {
+  const { req, admin, env } = setup();
+  const handles = [];
+  for (let i = 0; i < 3; i++) handles.push(await addMember(admin, `user_m${i}`, `M${i}`));
+  for (let i = 0; i < 30; i++) assert.equal((await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: handles[0], message: `m${i}` } })).status, 200);
+  assert.deepEqual(await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: handles[1], message: "hi" } }),
+    { status: 429, body: { ok: false, error: "rate_limited" } });
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM cs_conversations WHERE member = ?1").get(handles[1]).n, 0);
+  // An hour on, that member's first message starts the conversation with it.
+  env.DB.db.prepare("UPDATE cs_messages SET created_at = '2000-01-01T00:00:00.000Z'").run();
+  const sent = await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: handles[1], message: "hi again" } });
+  assert.equal(sent.status, 200);
+  assert.deepEqual(env.DB.db.prepare("SELECT body FROM cs_messages WHERE conversation = ?1").all(sent.body.conversation).map((r) => r.body), ["hi again"]);
+});
+
+test("removing a member deletes the conversations with them and their blocks; a block outlives the purge", async () => {
+  const { req, admin, env } = setup();
+  const ada = await addMember(admin, "user_ada", "Ada");
+  await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: ada, message: "hi" } });
+  await req("/api/support/messages/1/block", { method: "POST", token: "tok-ada" });
+  const now = Date.parse("2030-06-01T00:00:00Z");
+  env.DB.db.prepare("UPDATE cs_conversations SET updated_at = '2000-01-01T00:00:00.000Z'").run();
+  await maybePurge(env, now);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM cs_conversations").get().n, 0);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM cs_blocks").get().n, 1);
+  assert.deepEqual(await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: ada, message: "again" } }), { status: 403, body: { ok: false, error: "blocked" } });
+  await req("/api/support/messages", { method: "POST", token: "tok-cy", body: { to: ada, message: "from Cy" } });
+  assert.equal((await admin(`/api/admin/cs-members/${ada}`, { method: "DELETE" })).status, 200);
+  for (const t of ["cs_conversations", "cs_messages", "cs_blocks"]) assert.equal(env.DB.db.prepare(`SELECT count(*) AS n FROM ${t}`).get().n, 0, t);
 });

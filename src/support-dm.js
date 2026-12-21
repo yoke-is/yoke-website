@@ -10,7 +10,9 @@
 //
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
-// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
+// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages);
+// a member's blocks stay until they unblock or are removed. Removing a member from the group deletes
+// their conversations, the writers' messages included, and their blocks (migrations/0016_cs_messages.sql).
 
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
@@ -67,6 +69,34 @@ async function addUserMessage(env, conversation, signed, message, now) {
   return added.id;
 }
 
+// A new conversation and its first message, in one transaction, under both limits: a message the
+// hourly limit refuses leaves no conversation to count against the day's.
+async function firstMessage(env, member, signed, message, now) {
+  const at = now.toISOString();
+  const hour = new Date(now - HOUR).toISOString();
+  const sentThisHour = `(SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
+     WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user' AND m.created_at > ?3) < ?4`;
+  const [made, added] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO cs_conversations (issuer, user_id, member, name, created_at, updated_at)
+       SELECT ?1, ?2, ?5, ?6, ?7, ?7 WHERE ${sentThisHour} AND
+         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?8) < ?9
+       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
+       RETURNING id`,
+    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, name(signed), at, new Date(now - DAY).toISOString(), NEW_PER_DAY),
+    env.DB.prepare(
+      `INSERT INTO cs_messages (conversation, role, body, created_at)
+       SELECT id, 'user', ?6, ?7 FROM cs_conversations
+       WHERE issuer = ?1 AND user_id = ?2 AND member = ?5 AND updated_at = ?7 AND ${sentThisHour}
+       RETURNING id`,
+    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, message, at),
+  ]);
+  const conversation = made.results[0]?.id;
+  const id = added.results[0]?.id;
+  if (!conversation || !id) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "3600" });
+  return json(200, { ok: true, conversation, message: id });
+}
+
 async function write(request, env) {
   const { signed, error } = await signedIn(request, env, { profile: true });
   if (error) return error;
@@ -79,18 +109,9 @@ async function write(request, env) {
   if (me?.handle === member.handle) return json(400, { ok: false, error: "self" });
   if (await blocked(env, member.handle, signed)) return json(403, { ok: false, error: "blocked" });
   const now = new Date();
-  let conv = await env.DB.prepare("SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND member = ?3")
+  const conv = await env.DB.prepare("SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND member = ?3")
     .bind(signed.issuer, signed.user, member.handle).first();
-  if (!conv) {
-    conv = await env.DB.prepare(
-      `INSERT INTO cs_conversations (issuer, user_id, member, name, created_at, updated_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?5 WHERE
-         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?6) < ?7
-       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name
-       RETURNING id`,
-    ).bind(signed.issuer, signed.user, member.handle, name(signed), now.toISOString(), new Date(now - DAY).toISOString(), NEW_PER_DAY).first();
-    if (!conv) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "3600" });
-  }
+  if (!conv) return firstMessage(env, member, signed, message, now);
   const id = await addUserMessage(env, conv.id, signed, message, now);
   if (id === null) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "600" });
   return json(200, { ok: true, conversation: conv.id, message: id });
