@@ -2,9 +2,10 @@
 // private development history: a bare pull request number, a task id or ticket id, or the name of
 // one of the agents that work on the site.
 //
-// The agent names are stored only as truncated SHA-256 digests, and a failure prints the file,
-// line and kind of reference, never the matched text, so neither this file nor a CI log spells
-// out the names it looks for.
+// The agent names are stored as truncated, unsalted SHA-256 digests, and a failure prints the
+// file, line and kind of reference, never the matched text, so neither this file nor a CI log
+// spells the names out. That keeps them from being read at a glance; it is not secrecy, since
+// anyone can hash a list of guesses and compare.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -16,8 +17,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PUBLIC = join(ROOT, "public");
 // Third-party code, served unchanged.
 const SKIP_DIRS = new Set([join(PUBLIC, "vendor")]);
-const TEXT = /\.(html|css|js|mjs|md|json|txt|xml|svg)$|(^|\/)_headers$/;
 
+// To add a name: node -e 'console.log(require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16))' NAME
 export const digest = (word) => createHash("sha256").update(word.toLowerCase()).digest("hex").slice(0, 16);
 
 const NAMES = new Set([
@@ -39,10 +40,15 @@ const ALLOWED = {
   "public/docs/chat-and-board.html": ["yoke-7k2"],
   "public/llms-full.txt": ["yoke-7k2"],
 };
-// Product words that share the task-id shape.
+// Product words that share the task-id shape; a new one is added here.
 const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env"]);
 
+// The one repository whose pull requests a page may cite.
+const PUBLIC_REPO = "yoke-is/yoke";
+const COLOUR = /(colou?r|fill|stroke|background|shadow|border|outline)[\w-]*\s*[:=]\s*["']?$/i;
+
 // Returns [{ line, kind }] for one file's text; never the matched text itself.
+// Ticket ids are 8 lowercase hex characters; task ids are yoke- and 3 to 5 characters, with .N for a child.
 export function findPrivateRefs(text, { file = "", names = NAMES } = {}) {
   const allowed = ALLOWED[file] ?? [];
   const found = [];
@@ -52,12 +58,15 @@ export function findPrivateRefs(text, { file = "", names = NAMES } = {}) {
       for (const m of line.matchAll(/(?<![&\w/#])#(\d{2,})\b/g)) {
         const before = line.slice(0, m.index);
         // A pull request in the public app repository says which repository it is in.
-        if (/yoke-is\/yoke\s*$/.test(before)) continue;
+        if (new RegExp(`${PUBLIC_REPO}\\s*$`).test(before)) continue;
         // A colour value, such as fill="#111" or color: #222.
-        if (/[:=]\s*["']?$/.test(before)) continue;
+        if ([3, 4, 6, 8].includes(m[1].length) && COLOUR.test(before)) continue;
         if (allowed.includes(m[0])) continue;
         add("a bare pull request number");
       }
+    }
+    for (const m of line.matchAll(/([\w.-]+\/[\w.-]+)(?:#|\/(?:pull|issues)\/)\d+/g)) {
+      if (m[1] !== PUBLIC_REPO) add("a pull request in another repository");
     }
     for (const m of line.matchAll(/\byoke-[a-z0-9]{3,5}(?:\.\d+)*\b/g)) {
       const id = m[0].split(".")[0];
@@ -76,7 +85,7 @@ function* files(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) { if (!SKIP_DIRS.has(p)) yield* files(p); }
-    else if (TEXT.test(p)) yield p;
+    else yield p;
   }
 }
 
@@ -85,8 +94,11 @@ test("private references: no served file points into private development history
   let scanned = 0;
   for (const p of files(PUBLIC)) {
     const file = relative(ROOT, p).split("\\").join("/");
+    const bytes = readFileSync(p);
+    // Images and other binary files.
+    if (bytes.includes(0)) continue;
     scanned++;
-    for (const { line, kind } of findPrivateRefs(readFileSync(p, "utf8"), { file })) problems.push(`${file}:${line}: ${kind}`);
+    for (const { line, kind } of findPrivateRefs(bytes.toString("utf8"), { file })) problems.push(`${file}:${line}: ${kind}`);
   }
   assert.ok(scanned > 50, `scanned ${scanned} files under public/`);
   assert.deepEqual(problems, [], "Reword these lines for a public reader. A fictional example a page shows on purpose goes in ALLOWED.");
@@ -99,6 +111,13 @@ test("private references: each kind is caught, and ordinary text is not", () => 
   assert.deepEqual(kinds("derived from yoke-is/yoke #439"), []);
   assert.deepEqual(kinds("see yoke-is/yoke#439"), []);
   assert.deepEqual(kinds('fill="#111" and color: #222 and it&#39;s rank #1'), []);
+  assert.deepEqual(kinds("PR: #123"), ["a bare pull request number"]);
+  assert.deepEqual(kinds("Closes: #98 and ref=#98"), ["a bare pull request number", "a bare pull request number"]);
+  assert.deepEqual(kinds("box-shadow: 0 2px 8px #0001", { file: "public/a.css" }), []);
+  assert.deepEqual(kinds("see other-org/repo#12"), ["a pull request in another repository"]);
+  assert.deepEqual(kinds("https://github.com/other-org/repo/pull/12"), ["a pull request in another repository"]);
+  assert.deepEqual(kinds("https://github.com/yoke-is/yoke/pull/439"), []);
+  assert.deepEqual(findPrivateRefs("fine\nfrom #111"), [{ line: 2, kind: "a bare pull request number" }]);
   assert.deepEqual(kinds("filed as yoke-q3x9k.2"), ["a task id or private repository name"]);
   assert.deepEqual(kinds("yoke-env and yoke-docs-level"), []);
   assert.deepEqual(kinds("ticket 3fa9c01b came back"), ["a ticket id"]);
@@ -109,4 +128,6 @@ test("private references: each kind is caught, and ordinary text is not", () => 
   assert.deepEqual(kinds("reviewed by someone", { names }), []);
   assert.deepEqual(kinds("#412", { file: "public/features.html" }), []);
   assert.deepEqual(kinds("#412", { file: "public/index.html" }), ["a bare pull request number"]);
+  assert.deepEqual(kinds("`yoke-7k2`", { file: "public/llms-full.txt" }), []);
+  assert.deepEqual(kinds("`yoke-7k2`", { file: "public/index.html" }), ["a task id or private repository name"]);
 });
