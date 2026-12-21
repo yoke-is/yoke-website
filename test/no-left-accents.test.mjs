@@ -16,6 +16,10 @@ const dividers=new Map([
  ['app-ui.css:.yk .side-panel','1px solid var(--rule)'],
  ['app-ui.css:.yk .swarm-branches','1px solid var(--rule)'],
  ['styles.css:.timeline','2px solid var(--rule)'],
+ // The app's quotes carry an amber bar on purpose (yoke-is/yoke#1773), and the Features page shows the app as it is.
+ ['app-ui.css:.yk .md-quote','3px solid var(--amber)'],
+ ['app-ui.css:.yk .reply-quote-text','3px solid var(--amber)'],
+ ['app-ui.css:.yk .vc-text .vc-quote','inset 3px 0 0 var(--amber, #ffb200)'],
 ]);
 function violations(body,divider){
  const bad=[];
@@ -31,7 +35,7 @@ function violations(body,divider){
   if(property==='box-shadow')for(const shadow of value.split(/,(?![^()]*\))/)){
    if(!/\binset\b/.test(shadow))continue;
    const offsets=shadow.replace(/(?:var|rgba?|hsla?)\([^)]*\)|#[\da-f]+/gi,'').match(/[-+]?\d*\.?\d+(?:px|rem|em)?/g)?.map(parseFloat)??[];
-   if(offsets[0]>0&&offsets[1]===0)bad.push(`left inset shadow: ${shadow.trim()}`);
+   if(offsets[0]>0&&offsets[1]===0&&shadow.trim()!==divider)bad.push(`left inset shadow: ${shadow.trim()}`);
   }
  }
  return bad;
@@ -41,6 +45,8 @@ test('accent guard distinguishes left stripes from backgrounds and complete outl
  assert.deepEqual(violations('background: var(--side); box-shadow: inset 0 0 0 1px var(--rule);'),[]);
  assert.deepEqual(violations('border-left: 1px solid var(--rule);','1px solid var(--rule)'),[]);
  assert.notDeepEqual(violations('border-left: 3px solid orange;','1px solid var(--rule)'),[]);
+ assert.deepEqual(violations('box-shadow: inset 3px 0 0 var(--amber);','inset 3px 0 0 var(--amber)'),[]);
+ assert.notDeepEqual(violations('box-shadow: inset 4px 0 0 var(--amber);','inset 3px 0 0 var(--amber)'),[]);
 });
 test('all site styles omit decorative left borders and directional inset stripes',async()=>{
  const root=new URL('../public/',import.meta.url),bad=[];
