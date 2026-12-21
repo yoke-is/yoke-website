@@ -42,6 +42,8 @@ test("your tickets page: each person sees only their own tickets and each one's 
       [`#${old.number} Older one`, old.url, "Resolved"],
     ] });
     assert.equal(await evaluate(`document.querySelector("#mine-list b")`), null, "ticket text shows as text");
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("#mine-list .who")].map((m) => m.textContent.endsWith(" · opened without signing in"))`), [false, true],
+      "only the ticket matched by address says it was opened signed out");
     assert.deepEqual(await open("tok-dro"), { note: "1 ticket", items: [[`#${mine.number + 2} Dro's ticket`, (await s.req("/api/support/my-tickets", { token: "tok-dro" })).body.tickets[0].url, "Waiting on us"]] });
     assert.deepEqual(await open("tok-eve"), { note: "You have no tickets.", items: [] });
     assert.deepEqual(await open(), { note: "Sign in with your Yoke account to see your tickets. A ticket's own link opens it without signing in.", items: [] });

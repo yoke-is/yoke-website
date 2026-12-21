@@ -28,9 +28,10 @@ test("a signed-in person sees the tickets made from their account and older ones
   assert.deepEqual(subjects(r), ["Made signed in", "Old one"]);
   assert.deepEqual(r.body.tickets[0], {
     number: own.number, subject: "Made signed in", status: "awaiting_user",
-    created_at: r.body.tickets[0].created_at, updated_at: "2030-01-01T00:00:00.000Z", url: own.url,
+    created_at: r.body.tickets[0].created_at, updated_at: "2030-01-01T00:00:00.000Z", url: own.url, signed_in: true,
   });
   assert.equal(r.body.tickets[1].status, "awaiting_support");
+  assert.equal(r.body.tickets[1].signed_in, false, "matched by address, so it says so");
   assert.equal(r.body.more, false);
   assert.deepEqual(subjects(await s.req("/api/support/my-tickets", { token: "tok-dro" })), ["Dro's"]);
   // Eve's account has no verified address here: only what she made signed in.
@@ -40,7 +41,7 @@ test("a signed-in person sees the tickets made from their account and older ones
 test("signed out, from an untrusted instance, or with the sign-in check down, nobody's tickets are listed", async () => {
   const s = setup();
   await make(s, "Mark's", "mark@example.com", "tok-mark");
-  for (const [token, status, error] of [[undefined, 401, "sign_in_required"], ["tok-nobody", 401, "sign_in_required"], ["tok-dev", 401, "sign_in_required"], ["tok-down", 503, "unavailable"]]) {
+  for (const [token, status, error] of [[undefined, 401, "sign_in_required"], ["tok-nobody", 401, "sign_in_required"], ["tok-dev", 401, "sign_in_required"], ["tok-ban", 401, "sign_in_required"], ["tok-down", 503, "unavailable"]]) {
     const r = await s.req("/api/support/my-tickets", { token });
     assert.equal(r.status, status, token);
     assert.deepEqual(r.body, { ok: false, error }, token);
