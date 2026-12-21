@@ -1,0 +1,194 @@
+{
+  "tag": "v0.1.28",
+  "source": "8e6beddd61cbcd72685b2c02906968771e3073dc",
+  "sections": [
+    {
+      "key": "chat-and-task-details",
+      "title": "Chat and task details",
+      "banner": {
+        "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/banner-chat-and-task-details.jpg",
+        "alt": "Chat and task details",
+        "width": 640,
+        "height": 361
+      },
+      "bullets": [
+        {
+          "text": "People you invite see the channels they can read, and can post in them. Each channel shows only its own messages, in Yoke for Mac and in the browser. Only you can add a channel or change who's in it.",
+          "demo": {
+            "id": "guest-channels",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-guest-channels.png",
+            "alt": "An invited person’s Channels panel, open on a private channel they are in",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "A channel for chosen people is private. From now on, only you and they can read what's said there. Taking someone out stops them reading anything said after. Anyone whose Yoke can't read it yet is marked needs newest Yoke.",
+          "demo": {
+            "id": "private-channels",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-private-channels.png",
+            "alt": "Adding a private channel for two people, with one marked as needing the newest Yoke",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Change which agents a channel holds with Agents under its name. While it's open, the Agents panel lists only its agents, and your message goes to the first of them unless you name another.",
+          "demo": {
+            "id": "channel-agents",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-channel-agents.png",
+            "alt": "Changing which agents a channel holds, beside the list of that channel’s agents",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Type @ to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Keep typing to narrow it.",
+          "demo": {
+            "id": "mention-menu",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-mention-menu.png",
+            "alt": "The message box’s @ menu, with people, agents, chats and tasks in groups",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Filter the Board by size, priority and risk. Risk is now the same purple pill everywhere.",
+          "demo": {
+            "id": "board-facets",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-board-facets.png",
+            "alt": "The Board filtered to high-risk tasks, with the choice shown as a purple pill",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Connect a project's Board to Linear, for one Linear project or a whole team. Edits go to Linear. Your Beads tasks stay in place, and you can switch back.",
+          "demo": {
+            "id": "connect-linear",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-connect-linear.png",
+            "alt": "Connecting a project’s Board to Linear, with the project or team to show",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "your-swarm",
+      "title": "Your swarm",
+      "banner": {
+        "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/banner-your-swarm.jpg",
+        "alt": "Your swarm",
+        "width": 640,
+        "height": 361
+      },
+      "bullets": [
+        {
+          "text": "An agent with no level of its own now follows Settings → Autonomy. If you picked YOLO there, messages from people you've let in go straight to your agents, the Concierge included. A level you picked for one agent still wins. Requests already waiting stay in the Inbox until you answer them.",
+          "demo": {
+            "id": "autonomy-from-settings",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-autonomy-from-settings.png",
+            "alt": "An agent’s row, open, saying its autonomy is YOLO, from Settings",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "settings-and-updates",
+      "title": "Settings and updates",
+      "banner": {
+        "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/banner-settings-and-updates.jpg",
+        "alt": "Settings and updates",
+        "width": 640,
+        "height": 361
+      },
+      "bullets": [
+        {
+          "text": "Open this Mac's projects in your browser: Project registry → Local web → Open Yoke. It works on this Mac, while Yoke is running.",
+          "demo": {
+            "id": "local-web",
+            "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/demo-local-web.png",
+            "alt": "The Project registry, with Local web’s Open Yoke and Open Plow",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "fixes",
+      "title": "Fixes",
+      "banner": {
+        "src": "/release-visuals/8e6beddd61cbcd72685b2c02906968771e3073dc/banner-fixes.jpg",
+        "alt": "Fixes",
+        "width": 640,
+        "height": 80
+      },
+      "bullets": [
+        {
+          "text": "Guests no longer see the host as offline while a slow task list loads.",
+          "demo": null
+        },
+        {
+          "text": "Yoke no longer removes someone again after you've let them back in.",
+          "demo": null
+        },
+        {
+          "text": "A guest whose sign-in was refused isn't told the host removed them, and an invite to the same project offers Rejoin.",
+          "demo": null
+        },
+        {
+          "text": "Sign-in tries again when the connection fails before the request goes out.",
+          "demo": null
+        },
+        {
+          "text": "Invited Owners and Collaborators can cancel their own message while it waits.",
+          "demo": null
+        },
+        {
+          "text": "An agent on a task's Informed list is told when that task is blocked or done.",
+          "demo": null
+        },
+        {
+          "text": "Claude accounts can work in your projects without an Allow card. Stop trusting projects on an account's card turns that off, and an earlier no is kept.",
+          "demo": null
+        },
+        {
+          "text": "When you add a project, choose where its tasks, saved memories and chat log are kept: on this Mac, in Postgres, or in a service. The default is this Mac.",
+          "demo": null
+        },
+        {
+          "text": "Buttons in Deploy, the Board and approvals work while a channel of chosen agents is open.",
+          "demo": null
+        },
+        {
+          "text": "Discussing a private channel's question from the Inbox stays in that channel.",
+          "demo": null
+        },
+        {
+          "text": "Deploy waits for the project's swarm to be ready instead of saying it couldn't read the project.",
+          "demo": null
+        },
+        {
+          "text": "The audit log closes a waiting request when its sender leaves or is removed.",
+          "demo": null
+        },
+        {
+          "text": "Someone away from a busy project catches up on more of the chat.",
+          "demo": null
+        },
+        {
+          "text": "A shared message's page shows its formatting, and says so when the account you signed in with isn't a member.",
+          "demo": null
+        },
+        {
+          "text": "The web app opens a project's Library, read only, and carries over your sign-in from yoke.is.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}

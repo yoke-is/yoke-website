@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-doclevel="novice">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice · Yoke docs</title>
+  <meta name="description" content="Talk to your agents in Yoke: Send, Push to talk and Speak modes, the auto-send countdown, when Speak steps back, focus pause, and on-device transcription.">
+  <link rel="canonical" href="https://yoke.is/docs/voice">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/docs/voice">
+  <meta property="og:title" content="Voice · Yoke docs">
+  <meta property="og:description" content="Talk to your agents in Yoke: Send, Push to talk and Speak modes, the auto-send countdown, when Speak steps back, focus pause, and on-device transcription.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <script src="/docs.js"></script>
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <div class="docs-layout wrap">
+    <nav class="docs-nav" aria-label="Docs">
+      <ul>
+        <li><a href="/docs">Overview</a></li>
+        <li><a href="/docs/install">Install and update</a></li>
+        <li><a href="/docs/agents">The Concierge and agents</a></li>
+        <li><a href="/docs/voice" aria-current="page">Voice</a></li>
+        <li><a href="/docs/chat-and-board">Chat and Board</a></li>
+        <li><a href="/docs/projects">Projects and remote Macs</a></li>
+        <li><a href="/docs/multiplayer">Multiplayer</a></li>
+        <li><a href="/docs/privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <main id="main">
+      <div class="level" data-level-picker hidden></div>
+      <article class="docs-prose">
+        <h1>Voice</h1>
+        <p class="lede">You can type to the Concierge, or talk. Speech is turned into text on your Mac.</p>
+
+        <h2 id="modes">Three ways to send</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Below the message box are three choices:</p>
+          <ul>
+            <li><strong>Send</strong>: the microphone is off. Type, then press <kbd>Return</kbd> or click <strong>Send</strong>. Hold <kbd>Shift</kbd> and press <kbd>Return</kbd> for a new line.</li>
+
+            <li><strong>Push to talk</strong>: like a walkie-talkie. Hold down the <kbd>Fn</kbd> (Globe) key at the bottom left of your keyboard, speak, and let go. Your words are sent when you let go. To hold a different key, choose it in <strong>Settings → Push to talk</strong>.</li>
+
+            <li><strong>Speak</strong>: just talk. Yoke listens the whole time and sends your message when you pause.</li>
+          </ul>
+          <p>Yoke remembers the one you picked.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <table>
+            <tr><th>Mode</th><th>Mic</th><th>How a message goes out</th></tr>
+            <tr><td><strong>Send</strong> (default)</td><td>Off</td><td><kbd>Return</kbd> or the Send button; <kbd>Shift</kbd>+<kbd>Return</kbd> for a newline.</td></tr>
+            <tr><td><strong>Push to talk</strong></td><td>While held</td><td>Hold the talk key anywhere in the window (or hold the button) and release to send. The key is <kbd>Fn</kbd> unless you choose left <kbd>⌘</kbd>, right <kbd>⌘</kbd> or right <kbd>⌥</kbd> in <strong>Settings → Push to talk</strong>.</td></tr>
+            <tr><td><strong>Speak</strong></td><td>Always on</td><td>Sends itself after you pause, with a countdown you can stop.</td></tr>
+          </table>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Modes are <strong>Send</strong>, <strong>Push to talk</strong> and <strong>Speak</strong>; default Send, persisted in localStorage as <code>yoke.voice.mode</code>. Push to talk: the talk key is stored in localStorage as <code>yoke.voice.talkKey</code> (<code>Fn</code>, <code>MetaLeft</code>, <code>MetaRight</code> or <code>AltRight</code>; default <code>Fn</code>, which was <kbd>⌘</kbd> before v0.1.25). The web view never sees Fn, so the native side reads it and replays each press; while Fn is the key and Push to talk is on, Fn in Yoke doesn't open the emoji picker or dictation, and in the terminal the key is never Push to talk. A hold of the button under 300 ms is ignored; pressing another key, clicking, or the window losing focus abandons a hold; after release Yoke waits up to 8 s for the final transcript before sending.</p>
+        </div>
+
+        <h2 id="speak">Speak and the countdown</h2>
+        <div class="doc-level" data-level="novice">
+          <p>In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with <strong>Sending in …</strong> so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press <kbd>Return</kbd> while the bar fills, or end with <strong>"send it"</strong>.</p>
+
+          <p>While a reply is read aloud, the microphone is off, so Yoke doesn't take its own voice for yours. It comes back on when the reply ends.</p>
+
+          <p>Very short sounds like "yeah" or "um" are never sent on their own. If you'd rather press the button yourself, switch <strong>Auto-send</strong> off.</p>
+        </div>
+        <div class="doc-level" data-level="builder engineer">
+          <p>While a reply plays aloud, Speak and Push to talk close the microphone and the bar says "Paused while Yoke speaks". Your draft stays, and the microphone opens again when playback ends. A countdown the reply interrupted starts over.</p>
+
+          <p>Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with <code>.</code>, <code>?</code> or <code>!</code>, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. <kbd>Return</kbd> sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The <strong>Auto-send</strong> switch appears only in Speak; it's on by default (off for invited people).</p>
+        </div>
+
+        <h2 id="reply-audio">Replies read aloud in Speak</h2>
+        <div class="doc-level" data-level="novice">
+          <p>In Speak, Yoke also reads each new reply aloud as it finishes, one at a time. While it reads, the bar says <strong>Responding</strong>.</p>
+
+          <p>To keep the replies quiet, click the speaker button in the bar, or press <kbd>⌘⇧R</kbd>. While a reply plays muted, the bar says <strong>Muted</strong> and its words still light up as they would be read. A muted reply still uses credits. Press the button or <kbd>⌘⇧R</kbd> again to hear them.</p>
+
+          <p>Press <kbd>Esc</kbd> or <strong>Stop</strong> while a reply is being read and it ends. Speak then reads no more replies until you switch to <strong>Send</strong> or <strong>Push to talk</strong> and back to <strong>Speak</strong>. Reading aloud uses credits: with none left, or with AI Enabled off, Speak stops reading replies until credits or AI Enabled come back.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Since v0.1.23, Speak reads each reply that finishes in the open chat, one at a time and never over another reading, and the top bar's <strong>Read aloud</strong> switch is gone. It doesn't read replies in a project you joined as an invited person. The voice and speed are the ones in <strong>Settings → Read aloud</strong>, and each reply costs 1 credit per started 1,000 characters, at least 1 (see <a href="/docs/chat-and-board#chat">Chat</a>).</p>
+
+          <p>The speaker button in the bar, shown only in Speak, and <kbd>⌘⇧R</kbd> mute or unmute reply audio. Yoke remembers the choice, and it also applies to <strong>Listen</strong> while you're in Speak. A muted reply is still charged and still highlights its words; the bar says "Muted" instead of "Responding".</p>
+
+          <p><kbd>Esc</kbd> or the global <strong>Stop</strong> during a reading holds Speak's reading until you switch away from Speak and back; clicking Speak while it's already chosen doesn't lift it. If a reply's charge is refused (no credits, or AI Enabled off), Speak reads no more replies until a later status check shows credits and AI Enabled are back.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Since v0.1.23. Replies are queued as they finish in the open chat's own project, never a joined one, and played one at a time through the same player and per-reply charge as <strong>Listen</strong>. The mute state is stored in localStorage as <code>yoke.voice.replyMuted</code>; muted playback still authorizes the charge and runs the word timing, without sound, and the bar's caption is "Muted" instead of "Responding". <kbd>⌘⇧R</kbd> toggles it.</p>
+
+          <p>A stop during automatic playback (<kbd>Esc</kbd>, or the global Stop) clears the queue and holds reading until Speak is turned off and on again (choosing it while it's already on is a no-op). A charge the relay refuses clears the queue and holds reading until an AI status read reports credits and AI Enabled, or Speak is turned on again; the refusal shows as "Last playback attempt: …". An AI status read that reports AI Enabled off or no credits holds reading the same way, and shows that status instead.</p>
+        </div>
+
+        <h2 id="unchecked">When Speak can't check your voice</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>Once you've recorded your voice in Settings, Speak holds speech that isn't yours. If it can't tell whether something was your voice, it holds that too instead of sending it, and says <strong>Couldn't check the latest was your voice</strong>. If the voice model is broken it adds "record your voice again in Settings to fix it". Click <strong>It was me</strong> to move the held words into the box.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>With a voiceprint enrolled, a judgeable segment that can't be scored (a missing or corrupt model, or a measurement that yields nothing) comes back unmatched with a kind, <code>model</code> or <code>measure</code>, and is held under the "Not you" line. The raw error goes only to the backend log; the voice log records <code>held-unchecked</code> with a word count. No voiceprint, or a segment under 1 s, sends as before. Recording again re-downloads and verifies the model.</p>
+        </div>
+
+        <h2 id="room-conversation">When Speak switches to Push to talk</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>In Speak, Yoke hears everything near your Mac, including people talking in the room. When your agent can tell that something it heard wasn't meant for it, it doesn't answer it. If that happens twice within ten minutes, Yoke switches you from Speak to <strong>Push to talk</strong> so the room stops reaching your agent, and the bar says <strong>Switched to Push to talk: I was hearing room conversation. Click Speak to turn it back on.</strong></p>
+
+          <p>Nothing is lost: hold <kbd>Fn</kbd> (or the key you chose) to talk, or click <strong>Speak</strong> when the room is quiet again.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Since v0.1.4. An agent marks a reply as room conversation by starting it with <code>&lt;!-- yoke:room-conversation --&gt;</code>; Yoke hides those replies. Only final replies to your own messages count (another person's mic in a shared room isn't yours). Two within a 10-minute window while in Speak set the mode to Push to talk, and the notice replaces "Hold Fn to talk" (or the chosen key) in the bar until the next mode change, which also resets the count.</p>
+        </div>
+
+        <h2 id="focus-pause">Focus pause</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>Speak only listens while Yoke is the app in front. When you switch to another app, lock the screen or put your Mac to sleep, it pauses (the button says <strong>Paused while Yoke is in the background</strong>) and picks up again when you come back. So a phone call in another app doesn't end up as a message to your agents.</p>
+
+          <p>The microphone also turns off while you look at the Board or Settings, so the talk key can't start talking to a chat you can't see. It turns back on when you return to the chat.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Since v0.1.3 the capture pipeline pauses on window blur, screen lock and sleep, and resumes on focus. Push to talk is unaffected because a hold is abandoned on blur anyway. Since v0.1.5 the main composer also counts as in front only while it's on screen: switching to the Board or Settings closes the mic and drops a hold in progress, and returning to the chat reopens it.</p>
+        </div>
+
+        <h2 id="colors">What the colours mean</h2>
+        <div class="doc-level" data-level="novice builder engineer">
+          <p><strong>Speak</strong> turns amber while it's listening; <strong>Push to talk</strong> turns amber while you hold it. <strong>Red</strong> means the microphone isn't working (see below).</p>
+        </div>
+
+        <h2 id="microphone">Microphone access and the speech model</h2>
+        <div class="doc-level" data-level="novice">
+          <p>The first time you use voice, your Mac asks whether Yoke may use the microphone. Click <strong>Allow</strong>. If you clicked Don't Allow by mistake, Yoke shows <strong>Open System Settings</strong>; click it and switch Yoke on.</p>
+
+          <p>Yoke then downloads its speech engine, about 480 MB, once. The bar shows its progress. After that, voice works even without the internet, and your voice is turned into text on your Mac without the audio being sent anywhere.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>macOS asks for microphone access on first use. If it's off, Yoke says "Yoke can't hear you: microphone access is off." with an <strong>Open System Settings</strong> button (Privacy &amp; Security → Microphone). First use also downloads the speech models (about 480 MB) once; transcription then runs fully offline on your Mac.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>On-device pipeline: Silero VAD plus NVIDIA Parakeet-TDT 0.6b v2 (int8) via <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>. First use fetches the published model files from sherpa-onnx's GitHub releases (≈482 MB tarball plus the 0.6 MB VAD, ≈661 MB unpacked) into <code>~/Library/Application Support/is.yoke.app/voice-models/</code> and verifies SHA-256. Transcription itself makes no network calls: the audio isn't sent off the Mac, and the text goes only where a typed message would (your agents, and a room's relay, encrypted, when the project is shared). Updates install only on restart so the TCC microphone grant survives.</p>
+        </div>
+
+        <h2 id="drag">Drag to ask</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>Want to ask about something on screen? Start on an empty spot, where the pointer is an arrow, and drag a dotted box around it. The rest of the window dims. When you let go, a small box titled <strong>Ask … about</strong> opens and asks your agent <strong>Tell me about this.</strong> straight away; type a follow-up if you like. Press <kbd>Esc</kbd> or click outside to close it. The opening question has already gone to your agent; closing only discards a follow-up you haven't sent.</p>
+
+          <p>The pointer shows what pressing does: where you see a text cursor, pressing selects text as usual; where you see a hand, pressing drags (a Board card, or the edge of a pane). Hold <kbd>⌥</kbd> (Option) to draw a box starting anywhere, even on text.</p>
+
+          <p>Selecting text in the chat or a task copies it for you: the words stay highlighted and a small note says <strong>Copied</strong>. Nothing is sent. To ask about the words, click <strong>Ask about this</strong> in that note. In the terminal, a selection is copied too, and <kbd>⌘</kbd>-<kbd>C</kbd> copies without stopping what's running.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>A press on empty space (the arrow cursor) that moves more than 6 px draws a selection box and dims everything outside it; a press on selectable text (the I-beam) selects text, and one on something draggable (a Board card, a pane edge: the grab hand) drags it. <kbd>⌥</kbd> starts a box anywhere except text fields and the composer. Release opens "Ask &lt;Concierge&gt; about" and sends the opening question "Tell me about this." at once; if that send fails, the popover says why. The message carries a text description of the covered elements, not a screenshot. <kbd>Esc</kbd> or a click outside cancels.</p>
+
+          <p>A text drag in chat or a task panel copies the selection to the clipboard locally and keeps the native highlight, which survives the chat's and panel's refreshes; its popup shows Copying…, Copied (or Copy failed, with a Copy retry) and <strong>Ask about this</strong>, which opens the same Ask popover with the selected text as its context. Moving focus into a text field dismisses the popup. The terminal uses xterm's own selection; <kbd>⌘</kbd>-<kbd>C</kbd> copies it and sends no interrupt.</p>
+        </div>
+        <p class="docs-next">Next: <a href="/docs/chat-and-board">Chat and Board</a></p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-board" data-demo="board">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Chat" aria-pressed="false" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button type="button" aria-label="Board, 1 blocked" aria-pressed="true" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg><span class="badge" aria-hidden="true">1</span></button></div>
+            <span class="meta">Concierge · search on this Mac</span>
+          </div>
+          <section class="board-view" aria-label="Board">
+            <div class="board-main">
+              <nav class="epics" aria-label="Epics">
+                <h3 role="presentation">Epics<span>2</span></h3>
+                <button type="button" class="epic" data-epic="srch-41" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Fresher search results</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-1"><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="c-blocked"></i></span><span class="g g-in_progress grow-2"><i class="c-in_progress"></i><i class="c-in_progress"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 5 done, 1 blocked<span class="n"> · 1/5</span></p>
+                </button>
+                <button type="button" class="epic" data-epic="srch-50" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Typo-tolerant queries</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-2"><i class="c-backlog"></i><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="empty"></i></span><span class="g g-in_progress grow-1"><i class="empty"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 3 done<span class="n"> · 1/3</span></p>
+                </button>
+              </nav>
+              <div class="lanes">
+                <section class="lane lane-backlog" aria-label="Backlog"><h3 role="presentation">Backlog<span data-count>3</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-46"><p class="t">Show "updated" dates on results</p><div class="s"><span class="chip c-backlog">task-46</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-52"><p class="t">Suggest a spelling when a query has no results</p><div class="s"><span class="chip c-backlog">task-52</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-53"><p class="t">Keyboard-distance typo model</p><div class="s"><span class="chip c-backlog">task-53</span><span class="size">L</span></div></button>
+                </div></section>
+                <section class="lane lane-blocked" aria-label="Blocked"><h3 role="presentation">Blocked<span data-count>1</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-44"><p class="t">Raise the crawl rate for news sites</p><p class="why">Marked blocked</p><div class="s"><span class="chip c-blocked">task-44</span><span class="size">M</span></div></button>
+                </div></section>
+                <section class="lane lane-in_progress" aria-label="In progress"><h3 role="presentation">In progress<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-42"><p class="t">Rank fresher pages first</p><div class="s"><span class="chip c-in_progress">task-42</span><span>ranker</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-43"><p class="t">Tests for the freshness flag</p><div class="s"><span class="chip c-in_progress">task-43</span><span>tests</span><span class="size">S</span></div></button>
+                </div></section>
+                <section class="lane lane-done" aria-label="Done"><h3 role="presentation">Done<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-45"><p class="t">Freshness flag, off by default</p><div class="s"><span class="chip c-done">task-45</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-51"><p class="t">Log queries with zero results</p><div class="s"><span class="chip c-done">task-51</span><span class="size">S</span></div></button>
+                </div></section>
+              </div>
+            </div>
+            <aside class="drawer" aria-label="Task details" hidden>
+              <div class="drawer-head"><span class="chip">task-44</span><button type="button" class="close" aria-label="Close" data-close>×</button></div>
+              <h2 role="presentation">Raise the crawl rate for news sites</h2>
+              <dl><dt>Status</dt><dd>Blocked</dd><dt>Assignee</dt><dd>crawler</dd><dt>Epic</dt><dd>Fresher search results</dd><dt>Labels</dt><dd>blocked</dd></dl>
+              <div class="desc">News pages go stale in hours. Crawl the top 2,000 news sites every 15 minutes instead of every 6 hours.</div>
+              <h3 role="presentation">Comments (3)</h3>
+              <div class="comment"><div class="who"><b>crawler</b> 9:58</div><p>Ready to raise it. This changes production load, so I'm waiting for an owner's go.</p></div>
+              <div class="comment"><div class="who"><b>Marcus Webb</b> 10:20</div><p>Fine by infra up to 4x today's rate. Start with 500 sites.</p></div>
+              <div class="comment"><div class="who"><b>Lena Ortiz</b> 10:32</div><p>Agreed. Let's watch error rates for a day before the rest.</p></div>
+            </aside>
+          </section>
+        </div>
+</template></div>

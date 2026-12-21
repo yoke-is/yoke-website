@@ -1,0 +1,218 @@
+# The multiplayer software factory
+
+Swarm scale, human focus. The people and projects here are from Hooli, a made-up company.
+
+[App screenshots](https://yoke.is/app-tour)
+
+## Built for teams of 2–100 people and 2–100 agents to swarm together effectively.
+
+You and your team. Everyone’s agents swarming. One software factory to build together.
+
+- **A team per project**
+
+  Each project gets its own lead and its own agents.
+- **One lead dispatches**
+
+  The Concierge hands work to each project’s lead, so no person is the bottleneck.
+- **Every subscription pulls weight**
+
+  Work spreads across your Claude and Codex accounts before one hits its limit.
+- **A shared build cache**
+
+  A hundred agents build once, not a hundred times.
+- **Multiplayer**
+
+  Everyone in the same rooms, with everyone’s agents.
+- **Decisions are kept**
+
+  Team memory is the harness that keeps decisions: answered once, used by every agent.
+
+## Everything traces back to a person
+
+Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Owner or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
+
+## One Concierge, a team of any agents
+
+Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a **Front desk** agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.
+
+## Chat, and a board the agents keep
+
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and **In progress, not updated in** keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. Connect a project’s Board to Linear, for one Linear project or a whole team: edits go to Linear, your Beads tasks stay in place, and you can switch back. An epic’s **Discussion** gathers every chat message about it, and a task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+
+## Talk to your swarm
+
+Send, hold Fn to talk, or Speak and pause. Pick another key to hold in Settings.
+
+## Hear replies read aloud
+
+Press Listen on a reply, or choose Speak to hear each one as it arrives, every word highlighted as it’s spoken. Pick the voice and speed in Settings. Read-aloud uses credits.
+
+## Pinged only when you're needed
+
+A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. Click an item to open it as a card that says what it needs and why: **Approve** answers it, **Discuss** opens the conversation. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
+
+## Memory powered by [Sparkle](https://sparkle.ai)
+
+Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Explore findings and saved lessons as short, connected titles in the project map. Click a title to bring its connections into focus and read its details beside the map; Back retraces your path. Memory’s vertical timeline keeps the recorded history below the map. Dismiss a find you don’t want, and undo it if you change your mind.
+
+## Bring your team in
+
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. A project shared on Yoke’s test server moves to the live server with **Move to the live server**, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+
+## Humans sketch. Agents build
+
+You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents.
+
+## See the whole swarm in one glance
+
+Green is working, red needs you, amber is waiting. Turn on automatic staffing to add agents when tasks are ready and retire them when they’re idle. Open an agent to watch its screen live. Turn on a Marketing or Engineering job with a lead, its agents and the rules they follow; the Board refuses a task that breaks a rule you marked as one that stops work. **Leads** groups the project’s agents by job and shows whether each job’s rules hold. Connect a Claude Code or Codex session you run yourself to send and receive project messages.
+
+## Deploy what you built
+
+The Deploy tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.
+
+## More features
+
+### Build, Deploy, Shipped
+
+Build has Chat and Board in a bar of its own. Deploy shows how a project ships. Shipped shows what has gone out.
+
+### Memory, in the sidebar
+
+What the project decided, one click from any view.
+
+### Every project, every Mac
+
+Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project registry → Local web → Open Yoke**, while Yoke is running.
+
+### Split agents across projects
+
+Each project shows its share of your agents. Click a share to change the split.
+
+### A rail for long threads
+
+Each prompt is a tick beside the thread, sized by how much it says. Point at the rail.
+
+### Pictures in chat
+
+Paste or drop a screenshot; agents and people see it in the thread. Click to enlarge.
+
+### Thumbs up, thumbs down, Annotate
+
+React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
+
+### Reply with a quote
+
+Press Reply beside a message. The quote rides along, and its pill jumps back to the original.
+
+### Tasks, epics and PRs as pills
+
+Each pill shows its status, priority and size. Click it to open the card or the pull request.
+
+### Find any chat message
+
+Press ⌘K and type a few words someone said. Pick the message to open its chat right there.
+
+### A Library for each project
+
+Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
+
+### Undo in the Library
+
+Undo brings back each removal from the last day. People you invite see the Library too.
+
+### Open or Download a stored file
+
+Open a stored file in its own app, or Download a copy to your Downloads folder.
+
+### Library items in a message
+
+Add a Library item to a message and it goes along as a pill. Click it to open the item.
+
+### Long pastes fold into a pill
+
+A long paste waits above the message box as one pill you can open, and goes with your words.
+
+### Steer a busy agent
+
+Start with its @name and press ⌥↩: your line goes into what it is doing now.
+
+### Interrupt a busy agent
+
+Interrupt it from the message you sent. Yoke says what will stop and asks first.
+
+### Pick the model and effort
+
+In Add agents, choose a new agent’s model and how hard it works, or leave both on Default.
+
+### Attached pictures, full size
+
+A picture you send goes as a tile with its name under it. Click the tile to see it full size, or the name to show it in Finder.
+
+### Screenshot from any app
+
+Press ⌘⇧2 anywhere and drag over what you want: it waits in Yoke’s message box, ready to send.
+
+### Drag to ask
+
+Draw a box around anything in Yoke and ask about it.
+
+### Drag over text to copy it
+
+Drag across text in chat or a task and it's copied. It stays highlighted, with Ask about this beside it.
+
+### Plan limits, handled
+
+Agents paused on a limit move to an account with room. Yoke warns you from 80% of a plan or monthly spend cap.
+
+### Updates at a good stopping point
+
+A new version waits until you say so, or restarts itself when agents are at a good stopping point.
+
+### Your account, one click away
+
+Your name at the bottom of the sidebar opens Settings, Help, What’s new and updates. You sign in with your yoke.is account.
+
+### A secret link for each role
+
+Anyone with the link joins as that role. Copy it again from its button, or revoke it any time.
+
+### Email invite
+
+Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.
+
+### Assign a task to anyone
+
+Pick anyone in the project from the task's panel.
+
+### Usage for every account
+
+Each account shows how much of its plan is used. Rename any of them.
+
+### Search Settings
+
+Press ⌘F in Settings and type a setting’s name or what it does. Choose a result to jump to it.
+
+### Agent instructions in your words
+
+Settings → Autonomy shows what agents are told at each level. Rewrite it, or go back to Yoke’s wording.
+
+### Your swarm, your machines, your files
+
+MIT-licensed, with your own agent logins and everything in plain files.
+
+## Built on
+
+- [Sparkle](https://sparkle.ai)
+- [Tauri](https://tauri.app/)
+- [Beads](https://github.com/gastownhall/beads)
+- [Swarm runtime](https://github.com/plow-pbc/kitchen)
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+- [xterm.js](https://xtermjs.org/)
+- [Knightwatch](https://github.com/plow-pbc/knightwatch-reviewer)
+
+[Get Yoke for Mac](https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg)
+
+macOS 13+ on Apple silicon · [Read the docs](https://yoke.is/docs)
+
+Source: https://yoke.is/features

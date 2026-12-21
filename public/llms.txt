@@ -1,0 +1,30 @@
+# Yoke
+
+> Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively.
+
+Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its documentation is written at three levels, for newcomers, builders and engineers; the Markdown pages below carry all three. They describe the latest release.
+
+## Docs
+
+- [Yoke docs](https://yoke.is/docs.md): How to install and use Yoke, the Mac app where people and a team of coding agents work together on the same projects. Pick how technical you are and the docs adjust.
+- [Install and update](https://yoke.is/docs/install.md): Download Yoke for Mac, open it for the first time, set up agents on your Mac, and keep Yoke up to date.
+- [The Concierge and agents](https://yoke.is/docs/agents.md): Who does the work in Yoke: each project's Concierge, the agents it and you bring in, whose agent each one is, their instructions and live screens, and how idle agents retire on a countdown.
+- [Voice](https://yoke.is/docs/voice.md): Talk to your agents in Yoke: Send, Push to talk and Speak modes, the auto-send countdown, when Speak steps back, focus pause, and on-device transcription.
+- [Chat and Board](https://yoke.is/docs/chat-and-board.md): Ask the Concierge for work in Yoke's chat, and watch the tasks move across the Board from Backlog to Done.
+- [Projects and remote Macs](https://yoke.is/docs/projects.md): Add projects to Yoke's sidebar, rename or forget them, and run a project's agents on another Mac over ssh.
+- [Multiplayer: hosting and joining](https://yoke.is/docs/multiplayer.md): Invite people into a Yoke project, or join one with a link.
+- [Privacy](https://yoke.is/docs/privacy.md): What Yoke keeps on your Mac, what leaves it, and how room messages are encrypted end to end.
+
+## Features
+
+- [Features](https://yoke.is/features.md): What Yoke does, shown in the app's own interface: a Concierge and its agents, chat and a live board, voice, attention, rooms and more.
+
+## Blog
+
+- [Why I'm Building Yoke](https://yoke.is/blog/why-im-building-yoke.md): Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.
+
+## Optional
+
+- [Changelog](https://yoke.is/changelog): every user-facing change to Yoke, newest first ([RSS](https://yoke.is/changelog/rss.xml)).
+- [Source code](https://github.com/yoke-is/yoke): the open-source Yoke app on GitHub.
+- [Full text](https://yoke.is/llms-full.txt): every page above in one file.

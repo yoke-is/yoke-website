@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-doclevel="novice">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects and remote Macs · Yoke docs</title>
+  <meta name="description" content="Add projects to Yoke's sidebar, rename or forget them, and run a project's agents on another Mac over ssh.">
+  <link rel="canonical" href="https://yoke.is/docs/projects">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/docs/projects">
+  <meta property="og:title" content="Projects and remote Macs · Yoke docs">
+  <meta property="og:description" content="Add projects to Yoke's sidebar, rename or forget them, and run a project's agents on another Mac over ssh.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <script src="/docs.js"></script>
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <div class="docs-layout wrap">
+    <nav class="docs-nav" aria-label="Docs">
+      <ul>
+        <li><a href="/docs">Overview</a></li>
+        <li><a href="/docs/install">Install and update</a></li>
+        <li><a href="/docs/agents">The Concierge and agents</a></li>
+        <li><a href="/docs/voice">Voice</a></li>
+        <li><a href="/docs/chat-and-board">Chat and Board</a></li>
+        <li><a href="/docs/projects" aria-current="page">Projects and remote Macs</a></li>
+        <li><a href="/docs/multiplayer">Multiplayer</a></li>
+        <li><a href="/docs/privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <main id="main">
+      <div class="level" data-level-picker hidden></div>
+      <article class="docs-prose">
+        <h1>Projects and remote Macs</h1>
+        <p class="lede">Each project in the sidebar is one folder with its own Concierge and agents.</p>
+
+        <h2 id="add">Adding a project</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Click <strong>+ Add project</strong> in the sidebar. Give it a name, click <strong>Choose…</strong> to pick the project's folder, choose its swarm from the list, and click <strong>Add project</strong>. Leave <strong>Host</strong> as <strong>local</strong> unless the agents run on another computer.</p>
+
+          <p>Don't see a swarm to pick? Start one for that folder first (see <a href="/docs/install#agents-setup">Set up agents on this Mac</a>).</p>
+        </div>
+        <div class="doc-level" data-level="builder engineer">
+          <p><strong>+ Add project</strong> takes a Name, a Host (<code>local</code> or an ssh host), a Folder (<strong>Choose…</strong>, local only) and a swarm selection: pick from this Mac's list, or type a name for a remote host, where blank means discover. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in <code>projects.json</code> in app support.</p>
+        </div>
+
+        <h2 id="manage">Renaming and forgetting</h2>
+        <div class="doc-level" data-level="novice builder engineer">
+          <p>Double-click a project (or select it and press <kbd>F2</kbd>) to rename it and edit its subtitle. To remove it, point at it and click the trash can: <strong>Forget &lt;name&gt;? Its folder stays; its Library is deleted.</strong> Forgetting takes the project out of Yoke and deletes what's in its <a href="/docs/chat-and-board#library">Library</a>; the files in its folder aren't touched.</p>
+        </div>
+
+        <h2 id="lights">Status squares</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Each project's square in the sidebar has one of four colours: <strong>red</strong> when something needs you (an agent asked you a question or is waiting at a prompt for your answer, a task waits on you, or someone is waiting for you to let them in), an agent is stuck, or Yoke can't reach the project's computer, <strong>amber</strong> when a task is blocked by something else, such as another task, <strong>green</strong> when work is moving, and <strong>gray</strong> when nothing is happening. Point at it to see why. A number beside the name counts <a href="/docs/chat-and-board#inbox">what's new in its chat</a>.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>In order of precedence: <strong>red</strong> when an agent is stopped at a prompt only you can answer ("Concierge is waiting on you"), someone is waiting to join the project, an open bead is labelled <code>needs-you</code>, an agent's question waits on your answer, an agent is blocked, or the swarm can't be reached; <strong>amber</strong> when the Board has tasks blocked on something else, such as another task; <strong>green</strong> when the project has its own tasks in progress; <strong>gray</strong> when it has none. The tooltip leads with the reason, for example "1 question waits on your answer; 2 agents are working". Writing in the thread again clears a waiting question. The number beside a project's name counts <a href="/docs/chat-and-board#inbox">what's new in its chat</a>.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Green and gray come from the project's own in-progress beads, not the agents of a swarm it may share, and wait for the swarm's status, so an unknown state never looks calm; a project with no beads falls back to its agents. A waiting question is a final answer, unasked post or bot reply that starts with <code>&lt;!-- yoke:needs-answer --&gt;</code> and comes after your own last message in the thread, decided by thread order, not timestamps. The marker is never shown. Agent marks use the same colours from the same helper.</p>
+        </div>
+
+        <h2 id="kitchens">Your other Macs</h2>
+        <div class="callout">
+          <p>Changed in v0.1.21: <strong>Settings → Macs</strong> replaces the Swarms page.</p>
+        </div>
+        <div class="doc-level" data-level="novice builder">
+          <p>A swarm is a project's Concierge and agents, working together on one Mac. <strong>Settings → Macs</strong> lists the other Macs your projects run on, and says <strong>Can't reach</strong> under one that doesn't answer. Open its project to see why and to try again.</p>
+
+          <p>To have agents work on another Mac, click <strong>Add a Mac</strong>. Pick it from the Macs Yoke finds on your network, or click <strong>Type its address instead</strong>. Choose the project's folder on that Mac, name its swarm and click <strong>Check this Mac</strong>. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.</p>
+
+          <p>Yoke doesn't find it? On that Mac, open <strong>System Settings → General → Sharing</strong> and turn on <strong>Remote Login</strong>, then click <strong>Look again</strong>. There's more under <a href="#remote">Projects on another Mac</a>.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>While Settings is open, <code>kitchens_overview</code> reads <code>kitchen ls</code> on this Mac and every host a project names, and <code>kitchen status --kitchen-id</code> for each running swarm, in parallel, every 10 s and never two reads at once. Macs lists only the other hosts. A failed read says "Couldn't check the other Macs" instead of leaving the last list up, since it may no longer be true.</p>
+        </div>
+
+        <h2 id="shares">Splitting agents across projects</h2>
+        <div class="callout">
+          <p>Added in v0.1.17.</p>
+
+          <p>Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set only the split.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>Every project has its own swarm. With two or more projects, a small badge beside each one in the sidebar shows its share of the agents, like <strong>50%</strong>. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>The badge opens <strong>Split agents across projects</strong>. Drag a divider, or focus it and use the arrow keys (Shift moves 5 points), or click a percentage and type a share from 0 to 100. Each project shows its share and about how many agents that is, out of Yoke's own estimate: "Your Macs can run ~N agents at once". Changes save as you make them; there's no Save button. The split starts equal and goes back to equal when you add or remove a project. Yoke tells each project's Concierge to keep within about its share once it has an estimate.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The split is kept in the window's local storage and sent to the core, which updates each Concierge's preamble 3 s after the split stops changing, and not while Stop is on. The estimate is read each time the dialog opens; a Mac that doesn't answer keeps its last one. A project counts as idle when it has no ready unassigned task and nothing in progress, read within the last 30 minutes; idle projects' shares go to busy ones in proportion to their shares. A 0% project neither lends nor borrows. Remote Plow-agent projects get no badge and don't count toward the two-project minimum.</p>
+        </div>
+
+        <h2 id="own-team">Giving a project its own swarm</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>A project added before each project had its own swarm may have shared another project's. Yoke now separates it by itself when it loads the project: it starts a Concierge in the project's own folder and sets up task tracking there if needed. The project's chat stays; tasks already filed in the other project stay there. The chat says what Yoke did, with <strong>Undo</strong>, which moves the project back to the swarm it shared (the new one keeps running). <strong>Undo</strong> survives a restart until you click <strong>Done</strong>. A project you moved back keeps sharing and isn't separated again: its chat says whose swarm it shares, with <strong>Give it its own swarm</strong> to separate it again, which has its own <strong>Undo</strong>.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Separation runs when the project loads, one project at a time, never while Stop is on and never for someone invited to the project; a project's own swarm is never another project's. The project's ID, its lead's name and its thread stay. Beads already in its folder stay there; work filed in another project's bead database isn't moved, since it can't safely be attributed. If separation fails, the project doesn't fall back to the swarm it shared: no work is routed until setup succeeds. The failure shows, and setup retries at most once every 30 seconds. Each separation, move back and add is written to <code>project-actions.json</code> before it counts. Adding a project still has <strong>Undo</strong>, which removes the entry without stopping its swarm or deleting its folder.</p>
+        </div>
+
+        <h2 id="remote">Projects on another Mac</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Your agents can run on a different Mac, for example a desktop that's always on, while you use Yoke on your laptop. This takes some setup on both computers, so it's worth asking a technical friend the first time. Once it's set up, it looks and works the same as a local project. If the other Mac is off or offline, Yoke shows <strong>Can't reach</strong> and the project's light turns red until it's back. The agents panel says the same, shows when that Mac was last seen, and offers one way to try again.</p>
+
+          <p>To set up a brand-new Mac as a worker, use <a href="#kitchens">Add a Mac</a> in Settings: Yoke installs the tools it needs and walks you through signing in to Claude and Codex there, all inside Yoke. If setup can't go on, for example because that folder's swarm is stopped, it tells you what to do.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Set <strong>Host</strong> to the other Mac's ssh name (a Tailscale machine name works well). Yoke needs to log in without a password prompt, so set up an ssh key first: <code>ssh-keygen</code>, then <code>ssh-copy-id you@that-mac</code>, and check that <code>ssh that-mac</code> connects without asking. The other Mac needs the swarm runtime and task tracker installed and a swarm running for the project. An unreachable host shows "Can't reach &lt;host&gt;." and a red light.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Remote hosts are plain ssh: each call is <code>ssh &lt;host&gt; /bin/sh -s</code> with <code>BatchMode=yes</code> (key auth required), <code>ConnectTimeout=8</code>, and one shared <code>ControlMaster</code> connection kept for 600 s. The remote needs <code>kitchen</code> and <code>bd</code> on its PATH; replies are read from <code>~/.yoke/replies</code> on that host. Any name your <code>~/.ssh/config</code> resolves works, Tailscale MagicDNS names included. When a short single-label name fails to resolve, Yoke retries it once as <code>NAME.local</code> with <code>HostKeyAlias</code> set to the original name, and remembers the address that worked.</p>
+        </div>
+
+        <h2 id="env-backup">Backing up .env files to 1Password</h2>
+        <div class="doc-level" data-level="novice">
+          <p>A project's <code>.env</code> files hold its passwords and keys, and they aren't in git, so a new Mac starts without them. Yoke can keep a copy of each in a 1Password vault you choose and put it back when you need it. In <strong>Settings → 1Password</strong>, follow the steps (install the 1Password command-line tool, turn on its setting in the 1Password app, then pick a vault). Your projects then appear below: press <strong>Check .env files</strong> under one, and <strong>Back up</strong> or <strong>Restore</strong> on a file. Nothing goes to 1Password until you press Back up, and agents never read your vault through Yoke.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Setup needs the 1Password CLI (<code>op</code>) and <strong>Integrate with 1Password CLI</strong> turned on in the 1Password app (Settings → Developer); 1Password may ask for Touch ID. With more than one account signed in, you pick one. The account and vault are set once for this Mac, never per project.</p>
+
+          <p>A check lists <code>.env</code> and <code>.env.*</code> files in the project folder and one folder down, skipping examples (<code>.env.example</code>, <code>.sample</code>, <code>.template</code>) and <code>node_modules</code>, <code>.git</code>, <code>target</code> and <code>dist</code>. Each row says whether it's backed up, changed since, never backed up, only in 1Password, or tracked by git (those are never backed up or restored over). Two more are rare: a backup whose fingerprint Yoke can't read, and two backups of one file in the vault (keep one there). Restoring over a file here asks first, and keeps the file here beside it as <code>&lt;name&gt;.yoke-replaced</code>. Restoring needs the project to be a git repository; if git wouldn't ignore the file, Yoke adds a rule for it to the repository's <code>info/exclude</code> first. Undo is offered for a first backup (it archives the item, only if no one has changed it since) and for a restore (while the file still holds what was restored, it puts the earlier file back and takes out any ignore rule it added). A backup over an earlier one can't be undone in Yoke, but 1Password keeps the earlier version. Projects on another Mac are backed up from that Mac.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Every call is the <code>op</code> CLI on this Mac (<code>/opt/homebrew/bin/op</code> or <code>/usr/local/bin/op</code>), with a fixed PATH, a 60 s limit and <code>--account</code> set; its stdout never reaches an error or the log. Each file is a Document item titled <code>&lt;project id&gt;/&lt;path&gt;</code>, tagged <code>yoke-env</code> and <code>yoke-project:&lt;project id&gt;</code>, with text fields <code>yoke_path</code> and <code>yoke_sha256</code> and the project's name in its notes. A row's state compares the file's SHA-256 with <code>yoke_sha256</code>. Undo of a first backup archives the item only while its version is still the one Yoke wrote. A restore downloads into a fresh 0700 folder under the git dir (<code>git rev-parse --git-path yoke-restore</code>), checks the path against the scan's rules with no symlink on the way, refuses a tracked target or a git dir on another disk, adds the <code>info/exclude</code> rule and checks <code>git check-ignore</code> before the file appears, then renames it into place at 0600. Each backup, restore, undo and delete is a line in the app log, without contents or absolute paths.</p>
+        </div>
+
+        <h2 id="tool-paths">Tool paths</h2>
+        <div class="doc-level" data-level="novice builder engineer">
+          <p>If Yoke can't find a required tool on this Mac, set its path in <strong>Settings → Tool paths on this Mac</strong>.</p>
+        </div>
+        <p class="docs-next">Next: <a href="/docs/multiplayer">Multiplayer</a></p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# The site's tests on every pull request and push to main. YOKE_SKIP_DRIFT leaves out the checks
+# that compare the Features page's copy of the Yoke app's CSS with the app's latest release
+# (test/features.test.mjs, "app drift"), so an app change never fails an unrelated site change.
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # The runner has two cores, so Node's default would run one test file at a time; most of
+      # the time goes to headless Chrome waiting on pages, which overlaps well.
+      - run: node --test --test-concurrency=4 test/*.test.mjs
+        env:
+          YOKE_SKIP_DRIFT: '1'

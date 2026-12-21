@@ -1,0 +1,213 @@
+/* The heroes' app demo (hero-demo.js, on / and /features), inside its shadow root after app-ui.css. The window is the
+   app's own CSS; this file sizes it and runs the story's camera. Square corners outside. */
+
+:host { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.stage-box { position: relative; overflow: hidden; border: 1px solid #15140f; background: #fff; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; transition: opacity .6s ease; }
+.stage.fade { opacity: 0; }
+.cam { width: 100%; height: 100%; transform-origin: 0 0; transition: transform 1.15s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.cam.cut { transition: none; }
+
+/* The window: sidebar, bar, the current tab, and the agents panel. */
+.yk.hero-window { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: 200px minmax(0, 1fr) 272px; grid-template-rows: 52px minmax(0, 1fr); overflow: hidden; }
+.hero-window.narrow { grid-template-columns: 0 minmax(0, 1fr) 272px; }
+.hero-window.narrow .side { visibility: hidden; padding: 0; border: 0; }
+/* Phones: portrait, one column. The bar, the current tab, then the agents panel in a fixed row. */
+.yk.hero-window.phone { grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr) 236px; }
+.hero-window.phone .side { display: none; }
+.hero-window.phone .app-bar { grid-column: 1; padding: 0 12px; }
+.hero-window.phone .app-bar .meta { display: none; }
+.hero-window.phone .views { grid-column: 1; }
+.hero-window.phone .panel { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid var(--rule); padding: 12px 14px; }
+/* As in the app: the bar runs across the agents panel, whose title band is as tall as Build's bar. */
+.yk.hero-window { --sub-bar-h: 37px; }
+.hero-window .app-bar { grid-column: 2 / -1; }
+.hero-window .app-bar .meta { margin-left: auto; }
+.hero-window .view-toggle button { gap: 6px; align-items: center; transition: background-color .3s, color .3s, box-shadow .3s; }
+/* The hero's window is narrower than the app's 720px bar breakpoint, where the bar drops its words.
+   The demo keeps them, as the app shows them in a wider window, so Build, Deploy and Shipped read. */
+.hero-window .app-bar .view-toggle .view-word { display: inline; }
+.hero-window .views { grid-column: 2; grid-row: 2; position: relative; min-height: 0; overflow: hidden; }
+.hero-window .panel { grid-column: 3; grid-row: 2; overflow: hidden; border-left: 1px solid var(--rule); }
+
+.hero-window .view { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+.hero-window[data-tab="chat"] .view-chat,
+.hero-window[data-tab="board"] .view-board,
+.hero-window[data-tab="memory"] .view-memory { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+
+/* Chat */
+.view-chat .thread { display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 0 4px; overflow: hidden; }
+.view-chat .col { width: calc(100% - 56px); }
+.view-chat .composer-wrap { flex: none; padding-bottom: 16px; }
+.vc-send { transition: transform .15s, background-color .15s; }
+.vc-send.press { transform: scale(.94); background: var(--amber); color: var(--ink); }
+.is-new { animation: hd-in .45s ease-out both; }
+@keyframes hd-in { from { opacity: 0; transform: translateY(8px); } }
+.working .dots i { animation: hd-dot 1s ease-in-out infinite; }
+.working .dots i:nth-child(2) { animation-delay: .15s; }
+.working .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes hd-dot { 50% { transform: translateY(-3px); } }
+
+/* Agents panel: two-letter marks, a spinner while working, status lines that change in place. */
+.hero-window .agent .now { display: flex; align-items: center; gap: 6px; min-height: 18px; }
+.hero-window .agent .spin { flex: none; width: 9px; height: 9px; border: 1.5px solid var(--rule); border-top-color: var(--ok); border-radius: 50%; animation: hd-spin .8s linear infinite; }
+@keyframes hd-spin { to { transform: rotate(360deg); } }
+.hero-window .agent [data-now].swap { animation: hd-swap .4s ease-out; }
+@keyframes hd-swap { from { opacity: 0; transform: translateY(4px); } }
+
+/* Board */
+.yk .view-board.board-view { margin: 0; height: auto; }
+.yk .c-backlog { --dot: var(--idle, #807e77); }
+.yk .c-blocked { --dot: var(--warn-mark, #b05e00); }
+.yk .c-in_progress { --dot: var(--ok, #2a8f52); }
+.yk .c-done { --dot: var(--ink, #15140f); }
+.view-board .card { cursor: default; }
+.view-board .card.lift { position: relative; z-index: 3; box-shadow: 0 0 0 1px #cfccc4, 0 10px 24px rgba(21, 20, 15, .14); }
+.yk .view-board.board-view .lane-cards { overflow: visible; }
+/* The app's lanes keep 880px and scroll sideways in a narrow window; the demo's board is narrower
+   than that at every size, so it shows all four lanes, narrower, for the card's move to be seen. */
+.yk .view-board.board-view .board-main { overflow: visible; }
+.yk .view-board.board-view .lanes { flex: 1; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Below a 720px viewport the app stacks its lanes; the demo, a desktop window scaled to fit,
+   puts back the app's desktop values. */
+@media (max-width: 720px) {
+  .yk .view-board.board-view .board-main { flex-direction: row; padding: 16px 22px 18px; gap: 18px; }
+  .yk .view-board.board-view .lanes { gap: normal; }
+  .yk .view-board.board-view .lane { padding: 0 8px; border-left: 1px solid var(--b-rule); }
+  .yk .view-board.board-view .lane:first-child { padding: 0 8px 0 0; border-left: 0; }
+  .yk .view-board.board-view .lane + .lane { padding-top: 0; border-top: 0; }
+}
+
+/* The question arrives as a normal app chat message. */
+.hero-window [data-ask]:not(.in) { display: none; }
+
+/* Memory uses the app's generated stylesheet; only the demo viewport is sized here. */
+.hero-window .view-memory { padding: 0; background: #fafaf8; }
+.hero-window .memory .mem-head { flex: none; }
+.hero-window .memory .mem-redaction { flex: none; font-size: 12px; }
+
+/* Phones: the chat column, board, question message and Memory fit the 440px window. */
+.hero-window.phone .view-chat .col { width: calc(100% - 28px); }
+.hero-window.phone .view-board.board-view .board-main { padding: 12px 4px; }
+
+/* Under the window: the story's chapters, and Pause. Square, the site's ink. */
+.under { display: flex; align-items: center; gap: 16px; margin-top: 12px; font: 500 13px/1.3 system-ui, -apple-system, sans-serif; color: #55534b; }
+.chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; line-height: 16.9px; }
+.chapters li { position: relative; padding-top: 7px; transition: color .3s; }
+/* Each chapter keeps a fixed slot, its label's width in macOS's system font, so the row wraps at the
+   same widths with any font and styles.css can hold the demo's height before it draws. hero-demo.js
+   shrinks the labels for a wider font; the line height is in px so that keeps the row's height. One slot
+   for each of hero-demo.js's CHAPTERS. */
+.chapters li:nth-child(1) { width: 69px; }
+.chapters li:nth-child(2) { width: 117px; }
+.chapters li:nth-child(3) { width: 151px; }
+.chapters li:nth-child(4) { width: 81px; }
+.chapters li:nth-child(5) { width: 142px; }
+.chapters li:nth-child(6) { width: 144px; }
+.chapters li:nth-child(7) { width: 134px; }
+.chapters li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #e5e3dd; transition: background-color .3s; }
+.chapters button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 4px; padding: 4px 0; cursor: pointer; text-align: left; display: block; width: 100%; white-space: nowrap; overflow: hidden; }
+.chapters button span { display: inline-block; }
+/* On the span: an inline-block doesn't take its parent's text decoration. */
+.chapters button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.chapters button:focus-visible { outline: 2px solid #15140f; outline-offset: 3px; }
+.chapters li.on { color: #15140f; }
+.chapters li.on::before { background: #ffb200; }
+/* A fixed width, so Pause and Play take the same room and the chapter row never rewraps. */
+.pause { flex: none; box-sizing: border-box; width: 65px; font: 600 13px/1 system-ui, -apple-system, sans-serif; padding: 8px 0; border: 1.5px solid #15140f; border-radius: 4px; background: #fff; color: #15140f; cursor: pointer; }
+.pause:focus-visible { outline: 2px solid #15140f; outline-offset: 2px; }
+.stage.paused *, .stage.paused *::before { animation-play-state: paused !important; }
+
+@media (max-width: 600px) {
+  .under { align-items: flex-start; }
+}
+/* Reduced motion: one still frame, nothing moves. */
+.hero-window.still *, .hero-window.still *::before { animation: none !important; transition: none !important; }
+
+.yk .kind svg { width: 100%; height: 100%; }
+
+.hero-window .memory .code { font-family: ui-monospace, "SF Mono", monospace; }
+
+/* The scripted map uses the app's project-plex layout inside the smaller preview viewport. */
+.hero-window .memory .mem-body { grid-template-rows: minmax(0, 65fr) minmax(0, 35fr); }
+.hero-window .memory .mem-plex { display: flex; flex: 1; min-height: 0; }
+.hero-window .memory .mem-plex-viewport { flex: 1; min-height: 0; height: 100%; }
+.hero-window .memory .mem-project-plex { position: relative; height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
+.hero-window .memory .mem-project-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-window .memory .mem-project-lines path { stroke: #728cba; stroke-width: .35; fill: none; opacity: .55; }
+.hero-window .memory .mem-thought-select { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: row; align-items: center; width: auto; max-width: 28%; padding: 4px 5px; background: #fafaf8; text-align: left; z-index: 1; }
+.hero-window .memory .mem-thought-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; }
+.hero-window .memory .mem-plex-focus { font-size: 19px; font-weight: 600; max-width: 33%; z-index: 3; box-shadow: 0 2px var(--amber); }
+.hero-window .memory .mem-plex-group { font-size: 14px; font-weight: 600; color: var(--thought-color); }
+.hero-window .memory .mem-plex-leaf { font-size: 11px; line-height: 16px; min-height: 24px; }
+.hero-window .memory .mem-tone-rules { --thought-color: #315c99; }
+.hero-window .memory .mem-tone-decisions { --thought-color: #76508f; }
+
+.hero-window .memory .mem-project-plex [hidden] { display: none; }
+
+/* Node percentages share the SVG map's 100 by 100 coordinate space. */
+.hero-window .memory [data-node="project"] { left: 50%; top: 45%; }
+.hero-window .memory [data-node="decisions"] { left: 25%; top: 20%; }
+.hero-window .memory [data-node="rules"] { left: 75%; top: 20%; }
+.hero-window .memory [data-node="crawl"] { left: 17%; top: 78%; }
+.hero-window .memory [data-node="cap"] { left: 50%; top: 78%; }
+.hero-window .memory [data-node="privacy"] { left: 83%; top: 78%; }
+/* The phone scene focuses on Memory so the first Timeline entry remains readable. */
+.yk.hero-window.phone[data-tab="memory"] { grid-template-rows: 48px minmax(0, 1fr); }
+.hero-window.phone[data-tab="memory"] .panel { display: none; }
+
+/* Deploy: the view is shown like the other tabs; its rules are in deploy-demo.css. */
+.hero-window[data-tab="deploy"] .view-deploy { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.hero-window.phone .deploy-view { padding: 20px; }
+
+/* Voice: the meter's bars rise and fall while Priya talks; still frames hold them at their heights. */
+.hero-window .vc-listen[data-tone="hearing"] .vc-level i { height: var(--h); background: var(--vc-amber); animation: hd-level .5s ease-in-out var(--d) infinite alternate; }
+@keyframes hd-level { from { transform: scaleY(.35); } }
+.hero-window .vc-level i:nth-child(1) { --h: 3px; --d: 0ms; }
+.hero-window .vc-level i:nth-child(2) { --h: 5px; --d: 70ms; }
+.hero-window .vc-level i:nth-child(3) { --h: 8px; --d: 140ms; }
+.hero-window .vc-level i:nth-child(4) { --h: 6px; --d: 210ms; }
+.hero-window .vc-level i:nth-child(5) { --h: 10px; --d: 280ms; }
+.hero-window .vc-level i:nth-child(6) { --h: 13px; --d: 350ms; }
+.hero-window .vc-level i:nth-child(7) { --h: 9px; --d: 420ms; }
+.hero-window .vc-level i:nth-child(8) { --h: 7px; --d: 0ms; }
+.hero-window .vc-level i:nth-child(9) { --h: 11px; --d: 70ms; }
+.hero-window .vc-level i:nth-child(10) { --h: 14px; --d: 140ms; }
+.hero-window .vc-level i:nth-child(11) { --h: 12px; --d: 210ms; }
+.hero-window .vc-level i:nth-child(12) { --h: 8px; --d: 280ms; }
+.hero-window .vc-level i:nth-child(13) { --h: 5px; --d: 350ms; }
+.hero-window .vc-level i:nth-child(14) { --h: 9px; --d: 420ms; }
+.hero-window .vc-level i:nth-child(15) { --h: 13px; --d: 0ms; }
+.hero-window .vc-level i:nth-child(16) { --h: 14px; --d: 70ms; }
+.hero-window .vc-level i:nth-child(17) { --h: 10px; --d: 140ms; }
+.hero-window .vc-level i:nth-child(18) { --h: 7px; --d: 210ms; }
+.hero-window .vc-level i:nth-child(19) { --h: 4px; --d: 280ms; }
+.hero-window .vc-level i:nth-child(20) { --h: 6px; --d: 350ms; }
+.hero-window .vc-level i:nth-child(21) { --h: 9px; --d: 420ms; }
+.hero-window .vc-level i:nth-child(22) { --h: 12px; --d: 0ms; }
+.hero-window .vc-level i:nth-child(23) { --h: 14px; --d: 70ms; }
+.hero-window .vc-level i:nth-child(24) { --h: 11px; --d: 140ms; }
+.hero-window .vc-level i:nth-child(25) { --h: 8px; --d: 210ms; }
+.hero-window .vc-level i:nth-child(26) { --h: 6px; --d: 280ms; }
+.hero-window .vc-level i:nth-child(27) { --h: 9px; --d: 350ms; }
+.hero-window .vc-level i:nth-child(28) { --h: 11px; --d: 420ms; }
+.hero-window .vc-level i:nth-child(29) { --h: 7px; --d: 0ms; }
+.hero-window .vc-level i:nth-child(30) { --h: 5px; --d: 70ms; }
+.hero-window .vc-level i:nth-child(31) { --h: 4px; --d: 140ms; }
+.hero-window .vc-level i:nth-child(32) { --h: 3px; --d: 210ms; }
+
+/* Board: the priority menu opens under the card whose chiclet was clicked. */
+.hero-window .card:has([data-prio-menu]:not([hidden])) { position: relative; z-index: 4; }
+.hero-window .card [data-prio-menu] { left: 12px; top: calc(100% - 6px); }
+.hero-window [data-prio-menu][hidden] { display: none; }
+
+/* Under the chapters: what the current one shows, and a link to it on /features. */
+/* Room for the longest note, so the page below doesn't move as chapters change: two lines, three on phones. */
+.learn { margin: 10px 0 0; min-height: 2.9em; font: 400 14px/1.45 system-ui, -apple-system, sans-serif; color: #15140f; }
+@media (max-width: 600px) { .learn { min-height: 4.35em; } }
+.learn[hidden] { display: none; }
+.learn a { color: #15140f; font-weight: 600; text-decoration: underline; text-decoration-color: #ffb200; text-decoration-thickness: 2px; text-underline-offset: 3px; white-space: nowrap; }
+.learn a::after { content: " →"; }
+.learn a:focus-visible { outline: 2px solid #15140f; outline-offset: 2px; }

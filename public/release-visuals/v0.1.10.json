@@ -1,0 +1,236 @@
+{
+  "tag": "v0.1.10",
+  "source": "4e7311a29e4a692c035c1725bc8fa9f11b3e749d",
+  "sections": [
+    {
+      "key": "agents-and-chat",
+      "title": "Agents and chat",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "One line per agent: each row in the agents panel shows only the line that says what its agent is doing, such as ✻ Booping… (36m 3s), instead of the last three lines of its screen. An agent with nothing running shows its task or state.",
+          "demo": {
+            "id": "agent-row",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-agent-row.png",
+            "alt": "Agent rows, each showing one line: what its agent is doing now",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Rename by clicking the name: pointing at an agent no longer covers its name. Click the name to rename it; Keep, Edit instructions, Reset to default and Retire are in the row's ⋯ menu.",
+          "demo": {
+            "id": "rename",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-rename.png",
+            "alt": "Clicking an agent's name opens a box to rename it",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "The agents' logos are back: Claude Code, Codex, Gemini, Antigravity and Grok show their own logos again, in the status colours (green working, amber waiting on you, red stuck, gray idle).",
+          "demo": {
+            "id": "agent-logos",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-agent-logos.png",
+            "alt": "Each agent shows its tool's logo, in its status colour",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Open the agent's terminal: an agent's live view has a terminal button that puts its attach command in a new tab of your terminal drawer. Press Return to work in the agent's own terminal, then Ctrl-b d to come back.",
+          "demo": {
+            "id": "agent-terminal",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-agent-terminal.png",
+            "alt": "Sketch: the live view's terminal button opens the agent's terminal in a tab of the drawer",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Answer an agent's prompts from the chat: when an agent stops at a numbered prompt (\"Do you want to proceed?\"), the project's chat shows the whole prompt with one button per option, on an amber card. Yoke checks the same prompt is still there before it answers.",
+          "demo": {
+            "id": "prompt-card",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-prompt-card.png",
+            "alt": "An agent's numbered prompt shown in the chat as an amber card with a button per option",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Attachments and drawing inside the message box: attachments sit inside the box, with a thumbnail for images, and you can send a message that is only an attachment. The pen beside Screenshot opens a canvas: draw, click Done, and the drawing attaches to the message.",
+          "demo": {
+            "id": "draw-in-box",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-draw-in-box.png",
+            "alt": "The pen beside the message box opens a canvas; the drawing attaches to the message",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Chat, Board and Memory tabs now say their names.",
+          "demo": null
+        }
+      ]
+    },
+    {
+      "key": "tasks-and-the-board",
+      "title": "Tasks and the board",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "Task side panel: labels show as chips, and clicking one filters the board to the tasks with that label (with a Clear bar). Size has its own row, and a chat button starts a message about the task.",
+          "demo": {
+            "id": "label-filter",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-label-filter.png",
+            "alt": "Clicking a label chip filters the board to tasks with that label, with a Clear bar",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Blocked or needs you: a blocked task says why and how to unblock it, with buttons to open what it waits on. An open task that needs you gets an amber Needs you box with its instructions and a one-click Approve. A project with an agent waiting on your answer turns amber, not red.",
+          "demo": {
+            "id": "needs-you",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-needs-you.png",
+            "alt": "A task that needs you shows an amber Needs you box with its instructions and Approve",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Canvases per task: a task or epic can hold several canvases, added with a button and shown as thumbnails above its comments. Send to agents freezes a canvas with a written brief and hands it to the Concierge.",
+          "demo": {
+            "id": "task-canvases",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-task-canvases.png",
+            "alt": "Sketch: a task holds several canvases, shown as thumbnails above its comments",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "memory",
+      "title": "Memory",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "Memory works with Sparkle: when Sparkle finds no memories because your organization has no memory moment, Memory says so and who can fix it. Empty states say what to do, a memory the agent only confirmed shows once, and the last Save you click always wins.",
+          "demo": {
+            "id": "memory",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-memory.png",
+            "alt": "Sketch: Memory saves what the project learned, and says what to do when it's empty",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "stop-everything",
+      "title": "Stop everything",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "One key stops everything: ⌃⌥⌘. works from anywhere on the Mac, even with Yoke in the background. There's also a Stop button in the toolbar, ⌘. in the window, and Stop Everything in the Yoke menu. Stopping halts the agents, project swarms, rooms, voice, 1Password calls and update downloads, and stays stopped after a relaunch. Resume on the red bar starts things again, with Retry for a swarm that didn't reopen.",
+          "demo": {
+            "id": "stop-bar",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-stop-bar.png",
+            "alt": "One key stops everything: the red bar says so, and Resume starts things again",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "1password",
+      "title": "1Password",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "Back up .env files: choose a vault in Settings → 1Password, then Check a project to list its .env files and Back up the ones that need it. Restore brings a file back from its backup, keeping the file it replaces, with Undo.",
+          "demo": {
+            "id": "env-backup",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-env-backup.png",
+            "alt": "Sketch: a project's .env files back up to a 1Password vault, and restore with Undo",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "shared-canvases",
+      "title": "Shared canvases",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "Draw together live: in a room, a task's canvas is shared live with everyone in it, with each person's pointer and selection shown with their name. Large canvases (over 1 MB) share too. Share copies an invite link that opens on that canvas, and Export saves it as PNG or .excalidraw. A guest's Send to agents goes through the host.",
+          "demo": {
+            "id": "shared-canvas",
+            "src": "/release-visuals/4e7311a29e4a692c035c1725bc8fa9f11b3e749d/demo-shared-canvas.png",
+            "alt": "Sketch: a room shares a task's canvas live, with each person's pointer and name",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "key": "more",
+      "title": "More",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "The Concierge can hand work to agents you've added from Plow chats, and the Grok tile opens the Grok app.",
+          "demo": null
+        },
+        {
+          "text": "Settings → Recommended updates: accept or skip each suggested change to your agents' instructions; Yoke applies nothing on its own.",
+          "demo": null
+        },
+        {
+          "text": "Add agent's Sign in to Claude works wherever Claude Code is installed, and each setup command has its own block.",
+          "demo": null
+        }
+      ]
+    },
+    {
+      "key": "fixes",
+      "title": "Fixes",
+      "banner": null,
+      "bullets": [
+        {
+          "text": "Opening a second agent's terminal no longer types into the first agent's tab.",
+          "demo": null
+        },
+        {
+          "text": "Joining a room joins the invite you clicked Join on, and a person on no team is told who to ask instead of to sign in again.",
+          "demo": null
+        },
+        {
+          "text": "A canvas keeps a drawing in the chat box until it's attached, and a late picture never lands beside a newer drawing.",
+          "demo": null
+        },
+        {
+          "text": "Changing the 1Password vault no longer shows the old vault's backups.",
+          "demo": null
+        },
+        {
+          "text": "A blocked project's reason keeps the items and questions it's waiting on.",
+          "demo": null
+        },
+        {
+          "text": "Room keys stay out of the error when a saved room file won't parse.",
+          "demo": null
+        },
+        {
+          "text": "The sign-in chip names your organization when you granted only one.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}

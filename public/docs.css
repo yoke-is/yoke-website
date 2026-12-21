@@ -1,0 +1,95 @@
+/* yoke.is/docs: loaded after styles.css. Pages carry every level of each passage; the slider
+   (docs.js) sets <html data-doclevel> and these rules hide the other levels. A block may list
+   several levels, e.g. data-level="novice builder". */
+[data-doclevel="novice"] .doc-level:not([data-level~="novice"]),
+[data-doclevel="builder"] .doc-level:not([data-level~="builder"]),
+[data-doclevel="engineer"] .doc-level:not([data-level~="engineer"]) { display: none; }
+
+.docs-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); padding-block: 16px 96px; }
+
+.docs-nav { font-size: 1rem; }
+.docs-nav ul { list-style: none; margin: 0; padding: 0; position: sticky; top: 24px; }
+.docs-nav li { margin: 0; }
+.docs-nav a { display: block; padding: 7px 12px; border-radius: 10px; text-decoration: none; color: var(--muted); }
+.docs-nav a:hover { color: var(--ink); background: #F6F5F1; }
+.docs-nav a[aria-current="page"] { color: var(--ink); font-weight: 650; background: #FFF4D6; }
+.docs-nav .soon { font-size: .75rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+
+/* The slider: a rounded segmented control, like the wordmark. */
+.level { margin: 0 0 40px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+.level-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.level-label { font: 600 .8125rem/1 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); animation: level-glow 3s ease-out 1; }
+.level-pill { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1.5px solid var(--rule); border-radius: 8px; animation: pill-glow 3s ease-out 1; }
+.level-pill button {
+  font: 600 .9375rem/1 var(--display); color: var(--muted); background: none; border: 0;
+  padding: 10px 16px; border-radius: 5px; cursor: pointer; min-height: 40px;
+}
+.level-pill button:hover { color: var(--ink); }
+.level-pill button[aria-pressed="true"] { background: var(--amber); color: var(--ink); }
+.level-notice { min-height: 1.5em; margin: 10px 0 0; font-size: .875rem; font-weight: 600; color: var(--ink); }
+.level-notice:not(:empty) { animation: notice-in .3s ease-out; }
+.level-desc { margin: 2px 0 0; max-width: 44rem; font-size: 1rem; color: var(--muted); }
+.level-desc strong { color: var(--ink); }
+@keyframes level-glow { 0%, 65% { color: var(--ink); } 100% { color: var(--muted); } }
+@keyframes pill-glow { 0%, 65% { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 178, 0, .25); } 100% { border-color: var(--rule); box-shadow: none; } }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-4px); } }
+/* After a switch, the newly shown passages sweep a brief amber wash, like being rewritten. */
+@keyframes doc-reveal { 0% { opacity: 0; transform: translateY(8px); background: rgba(255, 178, 0, .28); } 30% { opacity: 1; } 100% { background: transparent; } }
+.doc-switching .doc-level { animation: doc-reveal .8s ease-out; border-radius: 8px; }
+
+/* Prose */
+.docs-prose { max-width: 44rem; }
+.docs-prose h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 20px; }
+.docs-prose h2 { font-size: 1.625rem; line-height: 1.2; margin: 48px 0 14px; letter-spacing: -0.01em; }
+.docs-prose h3 { font-size: 1.25rem; margin: 32px 0 10px; }
+.docs-prose h2, .docs-prose h3 { position: relative; scroll-margin-top: 24px; }
+.docs-prose ul, .docs-prose ol { padding-left: 1.4em; margin: 0 0 1em; }
+.docs-prose li { margin-bottom: .4em; }
+.docs-prose code { font: .9em/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: #F3F2EE; padding: .12em .35em; border-radius: 6px; }
+.docs-prose pre { background: var(--ink); color: var(--white); padding: 16px 18px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1.2em; }
+.docs-prose pre code { background: none; padding: 0; color: inherit; }
+.docs-prose kbd { color: var(--ink); border-color: var(--rule); background: #FAFAF8; padding: 4px 7px; }
+.docs-prose table { border-collapse: collapse; width: 100%; margin: 0 0 1.2em; font-size: 1rem; }
+.docs-prose th, .docs-prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.docs-prose .lede { margin-top: 0; }
+.callout { background: #FFFBEF; padding: 14px 18px; border-radius: 12px; margin: 0 0 1.2em; }
+.callout > :last-child { margin-bottom: 0; }
+.soon-banner { display: inline-block; font: 700 .875rem/1 var(--display); background: var(--amber); padding: 8px 14px; border-radius: 6px; margin-bottom: 16px; }
+
+.heading-link {
+  position: absolute; left: -1.3em; top: 50%; transform: translateY(-50%);
+  font: 600 1rem/1 var(--display); color: var(--muted); background: none; border: 0; padding: 4px; cursor: pointer;
+  opacity: 0; transition: opacity .15s;
+}
+.docs-prose h2:hover .heading-link, .docs-prose h3:hover .heading-link, .heading-link:focus-visible { opacity: 1; }
+.heading-link.copied { color: var(--amber-press); opacity: 1; }
+
+.docs-next { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-weight: 600; }
+
+@media (max-width: 799px) {
+  .docs-layout { grid-template-columns: minmax(0, 1fr); }
+  /* One row that scrolls sideways, so the page itself starts on a phone's first screen. */
+  /* Padding all round leaves room for a link's focus ring inside the scrolling row. */
+  .docs-nav ul { position: static; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -4px; padding: 4px;
+    --fade-start: 0px; --fade-end: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+  /* A faded edge says more links are that way. */
+  .docs-nav ul.more-before { --fade-start: 32px; }
+  .docs-nav ul.more-after { --fade-end: 32px; }
+  .docs-nav ul::-webkit-scrollbar { display: none; }
+  .docs-nav li { flex: none; }
+  .docs-nav a { white-space: nowrap; }
+  .heading-link { position: static; transform: none; opacity: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -10px 0 -10px -4px; vertical-align: middle; }
+  .docs-prose code { overflow-wrap: anywhere; }
+}
+/* On a touch screen the 44px box starts after the heading's own link, with the # where it was. */
+@media (max-width: 799px) and (hover: none) { .heading-link { padding-right: 12px; margin-inline: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) {
+  .level-label, .level-pill, .level-notice:not(:empty), .doc-switching .doc-level { animation: none; }
+}
+@media (max-width: 480px) {
+  .level-pill { flex-wrap: nowrap; }
+  .level-pill button { padding: 10px 11px; font-size: .875rem; }
+  .docs-prose th, .docs-prose td { padding-inline: 5px; }
+}

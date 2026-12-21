@@ -1,0 +1,136 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {launchChrome} from './chrome.mjs';
+
+async function fixture(source) {
+  const dir = await mkdtemp(join(tmpdir(), 'yoke-startup-fixture-'));
+  const executable = join(dir, 'chrome');
+  await writeFile(executable, `#!/usr/bin/env node\n${source}\n`, {mode: 0o755});
+  return {dir, executable};
+}
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Advance startup time independently of CI load; the endpoint becomes ready after the old cap.
+test('a cold browser page can become ready after ten seconds', {timeout: 5000}, async () => {
+  let elapsed = 0, requests = 0, chrome;
+  const server = createServer((req, res) => {
+    requests++;
+    res.setHeader('Content-Type', 'application/json');
+    if (requests === 1) { elapsed = 11000; res.end('[]'); }
+    else res.end(JSON.stringify([{type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/page/fixture'}]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const f = await fixture(`const fs=require('node:fs');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')});setInterval(()=>{},100);`);
+  const watchdog = setTimeout(() => {elapsed = 21000;}, 2000);
+  try {
+    chrome = await launchChrome({executable: f.executable, now: () => elapsed});
+    assert.equal(chrome.startupMs, 11000);
+    assert.equal(requests, 2, 'waits for the page, not just the port file');
+    assert.equal(chrome.target.type, 'page');
+  } finally {
+    clearTimeout(watchdog);
+    try { await chrome?.close(); }
+    finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true}); }
+  }
+});
+
+test('a Chrome crash reports its exit code and drained stderr', {timeout: 5000}, async () => {
+  const f = await fixture("process.stderr.write('fixture browser cannot start\\n');process.exit(23);");
+  try {
+    await assert.rejects(launchChrome({executable: f.executable}), error => {
+      assert.match(error.message, /code 23/);
+      assert.match(error.message, /fixture browser cannot start/);
+      return true;
+    });
+  } finally { await rm(f.dir, {recursive: true, force: true}); }
+});
+
+test('a timed-out Chrome that ignores SIGTERM is killed and its profile removed', {timeout: 5000}, async () => {
+  let elapsed = 0, child;
+  const f = await fixture("const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(process.argv[1]+'.json',JSON.stringify({pid:process.pid,profile:process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16)}));process.stderr.write('stubborn fixture ready\\n');setInterval(()=>{},100);");
+  const pending = launchChrome({executable: f.executable, timeoutMs: 500, now: () => elapsed});
+  const rejected = assert.rejects(pending, /Chrome was not ready within 500ms/);
+  try {
+    // Install the fixture's signal handler before starting its timeout, regardless of machine speed.
+    const deadline = Date.now() + 2000;
+    while (!child && Date.now() < deadline) {
+      try { child = JSON.parse(await readFile(f.executable + '.json', 'utf8')); }
+      catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; await sleep(10); }
+    }
+    assert.ok(child, 'fixture installed its SIGTERM handler');
+    elapsed = 501;
+    await rejected;
+    assert.throws(() => process.kill(child.pid, 0), {code: 'ESRCH'});
+    await assert.rejects(stat(child.profile), {code: 'ENOENT'});
+  } finally {
+    elapsed = 501;
+    try { await rejected; }
+    finally {
+      if (child) {
+        try { process.kill(child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+        await rm(child.profile, {recursive: true, force: true});
+      }
+      await rm(f.dir, {recursive: true, force: true});
+    }
+  }
+});
+
+// macOS answers EPERM, not ESRCH, when every member of a process group has exited but Node has not
+// reaped it yet, which a loaded event loop makes likely. Hold the loop so the browser stays a zombie.
+// Only macOS reaches the EPERM path; Linux signals a zombie group without error.
+test('closing a browser that already exited but is not yet reaped succeeds', {timeout: 10000, skip: process.platform === 'win32'}, async () => {
+  const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/page/fixture'}]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const f = await fixture(`const fs=require('node:fs');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);fs.writeFileSync(process.argv[1]+'.pid',String(process.pid));fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')});setInterval(()=>{},100);`);
+  let chrome;
+  try {
+    chrome = await launchChrome({executable: f.executable});
+    const pid = Number(await readFile(f.executable + '.pid', 'utf8'));
+    process.kill(pid, 'SIGKILL');
+    const deadline = Date.now() + 5000, pause = new Int32Array(new SharedArrayBuffer(4));
+    // Synchronous on purpose: a turn of the event loop would let Node reap the browser.
+    while (!/Z/.test(execFileSync('ps', ['-o', 'stat=', '-p', String(pid)], {encoding: 'utf8'}))) {
+      assert.ok(Date.now() < deadline, 'the browser became a zombie');
+      Atomics.wait(pause, 0, 0, 20);
+    }
+    await chrome.close();
+    assert.throws(() => process.kill(pid, 0), {code: 'ESRCH'});
+  } finally {
+    await chrome?.close().catch(() => {});
+    server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true});
+  }
+});
+
+// A browser helper can outlive the browser outside its process group while still holding stderr,
+// leaving only an unreaped zombie in the group: macOS then answers EPERM to signals sent to it.
+test('closing a browser whose group holds only a zombie and whose stderr outlives it succeeds', {timeout: 10000, skip: process.platform === 'win32'}, async () => {
+  const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/page/fixture'}]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  // The helper forks a child that exits at once and is never reaped, then leaves the group,
+  // keeps the inherited stderr open and sleeps. Its pid file appears whole, by rename.
+  const helper = `my $z = fork; exit 0 unless $z; setpgrp(0, 0); open my $f, '>', "$ARGV[0].tmp"; print $f "$$"; close $f; rename "$ARGV[0].tmp", $ARGV[0]; sleep 60;`;
+  const f = await fixture(`const fs=require('node:fs');const {spawn}=require('node:child_process');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);spawn('perl',['-e',${JSON.stringify(helper)},process.argv[1]+'.helper'],{stdio:['ignore','ignore','inherit']});const wait=()=>fs.existsSync(process.argv[1]+'.helper')?fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')}):setTimeout(wait,10);wait();setInterval(()=>{},100);`);
+  let chrome, helperPid;
+  try {
+    chrome = await launchChrome({executable: f.executable});
+    helperPid = Number(await readFile(f.executable + '.helper', 'utf8'));
+    assert.ok(helperPid > 0, 'the helper started');
+    await chrome.close();
+  } finally {
+    helperPid ||= Number(await readFile(f.executable + '.helper', 'utf8').catch(() => 0));
+    if (helperPid) { try { process.kill(helperPid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; } }
+    await chrome?.close().catch(() => {});
+    server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true});
+  }
+});

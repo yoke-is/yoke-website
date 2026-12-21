@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yoke: the multiplayer software factory</title>
+  <meta name="description" content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively.">
+  <link rel="canonical" href="https://yoke.is/">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/">
+  <meta property="og:title" content="Yoke: the multiplayer software factory">
+  <meta property="og:description" content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Yoke logo: five strands merging into one amber bar above the word yoke.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yoke: the multiplayer software factory">
+  <meta name="twitter:description" content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively.">
+  <meta name="twitter:image" content="https://yoke.is/og.png">
+  <meta name="twitter:image:alt" content="The Yoke logo: five strands merging into one amber bar above the word yoke.">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/homepage-demos.css">
+  <script src="/waitlist.js" defer></script>
+  <script src="/carousel.js" defer></script>
+  <script src="/hero-demo.js" defer></script>
+  <link rel="preload" href="/app-ui.css" as="style">
+  <link rel="preload" href="/hero-demo.css" as="style">
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta" data-download-link><svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.5 2c.1 2.1-1.2 3.7-3.2 4 .1-2 1.3-3.4 3.2-4ZM12 7c2-1 3.9-1 5.5.3-2.4 1.5-2.6 4.8.2 6.4-.6 2-1.7 4.2-3.2 5.8-1.3 1.4-2.3.1-3.5.1s-2.3 1.3-3.5-.1C5.4 17.2 4 14 4.3 11.3 4.6 7.7 7 5.8 9.8 6.5L12 7Z"/></svg>Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap grid" aria-labelledby="hero-title">
+      <svg class="strands" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#15140F" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke">
+          <path vector-effect="non-scaling-stroke" d="M0 16 C116 16 260 92.5 400 92.5"/>
+          <path vector-effect="non-scaling-stroke" d="M0 44 C116 44 260 95 400 95"/>
+          <path vector-effect="non-scaling-stroke" d="M0 72 C116 72 260 97.5 400 97.5"/>
+          <path vector-effect="non-scaling-stroke" d="M0 100 H400"/>
+          <path vector-effect="non-scaling-stroke" d="M0 128 C116 128 260 102.5 400 102.5"/>
+          <path vector-effect="non-scaling-stroke" d="M0 156 C116 156 260 105 400 105"/>
+          <path vector-effect="non-scaling-stroke" d="M0 184 C116 184 260 107.5 400 107.5"/>
+        </g>
+      </svg>
+      <div class="bar-cell" aria-hidden="true"><span class="bar"></span></div>
+
+      <div class="hero-copy">
+        <h1 id="hero-title">The <span class="accent">multi</span>player<br>software factory</h1>
+        <p class="product-line">Invite anyone. Swarm <span class="accent">together</span>.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" data-download-link><svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.5 2c.1 2.1-1.2 3.7-3.2 4 .1-2 1.3-3.4 3.2-4ZM12 7c2-1 3.9-1 5.5.3-2.4 1.5-2.6 4.8.2 6.4-.6 2-1.7 4.2-3.2 5.8-1.3 1.4-2.3.1-3.5.1s-2.3 1.3-3.5-.1C5.4 17.2 4 14 4.3 11.3 4.6 7.7 7 5.8 9.8 6.5L12 7Z"/></svg>Get Yoke for Mac</a>
+          <a class="quiet-link with-mark" href="https://github.com/yoke-is/yoke"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Fork on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-demo" id="app-demo"></div>
+    </section>
+
+    <section class="band band-ink" aria-labelledby="agents-title">
+      <div class="wrap grid">
+        <h2 id="agents-title">Add any <span class="accent">agent</span>.<br>The swarm manages&nbsp;them</h2>
+        <div class="body">
+          <p class="roster-label" id="works-with">Works with</p>
+          <ul class="roster" aria-labelledby="works-with">
+            <li><span class="agent-mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span>Claude</li>
+            <li><span class="agent-mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></span>Codex</li>
+            <li><span class="agent-mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"></path></svg></span>Gemini</li>
+            <li><span class="agent-mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg></span>Grok</li>
+            <li><span class="agent-mono" aria-hidden="true">He</span>Hermes Agent</li>
+            <li class="roster-any">and anything that runs in a terminal</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-roledescription="carousel" aria-labelledby="built-title">
+      <h2 id="built-title">Built in the <span class="accent">open</span></h2>
+      <div class="body carousel">
+        <button type="button" class="carousel-btn" data-dir="-1" aria-controls="built-track" aria-label="Previous projects" hidden><span aria-hidden="true">←</span></button>
+        <ul class="track" id="built-track" tabindex="0" aria-label="Projects Yoke is built on">
+          <li class="slide"><h3><a href="https://github.com/plow-pbc/kitchen">Swarm runtime</a></h3><p>The open-source engine that runs teams of coding agents and passes work between them.</p></li>
+          <li class="slide"><h3><a href="https://github.com/gastownhall/beads">Beads</a></h3><p>Steve Yegge’s issue tracker for agents. Every task and dependency lives in it.</p></li>
+          <li class="slide"><h3><a href="https://github.com/obra/superpowers">Superpowers</a></h3><p>Jesse Vincent’s skills for planning, test-first work and verification.</p></li>
+          <li class="slide"><h3><a href="https://github.com/plow-pbc/knightwatch-reviewer">Knightwatch</a></h3><p>An AI code reviewer that traces causality across files.</p></li>
+          <li class="slide"><h3>Curated skills</h3><p><a href="https://github.com/EveryInc/compound-engineering-plugin">Compound Engineering</a>, <a href="https://github.com/trailofbits/skills">Trail of Bits</a> security reviews, <a href="https://github.com/anthropics/claude-plugins-official">Anthropic’s official plugins</a> and <a href="https://github.com/mattpocock/skills">grill‑me</a>.</p></li>
+          <li class="slide"><h3><a href="https://www.cloudflare.com/">Cloudflare</a></h3><p>Serves this site and its sign-up list.</p></li>
+          <li class="slide"><h3><a href="https://tauri.app/">Tauri</a></h3><p>The small, native shell for the Mac app.</p></li>
+          <li class="slide"><h3><a href="https://www.rust-lang.org/">Rust</a></h3><p>The core, where speed and safety matter.</p></li>
+        </ul>
+        <button type="button" class="carousel-btn" data-dir="1" aria-controls="built-track" aria-label="Next projects" hidden><span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="problem-title">
+      <h2 id="problem-title">Agents multiply. <span class="accent">Attention</span> doesn’t.</h2>
+      <div class="body">
+        <p class="big">Three agents is comfortable. Six is a part-time job. So Yoke asks a person last: four steps stand between your swarm and your Slack.</p>
+        <ol class="steps">
+          <li><h3>Memory first</h3><p>If the team already answered it, the agent uses that answer and shows where it came from.</p></li>
+          <li><h3>Another agent second</h3><p>A reviewer from a different vendor, so no model grades its own homework.</p></li>
+          <li><h3>A reversible default third</h3><p>Inside the limits you set, logged, with a window to undo.</p></li>
+          <li><h3>You, last</h3><p>Only what only a person can decide, sent to whoever owns it.</p></li>
+        </ol>
+
+        <figure class="app-example" aria-label="A question and a teammate’s answer in Yoke chat">
+          <div class="app-example-bar">Search · Chat</div>
+          <div class="app-chat">
+            <div class="msg"><div class="who">ranker · Claude Code</div><div class="bubble">The ranking change is ready. Lena, should we start with 5% of searches? I recommend a small rollout while we watch relevance.</div></div>
+            <div class="msg them"><div class="who">Lena Ortiz</div><div class="bubble">Yes, start at 5%. Keep the boost small for pages older than a week.</div></div>
+          </div>
+          <figcaption>Questions arrive in chat. The person’s answer stays with the work.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="memory-title">
+      <h2 id="memory-title">Memory powered by <a class="accent" href="https://sparkle.ai">Sparkle</a></h2>
+      <div class="body">
+        <p class="big">The first software factory with a memory for decisions: your team’s decisions become standing answers the whole swarm uses.</p>
+        <p class="powered">Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do.</p>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="together-title">
+      <h2 id="together-title">Teams <span class="accent">collaborate</span>, agents execute</h2>
+      <div class="body">
+        <p class="big">People sketch and decide together. Agents build it while you watch.</p>
+        <figure class="shared-canvas" aria-label="Priya and Lena sketch a mobile app together on a shared Yoke canvas">
+          <div class="canvas-panel">
+            <div class="canvas-heading"><b>Onboarding sketches</b><span class="canvas-label"><svg class="icon" width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><path d="M6 12c1-3 2 3 3 0s2 2 3-1"/><path d="m13 19 1-4 6-6a1.4 1.4 0 0 1 2 2l-6 6-3 2Z"/><path d="m18 11 2 2"/></svg>Canvas</span></div>
+            <div class="canvas-bar"><span class="canvas-status">Shared live with the room.</span><span class="canvas-tools">Share · Export</span><span class="send-canvas">Send to agents</span></div>
+            <div class="canvas-host">
+              <div class="drawing-tools" aria-hidden="true">↖　□　◇　○　↗　╱　✎　A</div>
+              <svg class="whiteboard" viewBox="0 0 700 400" role="img" aria-label="Hand-drawn phone screens, rough notes and a launch sketch">
+                <g class="freehand">
+                  <path d="M65 85 Q58 82 61 108 L57 302 Q60 318 78 315 L182 318 Q198 317 197 299 L201 102 Q199 84 181 86 Z M64 89 L183 83 M70 122 L187 124 M69 287 L185 291"/>
+                  <path d="M286 92 Q276 88 277 109 L280 310 Q281 323 298 320 L401 316 Q417 318 414 300 L411 108 Q411 93 395 94 Z M281 98 L399 89 M288 126 L403 129 M291 291 L403 288"/>
+                  <path d="M84 164 Q130 147 171 165 M82 181 Q126 167 168 179 M87 224 Q124 218 172 225 L170 252 Q122 248 86 252 Z M299 166 L390 170 L387 224 L301 220 Z M308 245 Q342 238 383 245 M315 263 L378 260"/>
+                  <path d="M218 201 Q239 187 263 201 M252 188 L264 201 L250 210 M464 143 Q524 116 601 142 M473 151 Q532 131 591 149 M475 234 Q512 209 543 224 Q567 235 604 213 M590 210 L606 213 L600 227"/>
+                  <path class="amber-stroke" d="M475 277 Q531 267 608 279 M480 284 Q538 276 604 285"/>
+                </g>
+                <g class="sketch-notes"><text x="75" y="59">make it feel welcoming</text><text x="91" y="147">hello!</text><text x="103" y="243">let’s go</text><text x="301" y="150">your team</text><text x="466" y="108">less setup?</text><text x="476" y="190">invite a friend</text><text x="475" y="265">try with 5 people</text><text x="93" y="356">first minute ↑</text></g>
+              </svg>
+              <span class="canvas-cursor priya"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1v18l5-5 5 9 3-2-5-8h8Z"/></svg><span>Priya Raman</span></span>
+              <span class="canvas-cursor lena"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1v18l5-5 5 9 3-2-5-8h8Z"/></svg><span>Lena Ortiz</span></span>
+            </div>
+          </div>
+          <figcaption>A shared canvas on a task. Sketch together, then send the drawing to your agents.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="promises-title">
+      <h2 id="promises-title">Design <span class="accent">principles</span></h2>
+      <ul class="promises body">
+        <li><h3>Protect human attention first</h3><p>Every feature must mean fewer interruptions.</p></li>
+        <li><h3>Ask only what only a person can decide</h3><p>Irreversible steps, big spends, taste and legal calls.</p></li>
+        <li><h3>Ask the owner, not whoever started it</h3><p>Questions go to whoever owns the area, within their budget.</p></li>
+        <li><h3>Evidence, not claims</h3><p>Done means proof, reviewed by another vendor where possible.</p></li>
+        <li><h3>People grant autonomy, agents never take it</h3><p>Everything done for you is logged and undoable.</p></li>
+        <li><h3>The team owns the record</h3><p>Plain files on your machine. Nothing locked in.</p></li>
+      </ul>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="tabs-title">
+      <h2 id="tabs-title">Tabs were for <span class="accent">browsers</span></h2>
+      <div class="body">
+        <p class="big">Stop being the human router for terminal output. Everyone is building a “Needs you” list; Yoke shrinks the list.</p>
+      </div>
+    </section>
+
+    <section class="band wrap grid" aria-labelledby="oss-title">
+      <h2 id="oss-title">Open source, <span class="accent">permanently</span></h2>
+      <div class="body">
+        <p class="big">Yoke is MIT-licensed and built in the open. Your swarm, your machines, your files.</p>
+        <p><a class="quiet-link" href="https://github.com/yoke-is">github.com/yoke-is</a></p>
+      </div>
+    </section>
+
+    <section class="band band-compact wrap grid" id="download" aria-label="Get Yoke for Mac"
+      data-download-url="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg">
+      <div class="body">
+        <a class="button" href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" data-download-link><svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.5 2c.1 2.1-1.2 3.7-3.2 4 .1-2 1.3-3.4 3.2-4ZM12 7c2-1 3.9-1 5.5.3-2.4 1.5-2.6 4.8.2 6.4-.6 2-1.7 4.2-3.2 5.8-1.3 1.4-2.3.1-3.5.1s-2.3 1.3-3.5-.1C5.4 17.2 4 14 4.3 11.3 4.6 7.7 7 5.8 9.8 6.5L12 7Z"/></svg>Get Yoke for Mac</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/signup">Sign up for updates</a> · <a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

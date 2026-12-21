@@ -1,0 +1,110 @@
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {performance} from 'node:perf_hooks';
+
+export const chromePath = process.env.CHROME || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium',
+].find(existsSync);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function settledWithin(promise, ms) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise.then(() => true),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false), ms); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
+/** Start one isolated browser; cold Linux initialization needs its own readiness budget. */
+export async function launchChrome({executable = chromePath, timeoutMs = 20000, now = () => performance.now()} = {}) {
+  const profile = await mkdtemp(join(tmpdir(), 'yoke-site-chrome-'));
+  const started = now();
+  const browser = spawn(executable, [
+    '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-first-run', 'about:blank',
+  ], {stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32'});
+  let stderr = '', spawnError, closed = false, closing;
+  browser.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
+  browser.on('error', error => { spawnError = error; });
+  const exited = new Promise(resolve => browser.once('close', () => { closed = true; resolve(); }));
+  // 'exit' fires once Node has reaped the browser itself; 'close' also waits for its stderr.
+  const reaped = new Promise(resolve => browser.once('exit', resolve));
+  let leaderReaped = false;
+  reaped.then(() => { leaderReaped = true; });
+  const signal = async name => {
+    if (!browser.pid || closed) return;
+    try {
+      if (process.platform === 'win32') browser.kill(name);
+      else process.kill(-browser.pid, name);
+    } catch (error) {
+      if (error.code === 'ESRCH') return;
+      // macOS answers EPERM for a group whose members have all exited but are not reaped yet: any
+      // live member would have taken the signal. Wait for Node to reap the browser and signal again;
+      // an EPERM once the browser is reaped means only another parent's zombies are left.
+      if (error.code === 'EPERM' && process.platform === 'darwin') {
+        if (leaderReaped) return;
+        if (await settledWithin(reaped, 1500)) return signal(name);
+      }
+      throw error;
+    }
+  };
+  const close = () => closing ??= (async () => {
+    await signal('SIGTERM');
+    if (!await settledWithin(exited, 500)) {
+      await signal('SIGKILL');
+      if (!await settledWithin(exited, 1500)) {
+        if (!leaderReaped) throw new Error('Chrome did not exit after SIGKILL');
+        // A helper that left the browser's group can hold stderr open after the browser is gone.
+        browser.stderr.destroy();
+      }
+    }
+    await rm(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+  })();
+  let lastIssue = 'DevToolsActivePort has not been written';
+  const failure = reason => new Error(`${reason}; ${lastIssue}\n${stderr}`, spawnError ? {cause: spawnError} : undefined);
+  try {
+    const deadline = started + timeoutMs;
+    while (now() < deadline) {
+      if (spawnError) {
+        await settledWithin(exited, 500);
+        throw failure(`Chrome could not start: ${spawnError.message}`);
+      }
+      if (browser.exitCode !== null || browser.signalCode !== null) {
+        await settledWithin(exited, 500);
+        throw failure(`Chrome exited before DevTools readiness (code ${browser.exitCode}, signal ${browser.signalCode})`);
+      }
+      let port;
+      try {
+        const file = await readFile(join(profile, 'DevToolsActivePort'), 'utf8');
+        const match = /^(\d+)\n\/devtools\/browser\/[^\s]+\s*$/.exec(file);
+        if (match && Number(match[1]) > 0 && Number(match[1]) <= 65535) port = Number(match[1]);
+        else lastIssue = 'DevToolsActivePort is incomplete';
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      if (port) {
+        try {
+          const response = await fetch(`http://127.0.0.1:${port}/json/list`, {
+            signal: AbortSignal.timeout(Math.max(1, Math.min(1000, Math.ceil(deadline - now())))),
+          });
+          if (!response.ok) throw new Error(`DevTools HTTP ${response.status}`);
+          const target = (await response.json()).find(item => item.type === 'page' && item.webSocketDebuggerUrl);
+          if (target) return {target, close, startupMs: Math.round(now() - started)};
+          lastIssue = 'DevTools has not exposed its page target';
+        } catch (error) { lastIssue = error.message; }
+      }
+      await sleep(50);
+    }
+    throw failure(`Chrome was not ready within ${timeoutMs}ms`);
+  } catch (error) {
+    try { await close(); }
+    catch (cleanupError) { throw new AggregateError([error, cleanupError], 'Chrome startup and cleanup failed'); }
+    throw error;
+  }
+}

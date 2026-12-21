@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support · Yoke</title>
+  <meta name="description" content="Tell us what went wrong with Yoke and a person will reply.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/support.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+  </header>
+  <main id="main">
+    <section class="band wrap grid" aria-labelledby="support-title">
+      <h1 id="support-title">Support</h1>
+      <div class="body">
+        <p>Tell us what went wrong. A person reads every ticket and replies by email and on your ticket's private page.</p>
+        <form id="ticket-form" class="ticket-form" novalidate>
+          <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>Subject <input name="subject" required maxlength="200"></label>
+          <label>What happened? <textarea name="message" required maxlength="8000" rows="8"></textarea></label>
+          <label class="visually-hidden" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="button" type="submit">Send ticket</button>
+          <p id="ticket-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="dl-note">We keep your email and ticket to answer you, and delete the ticket a year after it's resolved.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/support/">Support</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

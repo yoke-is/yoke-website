@@ -1,0 +1,268 @@
+// Support tickets: /api/tickets (public, rate-limited), /api/admin/tickets (bearer ADMIN_TOKEN), and the
+// daily retention purge.
+
+import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
+
+export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
+export const ACKS_PER_DAY = 3;
+export const ADMIN_PAGE = 200;
+const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
+const DAY = 86400e3;
+const SITE = "https://yoke.is";
+export const ticketUrl = (token) => `${SITE}/support/t/#${token}`;
+
+function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+
+async function readJson(request) {
+  if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
+    return { error: [415, "json_required"] };
+  }
+  if (Number(request.headers.get("content-length")) > LIMITS.body) return { error: [413, "too_large"] };
+  // Read with a running byte count, so a body sent without Content-Length can't be buffered past the cap.
+  const chunks = [];
+  let size = 0;
+  if (request.body) {
+    const reader = request.body.getReader();
+    for (let r; !(r = await reader.read()).done;) {
+      size += r.value.byteLength;
+      if (size > LIMITS.body) {
+        await reader.cancel();
+        return { error: [413, "too_large"] };
+      }
+      chunks.push(r.value);
+    }
+  }
+  const bytes = new Uint8Array(size);
+  chunks.reduce((at, c) => (bytes.set(c, at), at + c.byteLength), 0);
+  const text = new TextDecoder().decode(bytes);
+  try {
+    const body = JSON.parse(text);
+    return body && typeof body === "object" ? { body } : { error: [400, "invalid_json"] };
+  } catch {
+    return { error: [400, "invalid_json"] };
+  }
+}
+
+// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit.
+async function gate(request, env) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
+  if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
+  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  if (env.TICKETS_RL) {
+    const { success } = await env.TICKETS_RL.limit({ key: ipHash });
+    if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
+  }
+  return { ipHash };
+}
+
+const mail = (env, ctx, msg) =>
+  ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
+
+const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
+
+async function createTicket(request, env, ctx) {
+  const g = await gate(request, env);
+  if (g.error) return g.error;
+  const { body, error } = await readJson(request);
+  if (error) return json(error[0], { ok: false, error: error[1] });
+  // Honeypot: the form hides this field from people, so a filled one is a bot. Pretend success.
+  if (body.website) return json(200, { ok: true });
+
+  const email = normalizeEmail(body.email);
+  const subject = str(body.subject, LIMITS.subject);
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!email) return json(400, { ok: false, error: "invalid_email" });
+  if (!subject || !message) return json(400, { ok: false, error: "subject_and_message_required" });
+  if (message.length > LIMITS.message) return json(413, { ok: false, error: "message_too_long" });
+  const diagnostics = typeof body.diagnostics === "string" ? body.diagnostics : null;
+  if (diagnostics && diagnostics.length > LIMITS.diagnostics) return json(413, { ok: false, error: "diagnostics_too_long" });
+
+  const now = new Date();
+  const token = newToken();
+  let id;
+  try {
+    // One batch is one transaction: the ticket never exists without its first message.
+    const [created] = await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9) RETURNING id`,
+      ).bind(token, email, subject, body.source === "app" ? "app" : "web", str(body.app_version, LIMITS.short),
+        str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString()),
+      env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
+        .bind(token, message, now.toISOString()),
+    ]);
+    id = created.results[0].id;
+  } catch (err) {
+    console.error("ticket insert failed", String(err));
+    return json(503, { ok: false, error: "unavailable" });
+  }
+
+  const url = ticketUrl(token);
+  mail(env, ctx, {
+    kind: "ticket_new", to: notifyTo(env), reply_to: email, subject: `[Yoke ticket #${id}] ${subject}`,
+    text: `New ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
+      `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
+      `${message}\n\n${diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
+  });
+  // Confirmations go only to the submitter, at most ACKS_PER_DAY per address, so the form can't be used
+  // to flood someone else's inbox.
+  // The count and the claim are one statement, so concurrent submissions can't all pass the check.
+  const since = new Date(now - DAY).toISOString();
+  const confirmation = Boolean(env.RESEND_API_KEY) && (await env.DB.prepare(
+    `UPDATE tickets SET acked = 1 WHERE id = ?1 AND
+       (SELECT count(*) FROM tickets WHERE email = ?2 AND acked = 1 AND created_at > ?3) < ?4`,
+  ).bind(id, email, since, ACKS_PER_DAY).run()).meta.changes === 1;
+  if (confirmation) {
+    mail(env, ctx, {
+      kind: "ticket_ack", to: email, subject: "We've got your ticket",
+      text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
+        `See it and reply here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
+        `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
+    });
+  }
+  return json(200, { ok: true, url, token, confirmation });
+}
+
+const thread = async (env, id) =>
+  (await env.DB.prepare("SELECT role, body, created_at FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id")
+    .bind(id).all()).results;
+
+async function byToken(request, env) {
+  const token = request.headers.get("x-ticket-token") || "";
+  if (!/^[0-9a-f]{48}$/.test(token)) return null;
+  return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
+}
+
+async function addMessage(env, ticket, role, body, now = new Date()) {
+  const status = role === "admin" ? "awaiting_user" : "awaiting_support";
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, ?2, ?3, ?4)")
+      .bind(ticket.id, role, body, now.toISOString()),
+    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
+      .bind(status, now.toISOString(), ticket.id),
+  ]);
+  return status;
+}
+
+const readMessage = async (request) => {
+  const { body, error } = await readJson(request);
+  if (error) return { error: json(error[0], { ok: false, error: error[1] }) };
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) return { error: json(400, { ok: false, error: "message_required" }) };
+  if (message.length > LIMITS.message) return { error: json(413, { ok: false, error: "message_too_long" }) };
+  return { message };
+};
+
+// The secret-link thread: GET reads it, POST adds the submitter's reply. The token travels in a header,
+// never in the URL, so it stays out of logs; the page keeps it in the fragment for the same reason.
+async function handleThread(request, env, ctx) {
+  if (request.method === "GET") {
+    const t = await byToken(request, env);
+    if (!t) return json(404, { ok: false, error: "not_found" });
+    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, created_at: t.created_at,
+      messages: await thread(env, t.id) } });
+  }
+  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST" });
+  const g = await gate(request, env);
+  if (g.error) return g.error;
+  const t = await byToken(request, env);
+  if (!t) return json(404, { ok: false, error: "not_found" });
+  const { message, error } = await readMessage(request);
+  if (error) return error;
+  const status = await addMessage(env, t, "user", message);
+  mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
+    subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
+  return json(200, { ok: true, status });
+}
+
+export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
+  const want = env[secret];
+  const got = (request.headers.get("authorization") || "").replace(/^Bearer /, "");
+  if (!want || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
+async function handleAdmin(request, env, ctx, path) {
+  if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
+  if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
+  if (path === "" && request.method === "GET") {
+    // Pages in id order: `after` is the last id seen, and `next` is set while more may follow.
+    const params = new URL(request.url).searchParams;
+    const status = STATUSES.includes(params.get("status")) ? params.get("status") : null;
+    const after = Math.max(0, Math.floor(Number(params.get("after")) || 0));
+    const tickets = (await env.DB.prepare(
+      "SELECT id, email, subject, status, source, created_at, updated_at FROM tickets " +
+      `WHERE id > ?1 ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
+    ).bind(after, ADMIN_PAGE, status).all()).results;
+    const next = tickets.length === ADMIN_PAGE ? tickets.at(-1).id : null;
+    return json(200, { ok: true, tickets, next });
+  }
+  const m = /^\/(\d+)(\/messages)?$/.exec(path);
+  const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
+  if (!t) return json(404, { ok: false, error: "not_found" });
+  if (!m[2] && request.method === "GET") {
+    const { token, ip_hash, ...ticket } = t;
+    return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
+  }
+  if (!m[2] && request.method === "PATCH") {
+    const { body, error } = await readJson(request);
+    if (error) return json(error[0], { ok: false, error: error[1] });
+    if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
+    const now = new Date().toISOString();
+    await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
+      .bind(body.status, now, body.status === "resolved" ? now : null, t.id).run();
+    return json(200, { ok: true, status: body.status });
+  }
+  if (m[2] && request.method === "POST") {
+    const { message, error } = await readMessage(request);
+    if (error) return error;
+    const status = await addMessage(env, t, "admin", message);
+    mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
+      text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+    return json(200, { ok: true, status });
+  }
+  return json(405, { ok: false, error: "method_not_allowed" });
+}
+
+export async function handleTickets(request, env, ctx, url) {
+  ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed", String(err))));
+  const p = url.pathname;
+  if (p === "/api/tickets") {
+    return request.method === "POST" ? createTicket(request, env, ctx) : json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  }
+  if (p === "/api/tickets/thread") return handleThread(request, env, ctx);
+  if (p === "/api/admin/tickets" || p.startsWith("/api/admin/tickets/")) return handleAdmin(request, env, ctx, p.slice("/api/admin/tickets".length));
+  return json(404, { ok: false, error: "not_found" });
+}
+
+// Runs the purge at most once a day, from whichever ticket request first claims the day, so retention
+// rides on ticket traffic, admin triage included.
+export async function maybePurge(env, now = Date.now()) {
+  const claim = await env.DB.prepare("UPDATE ticket_purge SET ran_at = ?1 WHERE id = 1 AND ran_at < ?2")
+    .bind(new Date(now).toISOString(), new Date(now - DAY).toISOString()).run();
+  if (claim.meta.changes !== 1) return null;
+  const result = await purgeTickets(env, now);
+  console.log("ticket purge", JSON.stringify(result));
+  return result;
+}
+
+// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after.
+export async function purgeTickets(env, now = Date.now()) {
+  const d90 = new Date(now - 90 * DAY).toISOString();
+  const y1 = new Date(now - 365 * DAY).toISOString();
+  const old = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
+  const [cleared, , deleted] = await env.DB.batch([
+    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL").bind(d90),
+    env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${old})`).bind(y1),
+    env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1").bind(y1),
+  ]);
+  return { cleared: cleared.meta.changes, deleted: deleted.meta.changes };
+}

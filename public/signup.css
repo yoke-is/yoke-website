@@ -1,0 +1,18 @@
+.signup-page { max-width: 720px; }
+.signup-page h1 { margin-bottom: 24px; }
+.signup-form { display: grid; gap: 16px; margin-top: 32px; max-width: 440px; }
+.signup-form > input { min-width: 0; width: 100%; padding: 12px; font: inherit; border: 1px solid var(--ink); border-radius: 4px; }
+.signup-updates { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.signup-updates input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 44px; height: 44px; margin: -12px; cursor: pointer; }
+.signup-updates input::before { content: ""; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 4px; background: var(--white, #fff); }
+.signup-updates input:checked::before { border-color: var(--amber); background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%2315140F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.signup-updates input:focus-visible { outline: none; }
+.signup-updates input:focus-visible::before { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* High-contrast modes drop author colours and background images: keep checked distinct. */
+@media (forced-colors: active) {
+  .signup-updates input::before { border-color: CanvasText; background: Canvas; }
+  .signup-updates input:checked::before { border-color: Highlight; background: Highlight; }
+  .signup-updates input:focus-visible::before { outline-color: CanvasText; }
+}
+.signup-form p { font-size: 14px; margin: 0; }
+.signup-form button { justify-self: start; }

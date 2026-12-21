@@ -1,0 +1,2 @@
+Hero composer icons: Paperclip, SquareDashed and SquareTerminal from lucide 1.90.0 (ISC; complete package license in LICENSES/ISC-lucide.txt). This is the app's pinned dependency at yoke-is/yoke commit 65598bd9389c433e5df9c1b211cae7c0539d041a. Geometry, 16px size and 1.75 stroke match src/components/icons.ts, attachments.ts and terminalDrawer.ts.
+The original canvas glyph replacing PenLine is covered by NOTICE-canvas-icon.

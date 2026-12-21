@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" data-doclevel="novice">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Concierge and agents · Yoke docs</title>
+  <meta name="description" content="Who does the work in Yoke: each project's Concierge, the agents it and you bring in, whose agent each one is, their instructions and live screens, and how idle agents retire on a countdown.">
+  <link rel="canonical" href="https://yoke.is/docs/agents">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/docs/agents">
+  <meta property="og:title" content="The Concierge and agents · Yoke docs">
+  <meta property="og:description" content="Who does the work in Yoke: each project's Concierge, the agents it and you bring in, whose agent each one is, their instructions and live screens, and how idle agents retire on a countdown.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <script src="/docs.js"></script>
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <div class="docs-layout wrap">
+    <nav class="docs-nav" aria-label="Docs">
+      <ul>
+        <li><a href="/docs">Overview</a></li>
+        <li><a href="/docs/install">Install and update</a></li>
+        <li><a href="/docs/agents" aria-current="page">The Concierge and agents</a></li>
+        <li><a href="/docs/voice">Voice</a></li>
+        <li><a href="/docs/chat-and-board">Chat and Board</a></li>
+        <li><a href="/docs/projects">Projects and remote Macs</a></li>
+        <li><a href="/docs/multiplayer">Multiplayer</a></li>
+        <li><a href="/docs/privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <main id="main">
+      <div class="level" data-level-picker hidden></div>
+      <article class="docs-prose">
+        <h1>The Concierge and agents</h1>
+        <p class="lede">Every project has one Concierge and any number of agents working for it.</p>
+
+        <h2 id="concierge">The Concierge</h2>
+        <div class="doc-level" data-level="novice">
+          <p>The Concierge is the AI you talk to. Think of it as a chief of staff: you tell it what you want, and it decides which agents should do the work, hands it out, checks the results and reports back. You never have to manage the other agents yourself.</p>
+
+          <p>It can also pass work to agents you've added from your Plow chats, such as Grok, and read their answers.</p>
+
+          <p>The Concierge always stays on the job. It is never retired.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>The Concierge is the project's lead agent. Your chat messages go to it; it breaks the work into tasks on the <a href="/docs/chat-and-board#board">Board</a>, brings in other agents for them, and replies in the chat. It's shown as "Concierge" unless the project gives it another name. It's never retired, by hand or automatically.</p>
+
+          <p>Besides swarm agents, the Concierge can hand a task to any agent you added from a Plow chat (the <code>@</code> names, such as <code>@grok</code>) and read its answer, when the project's swarm is on this Mac. Its reply names the agent it asked.</p>
+
+          <p>The Concierge can also hand project work to a Plow agent on its own. Yoke records the message, its destination and the attempt in the project chat before sending, then records whether it arrived. It honors Stop right up to the send, and never sends an attempted handoff again by itself, even after a restart or a lost reply.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The Concierge is the swarm's <strong>sous</strong>. It's labelled "Concierge" unless the project has a <code>chief</code> name set in <code>projects.json</code>. Chat messages are delivered to it as swarm tickets (see <a href="/docs/chat-and-board#chat">Chat</a>). It's excluded from manual and automatic retirement.</p>
+
+          <p>For a Concierge whose swarm is on this Mac, each message's preamble lists the Plow-chat agents (<code>@alias: chat cht_…</code>) and the <code>plow</code> command that reaches them, quoted for the shell and with <code>PLOW_HOME</code> when Yoke has one set. A task is written to a file and sent on stdin with <code>plow chat send</code>; the answer is read with <code>plow chat read</code> (JSON, newest first, its own messages marked outbound). A send is tried once, so on exit 5 the Concierge reads the chat before sending again. The block is left out for a swarm on another Mac, for a message from someone invited to the project, and when no agents are set up or <code>plow</code> isn't found.</p>
+        </div>
+
+        <h2 id="agents">Agents</h2>
+        <div class="doc-level" data-level="novice">
+          <p>The other AI helpers in a project are listed under <strong>Agents in</strong> your project's name. Each agent's icon is coloured to show what it's doing, the same four colours as the project's square in the sidebar:</p>
+          <ul>
+            <li><strong>Red</strong>: stuck, or waiting on you, for example for an answer to a question it asked.</li>
+
+            <li><strong>Amber</strong>: paused, or its task is blocked.</li>
+
+            <li><strong>Green</strong>: working.</li>
+
+            <li><strong>Gray</strong>: idle, waiting for work.</li>
+          </ul>
+          <p>Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>The <strong>Agents in &lt;project&gt;</strong> panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: <strong>red</strong> when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled <code>needs-you</code>; <strong>amber</strong> when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); <strong>green</strong> working; <strong>gray</strong> idle. The tooltip names the reason, for example "working, waiting on your answer".</p>
+
+          <p>The icon, arrow and name are one button that opens the row. In an open row, the icon or arrow closes it and the name renames the agent (up to 40 characters). Yoke remembers which rows you opened. A closed row shows the agent's role and, if the swarm holds it, why. An open one adds its model, its task's pill, its owner and the <a href="#live-view">line it's working on</a>.</p>
+
+          <p>The owner reads "&lt;name&gt;'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with <strong>Add agents</strong> belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.</p>
+
+          <p>A project on another Mac can be listed with your agents instead of your projects: click <strong>Show it under Remote</strong> at the top of its agents panel. Its agents then show under <strong>Remote</strong> in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has <strong>Rename</strong> and <strong>Forget</strong>, and its name opens its chat.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The panel is <code>kitchen status</code>, refreshed periodically. Agent kind comes from the swarm runtime's <code>backend</code> field. The colour uses the same helper and precedence as the sidebar square: held, a marked question after your last message or a <code>needs-you</code> task, then a Blocked-column task or a swarm problem, then working, then idle. An agent's task is the bead its ticket starts with, else the one it has claimed. Owners are kept in <code>owners.json</code> in app support, one per cook, written once and never recomputed; retiring a cook or hiring its name again moves the old owner to a <code>past</code> list, kept as the audit trail. If sign-in can't be read, nothing is recorded. The host's snapshot carries owners to the people invited; they never supply one. Display names are local only, in <code>agents.json</code>; which rows are open is in WebView localStorage (<code>yoke.agents-open</code>).</p>
+        </div>
+
+        <h2 id="add">Adding an agent</h2>
+        <div class="callout">
+          <p>Added in v0.1.23: a connected <strong>Session</strong> can receive project messages, and Yoke gives you a setup command for Claude Code or Codex.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>The Concierge brings in the helpers it needs, but you can add one yourself: click <strong>Add agents</strong> in the toolbar and pick the kind you want. If you have more than one Claude or ChatGPT subscription, choose <strong>Sign in to another Claude account…</strong> or <strong>Sign in to another ChatGPT account…</strong>, sign in on the page that opens, and Yoke remembers it. When you add a Claude agent, pick which account it runs on. If Claude Code isn't signed in, the Add agents window offers <strong>Sign in to Claude…</strong>: sign in in the Terminal window that opens, then click <strong>Add</strong> again.</p>
+
+          <p>A Claude agent, or a Codex one (ChatGPT's coding agent), also has <strong>Model</strong> and <strong>Effort</strong>: which of that service's models it uses, and how much effort it puts into each answer. Leave them on <strong>Default</strong> and Claude or Codex picks. Yoke remembers what you chose for the project's next agent of that kind, and the agent's row shows it when you open it, for example "eng · Opus, high effort".</p>
+
+          <p>Grok can't work inside a project yet. To ask it things from the chat, put Grok in a Plow chat with your Plow agent, then click <strong>Plow agent</strong> in Add agents and pick that chat. You can then type <strong>@grok</strong> in the message box.</p>
+
+          <p>Choose <strong>Session</strong> to connect a Claude Code or Codex session you run yourself. Copy the setup command and run it where the session runs, then restart the session. It can send requests to the project's agents and read messages addressed to it.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Use <strong>Add agents</strong> in the toolbar to hire an agent into the project's swarm. The Claude and Codex tiles have an Account row: <strong>Sign in to another … account…</strong> shows a sign-in link you can <strong>Open in browser</strong> or <strong>Copy link</strong> to use any browser or profile (Codex shows a one-time code too). A Claude agent can run on this Mac's login or on any saved account; the picker shows each account's usage and starts on this Mac's login unless a saved account has more headroom. Saved Codex accounts are listed but can't run agents yet, because the swarm runtime runs every Codex agent on one login. Swarms on another Mac get no picker. Under the Account row, <strong>Model</strong> and <strong>Effort</strong> choose the new agent's model and how much effort it puts into each answer, or leave them on Default. When a hire comes back signed out, <strong>Sign in to Claude…</strong> opens Claude's sign-in in Terminal, using Claude Code wherever the check found it, so an install under npm's global folder, mise, asdf, volta or bun works too. <strong>Plow agent</strong> lists the Plow chats this Mac's Plow agent is in and adds the one you pick as an <code>@</code> name in the composer; that is how Grok is reached. The Grok tile itself says Grok can't join the chat yet and offers <strong>Open Grok Bot</strong>, its desktop app, and the Codex tile can also open the Codex app.</p>
+
+          <p>Claude Code reads <code>CLAUDE.md</code>, not <code>AGENTS.md</code>. Pick a Claude agent for a project on this Mac whose folder has only <code>AGENTS.md</code>, and the Add agents window offers <strong>Point CLAUDE.md at AGENTS.md</strong>: one click writes a <code>CLAUDE.md</code> with the single line <code>@AGENTS.md</code>. <strong>Undo</strong>, at the top of the project's chat, deletes it while it still holds just that line.</p>
+
+          <p>Under <strong>Session</strong>, enter a name and click <strong>Connect</strong>. Pick Claude Code or Codex and copy the setup command. Run it from the session's working folder on the project's Mac, under the macOS account that owns the project, then restart the client. The session can send requests, see which agents it can address and read its inbox. Project agents can reach it at <code>@name</code>. In the Agents panel, <strong>Sessions</strong> lists connected sessions. Use a session's ⋯ menu to show its <strong>Setup command</strong> again or <strong>Disconnect</strong> it. Only the project owner can connect or disconnect a session.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Claude sign-in runs <code>claude setup-token</code> in a pseudo-terminal with a fresh <code>CLAUDE_CONFIG_DIR</code> and a <code>BROWSER</code> stub, so Yoke captures the link instead of opening it; the token goes straight into the login Keychain, and Yoke's files keep only the account's id, label and folder. Codex uses <code>codex login --device-auth</code> in a fresh <code>CODEX_HOME</code>. One sign-in at a time, 15-minute limit, and the CLI's whole process group is stopped on cancel or timeout. A Claude agent on a saved account starts through a small launcher that reads its token from the Keychain; on swarms with <code>hire --account</code> it's named in <code>kitchen.json</code>, otherwise a <code>claude</code> shim in the swarm's <code>bin/</code> routes only the cooks Yoke hired on that account. Removing an account deletes its token and routes.</p>
+
+          <p>The check in Add agents finds <code>claude</code> on the swarm runtime's PATH, then the login shell's, and prints the path it found as <code>runtime=&lt;path&gt;</code>. When a hire on this Mac comes back signed out, Yoke keeps that path in memory (only an absolute path to an existing file named <code>claude</code>), and the sign-in tries it after its usual folders.</p>
+
+          <p>Model passes the swarm runtime's own <code>--model</code> shorthand to <code>kitchen hire</code> (<code>fable</code>, <code>opus</code> or <code>sonnet</code> for Claude; <code>sol</code>, <code>luna</code> or <code>astra</code> for Codex), which the runtime resolves to its newest model of that kind when the agent starts, so the list doesn't go stale. Effort passes <code>--effort</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>). Default passes neither. Each project's last choice for each runtime is kept in <code>agent-models.json</code> in app support; a saved model the list no longer offers goes back to Default.</p>
+
+          <p>A connected session sends a request the way agents do: it writes a file ending in <code>.md</code> to <code>~/.yoke/outbox/&lt;project id&gt;/</code> on the project's Mac, under another name first and then renamed, so Yoke never reads half of one. The project's id is in <code>projects.json</code> in app support. The first line is <code>&lt;!-- yoke:agent-chat --&gt;</code>, and the second is one line of JSON: <code>{"from":"Dragon","text":"@app which port does the relay use?"}</code>. <code>from</code> is the connected name, spelled the same. A name is up to 40 letters, digits, <code>-</code> or <code>_</code>, and can't be one an agent, a Concierge, another session or an <code>@project</code> name already has. It isn't a password: anything that can write to that folder can use it. Names are kept in <code>session-members.json</code>, and each change is a line in <code>session-members.jsonl</code>.</p>
+
+          <p>The setup command registers the bundled <code>yoke-session</code> helper as a local MCP server. Its <code>post</code> tool queues an addressed request, <code>inbox</code> reads and takes waiting requests, answers and cancellations, and <code>agents</code> lists the project's addressable names. The inbox lives at <code>~/.yoke/sessions/&lt;project id&gt;/&lt;session name&gt;/inbox/</code> on the project's Mac. Claude Code can receive a waiting-message alert when its channel is enabled.</p>
+
+          <p>The <code>CLAUDE.md</code> pointer never replaces a file or link that's already there. It's logged in <code>project-actions.json</code>, and taken back out if it can't be.</p>
+        </div>
+
+        <h2 id="instructions">Agent instructions</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Every agent you add starts with a set of instructions: how it should work. Change the starting instructions in <strong>Settings → Agents</strong>. To change one agent's own, click the <strong>⋯</strong> next to it and choose <strong>Instructions</strong>, or <strong>Reset instructions</strong> to go back to the Settings text. The change takes effect the next time that agent starts.</p>
+
+          <p>Sometimes Yoke has suggestions for these instructions, from a weekly look at what works well for agents. They show in <strong>Settings → Agents</strong> under <strong>Recommended updates</strong>, each with what it would add or change and why. Click <strong>Accept</strong> to use one or <strong>Skip</strong> to leave it. Nothing changes until you accept, and <strong>Undo</strong> takes it back.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p><strong>Settings → Agents</strong> holds the instructions every agent added from Yoke starts with; it starts out as the swarm runtime's <code>eng</code> role, and agents you already have keep their own. Each agent's <strong>⋯</strong> menu has <strong>Instructions</strong> (its own text, or a copy of the default) and <strong>Reset instructions</strong> (shows the default before you confirm). Changes apply when the agent next starts; a Codex agent keeps what it started with, so its change applies when it's added again. The Concierge has no menu, because its instructions are the swarm's own, and invited people see no menus.</p>
+
+          <p>When the weekly instruction scan has left suggestions, <strong>Settings → Agents</strong> lists them under <strong>Recommended updates</strong>: each names its target (the instructions for new agents, or an <code>AGENTS.md</code> or <code>CLAUDE.md</code>), the text it adds or replaces, why, and its source. <strong>Accept</strong> applies it, <strong>Skip</strong> sets it aside, and <strong>Undo</strong> reverses either. Yoke applies nothing on its own.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>On a swarm that supports it, Yoke hires with <code>kitchen hire --instructions FILE</code> and edits with <code>kitchen instructions NAME --set FILE</code>. On an older swarm it writes a role file for that one agent in the swarm runtime's roles folder (its name carries a hash of the swarm and agent names) and hires with that role; an agent an older swarm hired with another role shows its text read-only. The default is a plain file in Yoke's data folder; an empty or non-text file falls back to the seed text, and any other read error is reported rather than replaced.</p>
+
+          <p>The scan writes one JSON file per run to <code>instruction-updates/</code> in Yoke's data folder (format in the header of <code>src-tauri/src/instruction_updates.rs</code>); decisions are kept beside it in <code>instruction-updates.json</code>, so a scan can't overwrite them. A target is the default instructions or an existing <code>AGENTS.md</code> or <code>CLAUDE.md</code>, written through a link and keeping its permissions; no other file can be one. A replace needs its text to appear exactly once. Every accept and undo is logged, and Undo restores the earlier text while the file still holds what Yoke wrote, even after the scan file is gone. A source opens in the browser, and only if it's a web address. If an accept changes the default while the editor above has unsaved edits, Settings says so rather than replacing them.</p>
+        </div>
+
+        <h2 id="risk">Risk levels and merge approval</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Your Concierge rates every task it files as <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> or <strong>Very high</strong> risk. You decide what each level means in <strong>Settings → Risk levels</strong>. Which ones need your OK before an agent merges the work is part of <a href="#autonomy">Autonomy</a>.</p>
+
+          <p><strong>Ask before merging at</strong>, under <strong>Fine-tune this level</strong> in <strong>Settings → Autonomy</strong>, starts at <strong>Medium</strong>: agents merge low-risk work by themselves once its checks and reviews pass, and ask you first for anything Medium or above. When they ask, the task shows on the <a href="/docs/chat-and-board#board">Board</a> as needing you, with an <strong>Approve</strong> button. Pick <strong>Very high</strong> to be asked only about the riskiest work.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p><strong>Settings → Risk levels</strong> has four editable definitions (Low, Medium, High, Very high), saved on this Mac with <strong>Save risk levels</strong>. The <strong>Ask before merging at</strong> threshold is in <a href="#autonomy">Settings → Autonomy</a>. Both are included in every message to your Concierges, so a change applies to their next message. Each task is rated with one <code>risk:low</code>, <code>risk:medium</code>, <code>risk:high</code> or <code>risk:very-high</code> label.</p>
+
+          <p>Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task <code>needs-you</code>, post <code>Unblock: approve merging …</code> with the change and its consequences, and wait for your approval before merging; the Board's <strong>Approve</strong> answers it. A message from someone invited never authorizes a merge. Other irreversible steps still ask whatever the threshold.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Definitions and threshold live in <code>risk-levels.json</code> in app support (each definition 1 to 8,000 characters). The Concierge preamble reads the file for every message and carries the definitions, marked as data rather than instructions, and the merge rule for the current threshold. A file saved before the threshold existed loads as Medium. If the file can't be read, Settings shows the defaults with a repair notice and sending waits until you save, rather than quietly changing the policy.</p>
+        </div>
+
+        <h2 id="autonomy">Autonomy: how much agents do without asking</h2>
+        <div class="callout">
+          <p>Added in v0.1.21: see what agents are told at each level, and put it in your own words.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p><strong>Settings → Autonomy</strong> sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click <strong>Save autonomy</strong>:</p>
+          <ul>
+            <li><strong>Intern</strong>: looks into things and proposes a plan, and asks before doing any of it.</li>
+
+            <li><strong>Apprentice</strong>: does low-risk work, and asks before changing how your product behaves.</li>
+
+            <li><strong>Teammate</strong>, where you start: goes ahead with work that can be undone, and asks before high-risk steps and medium-risk merges.</li>
+
+            <li><strong>Senior</strong>: merges medium-risk work too, and asks before high-risk merges and before anything goes live.</li>
+
+            <li><strong>YOLO</strong>: merges and deploys by itself, and asks only about the riskiest work.</li>
+          </ul>
+          <p>At every level, agents ask before anything that can't be undone. The box under the slider is what they're told at that level. Change it to say it your own way; <strong>Use Yoke's wording</strong> puts ours back.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Each level sets three things, and <strong>Fine-tune this level</strong> lets you change them one at a time: <strong>Ask before merging at</strong>, <strong>Ask before other actions at</strong> and <strong>Automatic deploys</strong>, which only YOLO has on. The table shows the risk agents start asking at:</p>
+          <table>
+            <tr><th>Level</th><th>Merging</th><th>Other actions</th></tr>
+            <tr><td>Intern</td><td>Low</td><td>Low</td></tr>
+            <tr><td>Apprentice</td><td>Medium</td><td>Medium</td></tr>
+            <tr><td>Teammate (default)</td><td>Medium</td><td>High</td></tr>
+            <tr><td>Senior</td><td>High</td><td>Very high</td></tr>
+            <tr><td>YOLO</td><td>Very high</td><td>Very high</td></tr>
+          </table>
+          <p>A level you've fine-tuned gets an "-ish" on its name, like "Teammate-ish", and lists what differs. The <strong>Agent instructions at</strong> box holds the words that open every message to an agent while that level is saved. Yoke writes them from the thresholds until you edit them, and each level keeps its own wording (up to 8,000 characters). Changes apply from an agent's next ticket. Checks, reviews and explicit instructions still apply, and unrecoverable loss always needs your approval.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The level and its overrides are in <code>risk-levels.json</code>; your own wording is in <code>autonomy-instructions.json</code> in app support, keyed by level, and saving Yoke's wording takes the entry out. Both files are read afresh for every ticket. If either can't be read, sending waits and names the Settings section to save again, rather than giving agents a policy you didn't choose.</p>
+        </div>
+
+        <h2 id="accountability">Who answers for your agents</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts.</p>
+
+          <p>When you share a project, the people you invite can ask your agents for work. Unless you've chosen YOLO in <a href="#autonomy">Settings → Autonomy</a>, the agents don't start until you say so: their message waits until you press <strong>Approve</strong>, in Share or the <a href="/docs/chat-and-board#inbox">Inbox</a>, unless you let that person through in an agent's <strong>Autonomy</strong> (its <strong>⋯</strong> menu). <strong>Deny</strong> drops it and tells them. The agents then do the work under your accounts. The people you invite never see or use your sign-ins.</p>
+
+          <p>So you, whose accounts the agents use, answer for what they do, including work someone else asked for. Each project also names an <strong>Accountable</strong> person in its Project details: you, unless you pick someone else.</p>
+
+          <p><strong>YOLO</strong>, the top <a href="#autonomy">Autonomy</a> level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click <strong>Save autonomy</strong>. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. An agent you gave its own level, with <strong>Autonomy</strong> in its <strong>⋯</strong> menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's <strong>Autonomy</strong>; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account.</p>
+
+          <p>In a shared project, others request and you approve. Below YOLO, an invited person's message to the project's agents is held on your Mac until you press <strong>Approve</strong> (in Share or the Inbox), unless you let that person through in an agent's <strong>Autonomy</strong>. <strong>Approve</strong> sends it to the agent like one of yours; <strong>Deny</strong> drops it and tells them you declined. Your own messages go at once. Invited people never receive the agents' credentials.</p>
+
+          <p>The account holder answers for every agent action, whoever asked for it. The project's <strong>Accountable</strong> person, in Project details, is the host unless the host picks someone else there; each task also has its own Accountable person on the <a href="/docs/chat-and-board#board">Board</a>.</p>
+
+          <p>YOLO is the one Autonomy level with <strong>Automatic deploys</strong> on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only <strong>Save autonomy</strong> changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows <strong>Settings → Autonomy</strong>. A level set for one agent, with <strong>Autonomy</strong> in its <strong>⋯</strong> menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's <strong>Autonomy</strong>; the Concierge always waits. Requests already waiting stay in the Inbox until answered.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Yoke shells out to <code>kitchen</code>, <code>bd</code> and <code>ssh</code>; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (<code>take_send</code> and <code>admitted_now</code> in <code>src-tauri/src/room.rs</code>). The project's Accountable pick is changed only from the host's window and logged in <code>accountable.jsonl</code>. The autonomy level is in <code>risk-levels.json</code>; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.</p>
+        </div>
+        <div class="doc-level" data-level="novice builder engineer">
+          <p>This describes how Yoke works; it isn't legal advice. Your AI providers' terms still govern how you use your accounts.</p>
+        </div>
+
+        <h2 id="work-order">Keeping agents busy</h2>
+        <div class="callout">
+          <p>Added in v0.1.14: <strong>Keep improving this project</strong>, and <strong>Here / Away</strong>.</p>
+
+          <p>Changed in v0.1.21: agents take their own next task when they finish one.</p>
+
+          <p>Added in v0.1.22: <strong>Review blocked tasks and assign ready work</strong>, in <strong>Settings → Idle agents</strong>.</p>
+
+          <p>Added in v0.1.23. <strong>Away</strong> also texts Yoke's own notes about stuck messages. Those notes can name the sender and agent. The texts omit the original message.</p>
+        </div>
+        <div class="doc-level" data-level="novice builder">
+          <p>Tick <strong>Keep improving this project</strong> at the top of a project's agents panel and your agents end each task with a short look back, filing the lessons worth keeping as tasks.</p>
+
+          <p>Stepping away? Click <strong>Away</strong> in the toolbar and new agent feedback for you, with its screenshots, is also copied to your private iMessage chat with this Mac's Plow line. Yoke texts you there too when an agent isn't working on a message or a message wasn't delivered. The text can name the agent and whose message it is, never what the message says. Yoke can switch to Away on its own after feedback goes unanswered for a while. <strong>Here</strong> and Stop end the copies; a sent iMessage can't be recalled. <strong>Here</strong> keeps everything in Yoke. Keep Yoke running while you're Away.</p>
+
+          <p>When an agent finishes and the Board still has ready tasks, it takes the next one itself, most important first. It takes one at a time, only while your Mac has room, and leaves alone any task that needs you or is rated Very high risk. It stops when you tell it to. No agents are added for this unless you turn on <a href="#staffing">automatic staffing</a>.</p>
+
+          <p>Yoke also sends the Concierge some work of its own: reading replies over before you see them, and looking again at tasks marked blocked or waiting on you, in case it can settle them at your <a href="#autonomy">Autonomy</a> level.</p>
+
+          <p>It can do more of that for you. Tick <strong>Review blocked tasks and assign ready work</strong> in <strong>Settings → Idle agents</strong>, and every 15 minutes the Concierge of each project with <strong>Keep improving this project</strong> ticked checks whether its blocked tasks are still blocked, and gives ready tasks to agents with nothing to do. It writes what it changed, and why, as a comment on the task. It's off until you tick it, adds no agents, and waits under Stop or with AI Enabled off.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Each message's preamble gives the Concierge the work order (priority, then the parent epic's rank on the Board, then unranked epics by priority and age, then tasks with no epic, then oldest first) and one command that lists ready, unclaimed tasks in that order. Each ticket it writes ends with a command the agent runs when its work is done: it claims the first task in that order the agent can take (never one labelled <code>needs-you</code> or <code>risk:very-high</code>, and skipping one another agent claimed first), queues it to itself, and drops the claim if queuing fails. It runs only while the Mac has room: at least a quarter of its memory free and the CPU under 85% busy over about four seconds; missing output counts as no room. The Concierge hands a task out itself only when that takes judgement or an agent is sitting idle. It never changes an epic's rank.</p>
+
+          <p>Yoke looks for changed blocked or <code>needs-you</code> tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.</p>
+
+          <p>With <strong>Review blocked tasks and assign ready work</strong> on, a project with <strong>Keep improving this project</strong> ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled <code>needs-you</code>, <code>blocked</code> or <code>risk:very-high</code>. It hands nothing out when Autonomy asks before low-risk actions (as at Intern), when the project shares its swarm with another, or when its share of agents is 0. A pass with nothing to review or hand out sends the Concierge nothing.</p>
+
+          <p>Here or Away is also written to <code>~/.yoke/presence.json</code> on each Mac that runs your agents (<code>mode</code>, and <code>automatic</code> when Yoke's timer set Away), so agents can tell whether an update reaches your phone. Yoke writes it again every 30 s, except while everything is stopped, and agents take you as Here once it's over 2 minutes old.</p>
+        </div>
+
+        <h2 id="staffing">Automatic staffing</h2>
+        <div class="callout">
+          <p>Added in v0.1.22.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>Yoke can bring in agents when tasks are waiting, and send them home when the work runs out. It's off until you open <strong>Settings → Automatic staffing</strong> and tick <strong>Add agents for ready work and retire idle agents Yoke added</strong>.</p>
+
+          <p>It adds Claude Code and Codex agents, whichever you're signed in to, one at a time and only while your Mac has room. It retires only agents it added itself, once they've been idle for 10 minutes and aren't needed. <strong>Undo last staffing change</strong> takes back the latest change and turns staffing off.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Once a minute Yoke checks the Macs your projects run on and makes at most one change, then leaves that Mac alone for five minutes. Ready work is an open, unassigned task that nothing blocks; epics, retro lessons and tasks labelled <code>needs-you</code> don't count. An idle agent Yoke added gets that work before another is added. Unlike an agent taking its own next task, staffing doesn't leave out tasks rated Very high risk.</p>
+
+          <p>A Mac's limit counts every agent running on it, Concierges included: one for each 4 GB of memory past the first 8, no more than it has CPU cores, and at least one. Yoke adds an agent only when a project has more ready tasks than idle agents, and while at least 35% of the CPU is idle and 20% of memory is free. It balances Codex and Claude Code among those signed in on that Mac. A project on GitHub also needs that Mac's <code>gh</code> sign-in, and a project that shares its swarm with another isn't staffed.</p>
+
+          <p>Staffing waits while everything is stopped, and while <a href="#autonomy">Autonomy</a> asks before medium-risk actions, as at Intern and Apprentice; Settings says which. Undoing an addition works only while that agent is idle. Undoing a retirement starts a new agent under the same name, without the old one's conversation.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Ready work is <code>bd ready --unassigned --exclude-label retro</code>, less epics and <code>needs-you</code> tasks. A new agent gets the project's usual instructions and a ticket to claim ready tasks. Sign-in checks are cached for five minutes and run again before an agent is added. One Yoke added is retired after ten unbroken idle minutes with no ticket, queue, block or pause, if nothing is ready, the Mac is over its limit, or it has under 15% idle CPU or 20% free memory. A Mac Yoke can't read in full is skipped.</p>
+
+          <p>The setting and the agents it manages are in <code>autoscaler.json</code>, and every attempted and confirmed change is a line in <code>autoscaler-actions.jsonl</code>, both in app support. If Yoke can't confirm how a change ended, staffing stops instead of retrying: check the swarm, then switch it off and on.</p>
+        </div>
+
+        <h2 id="limits">When an account nears its plan limit</h2>
+        <div class="callout">
+          <p>Added in v0.1.15: the plan-limit banner.</p>
+
+          <p>Added in v0.1.18: every account in <strong>Settings → Accounts</strong> shows a usage bar ("No data yet" until there's a reading), and <strong>Rename</strong> gives any account a name you pick.</p>
+
+          <p>Added in v0.1.19: <strong>Settings → Usage limits</strong> sets how full an account gets before its running agents move to another of your accounts: 70%, 80%, 85%, 90% (the default), 95% or Off.</p>
+
+          <p>Changed in v0.1.22: at that level Yoke moves an agent that's working too, and its replacement picks up the unfinished work. Before, Yoke waited until the agent was idle.</p>
+
+          <p>Changed in v0.1.22: the warning is a small chip. Click it to see what Yoke will do and what you can do.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>Claude and Codex plans have usage limits that reset every few hours and every week. When one of your accounts gets close, a small chip at the top of Yoke says how many are, like "1 of 3 accounts near limit". It's blue from 80%, yellow from 90% and red from 95%. Click it to see which account it is, when the limit resets, what Yoke will do and what you can do.</p>
+
+          <p>Below 100%, your agents keep working. At 100%, the agents using that account pause, and they stay paused until someone resumes them, even after the limit resets. For a Claude account, the chip's details also say whether another one you're signed in to has room. If none does, they suggest adding one: <strong>Open Settings</strong> takes you to <strong>Settings → Accounts</strong>.</p>
+
+          <p>If agents have already paused on a limit, a red banner says so instead, with how many agents are waiting: <q>Agents paused: "<em>account</em>" hit its limit.</q></p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>The chip counts the signed-in Claude and Codex accounts at 80% or more of a 5-hour, weekly or monthly spend limit that hasn't reset: "2 of 3 accounts near limit". It takes the colour of the fullest one: blue from 80%, yellow from 90%, red from 95%. Click it for the details, from the same readings <strong>Settings → Accounts</strong> shows: "Claude account “<em>name</em>” is at 92% of its weekly limit.", "Resets in …", and whether another Claude account has room. <strong>What Yoke will do</strong> follows your <strong>Usage limits</strong> setting, for example "At 90%, move eligible agents to <em>account</em> one at a time.", or "Keep agents on their current accounts." when none has room. <strong>What you can do</strong> is "Nothing." or what would help, such as "Add another Claude account." Codex agents always stay on their account: when only Codex accounts are close, the details name the fullest one and say so. When a Codex account is the fullest and a Claude one is close too, they name both. <strong>Open Settings</strong> goes to Accounts.</p>
+
+          <p>When agents are paused on a plan, rate or spend limit, "Agents paused: “<em>name</em>” hit its limit." takes the chip's place, always in full, with how many agents on that account wait and how many more are paused on other accounts. A spend limit Yoke couldn't read beforehand shows only this way, and an account whose agents are paused is never offered as having room. An agent on another Mac with no saved account shows as "The Claude login on <em>host</em>". Only a real limit error counts as a limit pause. Screen readers hear the chip's details or the banner once, not on every refresh. Only the host sees it; invited people don't.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Usage comes from the Accounts readings (swarm status rows and the opt-in status-line tap for Claude, session logs for Codex), polled once a minute on the host and not while everything is stopped. A pause counts as a limit pause when the swarm's pause text starts with the CLI's <code>rate_limit</code> or <code>billing_error</code> error type, or carries Codex's usage-limit message on a Codex agent. The swarm un-pauses an agent only when someone releases or prompts it, not when the limit resets, which is why the banner says "until someone resumes them". The chip and its details are worked out again from those readings and the <strong>Usage limits</strong> setting at each redraw; another account counts as having room while it's under 80% used, or under your level when that's lower. What the details or the banner say also goes to one visually hidden live region outside the redrawn window, updated only when the text other than the minute countdown changes.</p>
+        </div>
+
+        <h2 id="spend-cap">Monthly spend cap</h2>
+        <div class="callout">
+          <p>Added in v0.1.17.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>A Claude account can have a monthly spend cap. When one of yours gets close to it, the same chip warns you: blue from 80%, yellow from 90% and red from 95%. At 100% the agents on that account pause. <strong>Settings → Accounts</strong> shows how much of the cap is used.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>The chip's details read "Claude account “<em>name</em>” is at 92% of its monthly spend limit." with the same colours and the same advice as a plan limit, but no reset countdown. Under each Claude account, <strong>Settings → Accounts</strong> shows "Monthly spend: 42% used", or "Monthly spend: unknown" when Yoke couldn't read it lately. An account without a cap shows nothing. Only the host sees the chip.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>For each signed-in Claude account, the core asks <code>api.anthropic.com/api/oauth/usage</code> (the address Claude Code's <code>/usage</code> reads) for <code>extra_usage</code>, at most once every 5 minutes per account and never while Stop is on. The token is read from the login Keychain for that one request and never stored. Used is spent ÷ monthly limit; a reading older than 15 minutes counts as unknown, and a disabled cap counts as none. An account at 80% or more of its cap is never a move target (see below).</p>
+        </div>
+
+        <h2 id="account-moves">Moving paused agents to another account</h2>
+        <div class="callout">
+          <p>Added in v0.1.17.</p>
+        </div>
+        <div class="doc-level" data-level="novice">
+          <p>When a Claude agent pauses because its account hit a limit, Yoke moves it to another Claude account you're signed in to that has room, and it carries on there. It also moves an agent that's still working once the account is as full as you chose in <strong>Settings → Usage limits</strong>. It moves one agent at a time. The banner then says which agent moved and where, with a <strong>Move back</strong> button for the latest move. If you have no other account with room, the banner tells you to add one in <strong>Settings → Accounts</strong>. Stop pauses moves too.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Only Claude agents move, never a Concierge, and only to an account of the same person. A target needs no sign-in warning, under 80% on its busiest plan window and on its spend cap, and none of its own agents paused on a limit; the one with the most room wins, or, last, one whose usage isn't known yet. While it works the banner says "Yoke is moving its agents to “<em>account</em>”, one at a time." For 24 hours after a move it says "Yoke moved <em>agent</em> from “<em>old</em>” to “<em>new</em>” when “<em>old</em>” hit its limit." (for an agent that hadn't paused, how full the account was, for example "reached 91% of its limit") with <strong>Move back</strong>; the old account doesn't need room for that. <strong>Move paused agents</strong>, on the banner whenever another account has room, moves them without waiting. After a failed move or a Move back, Yoke leaves that agent alone until you click it. If the new agent can't start, the old one stays where it was, and the banner shows why. If a handover stops partway, the banner says what to check. Invited people don't see any of this.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The host checks once a minute and moves at most one agent per check; <strong>Move paused agents</strong> moves them one at a time, up to 50. Paused agents go first; after them, an agent that hasn't paused moves once its account's fullest plan window or spend cap reaches the level set in <strong>Settings → Usage limits</strong>, and its log line keeps that figure as <code>at_percent</code>. Stop is checked before reading and again right before acting, and both commands are refused while stopped. Yoke uses <code>kitchen move --account</code> when the swarm runtime has it. Otherwise it hires a replacement on the new account (named <code>&lt;agent&gt;-moved</code> if needed), retires the old agent only after the replacement starts, and then gives the replacement the old one's unfinished tickets, in order. The replacement starts a new conversation and is told to check what was already done. When Yoke can't confirm a step, it stops there rather than send a ticket twice, and the banner says what to check for 24 hours. Every move, Move back and failure is a line in <code>limit-moves.jsonl</code> in app support, with the time, how it happened, the project, the agent, and both account labels (no email or token).</p>
+        </div>
+
+        <h2 id="live-view">Watching an agent work</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>While an agent works, its open row shows the one line on its screen that says so, such as <code>✻ Thinking… (2m 10s)</code>, without the keyboard hints. Click that line to open its <strong>Live view</strong>: you see exactly what the agent sees, updated every couple of seconds. You can type a line to it and press <kbd>Return</kbd>, or paste an image. With no working line (done, idle, or waiting at a prompt), the row shows its task or state instead, and a row with nothing to show yet says <strong>Show the live screen</strong>.</p>
+
+          <p>To work in the agent's own terminal, for example to answer something on its screen yourself, click the terminal button next to the X at the top of the Live view. Yoke opens a new tab in the project's terminal drawer, named after the agent, already connected to it, and closes the Live view so you're looking at the terminal. To leave the agent's terminal, press <kbd>Ctrl</kbd>-<kbd>b</kbd>, then <kbd>d</kbd>. If it can't open the terminal, the Live view stays open and a note under the screen says why. Other commands Yoke offers to run (from a chat reply, for example) are still only pasted: you press <kbd>Return</kbd> for those. People invited to a room don't get this button.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>An agent row's line is the lowest status line on the agent's screen: a spinner word ending in <code>…</code> (Claude Code) or Codex's <code>Working (…)</code> with its interrupt hint. Key hints are dropped and secrets on the line are hidden; bulleted prose with a time in brackets isn't taken for a status. The Live view polls <code>kitchen peek</code> every 2 s. Typing sends <code>kitchen type</code> plus Enter; a pasted image is sent as a file path. The screen no longer ends in the swarm runtime's status line.</p>
+
+          <p>The terminal button asks the core for the line when you click: <code>kitchen attach --kitchen &lt;kitchen&gt; -- &lt;agent&gt;</code>, using the swarm runtime's full path on the agent's Mac (sshd's PATH has no <code>~/.local/bin</code>), and for an agent on another Mac <code>ssh -t -- &lt;host&gt; '…'</code> with the remote command as one quoted argument. Every word is quoted for <code>sh</code>; a host, swarm, path or agent name with a line break or other control character is refused, since a pasted newline would run the line. Each attach line opens a fresh tab of its own, titled with the agent's name, and is written to the terminal with a carriage return, so it runs at once; the tab gets focus and the Live view closes. Nothing else is pasted into that tab later. If the line can't be built (the swarm runtime isn't available on that Mac) or the write fails, the new tab is closed, the Live view stays open and the note under the screen says why. Command blocks from chat still paste without Return.</p>
+        </div>
+
+        <h2 id="retire">Retiring an agent</h2>
+        <div class="doc-level" data-level="novice">
+          <p>When an agent's job is done, you can send it home: open its <strong>⋯</strong> menu and click <strong>Retire</strong>. An idle agent goes at once. If the agent still has work, Yoke asks first and tells you what would be lost: click <strong>Retire</strong> to confirm or <strong>Cancel</strong> to keep it. A retired agent can't be brought back, but the Concierge can always bring in a new one.</p>
+        </div>
+        <div class="doc-level" data-level="builder engineer">
+          <p><strong>Retire</strong> is in an agent's <strong>⋯</strong> menu. An idle agent goes at once; for one with work, Yoke lists what will be lost and asks you to confirm. Retiring runs <code>kitchen clock-out</code> and there's no undo; ask the Concierge for a new agent if you need one.</p>
+        </div>
+
+        <h2 id="auto-retire">Automatic retirement and the countdown</h2>
+        <div class="doc-level" data-level="novice">
+          <p>Agents that sit idle with nothing to do retire by themselves after 2 hours, so they don't pile up. Point at an idle agent to see how long it has left: its picture turns into a thin ring that empties as time runs out, and its row says something like <strong>1.9 h until retired</strong>, with <strong>Retire now</strong> beside it if you'd rather not wait.</p>
+
+          <p>Want to keep an idle agent? Choose <strong>Keep</strong> in its <strong>⋯</strong> menu. It stays until you choose <strong>Auto-retire</strong> there. An agent you add yourself is kept from the start.</p>
+
+          <p>To change the 2 hours, or turn this off, open <strong>Settings</strong> and look under <strong>Idle agents</strong>.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p>Auto-retire is on by default: an agent idle with nothing queued is retired after 2 hours (choose 1, 2, 4 or 8 in <strong>Settings → Idle agents</strong>). Hovering an idle agent swaps its icon for a countdown ring with the time left in it, and shows "… until retired" (h, then min, then sec) beside <strong>Retire now</strong>, which doesn't ask. While it counts, <strong>Keep</strong> in the ⋯ menu pins the agent; <strong>Auto-retire</strong> there unpins it. Agents you add with <strong>Add agents</strong> start out kept. The clock restarts whenever the agent picks up work. While <a href="#staffing">automatic staffing</a> is on, the agents it added follow its rules instead and show no countdown.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The idle clock starts when Yoke first observes the agent idle with an empty queue. It resets on any work, and also after a gap of more than 5 minutes between observations (sleep, host unreachable), so a sleeping laptop never wakes up and mass-retires. Changing the delay (1/2/4/8 h, default 2) restarts every clock. Settings and pins live in WebView localStorage (<code>yoke.autoRetire</code>, <code>yoke.kept</code>). The sous is never a candidate.</p>
+        </div>
+
+        <h2 id="stop">Stopping everything</h2>
+        <div class="doc-level" data-level="novice">
+          <p>If agents are doing something you don't want, stop them all at once. Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>.</kbd> (Control, Option, Command and the full stop) from anywhere on your Mac, even with Yoke behind other windows. Inside Yoke, <kbd>⌘</kbd><kbd>.</kbd> and <strong>Stop Everything</strong> in the Yoke menu do the same. The <strong>Stop</strong> button at the far right of the toolbar asks first: click the big red <strong>Stop everything</strong> to stop, or <strong>Cancel</strong> to leave work running.</p>
+
+          <p>Every agent pauses, and Yoke starts nothing new until you say so. A red bar across the top says what has stopped and names anything still running. Your own terminals keep running. Pressing Stop again changes nothing. When you're ready, click <strong>Resume</strong> on the red bar. Quitting and reopening Yoke keeps it stopped.</p>
+        </div>
+        <div class="doc-level" data-level="builder">
+          <p><kbd>⌃⌥⌘.</kbd> stops everything system-wide; <kbd>⌘.</kbd> in Yoke's window and <strong>Stop Everything</strong> in the Yoke menu (under About) do the same. <strong>Stop</strong> at the far right of the toolbar opens an <strong>Emergency stop</strong> confirmation; only <strong>Stop everything</strong> stops, while Cancel, Escape, Close or a click outside leave work running. A stop from the keyboard or another device closes an open confirmation. If another app holds <kbd>⌃⌥⌘.</kbd>, <strong>Settings → Stop everything</strong> says it works only with Yoke in front. Every way only stops: a second press or a key repeat never resumes.</p>
+
+          <p>A stop suspends the swarm behind every project, on this Mac and on other Macs, so its agents read "stopped" with a gray dot. It also disconnects rooms you host (the people you invited see you away) and a room you joined through an invite, closes the microphone, cancels update checks and downloads, and ends 1Password calls. While stopped, anything that would start work or open a connection is refused with "Everything is stopped. Resume to …"; reading, Settings and your own terminals still work. The red bar lists each swarm (suspended, already suspended, still running or couldn't be reached, with <strong>Retry</strong>), and says "Everything is stopped" only once every swarm is suspended. A suspended swarm's schedules stay silent; after Resume, a job that came due while stopped runs once and the normal cadence returns. <strong>Resume</strong> waits for every swarm to answer, then reopens only the swarms this stop suspended and reconnects rooms; a swarm that won't reopen stays on the bar with <strong>Retry</strong>.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>The stop is saved in <code>stopped.json</code> in app support, so a relaunch stays stopped; a file Yoke can't read counts as stopped and is kept as <code>stopped.json.unreadable</code>, and the bar then lists the project swarms suspended now for you to tick for reopening. Every command is listed as refused or safe while stopped (a test fails on one in neither list), and long-running loops start through one helper that the stop halts. The global key is registered through Tauri's global-shortcut plugin.</p>
+
+          <p>Stop runs <code>kitchen suspend --kitchen-id &lt;id&gt;</code> on each project swarm in parallel (20 s limit each, over ssh for remote hosts), never <code>close</code> or <code>clock-out</code>, and saves each swarm's state before and after. Resume runs <code>kitchen open --resume --detach --no-wait</code> only for swarms that were running and this stop suspended (on another Mac, as a one-shot launch agent in that Mac's desktop login session with the account's login <code>PATH</code>, so the agents can reach their sign-ins and tools; with nobody logged in at that Mac's desktop, Resume says so instead), after saving that list to <code>reopening.json</code>, which survives a relaunch until each reopen works. A swarm no project uses any more is left suspended, with Dismiss.</p>
+        </div>
+
+        <p class="docs-next">Next: <a href="/docs/voice">Voice</a></p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

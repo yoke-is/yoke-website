@@ -1,0 +1,5 @@
+Icons copied from yoke-is/yoke commit c39be6a12bf00eb3035fa53172e521c5e5e7b1f8.
+Claude Code, Codex, Gemini and Grok marks: @lobehub/icons-static-svg 1.107.0, MIT (LICENSES/MIT-lobehub-icons.txt). Product marks identify the tool running an agent.
+Memory: Remix Icon brain-4-line (selected in app commit fa544c90); Remix Icon License v1.0 (LICENSES/Remix-Icon-1.0.txt).
+
+Product decision: the website identifies supported tools with the same product marks used in the app, as explicitly requested by DROdio. These marks identify compatibility, not endorsement. Hermes retains its existing letter mark because the app does not bundle a Hermes product SVG.

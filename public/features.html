@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features · Yoke</title>
+  <meta name="description" content="What Yoke does, shown in the app's own interface: a Concierge and its agents, chat and a live board, voice, attention, rooms and more.">
+  <link rel="canonical" href="https://yoke.is/features">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/features">
+  <meta property="og:title" content="Features · Yoke">
+  <meta property="og:description" content="What Yoke does, shown in the app's own interface.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/features.css">
+  <link rel="preload" href="/app-ui.css" as="style">
+  <link rel="preload" href="/features-demo.css" as="style">
+  <script src="/features.js" defer></script>
+  <script src="/hero-demo.js" defer></script>
+  <link rel="preload" href="/hero-demo.css" as="style">
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta" data-download-link>Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main">
+    <section class="wrap features-hero">
+      <p class="eyebrow">Features</p>
+      <h1>The <span class="accent">multi</span>player<br>software factory</h1>
+      <p class="big">Swarm scale, human focus. The people and projects here are from Hooli, a made-up company.</p>
+      <p><a href="/app-tour">App screenshots</a></p>
+      <div class="hero-demo" id="app-demo"></div>
+    </section>
+
+    <section class="fband wrap swarm" id="swarm" aria-labelledby="f-swarm">
+      <div class="feature-head">
+        <h2 id="f-swarm">Built for teams of 2–100 people and 2–100 <span class="accent">agents</span> to swarm together effectively.</h2>
+        <p>You and your team. Everyone’s agents swarming. One software factory to build together.</p>
+      </div>
+      <ul class="swarm-grid">
+        <li><h3>A team per project</h3><p>Each project gets its own lead and its own agents.</p></li>
+        <li><h3>One lead dispatches</h3><p>The Concierge hands work to each project’s lead, so no person is the bottleneck.</p></li>
+        <li><h3>Every subscription pulls weight</h3><p>Work spreads across your Claude and Codex accounts before one hits its limit.</p></li>
+        <li><h3>A shared build cache</h3><p>A hundred agents build once, not a hundred times.</p></li>
+        <li><h3>Multiplayer</h3><p>Everyone in the same rooms, with everyone’s agents.</p></li>
+        <li><h3>Decisions are kept</h3><p>Team memory is the harness that keeps decisions: answered once, used by every agent.</p></li>
+      </ul>
+    </section>
+
+    <section class="fband wrap trace-band" id="trace" aria-labelledby="f-trace">
+      <div class="feature-head">
+        <h2 id="f-trace">Everything traces back to a <span class="accent">person</span></h2>
+        <p>Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Owner or Collaborator in <strong>Project details</strong>. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.</p>
+      </div>
+      <figure class="demo">
+        <div class="trace" role="img" aria-label="An agent card reading ranker, DROdio’s agent, and a memory saying Priya Raman decided it in the Search chat, with a link to the message">
+          <div class="trace-card">
+            <span class="trace-mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span>
+            <span class="trace-name">ranker</span>
+            <span class="trace-owner">DROdio’s agent</span>
+            <span class="trace-now">Working on Rank fresher pages first</span>
+          </div>
+          <div class="trace-card trace-memory">
+            <span class="trace-kind">Decision</span>
+            <span class="trace-text">Keep the boost small for pages older than a week.</span>
+            <span class="trace-who">Priya Raman said it · Search chat, 10:44 · <span class="trace-link">Open message →</span></span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- 1 -->
+    <section class="fband wrap feature" id="concierge" aria-labelledby="f-concierge">
+      <div class="feature-head">
+        <h2 id="f-concierge">One Concierge, a team of <span class="accent">any</span> agents</h2>
+        <p>Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a <strong>Front desk</strong> agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-chat" aria-label="Yoke chat: the Concierge brings in three agents" role="img">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Build" aria-pressed="true" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg><span class="view-word">Build</span></button><button type="button" aria-label="Deploy" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"></path><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"></path></svg><span class="view-word">Deploy</span></button><button type="button" aria-label="Shipped" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 22V12"></path><path d="m16 17 2 2 4-4"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="m7.5 4.27 8.997 5.148"></path></svg><span class="view-word">Shipped</span></button></div>
+            <span class="meta">Concierge · search on this Mac</span>
+          </div>
+            <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" aria-label="Chat" title="Chat" aria-pressed="true" tabindex="-1">Chat</button><button type="button" aria-label="Board, 1 blocked" title="Board, 1 blocked" aria-pressed="false" tabindex="-1">Board<span class="badge waiting" aria-hidden="true">1</span></button></div></div>
+          <div class="frame-body">
+            <div class="thread"><div class="col">
+              <div class="msg me"><div class="bubble">Make search favor fresher pages, behind a flag. Tests and a review before it ships.</div></div>
+              <div class="msg">
+                <div class="who"><b>Concierge</b><span>10:41</span></div>
+                <p>On it. I brought in three agents:</p>
+                <ul>
+                  <li><b>ranker</b> (Claude Code) changes the ranking</li>
+                  <li><b>tests</b> (Codex) writes the tests</li>
+                  <li><b>review</b> (Gemini) reviews ranker's change</li>
+                </ul>
+                <p>The plan is on the board as <span class="chip bead-pill" title="task-41 · Open · P2 Medium"><i class="dot" aria-hidden="true"></i>task-41<span class="prio" aria-hidden="true">P2</span></span>.</p>
+              </div>
+              <div class="working"><span class="dots"><i></i><i></i><i></i></span><span>Concierge is working on it, <span>4 min</span></span></div>
+            </div></div>
+            <aside class="panel">
+              <div class="panel-head"><h2 role="presentation">Agents in Search</h2></div>
+              <ul class="agents">
+                <li class="agent busy ok mark-green"><span class="kind" title="Claude Code, working"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span></span><span class="who"><span class="name">ranker</span></span><span class="now">Working on Rank fresher pages first</span></li>
+                <li class="agent busy ok mark-green"><span class="kind" title="Codex, working"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></span></span><span class="who"><span class="name">tests</span></span><span class="now">Working on Tests for the freshness flag</span></li>
+                <li class="agent idle idle mark-gray"><span class="kind" title="Gemini, idle"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"></path></svg></span></span><span class="who"><span class="name">review</span></span></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <!-- 2 -->
+    <section class="fband wrap feature" id="board" aria-labelledby="f-board">
+      <div class="feature-head">
+        <h2 id="f-board">Chat, and a board the agents <span class="accent">keep</span></h2>
+        <p>Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside <strong>General</strong> to keep your messages on each subject together, and change which agents each holds with <strong>Agents</strong> under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type <strong>@</strong> to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every <a href="/docs/chat-and-board#shortcuts">keyboard shortcut</a>. From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and <strong>In progress, not updated in</strong> keeps only the ones that have gone quiet. <strong>Show</strong> puts epics, tasks or both on the Board. Filter it by size, priority and risk. Connect a project’s Board to Linear, for one Linear project or a whole team: edits go to Linear, your Beads tasks stay in place, and you can switch back. An epic’s <strong>Discussion</strong> gathers every chat message about it, and a task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: <strong>PR open</strong>, <strong>Merged</strong> or <strong>In production</strong>.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-board" data-demo="board">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Build" aria-pressed="true" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg><span class="view-word">Build</span></button><button type="button" aria-label="Deploy" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"></path><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"></path></svg><span class="view-word">Deploy</span></button><button type="button" aria-label="Shipped" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 22V12"></path><path d="m16 17 2 2 4-4"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="m7.5 4.27 8.997 5.148"></path></svg><span class="view-word">Shipped</span></button></div>
+            <span class="meta">Concierge · search on this Mac</span>
+          </div>
+            <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" aria-label="Chat" title="Chat" aria-pressed="false" tabindex="-1">Chat</button><button type="button" aria-label="Board, 1 blocked" title="Board, 1 blocked" aria-pressed="true" tabindex="-1">Board<span class="badge waiting" aria-hidden="true">1</span></button></div></div>
+          <section class="board-view" aria-label="Board">
+            <div class="board-main">
+              <nav class="epics" aria-label="Epics">
+                <h3 role="presentation">Epics<span>2</span></h3>
+                <button type="button" class="epic" data-epic="srch-41" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Fresher search results</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-1"><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="c-blocked"></i></span><span class="g g-in_progress grow-2"><i class="c-in_progress"></i><i class="c-in_progress"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 5 done, 1 blocked<span class="n"> · 1/5</span></p>
+                </button>
+                <button type="button" class="epic" data-epic="srch-50" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Typo-tolerant queries</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-2"><i class="c-backlog"></i><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="empty"></i></span><span class="g g-in_progress grow-1"><i class="empty"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 3 done<span class="n"> · 1/3</span></p>
+                </button>
+              </nav>
+              <div class="lanes">
+                <section class="lane lane-backlog" aria-label="Backlog"><h3 role="presentation">Backlog<span data-count>3</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-46"><p class="t">Show "updated" dates on results</p><div class="s"><span class="chip c-backlog">task-46</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-52"><p class="t">Suggest a spelling when a query has no results</p><div class="s"><span class="chip c-backlog">task-52</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-53"><p class="t">Keyboard-distance typo model</p><div class="s"><span class="chip c-backlog">task-53</span><span class="size">L</span></div></button>
+                </div></section>
+                <section class="lane lane-blocked" aria-label="Blocked"><h3 role="presentation">Blocked<span data-count>1</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-44"><p class="t">Raise the crawl rate for news sites</p><p class="why">Marked blocked</p><div class="s"><span class="chip c-blocked">task-44</span><span class="size">M</span></div></button>
+                </div></section>
+                <section class="lane lane-in_progress" aria-label="In progress"><h3 role="presentation">In progress<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-42"><p class="t">Rank fresher pages first</p><div class="s"><span class="chip c-in_progress">task-42</span><span>ranker</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-43"><p class="t">Tests for the freshness flag</p><div class="s"><span class="chip c-in_progress">task-43</span><span>tests</span><span class="size">S</span></div></button>
+                </div></section>
+                <section class="lane lane-done" aria-label="Done"><h3 role="presentation">Done<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-45"><p class="t">Freshness flag, off by default</p><div class="s"><span class="chip c-done">task-45</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-51"><p class="t">Log queries with zero results</p><div class="s"><span class="chip c-done">task-51</span><span class="size">S</span></div></button>
+                </div></section>
+              </div>
+            </div>
+            <aside class="drawer" aria-label="Task details" hidden>
+              <div class="drawer-head"><span class="chip">task-44</span><button type="button" class="close" aria-label="Close" data-close>×</button></div>
+              <h2 role="presentation">Raise the crawl rate for news sites</h2>
+              <dl><dt>Status</dt><dd>Blocked</dd><dt>Responsible</dt><dd>crawler</dd><dt>Epic</dt><dd>Fresher search results</dd><dt>Labels</dt><dd>blocked</dd></dl>
+              <div class="desc">News pages go stale in hours. Crawl the top 2,000 news sites every 15 minutes instead of every 6 hours.</div>
+              <h3 role="presentation">Comments (3)</h3>
+              <div class="comment"><div class="who"><b>crawler</b> 9:58</div><p>Ready to raise it. This changes production load, so I'm waiting for an owner's go.</p></div>
+              <div class="comment"><div class="who"><b>Marcus Webb</b> 10:20</div><p>Fine by infra up to 4x today's rate. Start with 500 sites.</p></div>
+              <div class="comment"><div class="who"><b>Lena Ortiz</b> 10:32</div><p>Agreed. Let's watch error rates for a day before the rest.</p></div>
+            </aside>
+          </section>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <!-- 3 -->
+    <section class="fband wrap feature" id="voice" aria-labelledby="f-voice">
+      <div class="feature-head">
+        <h2 id="f-voice">Talk to your <span class="accent">swarm</span></h2>
+        <p>Send, hold Fn to talk, or Speak and pause. Pick another key to hold in Settings.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-voice" data-demo="voice">
+          <div class="thread"><div class="col voice-thread"></div></div>
+          <div class="col composer-wrap">
+            <div class="vc">
+              <div class="vc-listen" data-tone="hearing">
+                <span class="vc-level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="vc-state"><span class="vc-dot"></span><span class="vc-caption">Hearing you</span></span>
+              </div>
+              <div class="vc-box">
+                <div class="vc-field">
+                  <div class="vc-text"><span class="vc-draft">Ask tests to cover the empty query too</span><span class="vc-interim"> and the</span></div>
+                </div>
+                <div class="vc-row">
+                  <span class="vc-modes" role="group" aria-label="How to send">
+                    <button type="button" data-mode="send" aria-pressed="false">Send</button>
+                    <button type="button" data-mode="ptt" aria-pressed="false">Push to talk</button>
+                    <button type="button" data-mode="speak" aria-pressed="true" data-mic="live">Speak</button>
+                  </span>
+                  <span class="vc-spacer"></span>
+                  <button type="button" class="vc-toggle" role="switch" aria-checked="true" tabindex="-1"><span class="vc-sw"></span>Auto-send</button>
+                  <button type="button" class="vc-send" tabindex="-1">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <!-- read aloud -->
+    <section class="fband wrap feature" id="read-aloud" aria-labelledby="f-read-aloud">
+      <div class="feature-head">
+        <h2 id="f-read-aloud">Hear replies read <span class="accent">aloud</span></h2>
+        <p>Press Listen on a reply, or choose Speak to hear each one as it arrives, every word highlighted as it’s spoken. Pick the voice and speed in Settings. Read-aloud uses credits.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-read-aloud" role="img" aria-label="Yoke chat: ranker’s reply is being read aloud, its current word highlighted, with Stop on the reply">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <span class="meta">Concierge · search on this Mac</span>
+            <span class="spacer"></span>
+          </div>
+          <div class="thread"><div class="col">
+            <div class="msg me"><div class="bubble">How did the freshness change go?</div></div>
+            <div class="msg">
+              <div class="who"><b>ranker</b><span>Claude Code, 10:52</span><button type="button" class="listen-button on" aria-label="Stop" data-tip="Stop" tabindex="-1"></button></div>
+              <div class="reply-body"><p><span class="ra-spoken">Fresher pages now rank first when the flag is on. </span><span class="ra-spoken">Tests cover the </span><span class="ra-speaking">empty</span> query too, and review signed off.</p></div>
+            </div>
+          </div></div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <!-- 4 -->
+    <section class="fband wrap feature" id="attention" aria-labelledby="f-attention">
+      <div class="feature-head">
+        <h2 id="f-attention">Pinged only when you're <span class="accent">needed</span></h2>
+        <p>A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. Click an item to open it as a card that says what it needs and why: <strong>Approve</strong> answers it, <strong>Discuss</strong> opens the conversation. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, <strong>Only you can do</strong> lists the steps only you can take, and <strong>Tasks that need you</strong> lists every task waiting on you, in all your projects. <strong>Merge approvals</strong> lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-attention" role="img" aria-label="A banner from Marcus Webb, and the sidebar with Mail's light red because an agent is blocked">
+          <nav class="side">
+            <div class="side-head"><h2 role="presentation">Projects</h2></div>
+            <ul class="projects">
+              <li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span></li>
+              <li><span class="proj"><span class="mono red">M</span><span class="name">Mail</span><span class="sub">mail on mail-studio</span></span></li>
+              <li><span class="proj"><span class="mono gray">A</span><span class="name">Ads</span><span class="sub">ads on build-mini</span></span></li>
+            </ul>
+          </nav>
+          <div class="banner-stage">
+            <div class="mac-banner">
+              <img src="/favicon.svg" alt="" width="34" height="34">
+              <div><b>Marcus Webb · Search</b><p>Can we turn the freshness flag on for 5% tonight?</p></div>
+              <span class="when">now</span>
+            </div>
+            <ul class="quiet-list">
+              <li><span class="q-dot quiet"></span>Progress notes: no banner</li>
+              <li><span class="q-dot quiet"></span>Three more replies in the same thread: counted on the badge</li>
+              <li><span class="q-dot quiet"></span>Room conversation Speak overheard: hidden</li>
+            </ul>
+          </div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <section class="fband wrap" id="sparkle" aria-labelledby="f-sparkle">
+      <div class="feature-head">
+        <h2 id="f-sparkle">Memory powered by <a class="accent" href="https://sparkle.ai">Sparkle</a></h2>
+        <p>Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Explore findings and saved lessons as short, connected titles in the project map. Click a title to bring its connections into focus and read its details beside the map; Back retraces your path. Memory’s vertical timeline keeps the recorded history below the map. Dismiss a find you don’t want, and undo it if you change your mind.</p>
+      </div>
+      <figure class="demo">
+        <div class="meaning" role="img" aria-label="Sparkle finds three moments in the Search chat, a decision, a question and a promise, each with who said it, and files them in Memory">
+          <ul class="moments">
+            <li><span class="moment-kind">Decided</span><span class="moment-text">Keep the boost small for older pages.</span><span class="moment-who">Priya Raman</span></li>
+            <li><span class="moment-kind">Asked</span><span class="moment-text">Can ranker boost bookmarked pages?</span><span class="moment-who">Lena Ortiz</span></li>
+            <li><span class="moment-kind">Promised</span><span class="moment-text">Tests pass before the 5% rollout.</span><span class="moment-who">tests, DROdio’s agent</span></li>
+          </ul>
+          <span class="meaning-to">Memory →</span>
+        </div>
+      </figure>
+    </section>
+
+    <!-- 6 -->
+    <section class="fband wrap feature" id="rooms" aria-labelledby="f-rooms">
+      <div class="feature-head">
+        <h2 id="f-rooms">Bring your <span class="accent">team</span> in</h2>
+        <p>Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. React to a message with 👍 or 🎉, and type <strong>@all</strong> to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; <strong>Admit</strong> sends them an invite. A message someone you invited sends your agents waits under <strong>Requests to your agents</strong> until you <strong>Approve</strong> it. Pick YOLO in <strong>Settings → Autonomy</strong> and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. A project shared on Yoke’s test server moves to the live server with <strong>Move to the live server</strong>, and everyone you let in keeps their access. Use <strong>Edit profile</strong> to set the name and photo teammates see.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-rooms" role="img" aria-label="The Search project's chat with Lena Ortiz and Dev Okafor in it: Lena asks what's left before the rollout, the Concierge answers, and Dev offers to help">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Build" aria-pressed="true" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg><span class="view-word">Build</span></button><button type="button" aria-label="Deploy" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"></path><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"></path></svg><span class="view-word">Deploy</span></button><button type="button" aria-label="Shipped" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 22V12"></path><path d="m16 17 2 2 4-4"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="m7.5 4.27 8.997 5.148"></path></svg><span class="view-word">Shipped</span></button></div>
+            <span class="member-avatars"><span class="member-avatar">LO</span><span class="member-avatar">DO</span></span>
+            <span class="spacer"></span>
+          </div>
+            <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" aria-label="Chat" title="Chat" aria-pressed="true" tabindex="-1">Chat</button><button type="button" aria-label="Board" title="Board" aria-pressed="false" tabindex="-1">Board</button></div></div>
+          <div class="thread"><div class="col">
+            <div class="msg them"><div class="who"><b>Lena Ortiz</b><span>invited, 10:32</span></div><div class="bubble">Looks great. What's left before the 5% rollout?</div></div>
+            <div class="msg"><div class="who"><b>Concierge</b><span>10:33</span></div><p>Two tasks: the crawl-rate change, which needs Marcus's go, and the tests, which tests is finishing now.</p></div>
+            <div class="msg them"><div class="who"><b>Dev Okafor</b><span>invited, 10:35</span></div><div class="bubble">I'll ask Marcus now.</div></div>
+          </div></div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <section class="fband wrap canvas-band" id="canvas" aria-labelledby="f-canvas">
+      <div class="feature-head">
+        <h2 id="f-canvas">Humans sketch. Agents <span class="accent">build</span></h2>
+        <p>You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents.</p>
+      </div>
+      <figure class="demo">
+        <div class="sketchpad" role="img" aria-label="A shared whiteboard: Lena, Priya and Dev sketch fresher search results together, on a laptop page and a phone, ready to hand to agents">
+          <div class="board">
+          <svg class="sketch" viewBox="0 0 900 360" aria-hidden="true" focusable="false">
+            <g class="ink">
+              <path d="M62 48 Q150 40 300 46 T468 44 Q474 170 470 312 Q300 318 160 314 T60 310 Q56 180 62 48 Z"/>
+              <path d="M62 82 Q260 76 470 80"/>
+              <path d="M76 64 a3 3 0 1 0 .1 0 M92 64 a3 3 0 1 0 .1 0 M108 64 a3 3 0 1 0 .1 0"/>
+              <path d="M100 106 Q250 100 420 104 L422 136 Q260 140 98 136 Z M398 114 a7 7 0 1 0 .1 0 M404 126 L412 133"/>
+              <path class="thick" d="M100 168 Q200 162 312 166 M100 214 Q190 209 290 213 M100 260 Q210 255 330 259"/>
+              <path d="M100 184 Q240 180 400 184 M100 196 Q200 193 300 196 M100 230 Q240 226 410 230 M100 242 Q190 239 280 242 M100 276 Q240 272 390 276 M100 288 Q200 285 310 288"/>
+              <path d="M330 156 Q352 152 372 156 L373 174 Q352 177 330 175 Z"/>
+              <path d="M606 64 Q600 58 662 60 L716 62 Q724 64 722 80 L720 300 Q720 316 704 314 L620 316 Q604 316 606 300 Z M646 76 Q664 73 682 76"/>
+              <path d="M622 104 Q662 100 704 104 L704 122 Q662 125 622 122 Z"/>
+            </g>
+            <g class="ink live lena"><path pathLength="1" d="M356 146 Q324 148 322 166 Q320 188 354 188 Q394 188 398 162"/></g>
+            <g class="ink live priya"><path pathLength="1" d="M490 186 Q540 148 590 174 M576 162 L592 175 L577 188"/></g>
+            <g class="ink live dev"><path pathLength="1" d="M624 150 Q660 146 700 150 M624 164 Q656 162 690 164 M624 196 Q662 192 700 196 M624 210 Q652 208 684 210 M624 242 Q660 238 700 242"/></g>
+            <g class="ink amber"><path d="M752 286 Q810 280 872 288 M756 294 Q812 288 868 296"/></g>
+            <g class="words">
+              <text x="112" y="127">news launch thursday</text>
+              <text x="336" y="170" class="small">NEW</text>
+              <text x="492" y="140">same on phones</text>
+              <text x="744" y="126">“updated 2h ago”</text>
+              <text x="744" y="150">on every result</text>
+              <text x="752" y="276">try with 5%</text>
+            </g>
+          </svg>
+          <span class="cursor lena"><svg viewBox="0 0 20 24" aria-hidden="true" focusable="false"><path d="M2 1v18l5-5 5 9 3-2-5-8h8Z"/></svg><span>Lena</span></span>
+          <span class="cursor priya"><svg viewBox="0 0 20 24" aria-hidden="true" focusable="false"><path d="M2 1v18l5-5 5 9 3-2-5-8h8Z"/></svg><span>Priya</span></span>
+          <span class="cursor dev"><svg viewBox="0 0 20 24" aria-hidden="true" focusable="false"><path d="M2 1v18l5-5 5 9 3-2-5-8h8Z"/></svg><span>Dev</span></span>
+          </div>
+          <span class="handoff-btn">Hand off to agents →</span>
+        </div>
+      </figure>
+    </section>
+
+    <!-- 5 -->
+    <section class="fband wrap feature" id="agents" aria-labelledby="f-agents">
+      <div class="feature-head">
+        <h2 id="f-agents">See the whole swarm in one <span class="accent">glance</span></h2>
+        <p>Green is working, red needs you, amber is waiting. Turn on automatic staffing to add agents when tasks are ready and retire them when they’re idle. Open an agent to watch its screen live. Turn on a Marketing or Engineering job with a lead, its agents and the rules they follow; the Board refuses a task that breaks a rule you marked as one that stops work. <strong>Leads</strong> groups the project’s agents by job and shows whether each job’s rules hold. Connect a Claude Code or Codex session you run yourself to send and receive project messages.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-agents" data-demo="agents">
+          <aside class="panel">
+            <div class="panel-head"><h2 role="presentation">Agents in Search</h2></div>
+            <ul class="agents">
+              <li class="agent busy ok mark-green"><span class="kind" title="Claude Code, working"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span></span><span class="who"><span class="name">ranker</span></span><span class="owner">DROdio’s agent</span><button type="button" class="peek" aria-label="Live view of ranker" aria-pressed="true" data-live><span class="now">Working on Rank fresher pages first</span></button></li>
+              <li class="agent busy ok mark-green"><span class="kind" title="Codex, working"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></span></span><span class="who"><span class="name">tests</span></span><span class="owner">Lena Ortiz’s agent</span><span class="peek"><span class="now">Working on Tests for the freshness flag</span></span></li>
+              <li class="agent busy blocked mark-red"><span class="kind" title="Claude Code, blocked"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span></span><span class="who"><span class="name">crawler</span></span><span class="owner">Marcus Webb’s agent</span><span class="peek"><span class="now">Blocked: waiting for an owner to approve the crawl rate</span></span></li>
+              <li class="agent idle idle mark-gray" tabindex="0"><span class="mark"><span class="kind" title="Gemini, idle"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"></path></svg></span></span><span class="count" aria-hidden="true"><span class="ring"><svg viewBox="0 0 22 22"><circle class="arc" cx="11" cy="11" r="10.25" stroke-dasharray="41.86 64.40" transform="rotate(-90 11 11)"/></svg></span><span class="n">1.3</span></span></span><span class="who"><span class="name">review</span><span class="role">reviewer</span></span><span class="owner">Priya Raman’s agent</span></li>
+            </ul>
+          </aside>
+          <section class="live-view" aria-label="Live view of ranker">
+            <header><span class="live-name ok mark-green"><span class="kind"><span class="mono"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span></span><b>ranker</b></span><span class="live-close live-popout" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span><span class="live-close" aria-hidden="true">×</span><p class="live-line">Working on Rank fresher pages first, 6 min</p></header>
+            <pre class="screen" data-screen>⏺ Read ranking/score.py (212 lines)
+
+⏺ Update ranking/score.py
+  + if flags.enabled("fresh_first"):
+  +     score *= freshness_boost(page.updated_at, now)
+
+⏺ Bash pytest tests/ranking -q
+  ........................................ 40 passed
+</pre>
+            <footer><div class="live-type"><input class="live-input" value="Also cap the boost at 1.5x" readonly tabindex="-1" aria-label="Type to ranker"></div></footer>
+          </section>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <section class="fband wrap" id="deploy" aria-labelledby="f-deploy">
+      <div class="feature-head">
+        <h2 id="f-deploy">Deploy what you <span class="accent">built</span></h2>
+        <p>The Deploy tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.</p>
+      </div>
+      <figure class="demo">
+        <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css"><link rel="stylesheet" href="/deploy-demo.css">
+<div class="yk yk-frame frame-deploy" role="img" aria-label="The Deploy tab for Hooli’s Search project: two shipping methods found in GitHub, one still a candidate, and the project’s deployment note">
+          <div class="deploy-view">
+            <header class="deploy-title"><div class="deploy-title-row"><h2 role="presentation">How the Search project ships</h2><span class="deploy-refresh">Refresh</span></div></header>
+            <ul class="deploy-methods">
+              <li><div><strong>GitHub Actions</strong></div><p>deploy.yml runs on every merge to main and publishes the search service.</p></li>
+              <li><div><strong>Feature flags</strong><span class="deploy-candidate">Candidate</span></div><p>flags.yaml turns fresh_first on for a share of searches.</p></li>
+            </ul>
+            <section class="deploy-note"><h3 role="presentation">Project deployment note</h3><p>.yoke/deploy.md · project guidance, not an executed deployment</p><pre>Merging to main ships the search service. Check what’s live on the status page, then turn fresh_first on for 5% of searches.</pre></section>
+          </div>
+        </div>
+</template></div>
+      </figure>
+    </section>
+
+    <section class="fband wrap more-features" aria-labelledby="f-more">
+      <h2 id="f-more" class="visually-hidden">More features</h2>
+      <div class="mini-grid">
+        <!-- 7 -->
+        <article class="mini" id="build-deploy-shipped" aria-labelledby="f-build-deploy-shipped">
+          <h3 id="f-build-deploy-shipped">Build, Deploy, Shipped</h3>
+          <p>Build has Chat and Board in a bar of its own. Deploy shows how a project ships. Shipped shows what has gone out.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-bar" role="img" aria-label="The top bar for Search: Build, Deploy and Shipped, with Chat and Board in Build's own bar below it">
+            <div class="app-bar"><div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Build" aria-pressed="true" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg><span class="view-word">Build</span></button><button type="button" aria-label="Deploy" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"></path><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"></path></svg><span class="view-word">Deploy</span></button><button type="button" aria-label="Shipped" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 22V12"></path><path d="m16 17 2 2 4-4"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="m7.5 4.27 8.997 5.148"></path></svg><span class="view-word">Shipped</span></button></div></div>
+            <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" aria-label="Chat" title="Chat" aria-pressed="true" tabindex="-1">Chat</button><button type="button" aria-label="Board" title="Board" aria-pressed="false" tabindex="-1">Board</button></div></div>
+            <div class="thread"><div class="col"><div class="msg them"><div class="who"><b>Marcus Webb</b><span>invited, 10:41</span></div><div class="bubble">Is fresh ranking ready to ship?</div></div>
+            <div class="msg"><div class="who"><b>Concierge</b><span>10:42</span></div><p>Tests pass. It’s ready to deploy.</p></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <article class="mini" id="memory-sidebar" aria-labelledby="f-memory-sidebar">
+          <h3 id="f-memory-sidebar">Memory, in the sidebar</h3>
+          <p>What the project decided, one click from any view.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-memory" role="img" aria-label="The sidebar with Memory selected, and two decisions from the Search chat beside it">
+            <nav class="side"><ul class="projects"><li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span></li></ul><span class="grow"></span><button type="button" class="add" aria-current="page" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true" class="icon"><path d="M19.5 4.7832V7.6709L22 9.11426V14.8867L19.499 16.3311L19.5 19.2178L14.5 22.1045L12 20.6611L9.5 22.1045L4.5 19.2178V16.3311L2 14.8877L2.00098 9.11328L4.5 7.66992V4.78418L9.5 1.89746L11.999 3.34082L14.501 1.89648L19.5 4.7832ZM13 5.07227L12.999 8.42285L15.9639 10.1338L14.9639 11.8662L11 9.57715V5.07324L9.5 4.20703L6.49902 5.93848V8.8252L4 10.2676V13.7334L6.5 15.1768V18.0635L9.5 19.7959L11 18.9287L11.001 15.5771L8.03613 13.8652L9.03613 12.1338L13.001 14.4229V18.9297L14.5 19.7959L17.5 18.0625V15.1768L20 13.7324V10.2695L17.499 8.8252L17.5 5.9375L14.501 4.20605L13 5.07227Z"></path></svg>Memory</button><button type="button" class="add" tabindex="-1">Search<kbd>⌘K</kbd></button></nav>
+            <main class="memory"><ol class="mem-timeline"><li class="mem-row decision"><article class="mem-card"><div class="mem-card-head"><time>10:20 AM</time><span class="mem-kind">Decision</span></div><p class="mem-text">Keep the boost small for older pages.</p><span class="mem-credit"><span class="mem-who">Priya Raman</span></span></article></li><li class="mem-row decision"><article class="mem-card"><div class="mem-card-head"><time>9:15 AM</time><span class="mem-kind">Decision</span></div><p class="mem-text">Run the tests before the 5% rollout.</p><span class="mem-credit"><span class="mem-who">Lena Ortiz</span></span></article></li></ol></main>
+          </div>
+</template></div>
+        </article>
+        <article class="mini" id="projects" aria-labelledby="f-projects">
+          <h3 id="f-projects">Every project, every Mac</h3>
+          <p>Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with <strong>Project registry → Local web → Open Yoke</strong>, while Yoke is running.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini" role="img" aria-label="Three projects: Search working, Mail on another Mac that can't be reached, Ads idle">
+            <nav class="side">
+              <ul class="projects">
+                <li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span></li>
+                <li><span class="proj"><span class="mono red">M</span><span class="name">Mail</span><span class="sub">mail on mail-studio</span></span></li>
+                <li><span class="proj"><span class="mono gray">A</span><span class="name">Ads</span><span class="sub">ads on build-mini</span></span></li>
+              </ul>
+            </nav>
+          </div>
+</template></div>
+        </article>
+        <!-- shares -->
+        <article class="mini" id="shares" aria-labelledby="f-shares">
+          <h3 id="f-shares">Split agents across projects</h3>
+          <p>Each project shows its share of your agents. Click a share to change the split.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-shares" role="img" aria-label="Three projects with their shares of agents: Search 60%, Mail 30%, Ads 10%">
+            <nav class="side">
+              <ul class="projects">
+                <li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span><span class="alloc-badge">60%</span></li>
+                <li><span class="proj"><span class="mono green">M</span><span class="name">Mail</span><span class="sub">mail on mail-studio</span></span><span class="alloc-badge">30%</span></li>
+                <li><span class="proj"><span class="mono gray">A</span><span class="name">Ads</span><span class="sub">ads on build-mini</span></span><span class="alloc-badge">10%</span></li>
+              </ul>
+            </nav>
+          </div>
+</template></div>
+        </article>
+        <!-- 8 -->
+        <article class="mini" id="rail" aria-labelledby="f-rail">
+          <h3 id="f-rail">A rail for long threads</h3>
+          <p>Each prompt is a tick beside the thread, sized by how much it says. Point at the rail.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-rail" data-demo="rail">
+            <div class="thread-box">
+              <div class="thread"><div class="col">
+                <div class="msg me"><div class="bubble">Ship the freshness flag at 5% tonight.</div></div>
+                <div class="msg"><div class="who"><b>Concierge</b><span>10:48</span></div><p>Done. It's on for 5% of queries; error rates are flat.</p></div>
+              </div></div>
+              <div class="rail" tabindex="0" aria-label="Prompt rail">
+                <div class="rail-line"><i class="tick t1"></i><i class="tick t2"></i><i class="tick t3"></i><i class="tick t4"></i><i class="tick t5"></i><i class="cur"></i></div>
+                <div class="rail-card" hidden><div class="rail-text">Make search favor fresher pages, behind a flag. Tests and a review before it ships.</div><div class="rail-meta">You, 10:40</div></div>
+              </div>
+            </div>
+          </div>
+</template></div>
+        </article>
+        <!-- images -->
+        <article class="mini" id="images" aria-labelledby="f-images">
+          <h3 id="f-images">Pictures in chat</h3>
+          <p>Paste or drop a screenshot; agents and people see it in the thread. Click to enlarge.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-images" role="img" aria-label="Lena shares a screenshot of fresher search results, and the Concierge answers">
+            <div class="thread"><div class="col">
+              <div class="msg me"><div class="bubble"><p>Fresh first looks right now.</p><button type="button" class="message-image" aria-label="Enlarge Search results with fresh pages first" tabindex="-1"><img src="/demo/fresher-results.svg" alt="Search results with fresh pages first" width="240" height="135"></button></div></div>
+              <div class="msg"><div class="who"><b>Concierge</b><span>11:02</span></div><p>Thanks. ranker is turning it on for 5% of queries.</p></div>
+            </div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- reactions -->
+        <article class="mini" id="reactions" aria-labelledby="f-reactions">
+          <h3 id="f-reactions">Thumbs up, thumbs down, Annotate</h3>
+          <p>React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-reactions" role="img" aria-label="ranker shares a screenshot; over it, Thumbs up (pressed), Thumbs down and Annotate, and under it 2 thumbs up">
+            <div class="thread"><div class="col">
+              <div class="msg"><div class="who"><b>ranker</b><span>Claude Code, 11:05</span></div>
+                <div class="reply-body"><p>Here are the results with the flag on.</p>
+                  <div class="message-media"><button type="button" class="message-image" aria-label="Enlarge Search results with fresh pages first" tabindex="-1"><img src="/demo/fresher-results.svg" alt="Search results with fresh pages first" width="240" height="135"></button><div class="image-feedback"><div class="image-tools" role="toolbar" aria-label="Search results with fresh pages first: feedback"><button type="button" class="image-tool" aria-label="Thumbs up" title="Thumbs up" aria-pressed="true" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path d="M7 10v12"/></svg></button><button type="button" class="image-tool" aria-label="Thumbs down" title="Thumbs down" aria-pressed="false" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88"/><path d="M17 14V2"/></svg></button><button type="button" class="image-tool" aria-label="Annotate" title="Annotate" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="icon"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><path d="M6 12c1-3 2 3 3 0s2 2 3-1"/><path d="m13 19 1-4 6-6a1.4 1.4 0 0 1 2 2l-6 6-3 2Z"/><path d="m18 11 2 2"/></svg></button></div><span class="image-reactions"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path d="M7 10v12"/></svg><span>2</span></span></div></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- reply -->
+        <article class="mini" id="reply" aria-labelledby="f-reply">
+          <h3 id="f-reply">Reply with a quote</h3>
+          <p>Press Reply beside a message. The quote rides along, and its pill jumps back to the original.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-reply" role="img" aria-label="Your message quotes ranker’s reply, RE: msg-K3QX7PD ranker, and says Ship it to 5% tonight">
+            <div class="thread"><div class="col">
+              <div class="msg me"><blockquote class="reply-quote"><div class="reply-quote-head ref-chip"><span>RE: </span><button type="button" class="chip msg-pill" title="Show Yoke message in chat" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>msg-K3QX7PD</button><span class="reply-quote-from">ranker</span></div><div class="reply-quote-text">Fresher pages now rank first when the flag is on. Tests cover the empty query too.</div></blockquote><div class="bubble">Ship it to 5% tonight.</div></div>
+              <div class="msg"><div class="who"><b>Concierge</b><span>11:12</span></div><p>On it. ranker is turning the flag on for 5% of queries.</p></div>
+            </div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- pills -->
+        <article class="mini" id="pills" aria-labelledby="f-pills">
+          <h3 id="f-pills">Tasks, epics and PRs as pills</h3>
+          <p>Each pill shows its status, priority and size. Click it to open the card or the pull request.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-pills" role="img" aria-label="An epic pill, epic-7 P1 size M; a task pill, task-42 P2 size S; and a pull request pill, #412">
+            <div class="thread"><div class="col">
+              <div class="msg"><div class="who"><b>Concierge</b><span>11:20</span></div><p>Fresher search results is <span class="chip bead-pill task-id-pill mark-in-progress" data-epic-pill data-passive title="search-7 · Epic, in progress · P1 High · Size M"><span class="pill-open"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon epic-mark" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span class="pill-id">epic-7</span></span> <span class="pill-badges" aria-hidden="true"><span class="prio prio-1">P1</span> <span class="size pill-size" aria-hidden="true" title="Size M">M</span></span></span>. ranker is on <span class="chip bead-pill task-id-pill mark-in-progress" data-passive title="search-42 · In progress · P2 Medium · Size S"><span class="pill-open"><i class="dot col-in_progress" aria-hidden="true"></i><span class="pill-id">task-42</span></span> <span class="pill-badges" aria-hidden="true"><span class="prio prio-2">P2</span> <span class="size pill-size" aria-hidden="true" title="Size S">S</span></span></span>, in review as <span class="chip task-reference pr-pill" title="Open #412 on GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/></svg>#412</span>.</p></div>
+            </div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- chat-search -->
+        <article class="mini" id="chat-search" aria-labelledby="f-chat-search">
+          <h3 id="f-chat-search">Find any chat message</h3>
+          <p>Press ⌘K and type a few words someone said. Pick the message to open its chat right there.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-palette" role="img" aria-label="The ⌘K palette searching fresher ranking, with Marcus Webb’s message Put fresher ranking behind a flag, off by default as the first result">
+            <section class="command-palette"><div class="command-search"><input tabindex="-1" aria-label="Search commands" autocomplete="off" spellcheck="false" placeholder="Jump to a project, task, agent, action or message…" value="fresher ranking"><button tabindex="-1" type="button" class="command-close" aria-label="Close command palette">esc</button></div><div class="command-results" aria-label="Destinations"><div aria-label="Messages"><h2 role="presentation">Messages</h2><button type="button" class="command-option" tabindex="-1" aria-selected="true"><span class="command-option-label">Marcus Webb<span class="command-snippet">Put <mark>fresher</mark> ranking behind a flag, off by default</span></span><span class="command-option-detail">Yoke</span></button></div></div><footer class="command-footer"><span><kbd>↑ ↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></footer></section>
+          </div>
+</template></div>
+        </article>
+        <!-- library -->
+        <article class="mini" id="library" aria-labelledby="f-library">
+          <h3 id="f-library">A Library for each project</h3>
+          <p>Keep files, pasted text, links and recordings with the project, ready to hand to an agent.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-library" role="img" aria-label="The Search project’s Library, 5 items: Upload files, Paste content, Add a URL and Record audio, over its first items">
+            <main class="library" aria-label="Library"><div class="lib-head"><div class="lib-adders" role="group" aria-label="Add to the Library"><button tabindex="-1" type="button" class="lib-add primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Upload files</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 14h8"></path><path d="M16 4h2a2 2 0 0 1 2 2v2.37"></path><path d="m17 17 3-3-3-3"></path><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>Paste content</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>Add a URL</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>Record audio</button></div><span class="lib-count">5 items</span><label class="lib-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input tabindex="-1" type="search" class="lib-search" placeholder="Search the Library" aria-label="Search the Library"></label></div><ul class="lib-items normal" aria-label="Library items"><li class="lib-item" data-kind="file"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><circle cx="10" cy="12" r="2"></circle><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="Onboarding screen.png">Onboarding screen.png</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add Onboarding screen.png to the chat" title="Add Onboarding screen.png to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to Onboarding screen.png, to paste in a memory" title="Copy a reference to Onboarding screen.png, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open Onboarding screen.png" title="Open Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Download Onboarding screen.png" title="Download Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit Onboarding screen.png" title="Edit Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove Onboarding screen.png" title="Remove Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">PNG · 18 KB · AD · Dec 15</span></div></li><li class="lib-item" data-kind="text"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="Launch checklist">Launch checklist</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add Launch checklist to the chat" title="Add Launch checklist to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to Launch checklist, to paste in a memory" title="Copy a reference to Launch checklist, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open Launch checklist" title="Open Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Download Launch checklist" title="Download Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit Launch checklist" title="Edit Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove Launch checklist" title="Remove Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">Pasted text · 229 B · AD · Dec 15</span><p class="lib-excerpt">Launch checklist
+
+1. Freeze the release branch on Tuesday.
+2. Record the walkthrough video.
+3. Post the changelog and the Features page together.
+
+Owner: AD. Risks: the merge queue is slow before noon, so land the last PRs early.</p></div></li><li class="lib-item" data-kind="url"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="yoke.is">yoke.is</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add yoke.is to the chat" title="Add yoke.is to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to yoke.is, to paste in a memory" title="Copy a reference to yoke.is, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open https://yoke.is/docs" title="Open https://yoke.is/docs"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit yoke.is" title="Edit yoke.is"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove yoke.is" title="Remove yoke.is"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">Link · AD · Dec 15</span><p class="lib-excerpt">https://yoke.is/docs</p></div></li></ul></main>
+          </div>
+</template></div>
+        </article>
+        <!-- library-undo -->
+        <article class="mini" id="library-undo" aria-labelledby="f-library-undo">
+          <h3 id="f-library-undo">Undo in the Library</h3>
+          <p>Undo brings back each removal from the last day. People you invite see the Library too.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-library" role="img" aria-label="The Library after removing Onboarding screen.png, with Undo beside it, over the project’s items">
+            <main class="library" aria-label="Library"><div class="lib-head"><div class="lib-adders" role="group" aria-label="Add to the Library"><button tabindex="-1" type="button" class="lib-add primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Upload files</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 14h8"></path><path d="M16 4h2a2 2 0 0 1 2 2v2.37"></path><path d="m17 17 3-3-3-3"></path><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>Paste content</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>Add a URL</button><button tabindex="-1" type="button" class="lib-add" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>Record audio</button></div><span class="lib-count">3 items</span><label class="lib-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input tabindex="-1" type="search" class="lib-search" placeholder="Search the Library" aria-label="Search the Library"></label></div><p class="lib-status" role="status">Removed Onboarding screen.png.<button tabindex="-1" type="button" class="lib-btn lib-undo">Undo</button></p><div class="lib-tools"><span class="lib-muted">View</span><div class="lib-density" role="group" aria-label="View"><button tabindex="-1" type="button" class="" aria-pressed="false">Compact</button><button tabindex="-1" type="button" class="" aria-pressed="true">Normal</button><button tabindex="-1" type="button" class="" aria-pressed="false">Expanded</button></div></div><ul class="lib-items normal" aria-label="Library items"><li class="lib-item" data-kind="text"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="Launch checklist">Launch checklist</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add Launch checklist to the chat" title="Add Launch checklist to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to Launch checklist, to paste in a memory" title="Copy a reference to Launch checklist, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open Launch checklist" title="Open Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Download Launch checklist" title="Download Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit Launch checklist" title="Edit Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove Launch checklist" title="Remove Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">Pasted text · 229 B · AD · Dec 15<button tabindex="-1" type="button" class="lib-icon lib-find" aria-label="Find memories in Launch checklist" title="Find memories in Launch checklist"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true" class="icon"><path d="M19.5 4.7832V7.6709L22 9.11426V14.8867L19.499 16.3311L19.5 19.2178L14.5 22.1045L12 20.6611L9.5 22.1045L4.5 19.2178V16.3311L2 14.8877L2.00098 9.11328L4.5 7.66992V4.78418L9.5 1.89746L11.999 3.34082L14.501 1.89648L19.5 4.7832ZM13 5.07227L12.999 8.42285L15.9639 10.1338L14.9639 11.8662L11 9.57715V5.07324L9.5 4.20703L6.49902 5.93848V8.8252L4 10.2676V13.7334L6.5 15.1768V18.0635L9.5 19.7959L11 18.9287L11.001 15.5771L8.03613 13.8652L9.03613 12.1338L13.001 14.4229V18.9297L14.5 19.7959L17.5 18.0625V15.1768L20 13.7324V10.2695L17.499 8.8252L17.5 5.9375L14.501 4.20605L13 5.07227Z"></path></svg></button></span><p class="lib-excerpt">Launch checklist
+
+1. Freeze the release branch on Tuesday.
+2. Record the walkthrough video.
+3. Post the changelog and the Features page together.
+
+Owner: AD. Risks: the merge queue is slow before noon, so land the last PRs early.</p></div></li><li class="lib-item" data-kind="url"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="yoke.is">yoke.is</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add yoke.is to the chat" title="Add yoke.is to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to yoke.is, to paste in a memory" title="Copy a reference to yoke.is, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open https://yoke.is/docs" title="Open https://yoke.is/docs"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit yoke.is" title="Edit yoke.is"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove yoke.is" title="Remove yoke.is"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">Link · AD · Dec 15</span><p class="lib-excerpt">https://yoke.is/docs</p></div></li></ul></main>
+          </div>
+</template></div>
+        </article>
+        <!-- library-open -->
+        <article class="mini" id="library-open" aria-labelledby="f-library-open">
+          <h3 id="f-library-open">Open or Download a stored file</h3>
+          <p>Open a stored file in its own app, or Download a copy to your Downloads folder.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-library frame-library-open" role="img" aria-label="Onboarding screen.png and Standup voice note in the Library, each with Open and Download among its buttons">
+            <main class="library" aria-label="Library"><ul class="lib-items normal" aria-label="Library items"><li class="lib-item" data-kind="file"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><circle cx="10" cy="12" r="2"></circle><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="Onboarding screen.png">Onboarding screen.png</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add Onboarding screen.png to the chat" title="Add Onboarding screen.png to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to Onboarding screen.png, to paste in a memory" title="Copy a reference to Onboarding screen.png, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open Onboarding screen.png" title="Open Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Download Onboarding screen.png" title="Download Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit Onboarding screen.png" title="Edit Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove Onboarding screen.png" title="Remove Onboarding screen.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">PNG · 18 KB · AD · Dec 15</span></div></li><li class="lib-item" data-kind="audio"><div class="lib-item-head"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><button tabindex="-1" type="button" class="lib-name link" title="Standup voice note">Standup voice note</button><span class="lib-actions"><button tabindex="-1" type="button" class="lib-icon" aria-label="Add Standup voice note to the chat" title="Add Standup voice note to the chat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M12 8v6"></path><path d="M9 11h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Copy a reference to Standup voice note, to paste in a memory" title="Copy a reference to Standup voice note, to paste in a memory"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Open Standup voice note" title="Open Standup voice note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Download Standup voice note" title="Download Standup voice note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button><button tabindex="-1" type="button" class="lib-icon" aria-label="Edit Standup voice note" title="Edit Standup voice note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button><button tabindex="-1" type="button" class="lib-icon lib-remove" aria-label="Remove Standup voice note" title="Remove Standup voice note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span></div><div class="lib-item-body"><span class="lib-meta">Voice recording · 44 B · AD · Dec 14</span></div></li></ul></main>
+          </div>
+</template></div>
+        </article>
+        <!-- library-pills -->
+        <article class="mini" id="library-pills" aria-labelledby="f-library-pills">
+          <h3 id="f-library-pills">Library items in a message</h3>
+          <p>Add a Library item to a message and it goes along as a pill. Click it to open the item.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-thread" role="img" aria-label="Your message: the Launch checklist pill from the Library, then is it ready?">
+            <div class="thread"><div class="col"><div class="msg me"><div class="bubble"><p><button tabindex="-1" type="button" class="chip lib-pill" aria-label="Open Launch checklist in the Library" title="Launch checklist
+Pasted text. Open in the Library."><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span class="lib-pill-title">Launch checklist</span></button>  is it ready?</p></div></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- paste-pills -->
+        <article class="mini" id="paste-pills" aria-labelledby="f-paste-pills">
+          <h3 id="f-paste-pills">Long pastes fold into a pill</h3>
+          <p>A long paste waits above the message box as one pill you can open, and goes with your words.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-paste" role="img" aria-label="The message box: Can you turn these into tasks?, with Pasted text #1, 30 lines, above it">
+            <div class="composer-wrap"><div class="vc-box"><div class="above-slot"><div class="paste-slot"><div class="paste-strip"><span class="paste-pill" data-paste="1"><button tabindex="-1" type="button" class="paste-open" aria-haspopup="dialog" aria-label="Open Pasted text #1, 30 lines"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg><span class="paste-text"><span class="paste-title">Pasted text #1<span class="paste-lines"> · 30 lines</span></span><span class="paste-start">- Fresh-first results for news queries</span></span></button><button tabindex="-1" type="button" class="attach-x" aria-label="Remove Pasted text #1" title="Remove Pasted text #1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div></div></div><div class="vc-field"><textarea tabindex="-1" class="vc-text" rows="2" aria-label="Message">Can you turn these into tasks?</textarea></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- steer -->
+        <article class="mini" id="steer" aria-labelledby="f-steer">
+          <h3 id="f-steer">Steer a busy agent</h3>
+          <p>Start with its @name and press ⌥↩: your line goes into what it is doing now.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-thread" role="img" aria-label="Your line @ranker cap the boost at 1.5x, then Steered: typed into ranker’s current work">
+            <div class="thread"><div class="col"><div class="msg me"><div class="bubble"><p>@ranker cap the boost at 1.5x</p></div></div><div class="working note steered">Steered: typed into ranker&#39;s current work</div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- interrupt -->
+        <article class="mini" id="interrupt" aria-labelledby="f-interrupt">
+          <h3 id="f-interrupt">Interrupt a busy agent</h3>
+          <p>Interrupt it from the message you sent. Yoke says what will stop and asks first.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-thread frame-interrupt" role="img" aria-label="Your message @ranker rerun the flaky test, and under it: Waiting for ranker, who is busy. Escape ends ranker’s current turn mid-step, and the step under way is lost. Interrupt or Keep working">
+            <div class="thread"><div class="col"><div class="msg me"><div class="bubble"><p><span class="mention">@ranker</span> rerun the flaky test</p></div></div><div class="working"><span class="dots-cancel"><span class="dots"><i></i><i></i><i></i></span><button tabindex="-1" type="button" class="cancel" aria-label="Cancel this message" title="Cancel this message"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></span><span>Waiting for ranker, who is busy, <span>3 min</span></span><span class="interrupt confirm">Escape ends ranker’s current turn mid-step, and the step under way is lost. <button tabindex="-1" type="button" class="link">Interrupt</button> <button tabindex="-1" type="button" class="link">Keep working</button></span></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- model-effort -->
+        <article class="mini" id="model-effort" aria-labelledby="f-model-effort">
+          <h3 id="f-model-effort">Pick the model and effort</h3>
+          <p>In Add agents, choose a new agent’s model and how hard it works, or leave both on Default.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-model" role="img" aria-label="Add agents with Model set to Opus and Effort set to High">
+            <div class="whats-new dialog"><form class="hire" aria-label="New Claude agent"><div class="row model-pick"><label><span>Model</span><select tabindex="-1" name="model" aria-label="Model"><option value="">Default</option><option value="fable">Fable</option><option value="opus" selected>Opus</option><option value="sonnet">Sonnet</option></select></label><label><span>Effort</span><select tabindex="-1" name="effort" aria-label="Effort"><option value="">Default</option><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option><option value="xhigh">Extra high</option><option value="max">Max</option></select></label></div></form></div>
+          </div>
+</template></div>
+        </article>
+        <!-- attachments -->
+        <article class="mini" id="attachments" aria-labelledby="f-attachments">
+          <h3 id="f-attachments">Attached pictures, full size</h3>
+          <p>A picture you send goes as a tile with its name under it. Click the tile to see it full size, or the name to show it in Finder.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-thread" role="img" aria-label="Your message Is this the right order? with a picture tile named search-results.png under it">
+            <div class="thread"><div class="col"><div class="msg me"><div class="bubble"><p>Is this the right order?</p><div class="attach-strip sent"><div class="attach-sent"><span class="attach-chip attach-image attach-tile"><button type="button" class="attach-open" tabindex="-1" aria-label="See search-results.png full size"><img class="attach-thumb" src="/demo/fresher-results.svg" alt=""></button></span><span class="attach-caption">search-results.png</span></div></div></div></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- screenshot -->
+        <article class="mini" id="screenshot" aria-labelledby="f-screenshot">
+          <h3 id="f-screenshot">Screenshot from any app</h3>
+          <p>Press ⌘⇧2 anywhere and drag over what you want: it waits in Yoke’s message box, ready to send.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-paste" role="img" aria-label="The message box: Why are these out of order?, with a screenshot attached above it">
+            <div class="composer-wrap"><div class="vc-box"><div class="attach-slot"><div class="attach-strip"><span class="attach-chip attach-image" title="Screenshot 14.02.png"><img class="attach-thumb" src="/demo/fresher-results.svg" alt="Screenshot 14.02.png"><button tabindex="-1" type="button" class="attach-x" aria-label="Remove Screenshot 14.02.png" title="Remove Screenshot 14.02.png"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div></div><div class="vc-field"><textarea tabindex="-1" class="vc-text" rows="2" aria-label="Message">Why are these out of order?</textarea></div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- 9 -->
+        <article class="mini" id="drag" aria-labelledby="f-drag">
+          <h3 id="f-drag">Drag to ask</h3>
+          <p>Draw a box around anything in Yoke and ask about it.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-drag" role="img" aria-label="A dashed box around a board card, and Ask Concierge about">
+            <div class="drag-under">
+              <div class="board-view"><div class="boxed"><div class="card"><p class="t">Raise the crawl rate for news sites</p><p class="why">Marked blocked</p><div class="s"><span class="chip c-blocked">task-44</span></div></div><span class="yk-box"></span></div></div>
+            </div>
+            <div class="yk-pop">
+              <div class="yk-pop-head"><b>Ask Concierge about</b><span class="yk-pop-close">×</span></div>
+              <div class="yk-pop-thread">
+                <div class="msg me"><div class="sel-tag"><span class="sel-mark"></span><span>Selected: task-44 Raise the crawl rate for news sites</span></div><div class="bubble">Tell me about this.</div></div>
+                <div class="msg"><div class="who"><b>Concierge</b></div><p>crawler is waiting for Marcus to approve a higher crawl rate.</p></div>
+              </div>
+            </div>
+          </div>
+</template></div>
+        </article>
+        <!-- copy -->
+        <article class="mini" id="copy" aria-labelledby="f-copy">
+          <h3 id="f-copy">Drag over text to copy it</h3>
+          <p>Drag across text in chat or a task and it's copied. It stays highlighted, with Ask about this beside it.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-copy" role="img" aria-label="Part of the Concierge's message is highlighted, with Copied and Ask about this beside it">
+            <div class="thread"><div class="col">
+              <div class="msg"><div class="who"><b>Concierge</b><span>10:48</span></div><p>The freshness flag is on for 5% of queries. <span class="sel">Click-through on news queries is up 4%</span>, and error rates are flat.</p>
+                <div class="yk-copy" role="group" aria-label="Selected text"><span class="yk-copy-status" role="status"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M20 6 9 17l-5-5"></path></svg>Copied</span><button type="button" class="yk-copy-retry" hidden tabindex="-1">Copy</button><button type="button" class="yk-copy-ask" tabindex="-1">Ask about this</button></div>
+              </div>
+            </div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- limits -->
+        <article class="mini" id="limits" aria-labelledby="f-limits">
+          <h3 id="f-limits">Plan limits, handled</h3>
+          <p>Agents paused on a limit move to an account with room. Yoke warns you from 80% of a plan or monthly spend cap.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-limits" role="img" aria-label="Yoke’s limit banner: an agent paused on a limit, with Move paused agents, and a note that Yoke moved ranker to another account, with Details and Move back">
+            <div class="limit-bar limit-danger">
+              <div class="limit-main"><span>Agents paused: “Work” hit its limit. 1 agent on it is paused until someone resumes it. Yoke is moving its agents to “Hooli team”, one at a time.</span><button type="button" class="btn limit-move" tabindex="-1">Move paused agents</button><button type="button" class="banner-close" tabindex="-1" aria-label="Close paused-agents warning" title="Close paused-agents warning"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+              <div class="limit-moved"><span>Yoke moved ranker from “Work” to “Hooli team” when “Work” hit its limit.</span><div class="limit-moved-actions"><a class="limit-move-details" aria-label="Usage limit details">Details</a><button type="button" class="btn limit-back" tabindex="-1">Move back</button><button type="button" class="limit-move-dismiss" tabindex="-1" aria-label="Dismiss move notice" title="Dismiss move notice"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>
+            </div>
+          </div>
+</template></div>
+        </article>
+        <!-- update -->
+        <article class="mini" id="update" aria-labelledby="f-update">
+          <h3 id="f-update">Updates at a good stopping point</h3>
+          <p>A new version waits until you say so, or restarts itself when agents are at a good stopping point.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-update" role="img" aria-label="Yoke's update prompt: a new version is ready, with Update now and an automatic-restart checkbox">
+            <div class="update-prompt" role="dialog" aria-label="Update ready">
+              <span class="dialog-x" aria-hidden="true">×</span>
+              <p><strong>Yoke v0.1.29 is ready.</strong> It installs when Yoke restarts.</p>
+              <div class="actions"><button type="button" class="btn primary" tabindex="-1">Update now</button></div>
+              <label class="update-auto"><input type="checkbox" checked tabindex="-1"><span>Automatically restart when agents are at a good stopping point</span></label>
+            </div>
+          </div>
+</template></div>
+        </article>
+        <!-- account-menu -->
+        <article class="mini" id="account-menu" aria-labelledby="f-account-menu">
+          <h3 id="f-account-menu">Your account, one click away</h3>
+          <p>Your name at the bottom of the sidebar opens Settings, Help, What’s new and updates. You sign in with your yoke.is account.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-account" role="img" aria-label="The account menu for Ana Lee, Hooli hackathon: Edit profile, Settings, Help, Sign out, then Yoke’s version, What’s new, Check for updates and Install updates automatically">
+            <div class="account-menu" role="menu" aria-label="Account"><button tabindex="-1" type="button" class="item menu-head" aria-expanded="false"><span class="avatar" aria-hidden="true">A</span><span class="who"><b>Ana Lee</b><span class="sub">Hooli hackathon</span></span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m9 18 6-6-6-6"></path></svg></button><button tabindex="-1" type="button" class="item" role="menuitem">Edit profile</button><button tabindex="-1" type="button" class="item" role="menuitem">Settings</button><button tabindex="-1" type="button" class="item" role="menuitem">Help</button><button tabindex="-1" type="button" class="item" role="menuitem">Sign out</button><hr role="separator"><div class="menu-version"><span>Yoke v0.1.29</span></div><button tabindex="-1" type="button" class="item" role="menuitem">What's new in 0.1.29</button><button tabindex="-1" type="button" class="item" role="menuitem">Check for updates</button><button tabindex="-1" type="button" class="item check-item" role="menuitemcheckbox" aria-checked="false"><span class="tick"></span>Install updates automatically</button></div>
+          </div>
+</template></div>
+        </article>
+        <!-- roles -->
+        <article class="mini" id="roles" aria-labelledby="f-roles">
+          <h3 id="f-roles">A secret link for each role</h3>
+          <p>Anyone with the link joins as that role. Copy it again from its button, or revoke it any time.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-share" role="img" aria-label="Share this Project: create a secret link for an Owner or a Viewer. The Collaborator link has been made, and 3 people joined with it">
+            <div class="whats-new dialog"><div class="room share"><section class="share-card"><h3 role="presentation"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg>Share a secret link</h3><p class="share-lead">Anyone with the link is added to this project as:</p><div class="share-roles has-open"><div class="share-role" data-at="0"><button type="button" class="share-role-name" aria-expanded="false" tabindex="-1">Owner</button><div class="share-role-can">Full access</div><button type="button" class="btn primary" tabindex="-1">Create secret link</button></div><div class="share-role has-link open" data-at="1"><button type="button" class="share-role-name" aria-expanded="true" tabindex="-1">Collaborator</button><div class="share-role-can">Can add, can't delete</div><div class="share-link"><input class="share-url" readonly value="https://yoke.is/join…" aria-label="Collaborator secret link" tabindex="-1"><button type="button" class="share-copy" aria-label="Copy Collaborator secret link" title="Copy Collaborator secret link" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></div><div class="share-link-acts"><span class="share-joined">3 joined</span><button type="button" class="link" tabindex="-1">Revoke</button></div></div><div class="share-role" data-at="2"><button type="button" class="share-role-name" aria-expanded="false" tabindex="-1">Viewer</button><div class="share-role-can">Can only view</div><button type="button" class="btn primary" tabindex="-1">Create secret link</button></div></div></section></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- email invite -->
+        <article class="mini" id="email-invite" aria-labelledby="f-email-invite">
+          <h3 id="f-email-invite">Email invite</h3>
+          <p>Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-share" role="img" aria-label="Share this Project, Invite by email: an address typed, and a note that the invite is open in your mail app">
+            <div class="whats-new dialog"><div class="room share"><section class="share-card"><h3 role="presentation"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>Invite by email</h3><div class="share-email"><select class="room-role" aria-label="Invite as" tabindex="-1"><option value="owner">Owner</option><option value="collaborator" selected>Collaborator</option><option value="viewer">Viewer</option></select> <form class="room-email-form"><input type="email" class="room-email" value="marcus@hooli.example" placeholder="Email address" aria-label="Email address to invite" tabindex="-1"> <button type="button" class="link" tabindex="-1">Email invite</button></form></div></section><div class="room-note">Invite for marcus@hooli.example is open in your mail app. They join as Collaborator. Whoever opens it first can join, so send it only to them.</div></div></div>
+          </div>
+</template></div>
+        </article>
+        <!-- assignee -->
+        <article class="mini" id="assignee" aria-labelledby="f-assignee">
+          <h3 id="f-assignee">Assign a task to anyone</h3>
+          <p>Pick anyone in the project from the task's panel.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-assignee" role="img" aria-label="A task's panel, Suggest a spelling when a query has no results, assigned to Lena Ortiz">
+            <div class="board-view"><aside class="drawer" aria-label="Task details"><div class="task-panel-content">
+              <div class="drawer-head"><input type="text" name="title" class="task-title title-edit" aria-label="Title" title="Suggest a spelling when a query has no results" value="Suggest a spelling when a query has no results" readonly tabindex="-1"></div>
+              <div class="task-assignee"><div class="assignee-row"><div class="assignee-label"><label for="assignee-pick:demo" class="muted">Responsible</label><div class="task-people-picker"><span class="arci-chip" title="Lena Ortiz"><span class="arci-person">Lena Ortiz</span><button type="button" class="arci-remove" aria-label="Remove Lena Ortiz from Responsible" tabindex="-1">×</button></span><input type="text" id="assignee-pick:demo" class="task-person-input assignee-pick" role="combobox" aria-label="Responsible" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Type a name…" readonly tabindex="-1"></div></div></div></div>
+            </div></aside></div>
+          </div>
+</template></div>
+        </article>
+        <!-- usage -->
+        <article class="mini" id="usage" aria-labelledby="f-usage">
+          <h3 id="f-usage">Usage for every account</h3>
+          <p>Each account shows how much of its plan is used. Rename any of them.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-usage" role="img" aria-label="Settings, Accounts: Hooli team at 62% of its 5-hour limit and 81% of its 7-day limit, and Personal with no data yet, each with Rename">
+            <section class="settings"><div class="settings-content"><section class="accounts"><ul class="account-list">
+              <li class="account"><div class="account-head"><span class="product-icon" aria-hidden="true"><svg fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span><b>Hooli team</b><span class="tag">Claude</span></div><div class="meters"><div class="meter"><div class="bar" role="meter" aria-valuenow="62" aria-label="Hooli team 5-hour"><span class="w62"></span></div>5-hour: 62% used, resets in 2h</div><div class="meter"><div class="bar" role="meter" aria-valuenow="81" aria-label="Hooli team 7-day"><span class="w81"></span></div>7-day: 81% used, resets in 4d 15h</div></div><div class="row"><button type="button" tabindex="-1">Rename</button></div></li>
+              <li class="account"><div class="account-head"><span class="product-icon" aria-hidden="true"><svg fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span><b>Personal</b><span class="tag">Claude</span></div><div class="meters"><div class="meter"><div class="bar empty" role="meter" aria-valuenow="0" aria-valuetext="No data yet" aria-label="Personal usage"><span></span></div>No data yet</div></div><div class="row"><button type="button" tabindex="-1">Rename</button></div></li>
+            </ul></section></div></section>
+          </div>
+</template></div>
+        </article>
+        <!-- settings search -->
+        <article class="mini" id="settings-search" aria-labelledby="f-settings-search">
+          <h3 id="f-settings-search">Search Settings</h3>
+          <p>Press ⌘F in Settings and type a setting’s name or what it does. Choose a result to jump to it.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-settings-search" role="img" aria-label="Settings search for “voice”, with three results under Read aloud: Use Google natural voice, Default voice and Default reading speed">
+            <section class="settings"><div class="settings-layout"><div class="settings-sidebar"><form class="settings-search" role="search"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" placeholder="Search settings" aria-label="Search settings" aria-keyshortcuts="Meta+F" spellcheck="false" value="voice" readonly tabindex="-1"><button type="button" class="settings-search-clear" aria-label="Clear settings search" tabindex="-1"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form><nav class="settings-search-results" aria-label="Settings search results"><button type="button" tabindex="-1"><span>Use Google natural voice</span><small>Read aloud</small></button><button type="button" tabindex="-1"><span>Default voice</span><small>Read aloud</small></button><button type="button" tabindex="-1"><span>Default reading speed</span><small>Read aloud</small></button></nav></div></div></section>
+          </div>
+</template></div>
+        </article>
+        <!-- autonomy -->
+        <article class="mini" id="autonomy" aria-labelledby="f-autonomy">
+          <h3 id="f-autonomy">Agent instructions in your words</h3>
+          <p>Settings → Autonomy shows what agents are told at each level. Rewrite it, or go back to Yoke’s wording.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-usage frame-autonomy" role="img" aria-label="Settings, Autonomy at Teammate: the agent instructions for that level, in an editable box, with Use Yoke’s wording">
+            <div class="settings"><section class="autonomy"><h2 role="presentation">Autonomy</h2><label class="field">Autonomy level<strong class="autonomy-title">Teammate</strong><div class="autonomy-track"><input tabindex="-1" type="range" min="0" max="4" step="1" value="2" aria-label="How autonomous should Yoke be?" aria-valuetext="Teammate"></div></label><div class="autonomy-levels" aria-hidden="true"><span>Intern</span><span>Apprentice</span><span>Teammate</span><span>Senior</span><span>YOLO</span></div><p class="help">Choose reversible approaches; ask before high-risk actions and medium-risk merges.</p><label class="field autonomy-instructions"><span>Agent instructions at Teammate</span><textarea tabindex="-1" name="autonomy-instructions" rows="6" maxlength="8000" spellcheck="false" aria-label="Agent instructions at Teammate">- Autonomy is Teammate. Act on everything below Medium risk without asking the host: pick the option you’d recommend, do it, and say what you chose in your reply. Ask only for work at Medium risk or higher, a deployment (automatic deploys are off), spending money, or a step only a person can do.</textarea></label><p class="help">Yoke's wording for this level, from its thresholds; it follows a changed threshold once you save. It opens every message to an agent while this level is saved; edit it to use your own.</p><div class="row"><button tabindex="-1" type="button" class="autonomy-instructions-default" disabled="">Use Yoke's wording</button></div></section></div>
+          </div>
+</template></div>
+        </article>
+        <!-- 10 -->
+        <article class="mini" id="local" aria-labelledby="f-local">
+          <h3 id="f-local">Your swarm, your machines, your files</h3>
+          <p>MIT-licensed, with your own agent logins and everything in plain files.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-local" role="img" aria-label="Where Yoke keeps its files">
+            <div class="col">
+              <dl class="facts">
+                <dt>Projects</dt><dd><span class="code-chip"><code>projects.json</code></span></dd>
+                <dt>Threads</dt><dd><span class="code-chip"><code>threads/search.jsonl</code></span></dd>
+                <dt>Tasks</dt><dd><span class="code-chip"><code>~/hooli/search/.beads</code></span></dd>
+                <dt>License</dt><dd>MIT</dd>
+              </dl>
+            </div>
+          </div>
+</template></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap built-on" aria-labelledby="f-built">
+      <h2 id="f-built">Built on</h2>
+      <ul>
+        <li><a href="https://sparkle.ai">Sparkle</a></li>
+        <li><a href="https://tauri.app/">Tauri</a></li>
+        <li><a href="https://github.com/gastownhall/beads">Beads</a></li>
+        <li><a href="https://github.com/plow-pbc/kitchen">Swarm runtime</a></li>
+        <li><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a></li>
+        <li><a href="https://xtermjs.org/">xterm.js</a></li>
+        <li><a href="https://github.com/plow-pbc/knightwatch-reviewer" title="An AI code reviewer that traces causality across files">Knightwatch</a></li>
+      </ul>
+    </section>
+
+    <section class="band band-compact wrap grid" aria-label="Get Yoke for Mac">
+      <div class="body">
+        <a class="button" href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg">Get Yoke for Mac</a>
+        <p class="dl-note">macOS 13+ on Apple silicon · <a href="/docs">Read the docs</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

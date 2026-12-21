@@ -1,0 +1,6 @@
+.voice-chapters { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; }
+.voice-chapters button { padding: 10px 14px; border: 1px solid currentColor; border-radius: 6px; background: white; color: var(--ink, #15140f); font: inherit; cursor: pointer; }
+.voice-chapters button[aria-pressed="true"] { background: var(--amber, #ffb200); font-weight: 700; }
+.voice-chapters button:hover { background: #fff3cc; }
+.voice-chapters button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.voice-chapter-caption { min-height: 3em; margin: 12px 0 0; font-size: 1rem; line-height: 1.5; }

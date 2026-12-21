@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <rect width="480" height="270" fill="#fff"/>
+  <rect x="0" y="0" width="480" height="44" fill="#f6f5f1"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#15140f">Hooli Search</text>
+  <rect x="140" y="12" width="300" height="22" rx="4" fill="#fff" stroke="#d9d7d0"/>
+  <text x="150" y="27" font-size="11" fill="#6f6d66">election results</text>
+  <g font-size="11">
+    <text x="20" y="72" fill="#2f9e5b">news.hooli.com · 12 minutes ago</text>
+    <text x="20" y="90" font-size="14" fill="#1d4ed8">Live: results come in from every county</text>
+    <rect x="20" y="98" width="330" height="6" rx="3" fill="#ecebe6"/>
+    <text x="20" y="132" fill="#2f9e5b">hoolinews.com · 1 hour ago</text>
+    <text x="20" y="150" font-size="14" fill="#1d4ed8">What the early results say</text>
+    <rect x="20" y="158" width="290" height="6" rx="3" fill="#ecebe6"/>
+    <text x="20" y="192" fill="#a8a69f">archive.hooli.com · 2019</text>
+    <text x="20" y="210" font-size="14" fill="#6f6d66">Results, five years ago</text>
+    <rect x="20" y="218" width="250" height="6" rx="3" fill="#ecebe6"/>
+  </g>
+  <rect x="372" y="62" width="88" height="22" rx="4" fill="#fff6dd" stroke="#ffb200"/>
+  <text x="381" y="77" font-size="11" fill="#15140f">Fresh first</text>
+</svg>

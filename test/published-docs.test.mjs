@@ -1,0 +1,425 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read = file => readFile(new URL(`../public/${file}`, import.meta.url), 'utf8');
+test('v0.1.17 chat features are documented on the Chat page at every level', async () => {
+ const page = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1] ?? '';
+ assert.match(page, /Added in v0\.1\.17:/);
+ for (const level of ['novice', 'builder', 'engineer']) {
+  const body = page.split(`<div class="doc-level" data-level="${level}">`)[1]?.split('<div class="doc-level"')[0] ?? '';
+  // Since v0.1.23, Speak reads each new reply: the top bar's Read aloud switch is gone.
+  for (const word of ['Listen', 'Speak', 'Reply', 'Annotate']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
+ }
+});
+test('published docs identify the current release and retire preparation labels', async () => {
+ const overview = await read('docs.html');
+ assert.match(overview, /These docs cover the current release, v0\.1\.29\. Rooms v2 rejects older versions\./);
+ for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
+  assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
+ }
+});
+
+test('v0.1.23 guidance covers Mac invites, profiles and messages to connected sessions', async () => {
+ const features = await read('features.html');
+ const featureCopy = id => {
+  const match = features.match(new RegExp(String.raw`<h([23]) id="${id}">.*?</h\1>\s*<p>(.*?)</p>`, 's'));
+  assert.ok(match, `${id} is missing its feature copy`);
+  return match[2];
+ };
+ const invite = featureCopy('f-email-invite');
+ assert.match(invite, /Yoke emails invites, falling back to a draft in your mail app/);
+ assert.match(invite, /New single-use invites need Yoke v0\.1\.23 for Mac or later/);
+ assert.match(featureCopy('f-rooms'), /Edit profile/);
+ assert.match(featureCopy('f-agents'), /send and receive project messages/);
+ const agentDocs = await read('docs/agents.html');
+ assert.match(agentDocs, /bundled <code>yoke-session<\/code> helper/);
+ for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
+  assert.doesNotMatch(await read(file), /It can['’]t get messages yet|It can only send for now/, file);
+ }
+});
+
+test('the docs name no sharing controls the app has removed', async () => {
+ for (const file of ['docs/multiplayer.html', 'docs/privacy.html', 'llms-full.txt']) {
+  assert.doesNotMatch(await read(file), /Check for guests|Close room|(Turn|Switch) on .{0,20}Hold guest messages|(?<!then called )Your rooms|same organization as they are/, file);
+ }
+});
+
+test('release guidance does not advertise queued shared size pills', async () => {
+ assert.doesNotMatch(await read('features.html'), /pills keep their priority and size beside the id/);
+});
+
+test('0.1.13 docs describe Memory credits and the shared task pill as shipped', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ assert.match(chat, /\[status\] \[id\] \[priority\] \[size\]/);
+ assert.doesNotMatch(chat, /Memory charging is not active|with your own Sparkle key/);
+ assert.doesNotMatch(await read('docs/privacy.html'), /Sparkle<\/a> with your own key/);
+ const agents = await read('docs/agents.html');
+ assert.doesNotMatch(agents, /notes that schedules may still run/);
+ for (const shipped of [/Emergency stop/, /schedules stay silent/, /desktop login session/, /records the message, its destination and the attempt/]) assert.match(agents, shipped);
+ assert.match(chat, /Legacy Sparkle key/);
+ const privacy = await read('docs/privacy.html');
+ assert.doesNotMatch(privacy, /only for rooms|only to host a room|sign-in, only if you use|Clerk sign-in if you use rooms(?! or credits)/);
+ assert.match(privacy, /lasts two minutes and is held only in memory/);
+ assert.match(privacy, /sign-in for rooms and for credits, which Memory uses/);
+ assert.match(privacy, /Your Yoke sign-in, when you use rooms or credits/);
+ assert.match(privacy, /Clerk sign-in if you use rooms or credits/);
+ for (const file of ['docs.html','docs/chat-and-board.html','docs/privacy.html','docs/install.html','docs/projects.html']) {
+  assert.doesNotMatch(await read(file), /add a Sparkle (API )?key|your Sparkle key are|with your own (Sparkle )?key|with the same key/, file);
+ }
+});
+
+test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
+ const privacy = await read('docs/privacy.html');
+ assert.match(privacy, /data-level="novice builder engineer">\s*<p>You also sign in to open a private product[^<]* keeps your account id and when you used the link until that person removes the link or takes the product down/);
+ assert.match(privacy, /Only signed-in people in the project can open the address, unless [^.]* or give someone a one-time link to it/);
+});
+
+test('0.1.14 docs describe the Memory key fallback and the new controls as shipped', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ assert.doesNotMatch(chat, /Memory doesn't use it/);
+ for (const shipped of [/Using your own Sparkle key instead of Yoke credits\./, /used when credits aren't available/, /Dismiss find/, /Undo dismissal/, /press <kbd>⌘K<\/kbd> or click <strong>Search<\/strong>/, /Settings → Credits/]) assert.match(chat, shipped);
+ assert.doesNotMatch(chat, /Settings → AI Enabled/);
+ const privacy = await read('docs/privacy.html');
+ const agents = await read('docs/agents.html');
+ assert.match(privacy, /Sparkle key you saved in an earlier version/);
+ assert.match(privacy, /<strong>Away<\/strong> in the toolbar/);
+ for (const sentence of [/\(never while AI Enabled is off\)/, /saved by an earlier version, but only while AI Enabled is on/, /Without a reservation, and only while AI Enabled is on/]) assert.match(chat, sentence);
+ assert.match(privacy, /it never does while AI Enabled is off/);
+ for (const page of [privacy, agents]) assert.match(page, /<strong>Here<\/strong> and Stop end the copies; a sent iMessage can't be recalled/);
+ assert.doesNotMatch(privacy, /That service receives usage counts/);
+ // The app asks Yoke's service for credits before it falls back to a saved key.
+ assert.doesNotMatch(privacy, /it isn't involved at all/);
+ assert.match(privacy, /Even with a saved key, Yoke first asks its service for credits, sending the seconds needed and your sign-in, and uses your key only when that fails/);
+ for (const shipped of [/Keep improving this project/, /Here \/ Away/]) assert.match(agents, shipped);
+ const projects = await read('docs/projects.html');
+ for (const shipped of [/Settings → Macs/, /shows when that Mac was last seen/, /NAME\.local/]) assert.match(projects, shipped);
+ const features = await read('features.html');
+ for (const shipped of [/Away copies what needs you/, /press ⌘K to jump to any task/, /Dismiss a find/]) assert.match(features, shipped);
+});
+
+test('Memory disclosures say agents\' conversations with each other go to Sparkle too', async () => {
+ const privacy = await read('docs/privacy.html');
+ const chat = await read('docs/chat-and-board.html');
+ assert.match(privacy, /300 chat lines \(with who said each\), including your agents' conversations with each other: their requests, final replies, tickets and reports, at most 100 of the 300/);
+ // The app's own Settings label and one-time Memory button (yoke v0.1.15, src/settings.ts and memoryView.ts).
+ assert.match(chat, /"Send &lt;project&gt;'s chat and agent conversations to Sparkle"/);
+ assert.match(chat, /"Send &lt;project&gt;'s chat to Sparkle \(agents' conversations with each other wait for your OK in Memory\)"/);
+ for (const page of [privacy, chat]) assert.match(page, /<strong>Send agent conversations too<\/strong> in Memory/);
+ assert.match(chat, /Those include the agents' conversations with each other/);
+ assert.doesNotMatch(chat, /\("Send &lt;project&gt;'s chat to Sparkle"\)/);
+});
+
+test('Chat and Board lists every keyboard shortcut Yoke 0.1.22 ships, and ⌘K only', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ const section = chat.match(/<h2 id="shortcuts">[\s\S]*?(?=<h2 )/)?.[0] ?? '';
+ // The app's src/shortcuts.json at v0.1.22, as the ⌘/ sheet shows it.
+ for (const keys of ['⌘,', '⌘1–⌘9', '⌘←', '⌘[', '⌘]', '⌘⇧C', '⌘⇧B', '⌘⇧M', '⌘⇧D', '⌘L', '⌘N', '⌘⇧A', '⌘⇧I', '⌘⇧R', '⌘⇧2', '⌘⇧.', 'Esc', '⌘/', '⌘K']) {
+  assert.ok(section.includes(`<kbd>${keys}</kbd>`), keys);
+ }
+ // ⌃K stays the text fields' delete-to-end; the palette is ⌘K alone.
+ assert.doesNotMatch(section, /Ctrl-K|Ctrl\+K|⌃K<\/kbd> opens/);
+ assert.match(chat, /<a href="#shortcuts">/);
+ assert.match(await read('features.html'), /⌘\/ lists every <a href="\/docs\/chat-and-board#shortcuts">keyboard shortcut<\/a>/);
+});
+
+test('v0.1.17 account moves, spend cap and project shares are documented at every level', async () => {
+ const tiers = (page, id) => {
+  const section = page.split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
+  assert.match(section, /Added in v0\.1\.17/, id);
+  return ['novice', 'builder', 'engineer'].map(level => [level, section.split('<div class="doc-level" data-level="').find(b => b.startsWith(`${level}"`)) ?? '']);
+ };
+ const agents = await read('docs/agents.html');
+ for (const [level, body] of tiers(agents, 'account-moves')) assert.match(body, /Move back|limit-moves\.jsonl/, `account-moves ${level}`);
+ assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, or, last, one whose usage isn't known yet/, 'limit_move::pick takes an unread account last');
+ for (const [level, body] of tiers(agents, 'spend-cap')) assert.match(body, /spend|extra_usage/, `spend-cap ${level}`);
+ for (const [level, body] of tiers(await read('docs/projects.html'), 'shares')) assert.match(body, /share/, `shares ${level}`);
+});
+
+test('read-aloud copy matches the shipped charge and invited-people rules', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ assert.doesNotMatch(chat, /credits to spend|1 credit (for each|per) 1,000/);
+ assert.match(chat, /per started 1,000 characters/);
+ assert.match(chat, /with no credits,? a reply isn't read/);
+ assert.match(chat, /invited[^.]*(no|only the two thumbs, and no) <strong>Listen<\/strong>/);
+});
+
+test('copy names invited people by role, never as guests', async () => {
+ const {readdir} = await import('node:fs/promises');
+ const docs = (await readdir(new URL('../public/docs/', import.meta.url))).filter(f => f.endsWith('.html')).map(f => `docs/${f}`);
+ for (const file of ['docs.html', 'features.html', ...docs]) {
+  const html = await read(file);
+  assert.doesNotMatch(html, /\b(aria-label|title|alt)="[^"]*\bguests?\b/i, file);
+  const text = html
+   .replace(/<(script|style|code)\b[\s\S]*?<\/\1>/g, ' ')
+   .replace(/<[^>]*>/g, ' ');
+  assert.doesNotMatch(text, /\bguests?\b/i, file);
+ }
+});
+
+test('multiplayer docs describe Share this Project, not the old invite dialog', async () => {
+ const page = await read('docs/multiplayer.html');
+ assert.match(page, /Added in v0\.1\.19:/);
+ for (const old of [/Check for guests/, /Close room/, /Settings → Your rooms/, /Invite someone to this project/, /Leave room/]) assert.doesNotMatch(page, old);
+ const after = (text, marker) => {
+  const i = text.indexOf(marker);
+  assert.ok(i >= 0, `multiplayer.html lacks ${marker}`);
+  return text.slice(i + marker.length);
+ };
+ const host = after(page, '<h2 id="host">').split('<h2 id="join">')[0];
+ const novice = after(host, 'data-level="novice builder">').split('<div class="doc-level"')[0];
+ for (const word of ['Invite people', 'Create secret link', 'Copy', 'Revoke', 'Invite by email', 'People']) assert.ok(novice.includes(`<strong>${word}</strong>`), `host steps lack ${word}`);
+ assert.match(after(host, 'data-level="engineer">'), /reusable invite/);
+ assert.doesNotMatch(await read('docs/chat-and-board.html'), /opens Invite people for this card/);
+});
+
+test('Chat and Board docs describe the Build | Deploy | Shipped bar and Memory in the sidebar', async () => {
+ const page = await read('docs/chat-and-board.html');
+ for (const old of [/Switch between Chat, Board and Memory/, /Memory is the third view/, /brain icon in the view switch/, /Chat, Board, Memory, Deploy</]) assert.doesNotMatch(page, old);
+ const i = page.indexOf('<h2 id="views">');
+ assert.ok(i >= 0, 'chat-and-board.html lacks the views section');
+ const views = page.slice(i).split('<h2 id="chat">')[0];
+ assert.match(views, /Added in v0\.1\.19:/);
+ for (const level of ['novice', 'builder engineer']) {
+  const marker = `<div class="doc-level" data-level="${level}">`;
+  assert.ok(views.includes(marker), `views section lacks the ${level} tier`);
+  const body = views.split(marker)[1].split('<div class="doc-level"')[0];
+  for (const word of ['Build', 'Deploy', 'Shipped']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
+  assert.match(body, /sidebar/, `${level} tier doesn't place Memory in the sidebar`);
+ }
+});
+
+test('the docs and Features page name no control the app has removed', async () => {
+ // Swarms page (v0.1.21), Manage team, the typed agent total (v0.1.20), Shipped's placeholder (v0.1.20), Open in Grok/Codex,
+ // the Inbox's old headings and the old controls for invited people's messages (v0.1.26).
+ const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Needs your answer|Stop holding|(<strong>|\*\*|Send or )Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
+ for (const file of ['features.html', 'docs/agents.html', 'docs/chat-and-board.html', 'docs/install.html', 'docs/multiplayer.html', 'docs/projects.html', 'llms-full.txt']) {
+  assert.doesNotMatch(await read(file), gone, file);
+ }
+});
+
+test('the docs and Features page drop what v0.1.22 changed', async () => {
+ // Reply is its own button, an agent's ⋯ menu has Instructions, Keep and Retire, red (not amber) is what
+ // needs you, cards can be dragged, and Yoke does send agents work of its own. One pattern fits the HTML and llms-full.txt.
+ const gone = /P0 inside|open its sous|a banner across the top|Go by Access, not by Shipped|links that start with http and text|never cuts off an agent|voice and speed for each agent|its own voice and speed|its owner, its voice|full links and text that looks|the rest waits quietly|a guest can write to one of|choose (<strong>|\*\*)Reply|from its More menu|next to Copy, starts with|Edit instructions|Reset to default|hrs until retired|(<strong>|\*\*)Kept|Click a name to rename|Click an agent's name to give|sends agents nothing on its own|No agents are added for this, and|To unblock|amber (needs you|labelled|waits on you)|Amber(<\/strong>|\*\*): waiting on you|move task cards yourself|Task cards move only through|access \("Anyone with the link"\)|details, (<strong>|\*\*)Assignee/;
+ for (const file of ['features.html', 'features.md', 'docs/agents.html', 'docs/chat-and-board.html', 'docs/multiplayer.html', 'docs/privacy.html', 'docs/projects.html', 'docs/voice.html', 'llms-full.txt']) {
+  assert.doesNotMatch(await read(file), gone, file);
+ }
+});
+
+test("v0.1.22's new sections are documented at every level", async () => {
+ for (const [file, id, words] of [
+  ['docs/chat-and-board.html', 'inbox', /Needs you<[\s\S]*Agent conversations/],
+  ['docs/chat-and-board.html', 'people', /Accountable[\s\S]*In progress|accountable\.json[\s\S]*in_progress/],
+  ['docs/agents.html', 'staffing', /idle for 10 minutes|five minutes/],
+  ['docs/multiplayer.html', 'people', /agents are theirs|recorded owner/],
+ ]) {
+  const section = (await read(file)).split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
+  assert.match(section, /Added in v0\.1\.22/, `${file}#${id}`);
+  const tiers = section.split('<div class="doc-level" data-level="').slice(1);
+  for (const level of ['novice', 'builder', 'engineer']) {
+   assert.match(tiers.find(b => b.split('"')[0].split(' ').includes(level)) ?? '', words, `${file}#${id} ${level}`);
+  }
+ }
+});
+
+test('what v0.1.22 added late is in its section, for newcomers and builders', async () => {
+ for (const [file, id, words] of [
+  ['docs/agents.html', 'add', /<strong>Session<\/strong>/],
+  ['docs/agents.html', 'limits', /accounts near limit"/],
+  ['docs/chat-and-board.html', 'board', /<strong>Audit log/],
+  ['docs/chat-and-board.html', 'views', /<strong>Private<\/strong>[\s\S]*<strong>Public<\/strong>/],
+  ['docs/voice.html', 'speak', /While a reply (is read|plays) aloud/],
+ ]) {
+  const section = (await read(file)).split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
+  const tiers = section.split('<div class="doc-level" data-level="').slice(1);
+  for (const level of ['novice', 'builder']) {
+   assert.match(tiers.filter(b => b.split('"')[0].split(' ').includes(level)).join(''), words, `${file}#${id} ${level}`);
+  }
+ }
+});
+
+test("the Features page gains v0.1.22's main features", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  for (const words of [/one Inbox for all your projects/, /People shows who.s in each project/, /Turn on automatic staffing/]) assert.match(await read(file), words, file);
+ }
+});
+
+test('wherever the docs say a read-aloud reply stays on the Mac, they say when its text goes to Google', async () => {
+ const chat = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1].split('<h2 ')[0];
+ for (const level of ['novice', 'builder', 'engineer']) {
+  const tier = chat.split('<div class="doc-level" data-level="').slice(1).find(b => b.split('"')[0].split(' ').includes(level)) ?? '';
+  assert.match(tier, /<strong>Use Google natural voice<\/strong>/, level);
+ }
+ for (const page of [chat, await read('docs/privacy.html')]) assert.match(page, /code blocks and text that looks like a secret\. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is/);
+ assert.doesNotMatch(await read('llms-full.txt'), /reply's text isn't sent anywhere\.|no reply text is sent\./);
+});
+
+test('every page that says who can open a deploy preview says a new one is for the project only', async () => {
+ const views = (await read('docs/chat-and-board.html')).split('<h2 id="views">')[1].split('<h2 ')[0];
+ assert.match(views, /<strong>Permissioned<\/strong>, where a new preview starts/);
+ assert.match(await read('docs/privacy.html'), /Only signed-in people in the project can open the address, unless you set its <strong>Access<\/strong> to <strong>Public<\/strong>/);
+ assert.match(await read('docs/multiplayer.html'), /deploy preview<\/a> while it's <strong>Permissioned<\/strong>/);
+});
+
+test('every page that says who can open a private product names the one-time link, at every reading level', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ const views = chat.split('<h2 id="views">')[1].split('<h2 ')[0];
+ const [novice, builder] = ['novice', 'builder engineer'].map(level => views.split(`data-level="${level}">`)[1].split('</div>')[0]);
+ assert.match(novice, /press <strong>Add people<\/strong>, say who it's for, then <strong>Copy link<\/strong>[^.]*\. They sign in to Yoke to open it\. The link works once, for 7 days, and the product stays private\./);
+ assert.match(novice, /Only signed-in people in the project, and anyone you give a one-time link from Shipped, can open the address/);
+ assert.match(builder, /press <strong>Add people<\/strong>: say who it's for, then <strong>Copy link<\/strong> makes the link and copies it\. It works once, for 7 days/);
+ assert.match(builder, /until you <strong>Remove<\/strong> the link or take the product down/);
+ assert.match(builder, /once they sign in to Yoke, and anyone you give a one-time link with <strong>Add people<\/strong> in Shipped/);
+ assert.match(views, /Added in v0\.1\.23: <strong>Add people<\/strong>/);
+ assert.match(await read('docs/multiplayer.html'), /give them a one-time link to the product instead, with <strong>Add people<\/strong>/);
+ for (const md of ['docs/chat-and-board.md', 'docs/multiplayer.md']) assert.match(await read(md), /one-time link/);
+});
+
+test("the agents' chat log opens beside the Agents heading, not from the chat", async () => {
+ const docs = await read('docs/chat-and-board.html');
+ assert.doesNotMatch(docs, /Agents exchanged|<strong>Open log<\/strong>|top right of the project bar/);
+ const chat = docs.split('<h2 id="chat">')[1].split('<h2 ')[0];
+ for (const level of ['novice', 'builder']) {
+  const body = chat.split('<div class="doc-level" data-level="').filter(b => b.startsWith(`${level}"`)).join('');
+  assert.match(body, /monitor icon (beside|to the right of) the <strong>Agents in<\/strong> heading/, level);
+ }
+});
+
+test('who is on a task: the page says once what invited people see and can change', async () => {
+ const people = (await read('docs/chat-and-board.html')).split('<h2 id="people">')[1].split('<h2 ')[0];
+ assert.match(people, /Invited people see who is Accountable and Responsible, not who is Consulted or Informed/);
+ assert.doesNotMatch(people, /not the other three|can't change any/);
+});
+
+test('Library and Autonomy are documented at every level', async () => {
+ for (const [file, id, words] of [['docs/chat-and-board.html', 'library', /library/i], ['docs/agents.html', 'autonomy', /level|risk-levels\.json/]]) {
+  const section = (await read(file)).split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
+  for (const level of ['novice', 'builder', 'engineer']) {
+   const body = section.split('<div class="doc-level" data-level="').find(b => b.startsWith(`${level}"`)) ?? '';
+   assert.match(body, words, `${file}#${id} ${level}`);
+  }
+ }
+ // The merge threshold is set under Autonomy; Risk levels holds only the definitions.
+ const risk = (await read('docs/agents.html')).split('<h2 id="risk">')[1].split('<h2 ')[0];
+ assert.match(risk, /Settings → Autonomy/);
+ assert.doesNotMatch(risk, /and an <strong>Ask before merging at<\/strong> selector/);
+});
+
+test('readable invite links: the path names the project and role, the secret stays in the fragment, older forms still open', async () => {
+ const multiplayer = await read('docs/multiplayer.html');
+ assert.match(multiplayer, /join\/&lt;project&gt;\/&lt;role&gt;\/&lt;room&gt;#k=&lt;key&gt;&amp;i=&lt;secret&gt;/);
+ assert.match(multiplayer, /<code>owner<\/code>, <code>editor<\/code> \(the Collaborator role\) or <code>viewer<\/code>/);
+ assert.match(multiplayer, /any app that fetches the link to show a preview/);
+ assert.match(multiplayer, /Older links keep working/);
+ assert.match(multiplayer, /Yoke v0\.1\.23 and earlier open readable links through <strong>Open in Yoke<\/strong>/);
+ const privacy = await read('docs/privacy.html');
+ assert.match(privacy, /\/join\/&lt;project&gt;\/&lt;role&gt;\/&lt;room&gt;/);
+ assert.match(privacy, /any app that shows a preview of the link/);
+ assert.match(privacy, /The secret, key and token stay in the fragment/);
+ assert.match(privacy, /also shows the project's name and the role in its address/);
+ assert.match(multiplayer, /at most 40 characters/);
+ assert.match(multiplayer, /carries <code>&amp;relay=<\/code> only when the room is on a relay other than the link's host/);
+});
+
+test("the Features page gains v0.1.25's main features", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/one person Accountable for everything done in it/, /In progress, not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
+ }
+});
+
+test("the Features page gains v0.1.26's main features", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/Show.{0,10} puts epics, tasks or both on the Board/, /Discussion.{0,10} gathers every chat message about it/, /audit log lists each change to its status, priority or assignee/, /Only you can do.{0,10} lists the steps only you can take/, /Tasks that need you.{0,10} lists every task waiting on you/, /Requests to your agents.{0,10} until you .{0,10}Approve/, /Move to the live server.{0,10}, and everyone you let in keeps their access/]) assert.match(page, words, `${file}: ${words}`);
+ }
+});
+
+test("the Features page gains v0.1.27's main features", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/Add channels beside .{0,10}General/, /PR open.{0,15}, .{0,10}Merged.{0,10} or .{0,10}In production/, /Merge approvals.{0,10} lists the pull requests waiting for your yes/, /Search the Inbox, or filter it by priority or project/, /Autonomy.{0,10} and requests go straight to your agents/, /audit log, on your Mac, keeps who did what/, /Leads.{0,10} groups the project’s agents by job/]) assert.match(page, words, `${file}: ${words}`);
+ }
+});
+
+test("the Features page gains v0.1.28's main features", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/People you invite see the channels they can read; Owners and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /Connect a project’s Board to Linear, for one Linear project or a whole team/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project registry → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
+ }
+ for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
+  const page = await read(file);
+  assert.match(page, /at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included/, file);
+  assert.match(page, /an agent with no level of its own follows .{0,10}Settings → Autonomy/, file);
+  assert.doesNotMatch(page, /messages from people you invited still wait for your Approve|YOLO doesn't approve invited people's messages|messages to your Concierge still wait|the agents don't start until you say so. Their message waits|An invited person's message to the project's agents is held on your Mac until/, file);
+  assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
+  assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
+ }
+});
+
+test('since v0.1.25, Push to talk holds Fn unless Settings names another key', async () => {
+ const files = ['docs/voice.html', 'docs/voice.md', 'llms-full.txt', 'llms.txt', 'features.html', 'features.js', 'hero-demo.js', 'voice-chapters.mjs'];
+ for (const file of files) {
+  const page = await read(file);
+  assert.doesNotMatch(page, /[Hh]old (down )?(the )?(<kbd>|`)?⌘/, file);
+  assert.doesNotMatch(page, /⌘[^.\n]{0,30}(to talk|while you talk)/, file);
+  assert.doesNotMatch(page, /⌘(<\/kbd>|`)? can.t start talking/, file);
+ }
+ assert.match(await read('features.js'), /Hold Fn to talk/);
+ assert.match(await read('hero-demo.js'), /Hold Fn to talk/);
+ assert.match(await read('voice-chapters.mjs'), /Hold Fn while you talk/);
+ for (const file of ['docs/voice.html', 'docs/voice.md', 'llms-full.txt']) {
+  const page = await read(file);
+  assert.match(page, /The key is (<kbd>)?`?Fn`?(<\/kbd>)? unless you choose/, file);
+  assert.match(page, /so the talk key can.t start talking/, file);
+ }
+ assert.match(await read('docs/voice.html'), /Settings → Push to talk/);
+});
+test('the agents page says who answers for agent work, and that YOLO is an owner\'s revocable choice, at every level', async () => {
+ const page = (await read('docs/agents.html')).split('<h2 id="accountability">')[1]?.split('<h2 ')[0] ?? '';
+ for (const level of ['novice', 'builder', 'engineer']) assert.ok(page.includes(`data-level="${level}"`), `no ${level} text`);
+ const novice = page.split('<div class="doc-level" data-level="novice">')[1]?.split('<div class="doc-level"')[0] ?? '';
+ assert.match(novice, /the agents don't start until you say so/);
+ assert.match(novice, /So you, whose accounts the agents use, answer for what they do/);
+ assert.match(novice, /It's off until you choose it/);
+ assert.match(novice, /To turn it off, pick another level and save again/);
+ assert.match(page, /it isn't legal advice/);
+ assert.match(await read('docs/agents.md'), /## Who answers for your agents/);
+});
+test('v0.1.25 features are described in their docs sections at every level', async () => {
+ // Each level's text in a section: every block whose data-level names that level.
+ const sectionOf = async (file, id) => (await read(file)).split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
+ const atLevel = async (file, id, level) => {
+  const section = await sectionOf(file, id);
+  return section.split('<div class="doc-level" data-level="').slice(1)
+   .filter(block => block.split('"')[0].split(' ').includes(level))
+   .join('\n');
+ };
+ const features = [
+  ['docs/chat-and-board.html', 'inbox', 'Inbox cards', /opens as a card/, /<strong>Approve<\/strong>/, /<strong>Discuss<\/strong>/],
+  ['docs/chat-and-board.html', 'inbox', 'the folded sidebar', /folds? (it )?to (its icons|a 56-pixel rail)/, /bell with its count/],
+  ['docs/chat-and-board.html', 'board', 'the last-update filter', /<strong>In progress, not updated in<\/strong>/, /[Ll]ast update/],
+  ['docs/chat-and-board.html', 'project-facts', 'the project\'s Accountable person', /<strong>Accountable<\/strong>/, /Project details|accountable\.jsonl?/],
+  ['docs/multiplayer.html', 'people', 'the person page', /their page|A person's page/, /what they shipped|tasks they shipped in the project/],
+  ['docs/multiplayer.html', 'join-requests', 'requests to join', /<strong>Request to join<\/strong>|<code>shares\/&lt;id&gt;\/join<\/code>/, /<strong>Admit<\/strong>|<code>join_requests<\/code>/],
+ ];
+ // What only engineers are told.
+ const engineerOnly = [['docs/chat-and-board.html', 'project-facts', /<code>accountable\.json<\/code>/], ['docs/multiplayer.html', 'join-requests', /<code>join_requests<\/code>/]];
+ for (const [file, id, phrase] of engineerOnly) {
+  const blocks = (await sectionOf(file, id)).split('<div class="doc-level" data-level="engineer">').slice(1).map(b => b.split('</div>')[0]).join('\n');
+  assert.match(blocks, phrase, `${file}#${id}: no engineer-only text`);
+ }
+ for (const [file, id, what, ...phrases] of features) {
+  for (const level of ['novice', 'builder', 'engineer']) {
+   const text = await atLevel(file, id, level);
+   for (const phrase of phrases) assert.match(text, phrase, `${file}#${id}: the ${level} text doesn't describe ${what}`);
+  }
+  assert.match(await sectionOf(file, id), /Added in v0\.1\.25/, `${file}#${id} doesn't say what v0.1.25 added`);
+ }
+ for (const file of ['docs/chat-and-board.md', 'llms-full.txt']) {
+  assert.match(await read(file), /In progress, not updated in/, file);
+  assert.match(await read(file), /What it needs from you/, file);
+ }
+ for (const file of ['docs/multiplayer.md', 'llms-full.txt']) assert.match(await read(file), /## Requests to join/, file);
+});

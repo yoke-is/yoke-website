@@ -1,0 +1,40 @@
+.apple-mark { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; margin-right: .4em; }
+.app-example, .shared-canvas { margin: 30px 0 0; color: #15140f; }
+.app-example { border: 1px solid #deddd8; border-radius: 8px; overflow: hidden; }
+.app-example-bar { padding: 12px 18px; border-bottom: 1px solid #deddd8; font-weight: 650; background: #fafaf8; }
+.app-chat { padding: 20px; display: grid; gap: 20px; font: 14px/1.5 system-ui, sans-serif; }
+.app-chat .who { font-size: 12px; color: #77756c; margin-bottom: 5px; }
+/* Agent replies use plain text; people’s replies have the app’s pale bubble. */
+.app-chat .msg { max-width: 90%; }
+.app-chat .them { justify-self: end; }
+.app-chat .them .bubble { background: #f3f2ef; border-radius: 12px 12px 4px 12px; padding: 10px 14px; }
+.app-example figcaption, .shared-canvas figcaption { padding: 12px 18px; color: #77756c; font-size: 13px; }
+.canvas-panel { background: #fff; border: 1px solid #deddd8; border-radius: 8px; padding: 14px; font: 12px/1.4 system-ui, sans-serif; }
+.canvas-heading { display: flex; justify-content: space-between; font-size: 14px; }
+.canvas-bar { display: flex; align-items: center; gap: 8px; margin: 8px 0; min-height: 22px; }
+.canvas-status { color: #77756c; }
+.canvas-tools { margin-left: auto; white-space: nowrap; }
+.send-canvas { padding: 6px 10px; border-radius: 6px; background: #15140f; color: white; white-space: nowrap; }
+.canvas-host { position: relative; border: 1px solid #deddd8; background: #fff; overflow: hidden; }
+.drawing-tools { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #eee; border-radius: 8px; box-shadow: 0 2px 8px #0001; padding: 8px; white-space: nowrap; }
+.whiteboard { width: 100%; display: block; padding-top: 32px; }
+.freehand { fill: none; stroke: #333; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.freehand .amber-stroke { stroke: #e9ad17; stroke-width: 4; }
+.sketch-notes { fill: #333; font: italic 18px cursive; }
+.canvas-cursor { position: absolute; display: flex; align-items: start; }
+.canvas-cursor svg { width: 18px; height: 22px; fill: currentColor; stroke: white; stroke-width: 1; }
+.canvas-cursor span { margin: 18px 0 0 -4px; border-radius: 4px; padding: 3px 6px; background: var(--cursor); color: white; white-space: nowrap; }
+.canvas-cursor.priya { --cursor: #6741b0; color: var(--cursor); left: 25%; top: 54%; }
+.canvas-cursor.lena { --cursor: #19776a; color: var(--cursor); left: 67%; top: 65%; }
+@media (max-width: 600px) {
+ .canvas-panel { padding: 8px; }
+ .canvas-tools { display: none; }
+ .send-canvas { margin-left: auto; font-size: 10px; }
+ .canvas-status { font-size: 11px; }
+ .canvas-cursor { font-size: 9px; }
+ .drawing-tools { font-size: 10px; padding: 4px; }
+}
+
+.nav-cta { display: inline-flex; align-items: center; }
+
+.canvas-heading > .canvas-label { display: inline-flex; align-items: center; gap: 5px; }

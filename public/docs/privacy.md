@@ -1,0 +1,121 @@
+# Privacy
+
+Today Yoke keeps your projects, chats and voice on your own Macs. A project you share in a [room](https://yoke.is/docs/multiplayer) also sends its chat through Yoke's relay, encrypted so the relay can't read it.
+
+## What stays on your Mac
+
+*For newcomers:*
+
+- **Your voice.** Speech is turned into text on your Mac, and the audio isn't sent anywhere.
+- **Your chats and projects.** They're saved as plain files on your Mac. In a project you share in a [room](https://yoke.is/docs/multiplayer), Yoke's relay also keeps the latest messages for up to a day, locked so only the room can read them ([how](https://yoke.is/docs/privacy#rooms)). You need a Yoke sign-in for rooms and for credits, which Memory uses.
+- **Your Library.** The files, text, links and recordings in a project's [Library](https://yoke.is/docs/chat-and-board#library) are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. When the host chooses **Find memories**, Yoke sends the item's text to Sparkle.
+- **No tracking.** The app has no analytics and sends no usage data.
+- **Keys stay in your Mac's Keychain.** Your agents use their own sign-ins. If you sign in to more Claude accounts in Add agents, they're kept in your Mac's Keychain, never in Yoke's files. Memory's Sparkle key lasts two minutes and is held only in memory. If credits aren't available and you saved a Sparkle key in an earlier version, Memory uses that key from the Keychain instead, and says so; it never does while AI Enabled is off.
+
+*For builders:*
+
+Chat history, projects and settings are plain JSON files in `~/Library/Application Support/is.yoke.app/`, and each project's Library is a folder of ordinary files there. Voice is transcribed on-device and the audio isn't sent anywhere. There's no analytics or crash reporting in the app. Agents authenticate with their own CLIs. Sign-in to Yoke (Clerk, in your browser) is needed for credits, and so for Memory, and for rooms ([what it shares](https://yoke.is/docs/privacy#sign-in)); its refresh token lives in the Keychain. Extra Claude accounts' tokens are in the Keychain too, as is a Sparkle key saved by an earlier version until you remove it in Settings.
+
+*For engineers:*
+
+App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `config.json` (tool paths, your name), `agents.json` (display names), `owners.json` (whose agent each one is, with past owners), `project-actions.json` (the undo log), `memory/<project>.json` (what Sparkle found), `library/<project>/` (the Library's list and files), `bots.json`, `deploys.jsonl` (each deploy, rollback and takedown), `threads/<project>.jsonl`, `rooms/<project>.json` (room keys), `guest.json`, `mode`, `voice-models/`. UI preferences are in WebView localStorage. Agent replies are written to `~/.yoke/replies/` on the agent host and moved to `shown/` once displayed. No analytics or crash-reporting dependency in `package.json` or `Cargo.toml`. Yoke never reads Plow's `agent.env` credential.
+
+## What leaves your Mac
+
+*For newcomers and builders:*
+
+- Update checks, to GitHub, where Yoke is published.
+- A one-time download of the speech engine the first time you use voice.
+- Connections to your own other Macs, if you add a [remote project](https://yoke.is/docs/projects#remote).
+- Encrypted room messages, the project's tasks, and Library items the people you invite open or add, only if you use [multiplayer](https://yoke.is/docs/multiplayer).
+- Your Yoke sign-in, when you use rooms or credits.
+- While **Settings** is open and you're signed in, a request for your credit balance to Yoke's relay, carrying your sign-in ([credits](https://yoke.is/docs/chat-and-board#credits)).
+- New lines from a project's latest 300 chat lines (with who said each), including your agents' conversations with each other: their requests, final replies, tickets and reports, at most 100 of the 300, never progress or roster notes. They're sent once to its live conversation at [Sparkle](https://sparkle.ai) when someone opens Memory, only for projects you turn on in **Settings → Memory**. For a project you turned on before v0.1.15, the agents' conversations go only after you press **Send agent conversations too** in Memory; until then its chat goes without them. Each request uses a two-minute key that Yoke's service issues against your credits, or, when credits aren't available and AI Enabled is on, a Sparkle key you saved in an earlier version. Yoke's service receives usage counts, never the chat. Even with a saved key, Yoke first asks its service for credits, sending the seconds needed and your sign-in, and uses your key only when that fails. Sparkle keeps what it's sent.
+- When a reply is read aloud, its length in characters and your sign-in, to Yoke's relay, to charge your credits. The reply's text stays on your Mac unless you turn on **Use Google natural voice** in **Settings → Read aloud**: then the relay passes Google the text being read, after Yoke takes out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is.
+- When you turn on **Away** in the toolbar, new agent feedback for you, with its screenshots, copied through this Mac's Plow line to your private iMessage chat with that line. Yoke's own notes go there too: that an agent isn't working on a message, or that a message wasn't delivered. They can name the agent and whose message it is, never what it says. **Here** and Stop end the copies; a sent iMessage can't be recalled.
+- A project's `.env` file, to your own 1Password account and the vault you chose in **Settings → 1Password**, only when you press **Back up** on it ([how it works](https://yoke.is/docs/projects#env-backup)). With it go its path in the project, a fingerprint of it (SHA-256), the project's name and Yoke's id for the project.
+- A project's built website files, to Yoke's relay, which publishes them on Cloudflare, only when you press **Deploy preview** in the Deploy tab (for the project or a product you add there), or **Deploy preview** on a page's card and then **Deploy and share** (for now, only people Yoke has invited to try deploys can). Hidden files and ones named like keys or secrets are left out. Only signed-in people in the project can open the address, unless you set its **Access** to **Public** or give someone a one-time link to it ([how it works](https://yoke.is/docs/chat-and-board#views)). For a named product, the relay also gets a code made from the product's name, never the name or its folder, which stay on your Mac in `deploys.jsonl` in App support. To charge for a live preview, the relay keeps your account id with it and how far its 30-day credit charge is paid.
+
+Your agents (Claude Code and others) talk to their own AI services. That's between you and those services, the same as when you use them without Yoke.
+
+*For engineers:*
+
+Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory, the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+
+*For newcomers, builders and engineers:*
+
+When the host chooses **Find memories** for a Library PDF, Yoke reads its selectable text on the Mac. Sparkle receives and keeps only the extracted text from the PDF. The PDF file, its name and its metadata stay on the Mac.
+
+Before selected text, extracted PDF text or a Memory chat import is sent, Yoke replaces secret-looking strings with `[REDACTED SECRET]`. This check can miss secrets and can also hide ordinary hashes, identifiers or paths; check what you share.
+
+## Signing in for rooms and credits
+
+*For newcomers:*
+
+You sign in to Yoke to host or join a room, and to use credits, which Memory needs. Sign-in opens in your web browser; Yoke never sees your password. Yoke reads your name, your email address and which organization you're in.
+
+When you join someone's room, the person who invited you sees your name and email. You only need a Yoke sign-in, not a place in their organization. If the host first shared the project with Yoke v0.1.16 or earlier, you also need to be on their team, until they stop sharing it and share it again. A secret link lets you in at once; after an email invite, they let you in. If they remove you, your name, email and messages are deleted from that room.
+
+*For builders:*
+
+Hosts and the people they invite sign in with Clerk, in the system browser. Yoke asks for your profile, email and organizations. The sign-in is kept as a refresh token in your Mac's Keychain; signing out revokes it.
+
+Someone invited needs a link and a Yoke sign-in, and doesn't have to be in the host's organization. A room made by Yoke v0.1.16 or earlier still checks each invited person's membership, until the host stops sharing it and shares it again (see [Multiplayer](https://yoke.is/docs/multiplayer#host)). The relay checks the sign-in, then keeps your name, email and role for that room. Anyone who opens a secret link joins at once with its role, until it's revoked, so treat it like a password. After an email invite, the host sees you waiting and admits you. Removing a member deletes their record and their messages from the relay.
+
+*For engineers:*
+
+OAuth 2.0 with PKCE against Clerk (scopes `openid profile email offline_access user:org:read`). The refresh token is stored in the Keychain and the access token only in memory. Every room request and socket carries the access token as a Bearer, and Yoke sends it only to a relay it trusts. The relay verifies the token, looks up the host's organization membership and each invited person's profile through Clerk's Backend API, and stores the Clerk user id, role, name and email per room. A room created without `guest_scope: "project"` (by Yoke v0.1.16 or earlier) checks each invited person's organization membership instead of only their profile, until the host stops sharing it and shares it again. Redeeming needs a sign-in and either an unused single-use invite or a secret link that hasn't been revoked. A secret link's secret is kept in the room's file on the host's Mac so Yoke can show the link again. The host's app reads members (name, email, admitted) from the room. Removing a member deletes their row, their person record and the frames they sent or that named them.
+
+*For newcomers, builders and engineers:*
+
+You also sign in to open a private product when the person who deployed it gives you a one-time link. Yoke's relay keeps your account id and when you used the link until that person removes the link or takes the product down, even if you delete your Yoke account first. They see that the link was used, and when, but not by whom.
+
+## Email invites
+
+*For newcomers:*
+
+When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, your own mail app opens with a draft for you to send.
+
+*For builders:*
+
+Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses [Resend](https://resend.com) to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. The relay keeps neither the address nor the link. Resend [normally keeps sent email, including the address, for 30 days](https://resend.com/security/gdpr).
+
+The first person to use the link can ask to join. Check who it is before clicking **Admit**. Click the X beside the address in **Share this Project** to withdraw the invite.
+
+*For engineers:*
+
+The app calls `POST /api/rooms/<room>/invite-email` with the host’s access token only if the relay says it can send email when it makes the invite. The relay accepts only live single-use invites for the room and refuses added link fields, including a room key (`k=`). The plain-text email comes from Yoke’s invite address and includes your name, the project’s name, the role and the link. The link can point to a task or to that task’s canvas.
+
+The relay retains send timestamps to enforce limits of 10 an hour and 30 a day per room, and 50 a day per sender. Your Mac records each request to the relay to send an email in `room-links.jsonl`, with the invite ID and whether the relay confirmed sending it. The log contains neither the address nor the link. The relay can see the invite token; see [Encrypted rooms](https://yoke.is/docs/privacy#rooms) for what access to that token allows.
+
+## Encrypted rooms
+
+Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed.
+
+*For newcomers:*
+
+Messages in a shared project are locked with a room key. A reusable secret link carries that key. With a single-use invite, such as an email invite, the other person's Yoke gets the key when you click **Admit**. The relay that passes messages along can't read their contents. A link from Yoke after v0.1.23 also shows the project's name and the role in its address, where Yoke's relay and any app that previews the link can read them.
+
+Everyone you let in, Viewers too, also gets the project's tasks, locked the same way, with who is Accountable for each. For up to 20 of the latest that were blocked or done, they get who is on the Informed list as well, so each person's Yoke can tell them about theirs.
+
+*For builders:*
+
+Room messages are end-to-end encrypted. A reusable secret link carries the room key after the `#`, in the browser fragment. Treat that link like a password. A single-use link carries a one-time token there. Links from Yoke after v0.1.23 also name the project and the role you're invited as, before the `#`: that part isn't secret. Yoke's relay sees it, and so does any app that shows a preview of the link. When you admit the person who used it, your Yoke encrypts the room key so their Yoke can open it, then sends it through the relay. The relay keeps a room's latest encrypted messages for up to a day so anyone who was offline can catch up. It can see who is in the room and when messages pass.
+
+The project's tasks go to every member the same way, with who is Accountable for each. With them go up to 20 of the latest tasks that were blocked or done, each with its title and which members it concerns: the Accountable person and those on its Informed list. The list keeps only tasks that are still blocked or done and concern someone, so it can hold fewer. Every member's Yoke gets the whole list and shows only the ones that concern them.
+
+*For engineers:*
+
+Room messages are sealed with XChaCha20-Poly1305 under a random 32-byte room key. Frame type, room id and message id are bound as associated data. Each participant's Yoke stores the key in app support, in `rooms/` on the host's Mac and `guest.json` on the invited person's Mac. The relay does see room and member ids, message ids, timing and sizes, and each member's Clerk user id, name and email (see [Signing in](https://yoke.is/docs/privacy#sign-in)). Plain http to a relay is allowed only for localhost, private and Tailscale ranges.
+
+A reusable secret link carries the room key as `k=`. For a single-use invite, the invited person's Yoke sends a one-time X25519 public key and an HMAC-SHA256 proof made with the invite token (`w=`). At **Admit**, the host's Yoke wraps the room key to that public key using X25519, HKDF-SHA256 salted with the token, and ChaCha20-Poly1305. These two handover frames are sent outside the room-key encryption. The relay retains the public key and proof and the wrapped room key for up to 24 hours.
+
+Keep single-use links private too. Someone with an unused link can redeem it and appear on the host's waiting list. Check whom you are admitting. The relay also serves the join page, so the browser path relies on that page to keep the link fragment private. A readable link, `/join/<project>/<role>/<room>`, puts the project's name and the offered role (`owner`, `editor` or `viewer`) in the path, where the relay and any link preview see them; the role there is only a hint, and the relay admits with the role it stored. The secret, key and token stay in the fragment. Pasting the link directly into Yoke skips the join page (Yoke v0.1.23 and earlier don't read a pasted readable link; see [Joining with a link](https://yoke.is/docs/multiplayer#join)). A relay operator who has read an unused single-use link can get the room key at the host's next **Admit** without the host or the invited person seeing it happen.
+
+The sealed tasks frame carries `changes`: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and `tell`, member id to `accountable` or `informed`. The host's app works these out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (`yoke.told.<room>.<member>`). Agents, and people who aren't in the project, are left out, and epics make no `changes`.
+
+*For newcomers, builders and engineers:*
+
+Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. It sees member and request IDs, the size of each part and when it passes.
+
+Source: https://yoke.is/docs/privacy

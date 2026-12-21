@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Yoke blog</title>
+    <link>https://yoke.is/blog</link>
+    <atom:link href="https://yoke.is/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Notes from the people building Yoke.</description>
+    <language>en</language>
+    <item>
+      <title>Why I'm Building Yoke</title>
+      <link>https://yoke.is/blog/why-im-building-yoke</link>
+      <guid isPermaLink="true">https://yoke.is/blog/why-im-building-yoke</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <dc:creator>DROdio</dc:creator>
+      <description>&lt;img src=&quot;https://yoke.is/changelog-art/pulling-together.webp&quot; alt=&quot;Graphite drawing of a person and a friendly robot pulling a wooden cart of building blocks together with a shared wooden yoke.&quot;&gt;&lt;p&gt;Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.&lt;/p&gt;</description>
+      <category>yoke</category>
+      <category>agents</category>
+      <category>software-factory</category>
+      <category>multiplayer</category>
+      <category>attention</category>
+      <category>deployment</category>
+      <category>founder</category>
+    </item>
+  </channel>
+</rss>

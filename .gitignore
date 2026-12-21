@@ -1,0 +1,11 @@
+
+# Site tooling
+.wrangler/
+node_modules/
+reports/
+.dev.vars
+
+# Local-only: progress docs and screenshots
+PRD/
+screenshots/
+

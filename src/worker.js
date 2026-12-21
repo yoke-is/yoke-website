@@ -1,0 +1,280 @@
+// yoke.is Worker: static assets from ./public, plus POST /api/waitlist (D1 + Resend confirmation).
+// /changelog is built in src/changelog.js,
+// and its email subscriptions are in src/changelog-mail.js;
+// support tickets are in src/tickets.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
+
+import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
+import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
+import { postNewToX } from "./changelog-x.js";
+import { postNewToLinkedIn } from "./changelog-linkedin.js";
+import { handleTickets, isAdmin } from "./tickets.js";
+import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
+import { handleSignup } from "./signup.js";
+import { sendReleases } from "./release-mail.js";
+import { sendNewPosts } from "./blog-mail.js";
+import { appImage } from "./app-images.js";
+import { TEXT_ASSETS, textAsset } from "./text-assets.js";
+import { handleJoin } from "./join.js";
+
+const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
+const MAX_BODY = 2048;
+
+export const json = (status, body, extra = {}) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
+  });
+
+export function normalizeEmail(raw) {
+  if (typeof raw !== "string") return null;
+  const email = raw.trim().toLowerCase();
+  return email.length <= 254 && EMAIL_RE.test(email) ? email : null;
+}
+
+export async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const mediaType = (request) => (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+
+// Non-JS form posts get a small on-brand HTML page instead of JSON, with the same status code.
+const ON_LIST = "You’re on the list. We’ll send the download link the moment the first build is ready.";
+const ON_LIST_CONFIRMED = "You’re on the list. Check your inbox for a confirmation.";
+const FORM_MESSAGES = {
+  400: "Not saved: that doesn’t look like a complete email address.",
+  403: "Not saved: sign up from the form on yoke.is.",
+  413: "Not saved: that submission was too large.",
+  429: "Not saved: too many attempts. Wait a minute and try again.",
+};
+// Worker responses don't get public/_headers, so this page sends the site's policy itself.
+const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+  "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
+function formPage(status, message) {
+  message ??= FORM_MESSAGES[status] || "Not saved: the waitlist isn't taking sign-ups right now. Please try again later.";
+  const ok = status === 200;
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${ok ? "You're on the list" : "Not saved"} · Yoke</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+  </header>
+  <main id="main">
+    <section class="band wrap grid" aria-labelledby="waitlist-title">
+      <h1 id="waitlist-title">${ok ? "Thanks." : "Not saved."}</h1>
+      <div class="body">
+        <p class="status ${ok ? "is-ok" : "is-error"}">${message}</p>
+        <p><a href="/${ok ? "" : "#download"}">${ok ? "Back to yoke.is" : "Back to the form"}</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+`;
+  return new Response(html, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8", "cache-control": "no-store, no-transform", "content-security-policy": PAGE_CSP,
+      "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin",
+    },
+  });
+}
+
+async function readEmail(request) {
+  const type = mediaType(request);
+  if (Number(request.headers.get("content-length")) > MAX_BODY) return { tooLarge: true };
+  const text = await request.text();
+  if (text.length > MAX_BODY) return { tooLarge: true };
+  if (type === "application/json") {
+    try { return { email: JSON.parse(text)?.email }; } catch { return { email: null }; }
+  }
+  if (type === "application/x-www-form-urlencoded") {
+    return { email: new URLSearchParams(text).get("email") };
+  }
+  return { email: null };
+}
+
+const CONFIRMATION_TEXT = `Hi,
+
+You're on the list for Yoke for Mac. We'll send the download link the moment the first build is ready, and nothing before that.
+
+If you didn't sign up, ignore this email and nothing else will arrive.
+
+Yoke
+https://yoke.is
+`;
+
+// A refused Resend call's error name (such as validation_error), for logs: its body can quote a recipient.
+export async function resendErrorName(res) {
+  const name = (await res.json().catch(() => null))?.name;
+  return typeof name === "string" ? name.slice(0, 60) : "unknown";
+}
+
+// Mail via Resend, with an optional HTML alternative; skipped without RESEND_API_KEY. `kind` names the email in logs (the
+// Resend id is logged, the address is not).
+export async function sendMail(env, { kind, to, subject, text, html, headers, reply_to, idempotencyKey, signal }) {
+  if (!env.RESEND_API_KEY) return { skipped: true };
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", ...(idempotencyKey && { "idempotency-key": idempotencyKey }) },
+    body: JSON.stringify({ from: env.MAIL_FROM || "Yoke <hello@yoke.is>", to: [to], subject, text, ...(html && { html }), ...(headers && { headers }), ...(reply_to && { reply_to }) }),
+    ...(signal && { signal }),
+  });
+  if (!res.ok) {
+    console.error("resend send failed", kind, res.status, await resendErrorName(res));
+    return { status: res.status };
+  }
+  const { id } = await res.json().catch(() => ({}));
+  console.log("mail sent", kind, id);
+  return { status: res.status, id };
+}
+
+export const sendConfirmation = (env, email) =>
+  sendMail(env, { kind: "waitlist", to: email, subject: "You're on the list for Yoke for Mac", text: CONFIRMATION_TEXT });
+
+export async function handleWaitlist(request, env, ctx) {
+  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  const isForm = mediaType(request) === "application/x-www-form-urlencoded";
+  const fail = (status, error, extra) => (isForm ? formPage(status) : json(status, { ok: false, error }, extra));
+
+  // Stops other websites from posting sign-ups from a visitor's browser. Non-browser clients can omit
+  // Origin; the per-IP rate limit and one-email-per-address are what bound that.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return fail(403, "forbidden");
+
+  // Without the salt, IP hashes could be reversed by brute force, so refuse rather than store them.
+  if (!env.IP_SALT) {
+    console.error("IP_SALT secret is not set");
+    return fail(503, "unavailable");
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const ipHash = await sha256Hex(`${env.IP_SALT}:${ip}`);
+  if (env.WAITLIST_RL) {
+    const { success } = await env.WAITLIST_RL.limit({ key: ipHash });
+    if (!success) return fail(429, "rate_limited", { "retry-after": "60" });
+  }
+
+  const body = await readEmail(request);
+  if (body.tooLarge) return fail(413, "too_large");
+  const email = normalizeEmail(body.email);
+  if (!email) return fail(400, "invalid_email");
+
+  const ua = (request.headers.get("user-agent") || "").slice(0, 200);
+  let inserted;
+  try {
+    const result = await env.DB.prepare(
+      "INSERT INTO waitlist (email, created_at, ip_hash, user_agent) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email) DO NOTHING",
+    ).bind(email, new Date().toISOString(), ipHash, ua).run();
+    inserted = result.meta.changes === 1;
+  } catch (err) {
+    console.error("waitlist insert failed", String(err));
+    return fail(503, "unavailable");
+  }
+
+  // Only a first sign-up gets an email; a repeat is a silent success (idempotent, no resend spam).
+  // A failed send is logged and not retried.
+  // `confirmation` tells the page whether to point the visitor at their inbox: only a new sign-up with
+  // sending configured gets an email. It is set before the background send finishes, so a failed send
+  // (logged, not retried) still shows the inbox message.
+  const confirmation = Boolean(inserted && env.RESEND_API_KEY);
+  if (inserted) ctx.waitUntil(sendConfirmation(env, email).catch((err) => console.error("resend error", String(err))));
+
+  if (isForm) return formPage(200, confirmation ? ON_LIST_CONFIRMED : ON_LIST);
+  return json(200, { ok: true, confirmation });
+}
+
+// First-party path for PostHog (public/analytics.js uses api_host "/ph"): static files come from the
+// assets host, everything else from ingestion. Only the endpoints posthog-js uses are relayed.
+// Only an allowlist of request headers is forwarded, so cookies and credentials never reach PostHog.
+// Ingestion also gets the visitor's IP, as X-Forwarded-For built from CF-Connecting-IP (a client-sent
+// X-Forwarded-For is never passed on), so PostHog's GeoIP sees the visitor rather than Cloudflare. The
+// project has "Discard client IP data" on, so the IP is used for GeoIP and then dropped, not stored.
+const POSTHOG_INGEST = "us.i.posthog.com";
+const POSTHOG_ASSETS = "us-assets.i.posthog.com";
+const POSTHOG_PATHS = /^\/(e|i|batch|flags|decide|static|array)(\/|$)/;
+export const FORWARD_HEADERS = ["content-type", "content-encoding", "user-agent", "accept", "accept-encoding", "accept-language", "origin", "referer"];
+
+export async function proxyPostHog(request, url) {
+  const path = url.pathname.slice("/ph".length);
+  if (!["GET", "POST", "OPTIONS"].includes(request.method) || !POSTHOG_PATHS.test(path)) {
+    return new Response("Not found", { status: 404 });
+  }
+  const host = path.startsWith("/static/") ? POSTHOG_ASSETS : POSTHOG_INGEST;
+  const headers = new Headers();
+  for (const name of FORWARD_HEADERS) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  const ip = request.headers.get("cf-connecting-ip");
+  if (host === POSTHOG_INGEST && ip) headers.set("x-forwarded-for", ip);
+  const upstream = await fetch(`https://${host}${path}${url.search}`, {
+    method: request.method,
+    headers,
+    body: request.method === "POST" ? request.body : undefined,
+  });
+  const response = new Response(upstream.body, upstream);
+  response.headers.delete("set-cookie");
+  return response;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/app-images/")) return appImage(request, url);
+    if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
+    if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
+    if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
+    if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
+    if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url);
+    if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
+    if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
+    if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
+    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads"].includes(url.pathname)) return handleChangelogApi(request, env, url);
+    if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
+    if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
+    if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");
+    if (url.pathname === "/changelog/unsubscribe") return handleSubscription(request, env, url, "unsubscribe");
+    if (url.pathname === "/api/admin/digest") {
+      if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
+      if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
+      return handleDigest(request, env, url);
+    }
+    if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
+    if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
+    return env.ASSETS.fetch(request);
+  },
+  // Two crons (wrangler.toml): the daily stats email, and every 15 minutes release changelog email and
+  // new blog posts by email.
+  async scheduled(event, env, ctx) {
+    if (event.cron === DIGEST_CRON) {
+      ctx.waitUntil(sendDigest(env).then(
+        (r) => console.log("digest", r.id ? `sent ${r.id}` : JSON.stringify(r)),
+        (err) => console.error("digest failed:", err?.message ?? err)));
+      return;
+    }
+    ctx.waitUntil(sendReleases(env).then(
+      (r) => {
+        if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");
+      },
+      (err) => console.error("changelog mail failed:", err?.message ?? err)));
+    ctx.waitUntil(sendNewPosts(env).then(
+      (r) => {
+        if (r.failed) console.error("blog mail:", r.failed, "subscribers not reached; retried next run");
+      },
+      (err) => console.error("blog mail failed:", err?.message ?? err)));
+    ctx.waitUntil(postNewToX(env).then(
+      (r) => { if (r.posted || r.failed) console.log("X posts", JSON.stringify(r)); },
+      (err) => console.error("posting to X failed:", err?.message ?? err)));
+    ctx.waitUntil(postNewToLinkedIn(env).then(
+      (r) => { if (r.posted || r.failed) console.log("LinkedIn posts", JSON.stringify(r)); },
+      (err) => console.error("posting to LinkedIn failed:", err?.message ?? err)));
+  },
+};

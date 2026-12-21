@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why I'm Building Yoke · Yoke blog</title>
+  <meta name="description" content="Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.">
+  <link rel="canonical" href="https://yoke.is/blog/why-im-building-yoke">
+  <link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Yoke blog">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/blog/why-im-building-yoke">
+  <meta property="og:title" content="Why I'm Building Yoke · Yoke blog">
+  <meta property="og:description" content="Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.">
+  <meta property="og:image" content="https://yoke.is/changelog-art/pulling-together.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:title" content="Why I'm Building Yoke · Yoke blog">
+  <meta name="twitter:description" content="Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.">
+  <meta name="twitter:image" content="https://yoke.is/changelog-art/pulling-together.jpg">
+  <meta property="og:image:alt" content="Graphite drawing of a person and a friendly robot pulling a wooden cart of building blocks together with a shared wooden yoke.">
+  <meta name="twitter:image:alt" content="Graphite drawing of a person and a friendly robot pulling a wooden cart of building blocks together with a shared wooden yoke.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+  <script src="/blog-subscribe.js" defer></script>
+  <script src="/blog.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main" class="wrap blog">
+    <form class="blog-subscribe" method="post" action="/api/blog/subscribe">
+      <label for="blog-email">Subscribe to get updates</label>
+      <div class="blog-subscribe-row"><input id="blog-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"><button type="submit" class="cl-button">Subscribe</button></div>
+      <p class="blog-subscribe-status visually-hidden" role="status" aria-live="polite"></p>
+    </form>
+    <article class="blog-post">
+      <p class="blog-back"><a href="/blog">Blog</a></p>
+      <h1>Why I'm Building Yoke</h1>
+      <p class="blog-byline"><span class="blog-author">DROdio</span> · Founder · <time datetime="2026-12-15">December 15, 2026</time></p>
+      <ul class="blog-tags" aria-label="Tags"><li>yoke</li><li>agents</li><li>software-factory</li><li>multiplayer</li><li>attention</li><li>deployment</li><li>founder</li></ul>
+      <img class="blog-hero" src="/changelog-art/pulling-together.webp" alt="Graphite drawing of a person and a friendly robot pulling a wooden cart of building blocks together with a shared wooden yoke." width="1672" height="941" fetchpriority="high">
+      <div class="blog-prose">
+<p>For the last year, I've been <a href="http://go.drod.io/forward-deployed-executive">building software with swarms of agents</a>. I tell them what I want, they get to work, and suddenly I can make things I wouldn't have had the time—or the team—to make before.</p>
+<p>But there's something odd about this new way of building: most of us are doing it alone.</p>
+<p>I've got agents all over the place, but when someone has a good idea, there's no obvious way for them to jump in and build it with me and my team. They send me a message or a document. I translate it into instructions. The agents take it from there. Every handoff loses a lot of the original idea, especially when working in teams.</p>
+<p>I want to change that.</p>
+<h2 id="the-idea-behind-yoke">The idea behind Yoke</h2>
+<figure class="blog-figure">
+  <button type="button" class="blog-figure-open" data-figure="figure-board" aria-haspopup="dialog" aria-label="Enlarge: Yoke's task board, with epics, blocked work and cards the agents keep up to date"></button>
+  <div class="blog-figure-thumb" inert>
+<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-board" data-demo="board">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Chat" aria-pressed="false" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button type="button" aria-label="Board, 1 blocked" aria-pressed="true" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg><span class="badge" aria-hidden="true">1</span></button></div>
+            <span class="meta">Concierge · search on this Mac</span>
+          </div>
+          <section class="board-view" aria-label="Board">
+            <div class="board-main">
+              <nav class="epics" aria-label="Epics">
+                <h3 role="presentation">Epics<span>2</span></h3>
+                <button type="button" class="epic" data-epic="srch-41" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Fresher search results</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-1"><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="c-blocked"></i></span><span class="g g-in_progress grow-2"><i class="c-in_progress"></i><i class="c-in_progress"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 5 done, 1 blocked<span class="n"> · 1/5</span></p>
+                </button>
+                <button type="button" class="epic" data-epic="srch-50" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Typo-tolerant queries</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-2"><i class="c-backlog"></i><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="empty"></i></span><span class="g g-in_progress grow-1"><i class="empty"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 3 done<span class="n"> · 1/3</span></p>
+                </button>
+              </nav>
+              <div class="lanes">
+                <section class="lane lane-backlog" aria-label="Backlog"><h3 role="presentation">Backlog<span data-count>3</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-46"><p class="t">Show "updated" dates on results</p><div class="s"><span class="chip c-backlog">task-46</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-52"><p class="t">Suggest a spelling when a query has no results</p><div class="s"><span class="chip c-backlog">task-52</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-53"><p class="t">Keyboard-distance typo model</p><div class="s"><span class="chip c-backlog">task-53</span><span class="size">L</span></div></button>
+                </div></section>
+                <section class="lane lane-blocked" aria-label="Blocked"><h3 role="presentation">Blocked<span data-count>1</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-44"><p class="t">Raise the crawl rate for news sites</p><p class="why">Marked blocked</p><div class="s"><span class="chip c-blocked">task-44</span><span class="size">M</span></div></button>
+                </div></section>
+                <section class="lane lane-in_progress" aria-label="In progress"><h3 role="presentation">In progress<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-42"><p class="t">Rank fresher pages first</p><div class="s"><span class="chip c-in_progress">task-42</span><span>ranker</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-43"><p class="t">Tests for the freshness flag</p><div class="s"><span class="chip c-in_progress">task-43</span><span>tests</span><span class="size">S</span></div></button>
+                </div></section>
+                <section class="lane lane-done" aria-label="Done"><h3 role="presentation">Done<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-45"><p class="t">Freshness flag, off by default</p><div class="s"><span class="chip c-done">task-45</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-51"><p class="t">Log queries with zero results</p><div class="s"><span class="chip c-done">task-51</span><span class="size">S</span></div></button>
+                </div></section>
+              </div>
+            </div>
+            <aside class="drawer" aria-label="Task details" hidden>
+              <div class="drawer-head"><span class="chip">task-44</span><button type="button" class="close" aria-label="Close" data-close>×</button></div>
+              <h2 role="presentation">Raise the crawl rate for news sites</h2>
+              <dl><dt>Status</dt><dd>Blocked</dd><dt>Assignee</dt><dd>crawler</dd><dt>Epic</dt><dd>Fresher search results</dd><dt>Labels</dt><dd>blocked</dd></dl>
+              <div class="desc">News pages go stale in hours. Crawl the top 2,000 news sites every 15 minutes instead of every 6 hours.</div>
+              <h3 role="presentation">Comments (3)</h3>
+              <div class="comment"><div class="who"><b>crawler</b> 9:58</div><p>Ready to raise it. This changes production load, so I'm waiting for an owner's go.</p></div>
+              <div class="comment"><div class="who"><b>Marcus Webb</b> 10:20</div><p>Fine by infra up to 4x today's rate. Start with 500 sites.</p></div>
+              <div class="comment"><div class="who"><b>Lena Ortiz</b> 10:32</div><p>Agreed. Let's watch error rates for a day before the rest.</p></div>
+            </aside>
+          </section>
+        </div>
+</template></div>
+  </div>
+</figure>
+<dialog class="blog-modal" id="figure-board" aria-label="Yoke's task board, with epics, blocked work and cards the agents keep up to date">
+  <button type="button" class="blog-modal-close" aria-label="Close" data-close>×</button>
+  <div class="blog-modal-body" role="img" aria-label="Yoke's task board, with epics, blocked work and cards the agents keep up to date">
+    <div inert>
+<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-board" data-demo="board">
+          <div class="app-bar">
+            <span class="concierge-mark mark-green"><span class="kind"></span></span>
+            <h1 role="presentation">Search</h1>
+            <div class="modes view-toggle" role="group" aria-label="View"><button type="button" aria-label="Chat" aria-pressed="false" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button type="button" aria-label="Board, 1 blocked" aria-pressed="true" tabindex="-1"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg><span class="badge" aria-hidden="true">1</span></button></div>
+            <span class="meta">Concierge · search on this Mac</span>
+          </div>
+          <section class="board-view" aria-label="Board">
+            <div class="board-main">
+              <nav class="epics" aria-label="Epics">
+                <h3 role="presentation">Epics<span>2</span></h3>
+                <button type="button" class="epic" data-epic="srch-41" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Fresher search results</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-1"><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="c-blocked"></i></span><span class="g g-in_progress grow-2"><i class="c-in_progress"></i><i class="c-in_progress"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 5 done, 1 blocked<span class="n"> · 1/5</span></p>
+                </button>
+                <button type="button" class="epic" data-epic="srch-50" aria-pressed="false">
+                  <p class="kind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Epic</p>
+                  <p class="t">Typo-tolerant queries</p>
+                  <span class="strip" aria-hidden="true"><span class="g g-backlog grow-2"><i class="c-backlog"></i><i class="c-backlog"></i></span><span class="g g-blocked grow-1"><i class="empty"></i></span><span class="g g-in_progress grow-1"><i class="empty"></i></span><span class="g g-done grow-1"><i class="c-done"></i></span></span>
+                  <p class="s">1 of 3 done<span class="n"> · 1/3</span></p>
+                </button>
+              </nav>
+              <div class="lanes">
+                <section class="lane lane-backlog" aria-label="Backlog"><h3 role="presentation">Backlog<span data-count>3</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-46"><p class="t">Show "updated" dates on results</p><div class="s"><span class="chip c-backlog">task-46</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-52"><p class="t">Suggest a spelling when a query has no results</p><div class="s"><span class="chip c-backlog">task-52</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-53"><p class="t">Keyboard-distance typo model</p><div class="s"><span class="chip c-backlog">task-53</span><span class="size">L</span></div></button>
+                </div></section>
+                <section class="lane lane-blocked" aria-label="Blocked"><h3 role="presentation">Blocked<span data-count>1</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-44"><p class="t">Raise the crawl rate for news sites</p><p class="why">Marked blocked</p><div class="s"><span class="chip c-blocked">task-44</span><span class="size">M</span></div></button>
+                </div></section>
+                <section class="lane lane-in_progress" aria-label="In progress"><h3 role="presentation">In progress<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-42"><p class="t">Rank fresher pages first</p><div class="s"><span class="chip c-in_progress">task-42</span><span>ranker</span><span class="size">M</span></div></button>
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-43"><p class="t">Tests for the freshness flag</p><div class="s"><span class="chip c-in_progress">task-43</span><span>tests</span><span class="size">S</span></div></button>
+                </div></section>
+                <section class="lane lane-done" aria-label="Done"><h3 role="presentation">Done<span data-count>2</span></h3><div class="lane-cards">
+                  <button type="button" class="card" data-epic="srch-41" data-card="srch-45"><p class="t">Freshness flag, off by default</p><div class="s"><span class="chip c-done">task-45</span><span class="size">S</span></div></button>
+                  <button type="button" class="card" data-epic="srch-50" data-card="srch-51"><p class="t">Log queries with zero results</p><div class="s"><span class="chip c-done">task-51</span><span class="size">S</span></div></button>
+                </div></section>
+              </div>
+            </div>
+            <aside class="drawer" aria-label="Task details" hidden>
+              <div class="drawer-head"><span class="chip">task-44</span><button type="button" class="close" aria-label="Close" data-close>×</button></div>
+              <h2 role="presentation">Raise the crawl rate for news sites</h2>
+              <dl><dt>Status</dt><dd>Blocked</dd><dt>Assignee</dt><dd>crawler</dd><dt>Epic</dt><dd>Fresher search results</dd><dt>Labels</dt><dd>blocked</dd></dl>
+              <div class="desc">News pages go stale in hours. Crawl the top 2,000 news sites every 15 minutes instead of every 6 hours.</div>
+              <h3 role="presentation">Comments (3)</h3>
+              <div class="comment"><div class="who"><b>crawler</b> 9:58</div><p>Ready to raise it. This changes production load, so I'm waiting for an owner's go.</p></div>
+              <div class="comment"><div class="who"><b>Marcus Webb</b> 10:20</div><p>Fine by infra up to 4x today's rate. Start with 500 sites.</p></div>
+              <div class="comment"><div class="who"><b>Lena Ortiz</b> 10:32</div><p>Agreed. Let's watch error rates for a day before the rest.</p></div>
+            </aside>
+          </section>
+        </div>
+</template></div>
+    </div>
+  </div>
+</dialog>
+<p>Yoke is a place where people and agents can work on software together. Not just engineers. A founder who knows the problem. An adviser who has an hour to spare. A designer with a clear point of view. An engineer who can get the code over the line. They should be able to get in the same space, talk through an idea, and have agents start building while the context is still there.</p>
+<p>That's the thing I'm trying to make: a collaborative space where humans and agents swarm together to build software.</p>
+<p>The name comes from the bar that connects a team of oxen so they can pull in the same direction. That image stuck with me. A group of agents can do a lot, but the hard part is getting them—and the people working with them—pulling together.</p>
+<h2 id="why-now">Why now</h2>
+<p>The agent infrastructure keeps getting better. The models can write more code, use more tools, and take on longer stretches of work. That's exciting. It's also changing what software development can look like.</p>
+<p>I don't want Yoke to compete with that progress or rebuild what the models will soon do themselves. I want to build around it: the coordination, shared context, memory and controls that let people put this new capability to work together.</p>
+<h2 id="keep-the-human-attention-bill-low">Keep the human attention bill low</h2>
+<p>More agents can mean more progress. They can also mean more interruptions, more questions and more things for a person to supervise. That's a lousy trade if the person ends up doing more management than building.</p>
+<figure class="blog-figure">
+  <button type="button" class="blog-figure-open" data-figure="figure-attention" aria-haspopup="dialog" aria-label="Enlarge: Yoke's attention banner: a person needs you, while progress notes and extra replies wait quietly"></button>
+  <div class="blog-figure-thumb" inert>
+<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-attention" role="img" aria-label="A banner from Marcus Webb, and the sidebar with Mail's light red because an agent is blocked">
+          <nav class="side">
+            <div class="side-head"><h2 role="presentation">Projects</h2></div>
+            <ul class="projects">
+              <li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span></li>
+              <li><span class="proj"><span class="mono red">M</span><span class="name">Mail</span><span class="sub">mail on mail-studio</span></span></li>
+              <li><span class="proj"><span class="mono gray">A</span><span class="name">Ads</span><span class="sub">ads on build-mini</span></span></li>
+            </ul>
+          </nav>
+          <div class="banner-stage">
+            <div class="mac-banner">
+              <img src="/favicon.svg" alt="" width="34" height="34">
+              <div><b>Marcus Webb · Search</b><p>Can we turn the freshness flag on for 5% tonight?</p></div>
+              <span class="when">now</span>
+            </div>
+            <ul class="quiet-list">
+              <li><span class="q-dot quiet"></span>Progress notes: no banner</li>
+              <li><span class="q-dot quiet"></span>Three more replies in the same thread: counted on the badge</li>
+              <li><span class="q-dot quiet"></span>Room conversation Speak overheard: hidden</li>
+            </ul>
+          </div>
+        </div>
+</template></div>
+  </div>
+</figure>
+<dialog class="blog-modal" id="figure-attention" aria-label="Yoke's attention banner: a person needs you, while progress notes and extra replies wait quietly">
+  <button type="button" class="blog-modal-close" aria-label="Close" data-close>×</button>
+  <div class="blog-modal-body" role="img" aria-label="Yoke's attention banner: a person needs you, while progress notes and extra replies wait quietly">
+    <div inert>
+<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-attention" role="img" aria-label="A banner from Marcus Webb, and the sidebar with Mail's light red because an agent is blocked">
+          <nav class="side">
+            <div class="side-head"><h2 role="presentation">Projects</h2></div>
+            <ul class="projects">
+              <li><span class="proj" aria-current="true"><span class="mono green">S</span><span class="name">Search</span><span class="sub">search on this Mac</span></span></li>
+              <li><span class="proj"><span class="mono red">M</span><span class="name">Mail</span><span class="sub">mail on mail-studio</span></span></li>
+              <li><span class="proj"><span class="mono gray">A</span><span class="name">Ads</span><span class="sub">ads on build-mini</span></span></li>
+            </ul>
+          </nav>
+          <div class="banner-stage">
+            <div class="mac-banner">
+              <img src="/favicon.svg" alt="" width="34" height="34">
+              <div><b>Marcus Webb · Search</b><p>Can we turn the freshness flag on for 5% tonight?</p></div>
+              <span class="when">now</span>
+            </div>
+            <ul class="quiet-list">
+              <li><span class="q-dot quiet"></span>Progress notes: no banner</li>
+              <li><span class="q-dot quiet"></span>Three more replies in the same thread: counted on the badge</li>
+              <li><span class="q-dot quiet"></span>Room conversation Speak overheard: hidden</li>
+            </ul>
+          </div>
+        </div>
+</template></div>
+    </div>
+  </div>
+</dialog>
+<p>So one of the main things I'm trying to protect in Yoke is human attention. Agents should check what the team has already decided, review each other's work and use safe defaults before they ask a person to weigh in. When something really does need a human, it should be clear. The goal isn't to make people approve things faster. It's to make fewer things need their attention in the first place.</p>
+<h2 id="building-toward-deployment">Building toward deployment</h2>
+<p>I want the collaboration to carry through to the result. People should be able to work through an idea together, have agents build it, and get it deployed without turning the last mile into a separate project. Deployment is part of where I want to take Yoke.</p>
+<h2 id="what-i-m-building">What I'm building</h2>
+<p>Yoke is an open-source Mac app for coordinating teams of humans and AI coding agent swarms. It's early, and the shared experience still needs work—especially making it easy for people who don't live in a terminal to join in. That's exactly why I'm building it: the people with the best ideas shouldn't need to become engineers before they can help make them real.</p>
+<p>I'm building Yoke because I want software creation to be less solitary, and to help humans and agents dance in partnership together to achieve better outcomes. I want people with different skills to be able to show up, contribute what they know, and build alongside agents that can turn that input into working software.</p>
+<p>That's the direction. Yoke is open source. I invite you to join me.</p>
+<p>— DROdio</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

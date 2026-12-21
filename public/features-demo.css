@@ -1,0 +1,207 @@
+/* Inside each Features demo (a shadow root), after app-ui.css: sizes each cropped window, and
+   sets what the app sets inline from code. Everything else is the app's own CSS. */
+
+/* A cropped Yoke window. The app fills the viewport; here each frame has its own size. */
+.yk.yk-frame { position: relative; height: auto; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 1px 2px rgba(21, 20, 15, .04), 0 12px 40px rgba(21, 20, 15, .08); }
+.yk-frame .app-bar { flex: none; height: 52px; }
+.yk-frame .thread { overflow: hidden; }
+.yk-frame .panel { overflow: hidden; }
+.yk span.link { text-decoration: underline; font-weight: 500; }
+
+.frame-chat .frame-body { display: grid; grid-template-columns: minmax(0, 1fr) 264px; height: 400px; }
+.frame-chat .thread { padding-left: 16px; }
+.frame-chat .panel { border-left: 1px solid var(--rule); }
+
+.frame-board .board-view { margin: 0; height: 520px; }
+/* boardLogic.ts STATUS_COLOR: the column's colour for a card's dot and an epic's strip. */
+.yk .c-backlog { --dot: var(--idle, #807e77); }
+.yk .c-blocked { --dot: var(--warn-mark, #b05e00); }
+.yk .c-in_progress { --dot: var(--ok, #2a8f52); }
+.yk .c-done { --dot: var(--ink, #15140f); }
+.yk .msg .bead-pill .dot { background: var(--idle, #807e77); }
+/* Authored demo priorities override the app's unspecified-priority fallback. */
+.yk .msg .bead-pill .prio:not(.outline) { background: #2563eb; border: 1px solid #2563eb; color: #fff; }
+
+.yk .strip i[class^="c-"] { background: var(--dot); }
+.yk .strip .grow-1 { flex-grow: 1; }
+.yk .strip .grow-2 { flex-grow: 2; }
+.yk .board-view .card[hidden] { display: none; }
+
+.yk.frame-voice { height: 340px; }
+.frame-voice .thread { flex: 1; padding: 20px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.frame-voice .composer-wrap { flex: none; }
+.frame-voice .vc-text { min-height: 52px; white-space: pre-wrap; }
+.frame-voice .vc-text:empty::before { content: attr(data-placeholder); color: var(--faint); }
+.frame-voice .msg { animation: fx-in .25s ease-out; }
+@keyframes fx-in { from { opacity: 0; transform: translateY(6px); } }
+
+.yk.frame-attention { display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 300px; }
+.frame-attention .side { grid-row: auto; }
+.banner-stage { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 22px; padding: 18px; background: linear-gradient(135deg, #f6f5f1, #ecebe6); }
+/* A macOS notification, as Yoke's banners arrive. */
+.mac-banner { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; width: min(360px, 100%); padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .12); }
+.mac-banner img { border-radius: 8px; }
+.mac-banner b { display: block; font-weight: 600; }
+.mac-banner p { margin: 0; color: var(--ink); }
+.mac-banner .when { color: var(--faint); font-size: 11.5px; }
+.quiet-list { list-style: none; margin: 0; padding: 0; width: min(360px, 100%); display: grid; gap: 8px; color: var(--muted); font-size: 12.5px; }
+.quiet-list li { display: flex; align-items: center; gap: 8px; }
+.q-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--idle); flex: none; }
+
+.yk.frame-rooms { height: 340px; }
+.frame-rooms .thread { padding-left: 16px; }
+
+.yk.frame-agents { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 380px; }
+.frame-agents .live-view { position: relative; top: auto; width: auto; box-shadow: none; z-index: auto; }
+.yk .agent:focus-visible .mark .count { display: flex; }
+.yk .agent:focus-visible .mark:has(.count) .kind { visibility: hidden; }
+
+.yk.frame-mini { height: 230px; }
+.frame-mini .side { grid-row: auto; height: 100%; }
+.frame-mini > .col { padding-top: 28px; }
+
+.frame-rail .thread-box { height: 100%; }
+.frame-rail .thread { padding-left: 16px; }
+.frame-rail .rail { cursor: default; }
+/* Each tick's place and length, which the app sets inline from the prompt's position and size. */
+.frame-rail .rail-line .t1 { top: 10%; --len: 17px; }
+.frame-rail .rail-line .t2 { top: 26%; --len: 6px; }
+.frame-rail .rail-line .t3 { top: 41%; --len: 12px; }
+.frame-rail .rail-line .t4 { top: 63%; --len: 4px; }
+.frame-rail .rail-line .t5 { top: 77%; --len: 9px; }
+.frame-rail .rail-line .cur { top: 88%; }
+.frame-rail .rail-card { display: none; top: 10px; width: 220px; }
+.frame-rail .rail:hover .rail-card, .frame-rail .rail:focus-visible .rail-card { display: block; }
+.frame-rail .rail:focus-visible .rail-line i { opacity: 1; }
+
+.yk.frame-drag { flex-direction: row; align-items: center; background: #fafaf8; }
+.drag-under { position: relative; flex: 1; padding: 0 20px; overflow: hidden; align-self: stretch; display: flex; align-items: center; }
+.drag-under .board-view { margin: 0; height: auto; background: none; width: 100%; }
+.drag-under .boxed { position: relative; }
+.frame-drag .yk-box { position: absolute; inset: -8px; }
+.frame-drag .yk-pop { position: relative; z-index: 2; width: 250px; margin-right: 14px; }
+
+@media (max-width: 899px) {
+  .frame-chat, .frame-board, .frame-attention, .frame-agents { min-width: 760px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame-voice .msg { animation: none; }
+}
+
+.yk .kind .mono svg { width: 100%; height: 100%; }
+
+.frame-images .thread, .frame-pills .thread { padding: 0 16px; }
+.frame-images .col, .frame-pills .col { padding-top: 16px; }
+.frame-images .bubble p { margin: 0; }
+.frame-images .message-image { margin-top: 8px; cursor: default; }
+.frame-images .message-image img { max-height: 110px; }
+.frame-pills .col { justify-content: center; }
+.frame-pills .msg p { line-height: 2; }
+
+/* Copy: the app leaves the native selection highlighted and pins its copy bar under it. */
+.frame-copy .thread { padding: 0 16px; }
+.frame-copy .col { padding-top: 16px; }
+.frame-copy .sel { background: Highlight; color: HighlightText; }
+.frame-copy .yk-copy { position: relative; display: inline-flex; margin-top: 8px; box-sizing: border-box; }
+
+/* What the app sets inline from a bead's status and priority (boardLogic.ts PRIORITIES). */
+.yk .msg .bead-pill.mark-in-progress .dot { background: var(--ok, #2a8f52); }
+.yk .mark-in-progress .epic-mark { color: var(--ok, #2a8f52); }
+.yk.frame-pills .bead-pill .prio.prio-1 { --pc: #7c3aed; background: #7c3aed; border: 1px solid #7c3aed; color: #fff; }
+.yk.frame-pills .bead-pill .prio.prio-2 { --pc: #2563eb; background: #2563eb; border: 1px solid #2563eb; color: #fff; }
+.yk .pr-pill .icon { vertical-align: -2px; margin-right: 4px; }
+
+/* The update prompt sits in the window's corner instead of over the viewport. */
+.yk.frame-update { background: #fafaf8; align-items: flex-end; padding: 18px; box-sizing: border-box; }
+.frame-update .update-prompt { position: relative; top: auto; right: auto; width: min(320px, 100%); box-sizing: border-box; }
+
+/* Read aloud: the app marks the word being said and what was said with the CSS Highlight API
+   (::highlight(speaking), ::highlight(spoken)); a still demo paints the same colours on spans. */
+.yk.frame-read-aloud { height: 240px; }
+/* The app sets this on its root from code (listenButton.ts maskUrl(Square)): the Listen button while reading. */
+.frame-read-aloud { --listen-stop-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
+.frame-read-aloud .thread { flex: 1; padding: 20px 16px 0; }
+.frame-read-aloud .ra-speaking { background-color: rgba(255, 196, 0, 0.45); color: var(--ink); }
+.frame-read-aloud .ra-spoken { background-color: rgba(21, 20, 15, 0.05); }
+
+/* Image feedback: the app shows the toolbar on hover; the still demo keeps it in view. */
+.frame-reactions .thread, .frame-reply .thread { padding: 0 16px; }
+.frame-reactions .col, .frame-reply .col { padding-top: 16px; }
+.frame-reactions .reply-body p { margin: 0; }
+.frame-reactions .message-image { cursor: default; }
+.frame-reactions .message-image img { max-height: 100px; }
+.frame-reactions .image-tools { opacity: 1; }
+
+.yk.frame-reply { height: auto; min-height: 230px; }
+.frame-reply .msg-pill { cursor: default; }
+
+/* One card of Share this Project, on a dimmed window. */
+.yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
+.yk.frame-share .whats-new.dialog:has(.room.share) { width: 100%; min-width: 0; max-height: none; padding: 14px; }
+.frame-share button, .frame-share .room-role { cursor: default; }
+
+/* The bar alone: the app drops its tab names when a whole bar is this narrow. */
+.frame-bar .app-bar { container-type: normal; }
+.frame-bar .thread { padding: 0 16px; }
+.frame-bar .col { padding-top: 14px; }
+
+.yk.frame-memory { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
+.frame-memory .memory { grid-column: auto; grid-row: auto; min-width: 250px; padding: 14px; overflow: hidden; }
+
+/* A task's panel, without the board behind it. */
+.frame-assignee .board-view { margin: 0; }
+.frame-assignee .board-view .drawer { width: auto; left: 0; border-left: 0; box-shadow: none; }
+.frame-assignee .assignee-pick { cursor: default; }
+
+/* The share dialog's role buttons wrap in a phone-width card; the app's window is never that narrow. */
+.frame-share .share-role button { white-space: normal; }
+
+/* Settings → Accounts; the app sets each bar's width inline from its reading. */
+.yk.frame-usage { height: auto; min-height: 230px; }
+.frame-usage .settings { padding: 16px; }
+.frame-usage .settings button { cursor: default; }
+.frame-usage .meter .bar .w62 { width: 62%; }
+.frame-usage .meter .bar .w81 { width: 81%; }
+.yk.frame-settings-search { height: auto; }
+.frame-settings-search .settings { padding: 16px; }
+.frame-settings-search .settings-layout { grid-template-columns: minmax(0, 260px); }
+.frame-settings-search .settings button { cursor: default; }
+
+/* The limit banner runs across the top of the window. */
+.yk.frame-limits { background: #fafaf8; }
+.frame-limits .limit-bar .btn { background: var(--white); }
+
+/* The app's board lanes keep 880px and scroll sideways; the demo frame shows all four, narrower. */
+.yk.frame-board .board-view .board-main { overflow: visible; }
+.yk.frame-board .board-view .lanes { flex: 1; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Below a 720px viewport the app stacks the epics and lanes; the frame is a desktop window at every
+   viewport, so it puts back the app's desktop values. */
+@media (max-width: 720px) {
+  .yk.frame-board .board-view .board-main { flex-direction: row; padding: 16px 22px 18px; gap: 18px; }
+  .yk.frame-board .board-view .epics { width: 251px; overflow-y: auto; }
+  .yk.frame-board .board-view .lanes { gap: normal; }
+  .yk.frame-board .board-view .lane { padding: 0 8px; border-left: 1px solid var(--b-rule); }
+  .yk.frame-board .board-view .lane:first-child { padding: 0 8px 0 0; border-left: 0; }
+  .yk.frame-board .board-view .lane + .lane { padding-top: 0; border-top: 0; }
+  .yk.frame-board .board-view .lane-cards { overflow-y: auto; }
+  .yk.frame-board .board-view .drawer-head { align-items: center; }
+}
+
+/* The app sets this on its window; the agents panel's title band is as tall as Build's bar. */
+.yk.yk-frame { --sub-bar-h: 37px; }
+
+/* v0.1.20 cards: the Library page and Add agent's row, sized to a mini frame. */
+.yk.frame-library .library { padding: 12px 14px; overflow: hidden; }
+.yk.frame-library .lib-items { max-height: 74px; overflow: hidden; }
+.yk.frame-model .whats-new.dialog { margin: 16px; }
+.yk.frame-palette { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
+.frame-palette .command-palette { width: 100%; max-height: none; }
+.frame-palette button { cursor: default; }
+.yk.frame-interrupt .col { padding-top: 14px; }
+.yk.frame-account { height: auto; min-height: 230px; background: #fafaf8; align-items: flex-start; padding: 14px; box-sizing: border-box; }
+.frame-account .account-menu { position: relative; left: auto; bottom: auto; }
+.frame-account button { cursor: default; }
+.frame-autonomy .autonomy textarea { width: 100%; box-sizing: border-box; resize: none; }
+.yk.frame-library-open .library { padding: 14px; }
+.yk.frame-library-open .lib-items { max-height: none; }
+.yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,8 @@
+.app-tour { padding-top: 48px; padding-bottom: 64px; }
+.app-tour h1 { font: 700 clamp(2rem, 5vw, 4rem)/1.1 var(--display); }
+.app-tour section { margin-top: 48px; }
+.app-tour h2 { font: 700 1.6rem/1.2 var(--display); }
+.app-tour img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.app-tour-demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+.app-tour figure { margin: 0; }
+.app-tour figcaption { font-size: .9rem; line-height: 1.5; margin-top: 8px; }

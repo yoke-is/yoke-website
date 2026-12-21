@@ -1,0 +1,52 @@
+# yoke.is
+
+The website for [Yoke](https://github.com/yoke-is/yoke), the open-source multiplayer software factory, where a team of people and a swarm of agents work together.
+
+This is the public copy of the site's code. The live site at https://yoke.is is deployed from our own copy of this code, which also holds what only our deployment needs: account settings, database ids and deploy scripts. The public copy gets the same site changes. Pull requests are welcome here. An accepted change is applied to our copy and shows up on yoke.is with the next deploy.
+
+## What's here
+
+Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/join/*` invite links and the `/app-images/*` screenshots.
+
+```
+public/         the pages, styles, scripts and images (index.html, features.html, docs/, blog/, ...)
+src/            the Worker: worker.js routes requests to the other modules
+migrations/     the D1 (SQLite) schema
+test/           node --test test/*.test.mjs, with no dependencies to install
+tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.txt and the .md copies),
+                app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
+blog/           blog post sources
+wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
+```
+
+## Run it
+
+You need Node 22 or newer. Chrome or Chromium is needed only for the browser tests.
+
+```sh
+npx wrangler@4 dev --port 8788                   # the site and its Worker at http://127.0.0.1:8788
+YOKE_SKIP_DRIFT=1 node --test test/*.test.mjs    # the tests, as the Test workflow runs them
+node --test test/*.test.mjs                      # also the app-drift checks
+```
+
+Start with `YOKE_SKIP_DRIFT=1`. The app-drift checks rebuild `public/app-ui.css` from the Yoke app's latest release over the network, so they fail whenever the app's CSS has changed since the copy here was made, whatever you changed on the site.
+
+Any static file server also shows the pages (`python3 -m http.server -d public`), but only Wrangler applies `public/_headers` and runs the Worker.
+
+The generated files are committed. After you edit their sources, rebuild them with `node tools/blog.mjs`, `node tools/llms.mjs` or `node tools/app-ui.mjs` (`YOKE_APP_DIR=../yoke` reads a local checkout of the app). The tests fail when a generated file is out of date.
+
+## Host your own copy
+
+1. With a Cloudflare account, create the database with `npx wrangler@4 d1 create yoke-waitlist`. Put its id in `database_id` in `wrangler.toml`, and apply the schema with `npx wrangler@4 d1 migrations apply yoke-waitlist --remote`.
+2. In `wrangler.toml`, change `routes` to your own domain (or set `workers_dev = true` and remove `routes`). Also change `MAIL_FROM`, `SUPPORT_NOTIFY` and `WEB_JOIN_RELAY`, and set `DIGEST_TO` and `POSTHOG_PROJECT_ID` if you want the daily stats email.
+3. Add the secrets with `npx wrangler@4 secret put NAME`. Only `IP_SALT` (any long random string) is required. Each optional one turns on a feature: `RESEND_API_KEY` sends email, `ADMIN_TOKEN` opens the `/api/admin/*` routes, `POSTHOG_API_KEY` adds visitor numbers to the daily email, and `CHANGELOG_TOKEN` lets the app's CI post changelog entries. The X and LinkedIn keys are listed at the end of `wrangler.toml`. Without them, posts to those sites are only logged, never sent.
+4. Visitor stats use PostHog through the Worker's `/ph` proxy, with no cookies and no storage in the browser. Put your own project token in `public/analytics.js`, or remove that file's `<script>` tags to turn stats off.
+5. Deploy with `npx wrangler@4 deploy`.
+
+A few links are still fixed to `https://yoke.is` in the code: the `SITE` constant in `src/tickets.js` (the support thread links in ticket emails), `src/changelog-mail.js`, `src/blog-mail.js`, `src/release-mail.js`, `src/changelog.js` and `src/changelog-x.js` (links in emails, posts and the changelog page), the release-visuals address in `src/release-visuals.js`, and the trusted invite origins in `src/join.js`. Change them to your own address.
+
+The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull request. It doesn't deploy anything.
+
+## License
+
+MIT, the same as Yoke itself: see `LICENSE`. Bundled third-party icons and libraries keep their own licenses, listed in `LICENSES/`, the `NOTICE-*` files and `public/vendor/posthog-LICENSE.txt`.

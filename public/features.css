@@ -1,0 +1,105 @@
+/* The Features page's layout. Each demo is a shadow root drawn by app-ui.css (the app's own
+   rules) and features-demo.css, so nothing here reaches inside one. */
+
+.features-hero { padding-block: clamp(24px, 4vw, 56px) clamp(40px, 6vw, 72px); }
+.features-hero h1 { font-size: min(clamp(2.75rem, 6vw, 5.5rem), 11.5vw); line-height: 1; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 20px; }
+.features-hero .eyebrow { margin: 0 0 12px; font: 600 .875rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.features-hero .big { max-width: 40rem; color: var(--muted); margin: 0; }
+.features-hero .hero-demo { margin-top: clamp(32px, 5vw, 56px); }
+
+.fband { padding-block: clamp(64px, 9vw, 120px); border-top: 1px solid var(--rule); }
+.feature-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; margin-bottom: clamp(24px, 3vw, 40px); }
+.feature-head h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; padding-right: 48px; }
+.feature-head p { margin: 0; max-width: 34rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.5; }
+.demo { margin: 0; }
+.demo-host { display: block; }
+
+/* Swarm scale: an open grid, no boxes. A short amber bar marks each item. */
+.swarm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 48px) clamp(24px, 3vw, 40px); }
+.swarm-grid li { padding: 0; }
+.swarm-grid li::before { content: ""; display: block; width: 28px; height: 6px; margin-bottom: 16px; background: var(--amber); }
+.swarm-grid h3 { font-size: 1.25rem; line-height: 1.25; margin-bottom: 8px; }
+.swarm-grid p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+
+/* Traceability: an agent card and a memory item, each naming its person, on a pale panel. */
+.trace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: clamp(16px, 3vw, 28px); background: var(--panel); }
+.trace-card { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 4px 12px; padding: 18px 20px; background: var(--white); }
+.trace-mono { grid-row: span 3; width: 36px; height: 36px; display: grid; place-items: center; background: var(--ink); color: var(--white); font: 700 .8125rem/1 var(--text); }
+.trace-name { font: 700 1.0625rem/1.3 var(--display); }
+.trace-owner { justify-self: start; padding: 2px 8px; background: #FFF6DE; border: 1.5px solid var(--amber); font: 600 .8125rem/1.3 var(--text); }
+.trace-now { color: var(--muted); font-size: .9375rem; }
+.trace-memory { grid-template-columns: 1fr; }
+.trace-kind { font: 600 .75rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.trace-text { font: 600 1.0625rem/1.4 var(--display); }
+.trace-who { font-size: .9375rem; }
+.trace-link { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Sparkle: moments pulled from chat, filed in Memory, on a pale panel. */
+.meaning { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 28px); background: var(--panel); }
+.moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.moments li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 12px 16px; background: var(--white); }
+.moment-kind { font: 600 .75rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.moment-text { font: 600 1rem/1.4 var(--display); }
+.moment-who { font-size: .875rem; color: var(--muted); }
+.meaning-to { padding: 10px 16px; background: var(--amber); font: 650 .9375rem/1 var(--display); }
+
+/* Built on: one quiet row of names. */
+.built-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding-block: 32px; border-top: 1px solid var(--rule); }
+.built-on h2 { font: 600 .875rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.built-on ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
+
+/* Canvas: a dotted whiteboard where three teammates sketch at once, each stroke in progress under
+   their cursor. Original drawing; strokes redraw on a loop unless reduced motion is on. */
+.sketchpad { position: relative; padding: 20px 20px 72px;
+  background: radial-gradient(var(--rule) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--panel); overflow: hidden; }
+.sketchpad .board { position: relative; }
+.sketchpad .sketch { display: block; width: 100%; height: auto; }
+.sketch .ink path { fill: none; stroke: #2b2a25; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sketch .ink .thick { stroke-width: 4; }
+.sketch .amber path { stroke: var(--amber); stroke-width: 4; }
+.sketch .lena path { stroke: #19776a; stroke-width: 3; }
+.sketch .priya path { stroke: #6741b0; stroke-width: 3; }
+.sketch .dev path { stroke: #b4542b; stroke-width: 3; }
+.sketch .words { fill: #2b2a25; font: italic 19px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
+.sketch .words .small { font-size: 13px; font-style: normal; font-weight: 700; }
+.sketchpad .cursor { position: absolute; display: flex; align-items: flex-start; font: 600 .8125rem/1.2 var(--text); }
+.sketchpad .cursor svg { width: 18px; height: 22px; fill: currentColor; stroke: #fff; stroke-width: 1; }
+.sketchpad .cursor span { margin: 18px 0 0 -4px; padding: 3px 8px; border-radius: 0; background: var(--who); color: #fff; }
+.sketchpad .cursor.lena { --who: #19776a; color: var(--who); left: 44.2%; top: 45%; }
+.sketchpad .cursor.priya { --who: #6741b0; color: var(--who); left: 65.8%; top: 48.6%; }
+.sketchpad .cursor.dev { --who: #b4542b; color: var(--who); left: 77.8%; top: 67.2%; }
+.sketchpad .handoff-btn { position: absolute; right: 20px; bottom: 20px; padding: 10px 16px; border-radius: 0; background: var(--amber); color: var(--ink); font: 650 .9375rem/1 var(--display); }
+@media (prefers-reduced-motion: no-preference) {
+  .sketch .live path { stroke-dasharray: 1; animation: sketch-draw 6s ease-in-out infinite backwards; }
+  .sketch .priya path { animation-delay: .8s; }
+  .sketch .dev path { animation-delay: 1.6s; }
+  .sketchpad .cursor { animation: sketch-hover 3s ease-in-out infinite alternate; }
+  .sketchpad .cursor.priya { animation-delay: -1s; }
+  .sketchpad .cursor.dev { animation-delay: -2s; }
+}
+@keyframes sketch-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes sketch-hover { to { transform: translate(4px, -3px); } }
+
+.more-features { padding-top: clamp(48px, 6vw, 88px); }
+.mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px); }
+.mini h3 { font-size: 1.375rem; margin-bottom: 6px; }
+.mini > p { margin: 0 0 16px; color: var(--muted); font-size: 1rem; }
+
+@media (max-width: 899px) {
+  .feature-head { grid-template-columns: 1fr; }
+  .feature-head h2 { padding: 0 0 12px; }
+  .demo .demo-host { overflow-x: auto; }
+  .mini-grid { grid-template-columns: minmax(0, 1fr); }
+  .swarm-grid { grid-template-columns: 1fr; }
+  .trace { grid-template-columns: 1fr; }
+  .meaning { grid-template-columns: 1fr; justify-items: start; }
+  .moments li { grid-template-columns: 1fr; }
+}
+/* Phones: the whiteboard scales down whole; cursors and the button get smaller. */
+@media (max-width: 719px) {
+  .sketchpad { padding: 12px 12px 60px; }
+  .sketchpad .cursor { font-size: .625rem; }
+  .sketchpad .cursor svg { width: 10px; height: 12px; }
+  .sketchpad .cursor span { margin: 10px 0 0 -3px; padding: 1px 4px; border-radius: 0; }
+  .sketchpad .handoff-btn { right: 12px; bottom: 12px; padding: 8px 12px; font-size: .8125rem; }
+}

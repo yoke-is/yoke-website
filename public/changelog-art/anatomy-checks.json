@@ -1,0 +1,126 @@
+{
+  "rule": "README.md, Anatomy self-check (required)",
+  "images": {
+    "accounts.webp": {
+      "sha256": "0efaf08f45ddff6697532b934e9ce7f78d00fffb336d7b6c90c5bef9a4d79f45",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, pointing at a profile card), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "board-band.webp": {
+      "sha256": "87a24807748741e935d2e13e113560b171fc9d3b4763edd09cf6952ff06a7229",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, moving a card on the board), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "chat.webp": {
+      "sha256": "527712819996ff9a880db1ceb728fc119710caa4edaf8fccbc7972d1a5fd1d9b",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "2 people; each 2 arms, 2 hands; woman's right hand points at the chat picture on the laptop, left hand flat on the table (forearms crossed, each traced from its own cuff); man holds the clipboard up with both hands, one on each side edge, each traced through his sleeve to its shoulder; nothing in the bottom fifth or at the frame edges; 2 faces",
+      "verdict": "clean"
+    },
+    "design.webp": {
+      "sha256": "cc27535c896355f3026091685bf019b5fff79d1bbca3d13453942f31d2c75d6c",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (cheek, drawing with a pencil), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "fixes-band.webp": {
+      "sha256": "a5368c7e8c1efcae249edff4132555e4eb0759edb1b3c390187dad479c8c0a72",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (both on the stand, one holding a screwdriver), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "help.webp": {
+      "sha256": "27af1bca743752f53d282010c3f2bf462522079ee8bf5f2a3017a87331d3585b",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, pointing at the guidebook), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "more.webp": {
+      "sha256": "912116847a1803fd3fa4530508c55fa3af72d6084059a48f9da4e5272489ce62",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (cheek, placing a card), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "performance.webp": {
+      "sha256": "d4bf595324a7047d426324a0e68547184174f4f8eaab3d572c38fc7e4b292ef1",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, holding a stopwatch), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "pulling-together.jpg": {
+      "sha256": "d80ecb6086705529aac25d59005ba559d4d197db0bb012d7c908b19e592f4cc6",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person and 1 robot; each 2 arms, both hands on the shared yoke bar, traced to the shoulders; no figure cut by the crop",
+      "verdict": "clean"
+    },
+    "pulling-together.webp": {
+      "sha256": "ee309d0e96d4d424969fe15cdeb3c6cd78e24a1ca7e35b2c8705ab48b187313f",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person and 1 robot; each 2 arms, both hands on the shared yoke bar, traced to the shoulders",
+      "verdict": "clean"
+    },
+    "security-band.webp": {
+      "sha256": "34c42af5aba37b6d08b3b30a804b423d26212f5a0fbf8ddacfb5b61a8b918bba",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (on the box lid, on its side), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "settings.webp": {
+      "sha256": "77f5234caeb8b46d0b53c15d22190e92fde4ca986755a7608e10c770f012869c",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, pointing at the screen), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "swarm.webp": {
+      "sha256": "7ffeec38cb18d5fcc305b2b98d07dfb9bafe83761ec9eb0b9a66cfc2b41fba46",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; 2 hands visible (chin, on the laptop), both traced to the shoulders; 5 fingers each",
+      "verdict": "clean"
+    },
+    "teams.webp": {
+      "sha256": "807b40880ca118c4fc147c394aabbcd9f6382f8e794efa8b4191a2e1cb6d5e18",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "3 people; left: one hand visible holding a stylus, the other out of frame behind the tablet; centre: one hand on his chin, the other below the table edge; right: hand on her cheek and forearm on the table; no hand without its arm",
+      "verdict": "clean"
+    },
+    "voice.webp": {
+      "sha256": "032da83be84b74fc7492bfa3b5314b85a36f4dcdaf184a9515b1e7338c1d49dc",
+      "checked": "2026-12-15",
+      "by": "a reviewer, looked at at full size",
+      "figures": "1 person; one hand visible on the table, traced to her shoulder; the other out of view behind her",
+      "verdict": "clean"
+    }
+  },
+  "rejected": [
+    {
+      "file": "chat.webp",
+      "sha256": "c3c0bed834b1198f256f37b31f27263f000e9b09b8b7e2ac58761fdacf37b63a",
+      "checked": "2026-12-15",
+      "figures": "man: one hand on his chin, other forearm on the table, and a third hand entering from the bottom edge to point at the clipboard",
+      "verdict": "reject: third hand"
+    },
+    {
+      "file": "chat.webp",
+      "sha256": "c833145d5e818255c9cd17918a68f45e20093bb8958da91270db3a9f9a2b4244",
+      "checked": "2026-12-15",
+      "figures": "man's pointing arm reaches down across the lower frame to the clipboard; DROdio read it as a hand rising from the bottom edge, so the composition is ambiguous",
+      "verdict": "reject: hand reads as entering from the frame edge"
+    }
+  ]
+}

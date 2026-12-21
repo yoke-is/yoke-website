@@ -1,0 +1,482 @@
+# Chat and Board
+
+The bar at the top of the window has **Build**, **Deploy** and **Shipped**. Chat and Board are inside Build; the Inbox, People, Library and Memory are in the sidebar.
+
+## Build, Deploy and Shipped
+
+Added in v0.1.19: the **Build** | **Deploy** | **Shipped** bar, and **Memory** in the sidebar.
+
+Added in v0.1.20: **Shipped** shows what the project has deployed.
+
+Changed in v0.1.22: a new deploy preview opens only for signed-in people in the project, unless you make it public. You can also deploy one from a page's card in chat, and Shipped says who can open each product and lets you change it.
+
+Added in v0.1.23: **Add a product**, in Deploy, publishes a folder of the project as its own named preview.
+
+Added in v0.1.23: **Add people**, on a private product in Shipped, gives someone outside the project a one-time link to it.
+
+*For newcomers:*
+
+Right after the project's name at the top of the window are three tabs. **Build** is where you work with your agents: in the bar below it, click **Chat** to talk to the Concierge or **Board** to see the tasks. Clicking Build again takes you back to whichever of the two you had open last. **Deploy** shows how the project ships. **Shipped** shows what has gone out: each deploy is a tile with a picture, whether it's up, and when it was deployed. Click a tile to see its address and who built it, then **Go to** to open it. **Private** and **Public**, on the tile, show who can open it: people in the project (and anyone you give a one-time link), or anyone with the address. Click one to change it; Yoke asks before it makes one public. To let one person outside the project open a private one, click its tile and press **Add people**, say who it's for, then **Copy link** and send it to them. They sign in to Yoke to open it. The link works once, for 7 days, and the product stays private.
+
+When a task needs you, a red count shows next to Board. Click it to go through those tasks one at a time. It shows only while you're in Chat or Board; anywhere else, the project's [square in the sidebar](https://yoke.is/docs/projects#lights) tells you.
+
+In a project on your Mac, **Deploy** can also put the project's website at a preview address. For now, only people Yoke has invited to try deploys can do this. Only signed-in people in the project, and anyone you give a one-time link from Shipped, can open the address, until you change **Access** from **Permissioned** to **Public**: then anyone who has it can. When an agent shows you a page that runs only on your Mac, its card has **Deploy preview** too: it puts the built site at the preview address, and the card then opens that for everyone in the project.
+
+One project can publish more than one site. In Deploy, press **Add a product**, give it a name and choose its folder inside the project. It gets its own preview address, with its own Access, history and **Take down**, and its own tile in Shipped. Each live preview costs Yoke credits for every 30 days it's up.
+
+The [Inbox](https://yoke.is/docs/chat-and-board#inbox), [People](https://yoke.is/docs/multiplayer#people), [Library](https://yoke.is/docs/chat-and-board#library) and [Memory](https://yoke.is/docs/chat-and-board#memory) are rows in the sidebar, just above **Search**.
+
+*For builders and engineers:*
+
+The project bar's view switch is **Build** | **Deploy** | **Shipped**, right after the project name and ahead of the members' circles. While Build is open, a slim bar below holds its Chat | Board toggle; Build reopens the last of the two you used. That bar also carries the red needs-you count, a button that opens those tasks on the Board one after another, or, with none, the amber blocked count. Neither count shows outside Build. In a narrow window the three tabs fall back to their icons.
+
+Shipped lists the project's deploys as tiles: picture, description, state (Live, Paused, Down or Status unknown), when it was deployed and who built it. Clicking a tile opens a panel with its address, who can open it and **Go to**, which opens a private one as you. The **Private** | **Public** switch, on the tile and in the panel, is the Deploy tab's Access under another name: Private is Permissioned. To let in someone who isn't in the project, open a live private product and press **Add people**: say who it's for, then **Copy link** makes the link and copies it. It works once, for 7 days: whoever opens it first and signs in to Yoke gets in, and can come back without it until you **Remove** the link or take the product down. Under Access, the panel lists each link by the name you gave it and the day it was used, not who used it, so send each link to one person. The Inbox, People, Library and Memory have their own sidebar rows above Search; Memory keeps `⌘⇧M`. Invited people see Build and the Library: no Deploy, Shipped, Inbox, People or Memory.
+
+**Deploy preview**, in the Deploy tab, publishes a static site from a project on this Mac; for now, only people Yoke has invited to try deploys can do this. **Access** there sets who can open the address. **Permissioned**, where a new preview starts, lets in you and the people admitted to the project's [room](https://yoke.is/docs/multiplayer), once they sign in to Yoke, and anyone you give a one-time link with **Add people** in Shipped. **Public** lets in anyone with the address. You can switch a live preview without deploying it again; **Public** asks you first. **Deploy preview** is also on the card of a page that only your Mac can reach, in chat and in a task's Media. Its dialog says which folder it publishes, who can open it and the price; **Deploy and share** deploys that built site and posts its address to the project, and matching cards switch to it, for the project's other people too. It's a copy: newer changes need another deploy. A preview deployed before Access existed shows as Public, and can't be switched until you deploy it again.
+
+**Add a product**, below the project's own preview in Deploy, takes a name and a folder inside the project; its **Deploy preview** deploys that folder as a separate preview. Each product has its own address, Access (it starts Permissioned), history, **Roll back**, **Take down** and credit meter, as the project's own preview does. **Roll back** points the address back at the upload before; no files are sent. A live preview costs 5 credits for each 30 days it's up; if your credits can't cover the next 30 days, its address shows a paused page, and Shipped shows it as Paused, until you deploy it again. Shipped shows each product as its own tile. The relay names a product's preview with the project's id plus a code made from the product's name; the name and folder stay on your Mac.
+
+## Inbox and unread counts
+
+Added in v0.1.22.
+
+Added in v0.1.25: an item that needs you opens as a card with **Approve** and **Discuss**, and the sidebar folds to its icons, with the Inbox as a bell.
+
+*For newcomers:*
+
+**Inbox**, in the sidebar, gathers what's waiting for you in all your projects' chats. **Needs you** lists questions, which stay until you write back. **Mentions** lists messages that name you, and **New in your threads** lists answers to your own messages; both clear once you've looked at that project's chat. Click an item to open it there.
+
+A number beside a project counts what's new in its chat since you last looked. Below the projects, **Agent conversations** does the same for what each project's agents say to each other: click a project there to read it.
+
+Click a question that's waiting on you, or a blocked task, and it opens as a card: **What it needs from you**, **Why it's waiting** and **Recommended**. **Approve** says yes to what's recommended and tells the agent to go ahead. **Discuss** takes you to the conversation instead. If the agent asked several things at once, the card has no Approve: Discuss it.
+
+Need more room? Click the button at the top of the sidebar to fold it to its icons. Hover over an icon to see its name. The Inbox becomes a bell with its count on it, red while something there is unread. Click the button again to open the sidebar.
+
+*For builders and engineers:*
+
+**Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
+
+The number beside a project counts the new lines in its chat from anyone but you, without progress notes. What its agents say to each other has its own count under **Agent conversations**, where a row opens the project's **Agent-to-agent chat log**. Counting starts when Yoke first sees a chat, so old history doesn't add up. Invited people have no Inbox and no counts.
+
+A question waiting on you, or a blocked task under **Tasks that need you**, opens as a card instead of the chat. A question's card is read from the agent's message: a line labelled `Why:` or `Recommendation:` is taken as such; otherwise the question is what's needed and the sentence before it is why. A blocked task's card comes from its latest `Unblock:` comment, as on the Board. **Approve** on a question sends the agent that asked (the Concierge when none is named) `Approved your recommendation: "<recommendation>". Go ahead.`, or `Approved. Go ahead.` when it made no recommendation. On a blocked task it posts `Approved. Go ahead.` as a comment and tells the Concierge, as the Board's Approve does. A blocked task stays listed until the Concierge has been told. A message with a list of asks, more than one question or recommendation, or a picture the card can't show gets **Discuss** only, which opens the chat or the Board.
+
+**Collapse the sidebar**, at its top, folds it to a 56-pixel rail of icons; **Open the sidebar** brings it back. Folded, each button's name is its tooltip, a project's square carries a dot for new lines or mentions (the counts are in its tooltip), and the Inbox is a bell with its count. The count is red while something in the Inbox is unread, and white once you've seen everything. The fold is saved for this window with the panes' widths.
+
+## Chat
+
+Added in v0.1.12: images saved with chat messages.
+
+Added in v0.1.15: **Show 100 earlier** for long chats, and the **Agent-to-agent chat log**, which replaces **Show agent chats**.
+
+Added in v0.1.16: **Cancel request** and **Resend…** on requests your agents send each other.
+
+Added in v0.1.17: **Listen** and **Read aloud**, **Reply** to one message, and thumbs up, thumbs down and **Annotate** on images.
+
+Added in v0.1.18: `⌘⇧R` turns **Read aloud** on or off.
+
+Added in v0.1.19: `⌘←` goes back to where you were.
+
+Added in v0.1.20: steer a busy agent with `⌥↩`, and take a screenshot from any app with `⌘⇧2`.
+
+Added in v0.1.21: **Interrupt** an agent that's busy, find old messages with `⌘K`, and see the file name under a picture you sent.
+
+Added in v0.1.22: a note when nobody has picked up your message, a line that says how far its tasks have got, an optional Google voice for **Read aloud**, and a Library icon on files and replies (see [Library](https://yoke.is/docs/chat-and-board#library)).
+
+Changed in v0.1.22: **Reply** is a button of its own, beside Copy, and every reply is read aloud in one voice, picked in Settings.
+
+Changed in v0.1.23: **Speak** reads each new reply aloud, and the top bar's **Read aloud** switch is gone. `⌘⇧R` now mutes or unmutes reply audio in Speak; a muted reply still uses credits.
+
+*For newcomers:*
+
+Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
+
+Under your message Yoke shows what's happening: **Waiting for … to pick it up**, then **… is working on it** with a timer, and short progress notes along the way. The Concierge writes back in the chat when it's done. If there's no answer after 10 minutes, Yoke says so and offers **Ask again**.
+
+Once your message is filed as tasks, a line under it says how far they've got: **Received**, **Assigned**, **Working**, **Blocked** or **Done**. It says Done only when all of them are.
+
+If nobody has started on your message after 5 minutes, and it isn't just waiting behind the agent's other work, a **Needs you** note says so, and why when Yoke knows: the agent is paused, for example. Yoke doesn't send the message again by itself.
+
+Before a reply shows, the project's Concierge reads it over: is it short enough, and does it ask you only for things that need you? While one waits for that check, a line above the message box starts with "Reply review". After two minutes without an answer the reply shows anyway, marked "Unreviewed". If the Concierge changes a reply, you see its version first, with the original under it.
+
+To ask a different project's Concierge, type **@** and pick it from the list.
+
+To jump anywhere, press `⌘K` or click **Search** in the sidebar, then type part of a project, task, agent, Settings section or chat message and press `Return`. A task opens on its project's Board, and a message opens in its chat. Every other shortcut is listed under [Keyboard shortcuts](https://yoke.is/docs/chat-and-board#shortcuts).
+
+When an agent replies with a table, it shows as a real table; a wide one scrolls inside the message. An agent's name in chat shows as a small badge with its icon: click it to watch that agent's screen.
+
+Changed your mind? While your message is waiting or being worked on, click the trash can next to the working dots. The agent drops the task, and stops it if it had already started. This works for messages to a Concierge and to any agent you @-mentioned. You can cancel only messages you sent yourself, and only on the Mac hosting the project; someone invited to a [room](https://yoke.is/docs/multiplayer) can't cancel.
+
+Wrote to an agent that's busy with something else? The line under your message says so and offers **Interrupt**, which stops the agent in the middle of what it's doing. Yoke asks first, because the step it's on is lost; **Keep working** leaves it alone. Changes it had already made stay. The agent then waits until you click **Tell it to go on**. You can interrupt any agent you @-mentioned, but not a Concierge, and only on the Mac hosting the project.
+
+To change an agent's course while it works, without stopping it, type **@** and its name, then one line, such as "@app use the blue button instead", and press `⌥↩` (Option and Return) instead of Return. Yoke types your line straight into what the agent is doing, and the chat shows **Steered** under it. A steer is words only, and goes to an agent you name, not the Concierge. If the agent is asking you something, answer that first: Yoke won't steer it then. To send a file, picture or quote, press Return and the message waits for the agent's turn instead.
+
+To show an agent something on your screen, click the screenshot button next to the paperclip in the message box and drag over the part you want. The first time, macOS asks whether Yoke may record your screen: say yes. If you said no, open **System Settings → Privacy & Security → Screen Recording**, turn Yoke on, then reopen Yoke. If Yoke isn't in that list, click **+** and choose Yoke in Applications.
+
+You don't have to be in Yoke to take one: press `⌘⇧2` in any app, drag over the part you want, and it's attached to the project open in Yoke, ready to send. `Esc` takes nothing.
+
+A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
+
+Pictures stay in the chat. A picture you attach shows in your message, and an agent can put pictures in its reply, for example to show you two designs to choose between. Click a picture to see it larger; press `Esc` or **Close** to go back. They're still there after you restart Yoke. A picture you send shows its file name underneath; on the Mac hosting the project, click the name to find the file in Finder.
+
+Sometimes an agent stops to ask your permission, for example before it runs a command. A card at the end of the chat, with an amber edge, says "\<agent> is waiting on you", shows what it wants to do, and has a button for each answer. Click one and Yoke answers for you, but only if the agent is still asking that same question.
+
+A long chat opens with its newest 100 messages. To read further back, click **Show 100 earlier** at the top; Yoke adds them above and keeps your place. While you're scrolled up, new messages arrive below without moving what you're reading. A message you open from Memory, the Board or a link always shows, highlighted, and a question waiting on you stays in the chat however old it is.
+
+Your agents also talk to each other. To read it, click the monitor icon beside the **Agents in** heading, or the project under **Agent conversations** in the sidebar. A project on another Mac gets its own monitor icon beside **Remote** once its agents have talked through Yoke. The **Agent-to-agent chat log** opens in a panel beside whatever you have open. It reads like a log file: one line per message, the newest at the top. A pull request in a line opens on GitHub, a task opens beside the chat, and an agent opens its live screen; click anywhere else on the line to read all of it. It shows the newest 200 lines, and **Show 200 earlier** adds more. Close it with **X** or `Esc`, and drag its inner edge to make it wider or narrower. When an agent asks *you* something, that question also shows in the chat, in red, until you write to that agent; a message to the Concierge doesn't answer it. A question from an agent you can no longer write to, because it was retired or belongs to another project, is answered by your next message to the Concierge.
+
+As the host, you can cancel a request one of your agents sent another, or send it again. Expand the request in the log. **Cancel request** asks the other agent's Concierge to drop it. **Cancellation requested** means that notice arrived, not that the agent has stopped; if Yoke can't confirm the notice, the row says **Cancellation unconfirmed** and Yoke doesn't send it again, so check with the other agent. When Yoke can't confirm a request was delivered, the row says **Delivery unconfirmed** and offers **Resend…**: the other agent may already have it, so Yoke sends a new request only after you tick **Send as a new request** and click **Resend anyway**. The new request stays linked to the original, and **Cancel original request** cancels only the first one. Stop pauses resending, not cancelling. The log and these buttons are only on the host's Mac: what agents say to each other never goes to the people you invite.
+
+To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices and highlights the word being read; **Stop** ends it. Choose **Speak** in the message box and each new reply is read to you as it finishes (see [Replies read aloud in Speak](https://yoke.is/docs/voice#reply-audio)). Pick the voice and speed in **Settings → Read aloud**; every agent's replies use them, and trying a voice is free. Reading aloud uses 1 credit per started 1,000 characters, at least 1 per reply, and needs AI Enabled on; with no credits, a reply isn't read. The speech is made on your Mac, so the reply's text isn't sent anywhere, unless you turn on **Use Google natural voice** in **Settings → Read aloud**. Then Yoke sends Google the text it reads, after taking out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is. That voice uses credits at its own rate.
+
+To answer one message in particular, point at it and click **Reply**, beside Copy. Your message shows a quote of the one you're answering.
+
+An image in chat has three buttons: thumbs up, thumbs down and **Annotate** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Annotate** opens the image on the canvas so you can draw on it and send it back.
+
+*For builders:*
+
+The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
+
+A sent message shows "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. After 10 minutes with no answer you get **Ask again**. Replies render Markdown (lists, code, bold, links); links open in your browser.
+
+Under a message that's been filed as tasks, a line gives their state: "Received" (nobody is on them yet), "Assigned to X", "Working: X", "Blocked", "Blocked, needs you" or "Done". One blocked task makes it Blocked, and it's Done only when every task is. Point at it to see which tasks say so.
+
+When nobody has been on a message for 5 minutes, one **Needs you** note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. Yoke never sends the message again by itself.
+
+Each new reply and outbox post goes past the project's Concierge first, as an automatic ticket that looks for asks below your [thresholds](https://yoke.is/docs/agents#autonomy), chores handed back to you and needless length. A corrected reply is labelled "Reviewer edit" and keeps the original below it; an objection without a correction shows above the reply. With no verdict in two minutes, the reply shows marked "Unreviewed", as it does at once while AI Enabled is off or Stop is on.
+
+The trash can behind the working dots cancels a message you sent, to a Concierge or to any agent you @-mentioned. The agent drops the task (stopping it if it had started), the message is marked **Cancelled**, and Yoke stops waiting for a reply. Cancel is available only on the host's Mac, and only for messages the host sent. Messages from someone invited show no trash can, for them or for the host.
+
+A message to an @-mentioned agent that's on other work reads "Waiting for X, who is busy", with **Interrupt**. It asks first: "Escape ends X's current turn mid-step, and the step under way is lost." **Interrupt** then presses Escape in that agent's session, and **Keep working** backs out; unanswered, the question goes away after 15 seconds. The chat notes who interrupted the agent and when. No answer comes until the agent is told to go on, so your latest message to it offers **Tell it to go on** once it's idle. Yoke presses nothing when the agent is waiting on a question, is blocked or isn't in the middle of a turn, or when its screen can't be read. Only the host can interrupt, and never a Concierge.
+
+`⌥↩` in the composer steers instead of queueing: a message that starts with one agent's **@name** is typed into that agent's current work, and its line reads "Steered: typed into X's current work". A steer is one line of at most 500 characters, with no attachment, paste, task reference or quote, and goes to one agent, not a Concierge. Yoke refuses it while the agent is at a question or blocked, since the line could answer the prompt; answer the prompt first, or press `Return` to queue the message. The host steers; in a shared project, so can an Owner.
+
+The chat draws its newest 100 turns. **Show 100 earlier (N more)** at the top adds up to 100 more and keeps your scroll position; scrolled up, new turns arrive below without moving the view. A message opened from Memory, the Board or a reference is drawn and highlighted even if it's older than what's shown, and a question waiting on you is always drawn.
+
+The **Agent-to-agent chat log** button ("Show what the agents in this project said to each other") is the monitor icon to the right of the **Agents in** heading. A remote agent's project keeps its own log: once its agents have talked, an icon for it sits to the right of **Remote**. The chat doesn't show this traffic, but an agent's request that Stop or a running review holds back says "Held: …" there and goes out by itself once it can. The button opens a side panel beside the current view with every agent-to-agent line in the project as a collapsed row, the newest at the top: the time, then sender → recipient (or an agent joining or leaving the roster), then the text. Pull requests, tasks and agents in a row open from there, and closing a task brings the log back. With none yet it says "No messages between agents yet." It draws the newest 200 lines, with **Show 200 earlier (N more)** under them. **X** or `Esc` closes it, and dragging its inner edge resizes it; the view beside a side panel always keeps at least 320 px, or half the space in a narrow window. An agent line waiting on you also shows in project chat, marked **Needs you**, and counts as waiting until you send a message that starts with that agent's name; a message to no agent answers only questions from agents that are no longer in the project.
+
+The composer's **Take a screenshot** button captures a region you drag out and attaches it to your next message. Yoke asks macOS for Screen Recording the first time, which also puts Yoke in **System Settings → Privacy & Security → Screen Recording**. Without the permission, Yoke shows a card explaining how to turn it on instead of attaching a capture that would only show your desktop picture.
+
+`⌘⇧2` does the same from any app, with Yoke in the background: drag out a region and it's attached to the project on screen in Yoke. It needs the same Screen Recording permission, and takes nothing while everything is stopped.
+
+Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and `Return` work on an empty box, and the message is the list of attached files.
+
+Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. A sent picture's file name sits under it: on the host's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the host's Mac.
+
+When an agent (the Concierge or any other) is stopped at a numbered prompt, such as a permission prompt with Yes, Yes and don't ask again, and No, the thread ends with an amber-edged card: "\<agent> is waiting on you", the whole prompt (the command or file it's about), and one button per option. A click re-reads the agent's screen and presses that option only if the same prompt is still there; otherwise nothing is pressed and the card says so. A pressed key can't be taken back. If the top of the prompt has scrolled off the agent's screen, the card offers no buttons: answer it in the agent's own terminal (see [Live view](https://yoke.is/docs/agents#live-view)). Invited people don't see these cards.
+
+**Listen** sits beside each reply and turns into **Stop** while it reads; the word being spoken is highlighted. In **Speak**, each reply that finishes in the open chat is read, one at a time, never over another reading. Both need AI Enabled on; with no credits a reply isn't read, since a reply is read only after its charge succeeds: 1 credit per started 1,000 characters (1,001 characters cost 2), at least 1 per reply. An invited person's window has no **Listen**. One voice and speed, set in **Settings → Read aloud**, read every agent's replies, and previewing a voice is free. Before v0.1.22 each agent could have its own; those choices are no longer used.
+
+**Use Google natural voice**, in **Settings → Read aloud**, is off until you turn it on. It reads replies in one Google voice, at the speed you set there, and uses credits at its own rate. The text goes through Yoke's relay to Google, with code blocks and text that looks like a secret taken out. A web address that chat recognizes is read, and sent, as just its site's name: any that starts with `http://` or `https://`, and ones without it that look like a site's, such as `example.com/page`. One it doesn't recognize is sent as it is. When the relay can't offer that voice, Yoke says so and reads with your Mac's voice at the usual rate.
+
+Hover a message for Copy, **Reply** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). Reply puts a quote of that message above your next one. The quote is saved with your message, so it stays readable after the original scrolls out of the loaded history, and clicking it jumps to the original when it's in the thread.
+
+Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Annotate**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." **Annotate** quotes the image in your next reply and opens it on the canvas at its own size to draw over. Annotate is the host's; an invited person's window doesn't offer it.
+
+*For engineers:*
+
+Each message becomes a swarm ticket to the sous with a preamble asking it to write its reply to `~/.yoke/replies/<message-id>.md` on the agent's host and to file the work as beads. Yoke polls for that file every 4 s for up to 24 h, then moves it to `shown/`. Threads are kept as `threads/<project>.jsonl` in app support. Replies render a safe Markdown subset (paragraphs, lists, fenced code, headings as bold, emphasis, inline code, http(s) links); raw HTML is never rendered. Bead IDs become chips linked to the Board.
+
+Cancelling a message to a Concierge or to any agent you @-mentioned sends that project's sous a swarm notice that quotes the message (and names the cook, for a message to one) and asks for that ticket to be dropped without a reply: stopped if it started, skipped if it hasn't come up. Yoke records a `cancelled` event in the thread and stops polling for that reply. The control is offered only for the host's own messages.
+
+Whether a message was picked up comes from the swarm's own record (`kitchen status --full`), looked up at most every 30 s. Two looks in a row must find nobody on it before the note is written, as an `agent_chat` line in the thread.
+
+Interrupt reads the agent's screen, then runs `kitchen press --expect` with Escape, which presses only while the working line's interrupt hint is on that screen, so an agent whose turn just ended gets no key. It records an `interrupted` event in the thread. Reply reviews are kept in `reply-reviews/` in app support, one JSON file per reply and policy, written before the review's ticket goes out so a restart doesn't send it twice. `"no_reply_review": true` in `config.json` turns them off.
+
+A steer (`⌥↩`) reads the agent's screen first and refuses while the swarm runtime marks it at a question or blocked. Then it types the line into the agent's live session and presses Enter, recording a `steered` event in the thread, with whether Enter went through. The host's steer spells out each named Library item on that line (title, kind, and a link's address or the file's path) within the one-line limit; an invited Owner's steer travels sealed to the host's app, which checks their role and steers with the host's checks. `⌘⇧2` is a system-wide shortcut that runs macOS `screencapture` for a region and attaches the picture as the composer's button does; for a project on another Mac the picture is copied there over the SSH bridge.
+
+Yoke reads the screens of held agents (the swarm runtime marks an agent at an approval prompt as blocked) and of a working Concierge with each status-light read. The card's text, and the id an answer is checked against, cover the whole prompt box, from its top corner or the rule above it; an answer presses the number with `kitchen press --expect`, which presses only while the prompt's most specific line is still on screen, and writes one line to Yoke's log. Image thumbnails are made by `sips` on the Mac (160 px PNG), for a remote project only after the file passes the size check. A person's image attachment also gets a PNG preview (at most 1,600 px on the longest side and 4 MiB) stored in the message, while the swarm ticket carries only the agent-readable path. An agent embeds an image as a line of its own, `![label](data:image/png;base64,…)`, in its reply or outbox Markdown, up to 6 MiB per data URL; fenced examples stay code. Image bytes persist in `threads/<project>.jsonl`. Memory receives an image placeholder, never the bytes, and room frames keep their 190 kB limit. Screenshots run `screencapture -i`. Before the first capture Yoke calls `CGRequestScreenCaptureAccess`, so macOS prompts and lists Yoke under Screen Recording; until access is granted, Yoke shows the permission card and takes no capture.
+
+The chat and the agent log are windowed lists: the chat draws the newest 100 turns and the log the newest 200 lines, and each **Show … earlier** press adds one more page above, restoring the distance from the bottom. The log keeps its rows across polls, so a row you opened stays open across redraws, and it reads the same thread the chat already polls; opening it starts no new polling. Its width is saved and capped by the stylesheet, so a saved width can't squeeze the view beside it.
+
+**Listen** and replies read in **Speak** use macOS's own voices on the Mac, and no reply text is sent unless **Use Google natural voice** is on. Before a reply plays in a Mac voice, the Mac sends the relay that reply's spoken length (a character count) and a fresh operation id with your Yoke access token, and the relay debits your credits. It refuses at zero, and then the reply isn't spoken; after a refusal, Speak reads no more replies until credits or AI Enabled come back. A double press charges once. With Google's voice, each paragraph's prepared text goes to `/api/speech` on one of Yoke's own relays, which calls Google, charges for the audio it hands back, and returns MP3 clips with word timings. **Reply** stores a snapshot of the quoted message with yours in `threads/<project>.jsonl` and resolves its link against the current thread when clicked. An image's thumbs and **Annotate** each answer with a Reply quoting that image, so the thread keeps it and the agent gets it.
+
+## Keyboard shortcuts
+
+*For newcomers:*
+
+Most buttons have a keyboard shortcut. Rest the pointer on a button in the sidebar or the project bar and its shortcut shows as a small grey tag on the right. Press `⌘/` to see them all; press it again or `Esc` to close the list.
+
+The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `⌘1–⌘9` to open your first nine projects, and `Esc` to close a panel.
+
+*For builders and engineers:*
+
+| Keys | What it does |
+| --- | --- |
+| `⌘K` | Search: jump to a project, task, agent, Settings section, action or chat message |
+| `⌘,` | Settings |
+| `⌘1–⌘9` | Projects, in sidebar order |
+| `⌘[` / `⌘]` | Previous / next project (hold to keep going) |
+| `⌘←` | Back to where you were (in a text field, it still moves to the start of the line) |
+| `⌘⇧C` `⌘⇧B` | Chat, Board (in Build) |
+| `⌘⇧D` | Deploy |
+| `⌘⇧M` | Memory (in the sidebar) |
+| `⌘L` | Message box |
+| `⌥↩` | In the message box: steer a busy agent, so your words go into its current work |
+| `⌘⇧2` | From any app: take a screenshot and attach it to the project on screen |
+| `⌘N` | New project |
+| `⌘⇧R` | Mute or unmute reply audio in Speak |
+| `⌘⇧A` | Add agents |
+| `⌘⇧I` | Invite people |
+| `⌘⇧.` | Emergency stop (asks first) |
+| `Esc` | Close a panel |
+| `⌘/` | Show all shortcuts |
+
+In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` moves between the search field and its close button, and `Esc` closes it. Search also offers actions: Open Chat, Board, Library or Memory, Focus message box, Add agents, Invite people, Open Settings, Add project and Report a problem.
+
+Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
+
+A shortcut does what clicking its control does, so it does nothing where that control isn't offered: an invited person has no Settings, Memory or Deploy, and Invite people needs the relay. While a dialog is open only `⌘,`, `⌘⇧.` and `⌘/` work. Most are also in Yoke's menus, under Go, File and Help.
+
+*For engineers:*
+
+One table, `src/shortcuts.json`, drives the native menus, the window's key handler, the hover tags and the `⌘/` sheet, and each control carries `aria-keyshortcuts`. Letters match the character they type, so `⌘⇧C` follows the keyboard layout; digits and punctuation match by key position. A combination with Control or Option is never a shortcut, so `⌃K` stays delete-to-end in text fields and the terminal; search is `⌘K` only.
+
+## Task and memory pills
+
+*For newcomers:*
+
+When a message names a task, it shows as a small pill: a coloured dot (red needs you, amber blocked, green in progress, gray not started), its id, then its priority and, once it has one, its size. A big piece of work (an epic) shows a small stacked icon instead of the dot. The same pill appears in chat, in agent rows, on Board cards and at the top of a task's details. Click a pill to read the task: beside the chat, or on the Board from anywhere else. When the Concierge files your request as tasks, they appear under its reply as **Filed as**. A green pill with a memory icon is a saved memory: click it to open it in [Memory](https://yoke.is/docs/chat-and-board#memory).
+
+*For builders:*
+
+A bead pill reads **\[status\] \[id\] \[priority\] \[size\]**, with the id written by kind (`task-…` or `epic-…`); the size shows only once one is saved. Chat, **Filed as**, the agents panel, Board cards and task and epic headers all use this one pill. The dot uses the same four colours as agents and project squares: red labelled `needs-you`, amber blocked, green in progress, gray not started; a done bead keeps the Board's done colour. An epic's pill shows the layered epic icon in the colour of its status (red if it or a task needs you, else amber if it or a task is blocked, green under way, gray not started). The tooltip names the status and priority. An ask whose bead cites it is never marked "Not filed yet"; once answered, beads the reply didn't name show in a **Filed as** row. `mem:<key>` in a message renders as a green memory pill that opens the Memory view on that memory, ready to edit (for invited people it's only a label).
+
+*For engineers:*
+
+One rule decides a bead's mark (epic icon or task dot, plus colour) and one component draws it, so chat and the Board can't disagree; pills redraw when a bead's status, priority or parent epic changes. "Filed as" comes from bead descriptions that cite the message ("Yoke msg \<id>"), mapped whenever the bead list refreshes. The line that says how far a message has got reads those beads' Board columns and assignees, with the tasks under an open epic standing in for it; a reply alone never moves it. Ids match whole, so `yoke-7k2` doesn't match `yoke-7k2.4`.
+
+## Open a message in another app
+
+*For newcomers and builders:*
+
+Every message, yours or a reply, has a **More (…)** menu after Copy and Reply. Under **Draft in…**, pick **Grok** or **Codex**: that desktop app opens with the message ready to send; nothing is sent until you send it there. If the message is too long for the app's link, the app opens on its own and the text goes on your clipboard to paste. If the app isn't installed, Yoke says so.
+
+*For engineers:*
+
+Grok uses Grok Bot's `grokbot://app/v1/prompt?text=` link (up to 1,000 characters, and only into an empty composer); Codex uses `codex://new?prompt=` (up to 8,000). Past those limits, or a 32 KB encoded link, Yoke runs `open -a` and puts the text on the clipboard. The link is built in the Rust core from the app and text; the window never passes a URL.
+
+## Project facts
+
+*For newcomers, builders and engineers:*
+
+Beside the chat, the project's facts list its **Concierge**, **Folder** and **Beads**; on your own Mac, who's in the project is under **Share this Project** (someone invited as Owner has a **People** row instead, see [Multiplayer](https://yoke.is/docs/multiplayer#host)). If the folder isn't set up for task tracking yet, **Run bd init** sets it up in one click.
+
+Added in v0.1.25: the project's **Accountable** person, in Project details.
+
+*For newcomers:*
+
+**Accountable**, in **Project details**, names the one person who answers for everything done in the project, agents' work included. It's you unless you pick someone else: an Owner or Collaborator you've let in. **Undo** puts it back. People you invited see who it is but can't change it.
+
+*For builders and engineers:*
+
+Until you pick someone, the **Accountable** row in Project details reads "(project owner, by default)" after your name. You can pick yourself or any admitted Owner or Collaborator; a Viewer can't be picked. If the person you picked leaves or becomes a Viewer, it's you again until they're back as an Owner or Collaborator. Only the host's window can change it. It doesn't change any task's own Accountable person (see [Who's on a task](https://yoke.is/docs/chat-and-board#people)).
+
+*For engineers:*
+
+Yoke's core keeps the pick in `accountable.json` beside the tasks' picks, under the empty id no bead has, and logs each change in `accountable.jsonl`. A change carries the version it was made against, so an Undo after someone else's change is refused.
+
+## Board
+
+Added in v0.1.18: pick a task's **Assignee** (now **Responsible**) in its details, and the Board reopens with the list you last saw.
+
+Changed in v0.1.22: an epic's status comes from its tasks, and a task needs someone Responsible before it goes In progress (see [Who's on a task](https://yoke.is/docs/chat-and-board#people)). A task has an **Audit log** under its comments.
+
+Added in v0.1.25: each task in progress says when it was last updated, and **In progress, not updated in** keeps only the ones that have gone quiet.
+
+*For newcomers:*
+
+The Board is the to-do list your agents keep for you. Every task the Concierge creates appears as a card in one of four columns:
+
+- **Backlog**: not started yet.
+- **Blocked**: waiting on something, often an answer or another task.
+- **In progress**: someone is on it.
+- **Done**: finished.
+
+Big pieces of work (called epics) sit in their own column, numbered #1, #2 and so on in the order you want them done. Drag an epic to a new place, or click its number and pick one; **Undo** puts it back. Agents work through tasks in that order, after priority. An epic holding an urgent (P0) task shows first.
+
+Click any card to read the details and comments. Under the comments, **Audit log** keeps agents' progress notes and each change of who's Accountable; click it to open it. A card an agent is working on says which agent and whose agent it is. **Mentioned in chat** lists every chat message that names the task; click one to jump to it in the chat. A task's labels show as small chips: click one to see only the tasks with that label, and **Clear** to see them all again. To ask about a task, click the speech-bubble button beside Close: Yoke switches to Chat with `re: <task id>` at the start of your message, ready to type. Once sent, the id shows as the task's pill. A blocked task's details say why it's stuck and, after **Next**, what would get it moving: the steps an agent left, or the tasks to finish first, each with an **Open** button to jump to it. A task that needs you (red) gets the same note, headed **Needs you**. When an agent says all it needs is your go-ahead, click **Approve**. Agents move the cards as they work, and the Board updates by itself. You can drag a card to another column too, and Yoke tells the Concierge.
+
+Each card in **In progress** says when it last changed, like "Last update 3 hours ago". To find work that has gone quiet, pick a time in **In progress, not updated in** above the Board: **Over 1 hour**, **Over 1 day**, **Over 1 week**, or **Over…** to type your own. The lane then keeps only the tasks that haven't changed for that long and says how many it hides. **Any time** shows them all again.
+
+Empty Board? Ask the Concierge for something and it shows up here.
+
+*For newcomers, builders and engineers:*
+
+Going back to a project's Board while Yoke is open shows the tasks it last loaded at once, then refreshes them; an invited person's Board still waits for the host. If the tasks can't be read in time, the last list stays on screen, with a line that says so and **Try again**. An open task keeps its last copy the same way.
+
+Each epic has a mini board showing its tasks by column, and its status comes from them: Blocked if any task is, Done once they all are. Task and epic references appear as clickable pills in chat, and typing **@** offers tasks to mention. Click a sent task mention to read its details.
+
+*For builders and engineers:*
+
+A task's last update is the later of bd's `updated_at` (status, assignee, labels and other fields) and its newest comment, since a comment leaves `updated_at` alone. The **Last update** line counts on every 5 seconds; hover over it for the exact time. **In progress, not updated in** filters tasks only, never epics, and keeps a task that has no time at all, since nothing says it moved. **Over…** takes a whole number of minutes, hours or days. The choice is kept per project on this Mac (`localStorage` key `yoke.board.stale.<project>`). An invited person's Board shows neither the line nor the filter.
+
+*For builders:*
+
+The Board shows the project's [beads](https://github.com/gastownhall/beads) issues, refreshed every few seconds: an Epics column (click one to filter) and four columns, **Backlog**, **Blocked**, **In progress** and **Done**. Each open epic shows its rank (#1 at the top); drag it or click the badge to pick a place, with Undo. The Concierge's work order is priority, then epic rank, then age, and an epic holding an open P0 task shows first while keeping its #N. Invited people see ranks but can't change them. A card an agent is on shows "\<agent> · \<owner>'s agent" (a person assigned in bd stays). Click a card for a drawer with [who's on it](https://yoke.is/docs/chat-and-board#people), **Details** (status, priority, risk, size, agent, epic and labels), the description, **Mentioned in chat (N)** and **Comments (N)**, both newest first; clicking a mention jumps to the message and highlights it. **Audit log (N)**, at the bottom, is closed until you open it: it holds the comments that start with `Log:`, which agents are asked to put on anything that isn't for you to answer, and each change of who's Accountable. A comment with a question mark or `Unblock:` stays in Comments either way. `Esc` closes the drawer. Size comes from the `size:` label and gets its own row. A risk chip reads, say, "High risk": point at it for what that level means. Each other label is a chip: clicking one closes the drawer and narrows the lanes to every task with that label, done ones included, under a **Showing tasks labelled …** bar with **Clear**; an epic filter still applies on top. **Write about this in the chat**, beside Close, puts `re: <id> ` at the start of the project's draft (once, replacing a reference to another of its tasks) and switches to Chat; sent messages draw task ids as pills, as replies do. Dragging a task card to another column sets its status, leaves a comment and tickets the Concierge; dropped on Blocked, it asks why first. Invited people can't drag.
+
+A blocked task's details show a **Blocked** section with an amber border: why, if it's "Waiting on …" other tasks or "Stalled", and **Next:** the latest `Unblock:` comment an agent left, or else the open tasks it waits on, each with **Open**. If the instructions start with "approve", **Approve** posts "Approved. Go ahead." on the task and tells the Concierge; the button goes once the task is approved. An open task labelled `needs-you` gets the same section, headed **Needs you** with a red border, with the latest `Unblock:` comment as its instructions (or a note that there are none yet) and **Approve** on the same terms. Invited people, who don't see comments, are told to ask the host. The Concierge is asked to leave an `Unblock:` comment on every task that's blocked or needs you, starting `Unblock: approve` when approval is all it needs.
+
+*For engineers:*
+
+The Board reads `bd` every 4 s. A card lands in Blocked if its status is `blocked`, it's labelled `needs-you`, `blocked` or `stalled`, or it has an open `blocks` dependency; otherwise it goes by status, except that an `in_progress` task with no assignee stays in Backlog. An epic is Done once it's closed, or all its tasks are and it doesn't need you; else Blocked if it or any task is; else In progress if any is under way or done. Epic rank is `rank` in the epic's bd metadata (`bd update ID --set-metadata rank=N`), so agents read the same order from the CLI; the first move writes 1..N down the column, writes run one batch at a time, and a batch that fails partway is put back. Only a person's drag or menu changes rank. The unblock text is the latest comment containing a line that starts `Unblock:`, up to the first blank line; Approve shows only when it starts with the word "approve" and no later comment reads exactly `Approved. Go ahead.` The sidebar square's rules are in [Projects](https://yoke.is/docs/projects#lights).
+
+## Who's on a task
+
+Added in v0.1.22. **Responsible** replaces **Assignee**.
+
+Added in v0.1.23. Invited people hear when a task they're Accountable for or Informed on is blocked or done.
+
+*For newcomers:*
+
+A task's details say who's on it, in four roles:
+
+- **Accountable**: the person who answers for it. It's always a person, and agents can't change it. A task filed from a chat message starts with the person who wrote the message.
+- **Responsible**: the person or agent who does the work.
+- **Consulted**: who should have a say in it.
+- **Informed**: who should hear how it goes.
+
+Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on is blocked or done, Yoke tells you.
+
+In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says which of the four that person or agent is.
+
+*For builders:*
+
+**Accountable** is the host, or an Owner or Collaborator you've let into the project's room. Until you pick someone, Yoke works it out and says how: "(from the epic)" when the epic has its own, "(created it)" for the person who filed the task, "(asked in chat)" for whoever wrote the message it came from, or "(project host)". **Responsible** is the task's assignee in `bd`: pick a person, an agent or **Nobody**. While you're the only person in the project, **+ Invite people** is there too.
+
+**Consulted** and **Informed** are lists in Details, of people and agents. Consulted is a note for people and agents to go by: Yoke itself asks no one. When a task you're Accountable for or Informed on is blocked or done, you get a notification, or a notice in the window while Yoke is in front. On Yoke for Mac, the people you've let in are told about theirs too. Agents on the Informed list aren't told yet. The Informed row shows who won't receive a notification. Nobody is told about epics.
+
+A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. Invited people see who is Accountable and Responsible, not who is Consulted or Informed, though their Yoke is sent who is Informed on the latest tasks that were blocked or done, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). Owners and Collaborators can change who is Accountable. When nobody has been picked and Yoke works it out from a chat message, they see "Default (the host's Mac works it out)" instead of a name.
+
+Agents put `[A]`, `[R]`, `[C]` or `[I]` right before an `@` mention to say why they name someone. Chat draws it as a coloured letter, with the word on hover. You can type them too.
+
+*For engineers:*
+
+Responsible is bd's `assignee`. The others are Yoke's own, so an agent writing to `bd` can't change them: `accountable.json` and `arci-lists.json` (up to 40 names a list) in app support, each change a line in `accountable.jsonl` or `arci-lists.jsonl` with what was there before. Accountable's default is worked out, not stored: the epic's, unless that only falls back to the host; then the bead's `created_by`, if a person; then the author of the first `msg-<id>` its description cites; then the host.
+
+Yoke refuses to set a task `in_progress` with no assignee. One set that way straight in `bd` shows in Backlog. In chat, a letter is drawn only right before an `@` mention; anywhere else `[A]` stays text.
+
+## Canvas
+
+*For newcomers:*
+
+Every task and epic can hold drawings. Click a card on the Board, then its **Canvas** tab, to sketch a screen, a flow or a plan. Each time, you start with a blank canvas. Nothing is kept until you click **Add to task** (or **Add to epic**). If you close it before then, Yoke asks first. A card can hold several drawings. They show as small pictures under **Canvases**, above the comments. Click one to open it again; your changes save as you go.
+
+When a drawing is ready, click **Send to agents**. Yoke keeps a copy of it as it is right then, with a picture and a description in words, and asks your Concierge to work from it. Drawing more afterwards doesn't change what was sent.
+
+**Export** saves the drawing as a picture or as an Excalidraw file, to send to someone who doesn't use Yoke. **Share** invites someone to draw on it with you (see [Drawing together](https://yoke.is/docs/multiplayer#canvas)).
+
+*For builders:*
+
+A task or epic card's drawer has **Details** and **Canvas** tabs. The Canvas tab opens a new, blank drawing each time. **Add to task** (or **Add to epic**) saves it in the project folder, writes a PNG of it beside it for agents that read images, labels the card and comments with the file's path. The comment reaches whoever is Responsible like any other comment. Closing a drawing you haven't added asks first (**Close without adding**). A card's added drawings show as thumbnails in **Canvases (N)** above the comments. Reopen one to keep editing; it saves on its own.
+
+**Send to agents** on an added canvas saves it, then freezes a snapshot: the scene, its picture and `brief.md`, the drawing in words (frames and their text, sticky notes and labelled shapes, arrows as `A → B`, links). Yoke comments the snapshot's folder on the card and tickets the Concierge to work from it. A blank canvas isn't sent, and while everything is stopped, Send is refused like other sends to agents.
+
+**Export** saves the drawing as *Picture (.png)* or *Excalidraw file (.excalidraw)*, which excalidraw.com opens, to a place you pick. **Share** opens Share this Project for this card; see [Drawing together](https://yoke.is/docs/multiplayer#canvas).
+
+The pen icon beside the screenshot button in the message box opens a canvas too. Draw, click **Done**, and the drawing is attached to your next message like a screenshot.
+
+Controls that can't work inside the app are hidden: **Browse libraries**, **Publish library** and **Web Embed**. A pasted video or page link stays a link instead of becoming an embed.
+
+*For engineers:*
+
+Each added canvas is an Excalidraw scene at `<project>/.yoke/canvas/<bead>/<canvas>.excalidraw`, with `<canvas>.png` beside it (at most 2400 px, drawn after each save and dropped if a newer save lands first). The bead gets a `canvas` label and a comment naming the file. A scene is capped at 20 MB, pasted images included.
+
+**Send to agents** writes `.yoke/canvas/<bead>/sends/<UTC stamp>-<canvas>/` once, atomically, with `canvas.excalidraw`, `canvas.png` when one can be drawn, and `brief.md`. It comments the folder on the bead and tickets the Concierge: "work from the canvas at \<folder>/ (brief.md first, canvas.png for layout). It's a snapshot: read it, not the live canvas." Nothing leaves the Mac that a comment wouldn't.
+
+**Export** writes Excalidraw's own `serializeAsJSON` or a PNG through the macOS save panel; the backend checks the content and adds a missing extension. The chat box's canvas saves its PNG beside your screenshots and sends its path with the message.
+
+The editor is bundled and runs offline. Browse libraries and Publish library (which reach excalidraw.com) and Web Embed (an iframe the app's CSP refuses) are hidden, and pasted links are not turned into embeds (`validateEmbeddable: false`).
+
+## Library
+
+Added in v0.1.20: the **Library**.
+
+Added in v0.1.21: invited people can use it, files have **Open** and **Download**, and **Undo** brings back every removal from the last day.
+
+Added in v0.1.22: keep a file you sent, or an agent's reply, from the chat; edit an item; and Owners you've invited can edit and remove items too.
+
+*For newcomers:*
+
+The Library is the project's shelf for things worth keeping: files, pasted text, web links and voice recordings. To open it, click **Library** in the sidebar, just above Memory.
+
+To add something, click **Upload files**, **Paste content**, **Add a URL** or **Record audio**, or drop files onto the page. Each item can be up to 25 MB. A recording is kept only when you click **Save to Library**.
+
+To keep something from the chat, point at a file you sent or at an agent's reply, and click its Library icon.
+
+Each item has a row of small buttons. The speech bubble puts the item in your next message as a pill, so an agent on this Mac can read it. The others copy a reference to it, open it, download it, edit it or remove it. The pencil renames an item and, for text, changes its words; **Undo** takes your last change back. Removed the wrong thing? **Undo** brings back the last one, then the one before it, for a day or until you quit Yoke.
+
+In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Owners can add, edit and remove items, Collaborators can add them, and Viewers can look. It's all kept on the host's Mac.
+
+*For builders:*
+
+Each project has its own Library: a count, **Search the Library** (titles, text and addresses), the four ways to add, and a view switch. **Compact** is a plain list, **Normal** adds the start of each text, and **Expanded** shows pictures, recordings, video and text in place. Each item says what it is, its size, who added it and when.
+
+The speech-bubble button adds the item to your message, and the copy button gives you the same reference to paste in a message or a memory; both show as a pill that opens the item. The agent gets a text item's words, a link's address or a file's path. That works in messages to agents on this Mac, from you or from another agent. An agent on another Mac, or one an invited person writes to, gets only the reference.
+
+In the chat, the Library icon keeps a copy of a file you sent, or of an agent's reply as text, titled by its first line. Files are the host's to keep, up to 25 MB each, in a project on this Mac; Owners and Collaborators can keep replies too.
+
+**Open** opens a link in your browser, and a common document, picture, recording, video or text file in its own app; any other file says "This file can only be downloaded." **Download** saves a copy to your Downloads folder, under a new name if that one is taken, and shows it in Finder. **Undo** brings back each removal from the last 24 hours, newest first, while Yoke stays open.
+
+The pencil edits an item's title and, for text, its words: `Return` in the title or `⌘↩` saves, `Esc` cancels. A line then says what changed, with **Undo** for your latest edit. If someone else changed the same item first, Yoke keeps their version and says so.
+
+Invited people can't open or download files: they preview them in **Expanded**, where a PDF shows only its type, and can open links. What an Owner or Collaborator adds is saved under their name. An Owner can also edit and remove items, with the same Undo. The host's Yoke has to be online. Forgetting a project deletes its Library.
+
+*For engineers:*
+
+Items are plain files in app support on the host's Mac: `library/<project>/items.json` lists them and `library/<project>/files/<item id>.<ext>` holds each one's content. A link is only its address; Yoke fetches nothing. A removed item's file, and the words an edit replaced, are kept for 24 hours and deleted at the next change after that. Each edit, removal and Undo adds a line to `library/<project>/changes.jsonl`: who, what, the item, and its title and file before.
+
+A reference is `lib-<ULID>`. When a message to an agent on this Mac names one, unless someone invited sent it, the ticket ends with the item's title and kind, then a text item's text (up to 16 KB each and 48 KB a message; past that, its path), a link's address, or a file's type, size and path. A steer is one line, so it names the item in brief: title, kind, and the address or path.
+
+A download is marked as downloaded, so macOS checks it when it's first opened, and it never overwrites a file. An invited person's lists, previews and adds travel as sealed `presence` frames, which the relay passes only to members who are online and never stores. The host's app checks their role with the relay on every add, edit and removal, refuses their adds past 1 GB or 5,000 items, and takes about 2 MB a second from an invited person after a first burst.
+
+## Memory
+
+Added in v0.1.15: **Edit** and **Delete** with **Undo** on saved memories, and a side panel for the Memory map.
+
+*For newcomers:*
+
+Open Memory from its row in the sidebar, just above Search. It shows what your team decided, remembered and agreed to do, and who said it. Every item names the person it came from and has an **In chat** button that jumps to the message. When an agent said it on someone's behalf, it shows both, like "Marcus Webb via crawler". When an agent only repeats back what you just said ("Saved as …"), the memory or decision shows once, credited to you.
+
+There are two kinds. **Saved** memories are the ones your agents keep and read before they work; you can edit them and set how important they are. **Found** items are picked out of the chat by [Sparkle](https://sparkle.ai), only for projects you turn on in **Settings → Memory**. Memory reads new chat using your Yoke credits. When credits aren't available, it uses a Sparkle key you saved in an earlier version, if you have one (never while AI Enabled is off), and says "Using your own Sparkle key instead of Yoke credits."; Sparkle then bills your own Sparkle account. With neither, it pauses and keeps showing what it already found. Nothing is sent to Sparkle until you turn a project on.
+
+Don't want a found item? Click **Dismiss find**. **Undo dismissal** brings it back. Settings shows how often each kind of find gets dismissed and suggests switching off a kind you mostly dismiss; it never switches anything off itself. This feedback stays on your Mac.
+
+Each saved memory has a pencil and a trash can. Click the memory or its pencil to change its words or how important it is. Click the trash can to delete it: Memory says it's deleted and offers **Undo**, which puts it back with its words and importance. Undo won't overwrite the memory if someone saved one with the same name since.
+
+Click a group on the Memory map, like Preferences, or any single thought, and it opens in a panel beside the map. A group's panel lists everything in it, not just the few the map shows. Close the panel with **X** or `Esc` to go back to the whole project, and drag its inner edge to make it wider or narrower.
+
+*For builders:*
+
+The Memory view (the sidebar's Memory row, above Search, or `⌘⇧M`) has a vertical timeline, newest first, with cards beside a line and a filter for All, People or Agents. Saved memories stay beside the timeline. Picking a group or a thought on the Memory map opens a side panel ("\<group> panel" or **Thought detail**) with **X**, `Esc` and a draggable inner edge; a group's panel counts and lists every thought in the group, not just the five the map shows. Each item is marked **Saved** or **Found** and credited to the person who defined it: what an agent did at someone's request is credited "\<person> via \<agent>", and something an agent raised unasked is credited to that agent. **In chat** appears while the thread still holds the message.
+
+Saved memories are the project's `bd memories`, highest priority first. Editing changes the text and a priority (none, P0–P4) and writes back with `bd remember`, so every agent sees it. Each saved row has **Edit mem:\<key>** (pencil) and **Delete mem:\<key>** (trash). After a delete the list shows "Deleted mem:\<key>." with **Undo**, which restores the memory's text and priority unless that key was saved again since; a failed undo says "Couldn't undo: …". Found items come from Sparkle: tick a project under **Settings → Memory** ("Send \<project>'s chat and agent conversations to Sparkle"), which sends the project's chat and its agents' conversations with each other: their requests, final replies, tickets and reports. Every box starts unticked. A project ticked before v0.1.15 reads "Send \<project>'s chat to Sparkle (agents' conversations with each other wait for your OK in Memory)": its chat goes without them until you press **Send agent conversations too** in Memory, which asks once. Before sending new lines, Yoke asks its service for a credit allowance sized to them and gets back a Sparkle key that lasts two minutes and is held only in memory; the service sees usage counts, never the chat. With AI Enabled off, no allowance or a Sparkle failure, the view says so in one line, Found items already read stay, and saved memories still show. When no credit allowance comes back, for any reason, Memory falls back to a Sparkle key saved by an earlier version, but only while AI Enabled is on: it appears as **Legacy Sparkle key** ("Saved in Keychain; used when credits aren't available"), with **Remove**, and the view says "Using your own Sparkle key instead of Yoke credits." With no saved key, Memory stays paused with the reason. **Dismiss find** hides a found item and records who dismissed it and when, on this Mac; **Undo dismissal** restores it. Settings counts each kind of find, how many were dismissed and the dismiss rate across the projects you ticked, and suggests considering switching a kind off when most of its finds are dismissed. Sparkle finds memories only for an organization with a live custom moment named `memory`; without one, the view says so and that whoever manages your Sparkle organization can add it, and until then Sparkle finds only decisions and actions.
+
+An agent's memory or decision is left out when, in the same message, the person said one of that kind and the two share at least two words of four letters or more, so a "Saved as mem:…" or "Noted: …" reply doesn't double it. A different memory the agent adds, one it writes where the person said none, and every action still show. Counts and filters use the same list.
+
+*For engineers:*
+
+When you open Memory for a ticked project with AI Enabled on, the core first asks the relay to reserve credits for the new lines (`/api/memory/authorize`, signed in to Yoke) and gets back a Sparkle key that expires within two minutes; it closes the reservation afterwards (`/api/memory/settle`), so unused credit goes back. The relay sees counts, not chat. Without a reservation, and only while AI Enabled is on, it uses the Sparkle key saved in the Keychain by an earlier version, if there is one, and Sparkle bills that key's account; otherwise Memory shows its cached result as paused. Dismissals are kept in the project's local Memory cache and deleted with it. It then sends new lines from its latest 300 chat lines, each with its speaker, to the project's live Sparkle conversation. Those include the agents' conversations with each other (requests, final replies, and the tickets and reports Yoke records from the swarm; at most 100 of the 300, never progress or roster notes), except for a project ticked before v0.1.15 whose host hasn't yet pressed **Send agent conversations too** in Memory. Each line is sent once, and Yoke reads the conversation's stream for what Sparkle finds. It keeps the result in `memory/<project>.json` in app support; unticking or removing the project deletes that file. Sparkle keeps what it's sent. A saved memory's priority is a leading `[P0]`–`[P4]` in its text, and its credit is a trailing `(said by NAME, YYYY-MM-DD HH:MM UTC, yoke message ID)`, so both survive in bd and show in `bd prime`. Editing keeps the original credit; an uncredited memory is credited to the host on first edit. Delete runs `bd forget <key>` with you as the actor and keeps a copy of the memory for Undo; **Undo** writes it back with `bd remember --key <key>`, text, priority and credit included, and refuses if the key exists again.
+
+The note about a missing `memory` moment comes from Sparkle's `GET /moments` (paged), with that reading's short-lived key, only when a read finds no memories. If that check fails, or the list can't be read whole (past 20 pages, a repeated cursor, or an item Yoke can't read), no note is shown.
+
+## Credits and AI Enabled
+
+Changed in v0.1.14: credits have their own **Credits** section near the top of Settings.
+
+*For newcomers:*
+
+**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Your agents keep using their own Claude, Codex and other accounts.
+
+If you run out, credit-based AI pauses and picks up again when credits are added. If you turn the switch off, it stays off, even when credits come back.
+
+*For builders:*
+
+**Settings → Credits**, right after Autonomy, shows the signed-in person's credit balance in large type, a status line ("Credit-based AI is available.", or why it isn't), a **Refresh balance** button and the **AI Enabled** switch. The switch is on by default and saved on this Mac. Credit-based AI is available only when the switch is on and the balance is above zero: it pauses at zero or when the balance can't be read, and resumes when credits return, but a deliberate Off stays off. The switch can still be changed at zero or while the balance is unavailable. The balance refreshes every 30 seconds while Settings is open. You need to be signed in to Yoke to see it. Memory asks for a credit reservation before each reading. The page lists Memory's price as 3 credits per minute of Sparkle's measured chat use and says unused reserved credits are returned after each reading.
+
+*For engineers:*
+
+The core reads `GET /api/credits` on the trusted relay with the Clerk access token as a Bearer, and returns only the balance in units (1,000,000 units per credit) and whether credit-based AI is active. A failed read never counts as free credits, and no token or upstream response body reaches the window. The preference is saved in Yoke's settings in app support; a failed save keeps the previous choice and says so.
+
+Next: [Projects and remote Macs](https://yoke.is/docs/projects)
+
+Source: https://yoke.is/docs/chat-and-board
