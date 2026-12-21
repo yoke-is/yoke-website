@@ -18,6 +18,7 @@ import { handleJoin } from "./join.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
+import { myTicketsPage } from "./my-tickets-page.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -291,6 +292,7 @@ export default {
       return handleDigest(request, env, url);
     }
     if (url.pathname === "/admin" || url.pathname === "/admin/") return adminPage(request, env);
+    if (url.pathname === "/support/mine" || url.pathname === "/support/mine/") return myTicketsPage(request, env);
     if (url.pathname.startsWith("/api/support/") && isQueuePath(url.pathname.slice("/api/support".length))) {
       return handleSupportQueue(request, env, ctx, url.pathname.slice("/api/support".length));
     }
