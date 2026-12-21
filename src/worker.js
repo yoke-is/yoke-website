@@ -1,7 +1,7 @@
 // yoke.is Worker: static assets from ./public, plus POST /api/waitlist (D1 + Resend confirmation).
 // /changelog is built in src/changelog.js,
 // and its email subscriptions are in src/changelog-mail.js;
-// support tickets are in src/tickets.js, the customer success group in src/support.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
+// support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
@@ -16,6 +16,8 @@ import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
+import { handleSupportQueue, isQueuePath } from "./support-queue.js";
+import { adminPage } from "./admin-page.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -287,6 +289,10 @@ export default {
       if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
       if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
       return handleDigest(request, env, url);
+    }
+    if (url.pathname === "/admin" || url.pathname === "/admin/") return adminPage(request, env);
+    if (url.pathname.startsWith("/api/support/") && isQueuePath(url.pathname.slice("/api/support".length))) {
+      return handleSupportQueue(request, env, ctx, url.pathname.slice("/api/support".length));
     }
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));

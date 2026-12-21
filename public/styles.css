@@ -375,3 +375,12 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .site-footer .footer-x:hover, .site-footer .footer-x:focus-visible { color: var(--ink); }
 /* On a touch screen the 44px box reaches down from its own line, not up over the link on the line above. */
 @media (hover: none) { .site-footer .footer-x { padding-block: 4px 24px; margin-block: -4px -24px; } }
+
+/* yoke.is/admin, the support queue (public/admin.js) */
+.queue-view { display: inline-grid; gap: 6px; font-weight: 600; margin-top: 16px; }
+.queue-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+.queue-list li { border: 1.5px solid var(--rule); border-radius: 14px; padding: 12px 16px; overflow-wrap: anywhere; }
+.queue-list li.is-waiting { border-color: var(--amber); }
+.queue-list a { font-weight: 600; }
+.queue-list .who { display: block; font-size: .875rem; color: var(--muted); margin-top: 4px; }
+.queue-status { grid-template-columns: auto auto; align-items: end; justify-content: start; }

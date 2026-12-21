@@ -1,0 +1,87 @@
+// The support queue for the customer success group (yoke.is/admin): every ticket, those waiting on
+// support first, and a member's reply and status change. Each call checks, on the server, that the
+// signed-in account is in cs_members now (src/support.js memberFor); nothing is cached, so removing a
+// member takes effect on their next call. A member answers as Yoke: the submitter sees "Yoke" and gets
+// the reply by email, as from the ADMIN_TOKEN API, and the reply records the member's handle.
+
+import { json } from "./worker.js";
+import { signedIn } from "./identity.js";
+import { memberFor } from "./support.js";
+import { STATUSES, addMessage, mailReply, readJson, readMessage, setStatus } from "./tickets.js";
+
+export const QUEUE_PAGE = 200;
+
+// The queue's views: open (the default) is everything not resolved.
+const VIEWS = {
+  open: ["awaiting_support", "awaiting_user"],
+  awaiting_support: ["awaiting_support"],
+  awaiting_user: ["awaiting_user"],
+  resolved: ["resolved"],
+};
+
+/** The calling member, or { error } for anyone else: 401 when not signed in, 403 when not a member. */
+async function member(request, env) {
+  const { signed, error } = await signedIn(request, env);
+  if (error) return { error };
+  const m = await memberFor(env, signed);
+  return m ? { member: m } : { error: json(403, { ok: false, error: "not_a_member" }) };
+}
+
+// Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
+// newest first. The secret link's token and the sender's IP hash never leave here.
+async function queue(env, view) {
+  const statuses = VIEWS[view];
+  const rows = (await env.DB.prepare(
+    `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
+     WHERE status IN (SELECT value FROM json_each(?1))
+     ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
+       CASE WHEN status = 'resolved' THEN NULL ELSE updated_at END ASC, updated_at DESC, id
+     LIMIT ?2`,
+  ).bind(JSON.stringify(statuses), QUEUE_PAGE + 1).all()).results;
+  return { tickets: rows.slice(0, QUEUE_PAGE), more: rows.length > QUEUE_PAGE };
+}
+
+async function ticketWithThread(env, t) {
+  const messages = (await env.DB.prepare(
+    `SELECT m.role, m.body, m.created_at, c.name AS author_name FROM ticket_messages m
+     LEFT JOIN cs_members c ON c.handle = m.author WHERE m.ticket_id = ?1 ORDER BY m.id`,
+  ).bind(t.id).all()).results;
+  const { token, ip_hash, user_id, issuer, acked, ...ticket } = t;
+  return { ...ticket, signed_in: Boolean(user_id), messages };
+}
+
+/** /api/support/queue and /api/support/tickets/<id>[/messages], for members of the group only. */
+export async function handleSupportQueue(request, env, ctx, path) {
+  const who = await member(request, env);
+  if (who.error) return who.error;
+  if (path === "/queue") {
+    if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
+    const view = new URL(request.url).searchParams.get("status") || "open";
+    if (!Object.hasOwn(VIEWS, view)) return json(400, { ok: false, error: "invalid_status" });
+    return json(200, { ok: true, view, ...(await queue(env, view)) });
+  }
+  const m = /^\/tickets\/([1-9]\d{0,15})(\/messages)?$/.exec(path);
+  if (!m) return json(404, { ok: false, error: "not_found" });
+  const t = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first();
+  if (!t) return json(404, { ok: false, error: "not_found" });
+  if (m[2]) {
+    if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+    const { message, error } = await readMessage(request);
+    if (error) return error;
+    const status = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    mailReply(env, ctx, t, message);
+    return json(200, { ok: true, status });
+  }
+  if (request.method === "GET") return json(200, { ok: true, ticket: await ticketWithThread(env, t) });
+  if (request.method === "PATCH") {
+    const { body, error } = await readJson(request);
+    if (error) return json(error[0], { ok: false, error: error[1] });
+    if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
+    await setStatus(env, t, body.status);
+    return json(200, { ok: true, status: body.status });
+  }
+  return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, PATCH" });
+}
+
+/** Whether a path under /api/support belongs here. */
+export const isQueuePath = (path) => path === "/queue" || path.startsWith("/tickets/");

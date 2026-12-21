@@ -7,7 +7,7 @@ import { hasBearer, signedIn } from "./identity.js";
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
 export const ACKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
-const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
+export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
 const DAY = 86400e3;
 const SITE = "https://yoke.is";
 export const ticketUrl = (token) => `${SITE}/support/t/#${token}`;
@@ -19,7 +19,7 @@ function newToken() {
 
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-async function readJson(request) {
+export async function readJson(request) {
   if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return { error: [415, "json_required"] };
   }
@@ -62,7 +62,7 @@ async function gate(request, env) {
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
 }
 
-const mail = (env, ctx, msg) =>
+export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
 
 const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
@@ -152,18 +152,19 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
-async function addMessage(env, ticket, role, body, now = new Date()) {
+// author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
+export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, ?2, ?3, ?4)")
-      .bind(ticket.id, role, body, now.toISOString()),
+    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(ticket.id, role, body, now.toISOString(), author),
     env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
       .bind(status, now.toISOString(), ticket.id),
   ]);
   return status;
 }
 
-const readMessage = async (request) => {
+export const readMessage = async (request) => {
   const { body, error } = await readJson(request);
   if (error) return { error: json(error[0], { ok: false, error: error[1] }) };
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -192,6 +193,18 @@ async function handleThread(request, env, ctx) {
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });
+}
+
+// Support's reply goes to the submitter by email, with the secret link to the whole ticket.
+export const mailReply = (env, ctx, t, message) =>
+  mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
+    text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+
+// A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
+export async function setStatus(env, t, status) {
+  const now = new Date().toISOString();
+  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
+    .bind(status, now, status === "resolved" ? now : null, t.id).run();
 }
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
@@ -232,17 +245,14 @@ async function handleAdmin(request, env, ctx, path) {
     const { body, error } = await readJson(request);
     if (error) return json(error[0], { ok: false, error: error[1] });
     if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
-    const now = new Date().toISOString();
-    await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
-      .bind(body.status, now, body.status === "resolved" ? now : null, t.id).run();
+    await setStatus(env, t, body.status);
     return json(200, { ok: true, status: body.status });
   }
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
     if (error) return error;
     const status = await addMessage(env, t, "admin", message);
-    mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
-      text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+    mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }
   return json(405, { ok: false, error: "method_not_allowed" });

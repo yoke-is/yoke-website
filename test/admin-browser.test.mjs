@@ -1,0 +1,93 @@
+// yoke.is/admin in headless Chrome against the real Worker: a stand-in for Clerk signs the page in as
+// the account named in ?as=, and the fake Identity entrypoint (test/support-env.mjs) says who that is.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { withBrowser, chromePath } from "./browser.mjs";
+import worker from "../src/worker.js";
+import { setup } from "./support-env.mjs";
+
+if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the support queue page checks");
+
+const CLERK = `(() => {
+  const as = new URLSearchParams(location.search).get("as");
+  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => as } : null };
+})()`;
+
+test("admin page: a member works the queue; anyone else sees a refusal and no tickets", { skip: !chromePath, timeout: 60000 }, async () => {
+  const s = setup();
+  // Served as production would: the Worker answers /admin and /api, with no issuer so no real Clerk loads.
+  const pageEnv = { ...s.env, TRUSTED_ISSUERS: "" };
+  const page = (req) => worker.fetch(req, new URL(req.url).pathname === "/admin" ? pageEnv : s.env, s.ctx);
+  const mark = await s.addMember("user_mark", "Mark");
+  const waiting = await s.ticket("Cannot sign in", { at: "2026-12-18T10:00:00.000Z" });
+  const answered = await s.ticket("Billing question", { status: "awaiting_user", at: "2026-12-01T10:00:00.000Z" });
+  await s.ticket("Old one", { status: "resolved", at: "2026-11-01T10:00:00.000Z" });
+
+  await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    const until = async (expr, what) => {
+      for (let n = 0; n < 250; n++) { if (await evaluate(expr)) return; await sleep(20); }
+      assert.fail(`timed out waiting for ${what}: ${await evaluate(`document.getElementById("admin-status").textContent`)}`);
+    };
+    const open = async (as) => {
+      await send("Page.navigate", { url: `${origin}/admin${as === undefined ? "" : `?as=${as}`}` });
+      await until(`document.readyState === "complete" && document.getElementById("admin-status").textContent !== "Loading…"`, "the page to settle");
+    };
+    const shown = () => evaluate(`({ note: document.getElementById("admin-status").textContent,
+      queue: !document.getElementById("queue").hidden, ticket: !document.getElementById("ticket").hidden,
+      items: document.querySelectorAll("#queue-list li, #ticket-thread li").length })`);
+
+    await open("tok-eve");
+    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
+    await evaluate(`location.hash = "#t${waiting}"`);
+    await sleep(200);
+    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 }, "a ticket link shows nothing either");
+
+    await open();
+    assert.equal((await shown()).note, "Sign in with your Yoke account, then open yoke.is/admin again.");
+    assert.equal(await evaluate(`document.querySelector("#admin-status a").getAttribute("href")`), "/sign-in");
+
+    await open("tok-mark");
+    assert.deepEqual(await shown(), { note: "2 tickets, 1 needing a reply", queue: true, ticket: false, items: 2 });
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => a.textContent)`),
+      [`#${waiting} Cannot sign in`, `#${answered} Billing question`]);
+    assert.equal(await evaluate(`document.querySelector("#queue-list li").className`), "is-waiting");
+
+    await evaluate(`document.querySelector("#queue-list a").click()`);
+    await until(`!document.getElementById("ticket").hidden`, "the ticket");
+    assert.equal(await evaluate(`document.getElementById("ticket-subject").textContent`), `#${waiting} Cannot sign in`);
+    assert.equal(await evaluate(`document.querySelector("#status-form select").value`), "awaiting_support");
+    await evaluate(`document.querySelector("#reply-form textarea").value = "<b>Try again</b> now"; document.getElementById("reply-form").requestSubmit()`);
+    await until(`document.querySelectorAll("#ticket-thread li").length === 2`, "the reply");
+    assert.equal(await evaluate(`document.getElementById("ticket-status").textContent`), "Sent, and emailed to the person.");
+    assert.match(await evaluate(`document.querySelectorAll("#ticket-thread li")[1].textContent`), /^Yoke \(Mark\) · .*<b>Try again<\/b> now$/, "ticket text shows as text");
+    assert.equal(await evaluate(`document.querySelector("#ticket-thread b")`), null);
+    assert.equal(await evaluate(`document.querySelector("#status-form select").value`), "awaiting_user");
+    assert.deepEqual({ ...s.db.prepare("SELECT role, author FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id DESC").get(waiting) }, { role: "admin", author: mark });
+    assert.deepEqual(s.sent.at(-1).to, ["cannotsignin@example.com"]);
+
+    await evaluate(`document.querySelector("#status-form select").value = "resolved"; document.getElementById("status-form").requestSubmit()`);
+    await until(`document.getElementById("ticket-status").textContent === "Status: Resolved."`, "the status change");
+    assert.equal(s.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(waiting).status, "resolved");
+
+    await evaluate(`document.getElementById("ticket-back").click()`);
+    await until(`!document.getElementById("queue").hidden`, "the queue");
+    assert.equal((await shown()).note, "1 ticket, 0 needing a reply");
+    await evaluate(`const v = document.getElementById("queue-view"); v.value = "resolved"; v.dispatchEvent(new Event("change"))`);
+    await until(`document.querySelectorAll("#queue-list li").length === 2`, "the resolved view");
+
+    // Removed from the group while the page is open: the next call is refused and the page empties.
+    s.db.prepare("DELETE FROM cs_members WHERE handle = ?1").run(mark);
+    await evaluate(`location.hash = "#t${answered}"`);
+    await until(`document.getElementById("admin-status").textContent.includes("customer success group")`, "the refusal");
+    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
+
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    s.db.prepare("INSERT INTO cs_members (handle, issuer, user_id, name, added_at) VALUES (?1, 'https://clerk.yoke.is', 'user_mark', 'Mark', '2026-12-21')").run(mark);
+    await open("tok-mark");
+    await evaluate(`location.hash = "#t${answered}"`);
+    await until(`!document.getElementById("ticket").hidden`, "the ticket on a phone");
+    assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
+    assert.deepEqual(errors, []);
+  }, page);
+});
