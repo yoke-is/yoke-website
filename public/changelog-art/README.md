@@ -54,7 +54,7 @@ Only resizing and format conversion were applied to the generated originals.
 ## Wide-band recompositions
 
 The Board, Security and Fixes drawings were re-composed with built-in imagegen on 2026-12-14
-from their original #111 scenes. The full source images are now 1520×520, exactly twice the
+from their original scenes. The full source images are now 1520×520, exactly twice the
 760:260 displayed band: Board retains its column icons, Security its complete padlock and
 closed document box, and Fixes the entire hinged stand and base. Each fictional subject's
 head and hands remain in frame. The graphite technique and warm ivory palette are preserved.
