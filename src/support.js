@@ -15,6 +15,7 @@ export const memberFor = (env, signed) =>
 const newHandle = () => `cs_${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 
 // GET /api/support/me: whether the caller is in the group. GET /api/support/team: who is, for @mention.
+// Known limit: these check the token, not Clerk's profile, so a banned account answers until its token expires.
 export async function handleSupport(request, env, url) {
   const p = url.pathname;
   if (p !== "/api/support/me" && p !== "/api/support/team") return json(404, { ok: false, error: "not_found" });
