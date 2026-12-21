@@ -6,13 +6,14 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { ACKS_PER_DAY, ADMIN_PAGE, maybePurge, purgeTickets } from "../src/tickets.js";
+import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
 
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
@@ -131,6 +132,26 @@ test(`confirmation emails stop after ${ACKS_PER_DAY} per address per day; ticket
   assert.equal(sent.filter((m) => m.to[0] === "ops@example.com").length, ACKS_PER_DAY + 2);
 });
 
+test("confirmations stop after the daily number from one sender, whatever the address", async () => {
+  const { req, sent } = setup();
+  const acks = [];
+  for (let i = 0; i < ACKS_PER_DAY + 2; i++) acks.push((await req("/api/tickets", { method: "POST", body: ticket({ email: `pat+${i}@example.com` }) })).body.confirmation);
+  assert.deepEqual(acks, [true, true, true, false, false]);
+  assert.equal(sent.filter((m) => m.to[0].startsWith("pat+")).length, ACKS_PER_DAY);
+  const other = await req("/api/tickets", { method: "POST", body: ticket({ email: "sam@example.com" }), headers: { "cf-connecting-ip": "198.51.100.7" } });
+  assert.equal(other.body.confirmation, true, "another sender still gets one");
+});
+
+test("without a client IP, senders don't share one confirmation cap", async () => {
+  const { req } = setup();
+  const acks = [];
+  for (let i = 0; i < ACKS_PER_DAY + 2; i++) acks.push((await req("/api/tickets", { method: "POST", body: ticket({ email: `p${i}@example.com` }), headers: { "cf-connecting-ip": "" } })).body.confirmation);
+  assert.deepEqual(acks, Array(ACKS_PER_DAY + 2).fill(true));
+  const same = [];
+  for (let i = 0; i < ACKS_PER_DAY + 1; i++) same.push((await req("/api/tickets", { method: "POST", body: ticket(), headers: { "cf-connecting-ip": "" } })).body.confirmation);
+  assert.deepEqual(same, [...Array(ACKS_PER_DAY).fill(true), false], "the per-address cap still holds");
+});
+
 test("concurrent submissions from one address still get at most the daily confirmations", async () => {
   const { req, sent, env } = setup();
   await Promise.all(Array.from({ length: ACKS_PER_DAY + 3 }, () => req("/api/tickets", { method: "POST", body: ticket() })));
@@ -191,6 +212,9 @@ test("admin routes need the exact bearer token, and are off without one", async 
   const { req, adminReq } = setup();
   assert.equal((await req("/api/admin/tickets")).status, 401);
   assert.equal((await req("/api/admin/tickets", { headers: { authorization: `Bearer ${"a".repeat(47)}b` } })).status, 401);
+  for (const authorization of ["a".repeat(48), `bearer ${"a".repeat(48)}`, `Bearer ${"a".repeat(47)}`, `Bearer ${"a".repeat(49)}`]) {
+    assert.equal((await req("/api/admin/tickets", { headers: { authorization } })).status, 401, JSON.stringify(authorization));
+  }
   assert.equal((await adminReq("/api/admin/tickets")).status, 200);
   const off = setup({ admin: null });
   assert.equal((await off.req("/api/admin/tickets", { headers: { authorization: "Bearer " } })).status, 503);
@@ -246,18 +270,29 @@ test("without RESEND_API_KEY a ticket is still taken and no mail is attempted", 
   assert.equal(sent.length, 0);
 });
 
-test("ticket requests run the purge at most once a day", async () => {
+test("the daily cron runs the purge, at most once a day; ticket requests don't", async () => {
   const { env, req } = setup();
+  const daily = async () => {
+    const pending = [];
+    await worker.scheduled({ cron: DIGEST_CRON }, env, { waitUntil: (p) => pending.push(p) });
+    await Promise.all(pending);
+  };
   const insertOld = () => env.DB.db.prepare(`INSERT INTO tickets (token, email, subject, status, ip_hash, created_at, updated_at, resolved_at)
     VALUES (hex(randomblob(8)), 'p@x.co', 's', 'resolved', 'h', '2020-01-01', '2020-01-01', '2020-01-01')`).run();
   const count = () => env.DB.db.prepare("SELECT count(*) AS n FROM tickets WHERE email = 'p@x.co'").get().n;
   insertOld();
   await req("/api/tickets/thread", { headers: { "x-ticket-token": "0".repeat(48) } });
-  assert.equal(count(), 0, "the first request of the day purges");
+  assert.equal(count(), 1, "a ticket request doesn't purge");
+  await daily();
+  assert.equal(count(), 0, "the first daily run purges");
   insertOld();
-  await req("/api/tickets/thread", { headers: { "x-ticket-token": "0".repeat(48) } });
-  assert.equal(count(), 1, "a second request the same day doesn't");
-  const tomorrow = Date.now() + 86400e3 + 1000;
+  await daily();
+  assert.equal(count(), 1, "a second run the same day doesn't");
+  const run = Date.now();
+  assert.equal(await maybePurge(env, run + 3600e3), null, "an hour later is too soon");
+  assert.notEqual(await maybePurge(env, run + 86400e3 - 60e3), null, "a cron a minute earlier than yesterday's still runs");
+  const tomorrow = run + 2 * 86400e3;
+  insertOld();
   const [first, second] = await Promise.all([maybePurge(env, tomorrow), maybePurge(env, tomorrow)]);
   assert.deepEqual([first?.deleted, second], [1, null], "two concurrent claims: exactly one purges");
 });

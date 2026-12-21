@@ -1,5 +1,5 @@
 -- Posts to Yoke's LinkedIn page (src/changelog-linkedin.js), kept apart from X's so each network has
--- its own history and its own first live run. Same shape as x_posts and x_post_activation (0010):
+-- its own history and its own first live run. Same shape as x_posts and x_post_activation (0010_x_posts.sql):
 -- `text` is the frozen post (JSON: line, link, card title and description).
 CREATE TABLE linkedin_posts (
   kind TEXT NOT NULL CHECK (kind IN ('changelog', 'blog')),

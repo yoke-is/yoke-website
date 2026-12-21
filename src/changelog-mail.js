@@ -12,13 +12,12 @@
 // A site with sign-in could email signed-in users one email per entry. Here a run sends each subscriber one email
 // with every entry that's new to them (yoke-is/yoke's changelog sync sends at most 10 a run as news).
 
-import { json, normalizeEmail, resendErrorName, sendMail, sha256Hex } from "./worker.js";
+import { json, normalizeEmail, readBounded, resendErrorName, sendMail, sha256Hex } from "./worker.js";
 
 const SITE = "https://yoke.is";
 const MAX_BODY = 2048;
 const RESEND_COOLDOWN_MS = 10 * 60 * 1000;   // one confirm email per address per 10 minutes
 const ENTRIES_PER_MAIL = 20;
-const BATCH = 99;    // Resend takes 100 a call; D1 binds 100 parameters, and a claim needs one more
 const TOKEN_RE = /^[0-9a-f]{64}$/;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
   "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
@@ -84,28 +83,14 @@ const SUBSCRIBE_ERRORS = {
   503: "Not subscribed: email updates aren’t available right now. Please try again later.",
 };
 
-// The body as text, or null past MAX_BODY bytes; stops reading there, whatever content-length says.
-async function readBounded(request) {
-  if (Number(request.headers.get("content-length")) > MAX_BODY) return null;
-  if (!request.body) return "";
-  const reader = request.body.getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BODY) { await reader.cancel(); return null; }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let at = 0;
-  for (const c of chunks) { bytes.set(c, at); at += c.byteLength; }
-  return new TextDecoder().decode(bytes);
+// The body as text, or null past MAX_BODY bytes.
+async function readText(request) {
+  const bytes = await readBounded(request, MAX_BODY);
+  return bytes && new TextDecoder().decode(bytes);
 }
 
 async function readEmail(request) {
-  const text = await readBounded(request);
+  const text = await readText(request);
   if (text === null) return { tooLarge: true };
   const type = mediaType(request);
   if (type === "application/json") {
@@ -259,7 +244,7 @@ export async function handleSubscription(request, env, url, action) {
   // link from the email's header, so the token is in the query.
   let token = url.searchParams.get("token") || "";
   if (mediaType(request) === "application/x-www-form-urlencoded") {
-    const text = await readBounded(request);
+    const text = await readText(request);
     if (text === null) return page(413, a.title, `        <p class="status is-error">That request was too large.</p>`);
     token = new URLSearchParams(text).get("token") || token;
   }
@@ -323,57 +308,4 @@ export async function sendBatch(env, emails, key) {
   const refused = Array.isArray(body.errors) ? body.errors.length : 0;
   if (refused) console.error("changelog mail refused", refused, "of", emails.length);
   return emails.length - refused;
-}
-
-// Emails each confirmed subscriber the news entries (not backfill) after their place, then moves their
-// place to the newest entry. Each batch of subscribers is claimed before its send and given back if the
-// send fails, so a failure never repeats mail that went out and never skips mail that didn't. (A run
-// killed between claim and send skips that batch: at most once, never twice.)
-export async function sendNewEntries(env) {
-  if (!env.RESEND_API_KEY) return { skipped: "no RESEND_API_KEY" };
-  const newest = (await env.DB.prepare("SELECT coalesce(max(created_at), '') AS at FROM changelog_entries").first()).at;
-  const { results: subs } = await env.DB.prepare(
-    "SELECT id, email, token, sent_through FROM changelog_subscribers WHERE status = 'confirmed' AND changelog = 'on' AND sent_through < ?1 ORDER BY sent_through, id",
-  ).bind(newest).all();
-  if (!subs.length) return { subscribers: 0, sent: 0 };
-  const { results: rows } = await env.DB.prepare(
-    "SELECT created_at, slug, title, summary, bullets FROM changelog_entries WHERE created_at > ?1 AND created_at <= ?2 AND notified_at IS NULL ORDER BY shipped_at DESC",
-  ).bind(subs[0].sent_through, newest).all();
-  const news = rows.map((r) => ({ at: r.created_at, slug: r.slug, title: r.title, summary: r.summary, bullets: JSON.parse(r.bullets) }));
-  const from = env.MAIL_FROM || "Yoke <hello@yoke.is>";
-  let sent = 0, failed = 0, lost = 0;
-  for (let i = 0; i < subs.length; i += BATCH) {
-    const part = subs.slice(i, i + BATCH);
-    const ids = part.map((s) => s.id);
-    const marks = ids.map(() => "?").join(",");
-    const { results: claimed } = await env.DB.prepare(
-      `UPDATE changelog_subscribers SET sent_through = ?1 WHERE id IN (${marks}) AND status = 'confirmed' AND changelog = 'on' AND sent_through < ?1 RETURNING id`,
-    ).bind(newest, ...ids).all();
-    const mine = new Set(claimed.map((r) => r.id));
-    const emails = part.filter((s) => mine.has(s.id))
-      .map((s) => ({ s, entries: news.filter((e) => e.at > s.sent_through) }))
-      .filter((x) => x.entries.length)
-      .map(({ s, entries }) => ({ from, to: [s.email], ...digestMail(entries, s.token) }));
-    if (!emails.length) continue;
-    // The key is the emails themselves, so a retry of the same mail after a lost answer isn't delivered
-    // twice (Resend keeps keys for 24 hours), and changed mail never collides with an old key.
-    const key = `changelog-${(await sha256Hex(JSON.stringify(emails))).slice(0, 40)}`;
-    try {
-      sent += await sendBatch(env, emails, key);
-    } catch (err) {
-      failed += emails.length;
-      console.error("changelog mail failed:", err.message);
-      // Each subscriber goes back to where they were.
-      try {
-        await env.DB.batch(part.filter((s) => mine.has(s.id)).map((s) => env.DB.prepare(
-          "UPDATE changelog_subscribers SET sent_through = ?1 WHERE id = ?2 AND sent_through = ?3").bind(s.sent_through, s.id, newest)));
-      } catch (undo) {
-        failed -= emails.length;
-        lost += emails.length;
-        console.error("changelog mail: could not give back", emails.length, "subscribers; they miss this mail:", undo.message);
-      }
-    }
-  }
-  console.log("changelog mail sent to", sent, "subscribers", failed ? `(${failed} failed, retried next run)` : "");
-  return { subscribers: subs.length, sent, failed, ...(lost && { lost }) };
 }

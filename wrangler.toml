@@ -37,6 +37,12 @@ name = "TICKETS_RL"
 namespace_id = "1002"
 simple = { limit = 5, period = 60 }
 
+# Per-IP-hash limit on the /ph analytics proxy: well above what one visitor's pages send.
+[[ratelimits]]
+name = "POSTHOG_RL"
+namespace_id = "1003"
+simple = { limit = 120, period = 60 }
+
 # Workers Logs keep the Worker's console lines (such as "sign-up failed") so they can be queried.
 # Only those: per-request invocation logs would keep each visitor's request metadata.
 [observability]

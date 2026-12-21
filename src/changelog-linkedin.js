@@ -6,7 +6,7 @@
 // posts given the LinkedIn app's client (LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET), a refresh token
 // from the one-time sign-in (LINKEDIN_REFRESH_TOKEN, tools/linkedin-authorize.mjs) and the page
 // (LINKEDIN_ORG_ID); without all four it is a dry run. Rows live in linkedin_posts and tokens in
-// linkedin_oauth (migration 0012), never in logs.
+// linkedin_oauth (migration 0012_linkedin.sql), never in logs.
 //
 // LinkedIn's Posts API doesn't read a link's page for its card, so each post carries the card itself:
 // the link, a title and a description (no picture). Its text is "little text", where reserved
@@ -139,7 +139,7 @@ const post = makePoster({
   flag: "LINKEDIN_POST_ENABLED",
   posts: "linkedin_posts",
   activation: "linkedin_post_activation",
-  migration: "0012",
+  migration: "0012_linkedin.sql",
   hasCredentials,
   blogText,
   changelogText,

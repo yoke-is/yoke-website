@@ -3,7 +3,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
-import { sendNewEntries } from "../src/changelog-mail.js";
+import { sendReleases } from "../src/release-mail.js";
 import { sendNewPosts } from "../src/blog-mail.js";
 import { build } from "../tools/blog.mjs";
 import { d1 } from "./d1.mjs";
@@ -140,18 +140,20 @@ test("changelog subscribe: a confirmed blog-only address must confirm the change
   assert.equal(row(env).changelog, "on");
 });
 
-test("blog-only subscribers get no changelog email", async () => {
-  const env = mkEnv();
+test("blog-only subscribers get no release email", async () => {
+  const env = mkEnv({ RELEASE_MAIL_ENABLED: "true" });
   resend();
   await subscribeBlog(env);
   await confirm(env);
-  env.DB.db.prepare(
-    "INSERT INTO changelog_entries (sha, slug, pr, shipped_at, title, summary, bullets, change_type, categories, created_at) VALUES ('s1', 'new', 1, '2099-01-01', 'New', 'It works.', '[]', 'feature', '[\"board\"]', '2099-01-01T00:00:00Z')",
-  ).run();
+  const published = new Date(Date.now() - 2 * 3600e3).toISOString();
+  env.DB.db.prepare("UPDATE changelog_subscribers SET confirmed_at = '2000-01-02T00:00:00.000Z'").run();
+  env.DB.db.prepare("INSERT INTO release_mail_activation VALUES (1, '2000-01-01T00:00:00.000Z')").run();
+  env.DB.db.prepare("INSERT INTO releases_cache VALUES (1, ?, ?)").run(JSON.stringify([{ tag: "v9.0.0", published }]), published);
   const calls = resend();
-  const r = await sendNewEntries(env);
-  assert.equal(r.sent, 0);
+  assert.deepEqual(await sendReleases(env), { sent: 0, failed: 0 });
   assert.equal(calls.length, 0);
+  env.DB.db.prepare("UPDATE changelog_subscribers SET changelog = 'on'").run();
+  assert.deepEqual(await sendReleases(env), { sent: 1, failed: 0 }, "the same subscriber with the changelog on gets it");
 });
 
 test("unsubscribe stops every topic; subscribing to the blog again never brings the changelog back", async () => {

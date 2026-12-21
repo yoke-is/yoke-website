@@ -58,7 +58,7 @@ async function gate(request, env) {
     const { success } = await env.TICKETS_RL.limit({ key: ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
   }
-  return { ipHash };
+  return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
 }
 
 const mail = (env, ctx, msg) =>
@@ -110,14 +110,17 @@ async function createTicket(request, env, ctx) {
       `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
       `${message}\n\n${diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
   });
-  // Confirmations go only to the submitter, at most ACKS_PER_DAY per address, so the form can't be used
-  // to flood someone else's inbox.
+  // Confirmations go only to the submitter, at most ACKS_PER_DAY per address and per sender (IP hash) a day,
+  // so the form can't be used to flood someone's inbox, even with a different +tag on each address.
+  // Without a client IP (never on Cloudflare's edge) every sender would share one hash, so only the
+  // per-address cap applies.
   // The count and the claim are one statement, so concurrent submissions can't all pass the check.
   const since = new Date(now - DAY).toISOString();
   const confirmation = Boolean(env.RESEND_API_KEY) && (await env.DB.prepare(
     `UPDATE tickets SET acked = 1 WHERE id = ?1 AND
-       (SELECT count(*) FROM tickets WHERE email = ?2 AND acked = 1 AND created_at > ?3) < ?4`,
-  ).bind(id, email, since, ACKS_PER_DAY).run()).meta.changes === 1;
+       (SELECT count(*) FROM tickets WHERE email = ?2 AND acked = 1 AND created_at > ?3) < ?4 AND
+       (?6 = 0 OR (SELECT count(*) FROM tickets WHERE ip_hash = ?5 AND acked = 1 AND created_at > ?3) < ?4)`,
+  ).bind(id, email, since, ACKS_PER_DAY, g.ipHash, g.ipKnown ? 1 : 0).run()).meta.changes === 1;
   if (confirmation) {
     mail(env, ctx, {
       kind: "ticket_ack", to: email, subject: "We've got your ticket",
@@ -183,10 +186,13 @@ async function handleThread(request, env, ctx) {
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
   const want = env[secret];
-  const got = (request.headers.get("authorization") || "").replace(/^Bearer /, "");
-  if (!want || got.length !== want.length) return false;
-  let diff = 0;
-  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  const header = request.headers.get("authorization") || "";
+  if (!want || !header.startsWith("Bearer ")) return false;
+  const got = header.slice("Bearer ".length);
+  // Every character of the expected token is compared whatever the guess's length, so the time taken
+  // says nothing about how long the token is or how much of it a guess got right.
+  let diff = want.length ^ got.length;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ (got.charCodeAt(i) || 0);
   return diff === 0;
 }
 
@@ -233,7 +239,6 @@ async function handleAdmin(request, env, ctx, path) {
 }
 
 export async function handleTickets(request, env, ctx, url) {
-  ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed", String(err))));
   const p = url.pathname;
   if (p === "/api/tickets") {
     return request.method === "POST" ? createTicket(request, env, ctx) : json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
@@ -243,11 +248,13 @@ export async function handleTickets(request, env, ctx, url) {
   return json(404, { ok: false, error: "not_found" });
 }
 
-// Runs the purge at most once a day, from whichever ticket request first claims the day, so retention
-// rides on ticket traffic, admin triage included.
+// Runs the purge from the daily cron (src/worker.js), so retention holds through quiet periods. The claim
+// keeps a retried or overlapping run from purging twice; its window is shorter than a day so a cron that
+// fires a little earlier than yesterday's still runs.
+const PURGE_GAP = 20 * 60 * 60 * 1000;
 export async function maybePurge(env, now = Date.now()) {
   const claim = await env.DB.prepare("UPDATE ticket_purge SET ran_at = ?1 WHERE id = 1 AND ran_at < ?2")
-    .bind(new Date(now).toISOString(), new Date(now - DAY).toISOString()).run();
+    .bind(new Date(now).toISOString(), new Date(now - PURGE_GAP).toISOString()).run();
   if (claim.meta.changes !== 1) return null;
   const result = await purgeTickets(env, now);
   console.log("ticket purge", JSON.stringify(result));
