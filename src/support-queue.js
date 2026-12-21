@@ -19,9 +19,12 @@ const VIEWS = {
   resolved: ["resolved"],
 };
 
-/** The calling member, or { error } for anyone else: 401 when not signed in, 403 when not a member. */
+/**
+ * The calling member, or { error } for anyone else: 401 when not signed in, 403 when not a member.
+ * The relay reads the account's profile too, so a banned, locked or deleted account is refused.
+ */
 async function member(request, env) {
-  const { signed, error } = await signedIn(request, env);
+  const { signed, error } = await signedIn(request, env, { profile: true });
   if (error) return { error };
   const m = await memberFor(env, signed);
   return m ? { member: m } : { error: json(403, { ok: false, error: "not_a_member" }) };

@@ -135,6 +135,21 @@ test("support queue: a member opens a ticket, replies as Yoke with their name ke
   }
 });
 
+test("support queue: a member whose account is banned is refused on every route", async () => {
+  const s = setup();
+  await s.addMember("user_ban", "Ban");
+  const id = await s.ticket("Hello");
+  const mails = s.sent.length;
+  for (const [method, path, body] of ROUTES(id)) {
+    const r = await s.req(path, { method, body, token: "tok-ban" });
+    assert.equal(r.status, 401, `${method} ${path}`);
+    assert.deepEqual(r.body, { ok: false, error: "sign_in_required" }, `${method} ${path}`);
+  }
+  assert.equal(s.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?1").get(id).n, 1);
+  assert.equal(s.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(id).status, "awaiting_support");
+  assert.equal(s.sent.length, mails, "no email");
+});
+
 test("support queue: a member removed from the group is refused on their next call", async () => {
   const s = setup();
   const mark = await s.addMember("user_mark", "Mark");

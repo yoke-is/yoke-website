@@ -11,6 +11,8 @@ const ACCOUNTS = {
   "tok-mark": { issuer: LIVE, user: "user_mark", emails: ["mark@example.com", "mark@work.example"] },
   "tok-dro": { issuer: LIVE, user: "user_dro" },
   "tok-eve": { issuer: LIVE, user: "user_eve" },
+  // An account Clerk has banned: the relay refuses it when it reads the profile.
+  "tok-ban": { issuer: LIVE, user: "user_ban", banned: true },
   // Mark's user id on a development instance: not him.
   "tok-dev": { issuer: "https://dev.clerk.accounts.dev", user: "user_mark" },
 };
@@ -47,9 +49,9 @@ export function setup({ identity = true } = {}) {
     async whoami(token, { profile = false } = {}) {
       if (token === "tok-down") return { ok: false, error: "unavailable" };
       const a = ACCOUNTS[token];
-      if (!a) return { ok: false, error: "signed_out" };
-      const { emails, ...signed } = a;
-      return { ok: true, signed: profile ? { ...signed, emails: emails ?? [], email: emails?.[0] ?? "" } : signed };
+      if (!a || (a.banned && profile)) return { ok: false, error: "signed_out" };
+      const { banned, emails, ...signed } = a;
+      return { ok: true, signed: profile ? { ...signed, emails: emails ?? [], email: emails?.[0] ?? "", name: "" } : signed };
     },
   };
   const env = {
