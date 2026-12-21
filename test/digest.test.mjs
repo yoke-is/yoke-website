@@ -38,6 +38,8 @@ test("render shows each source, and says which one is missing", () => {
   const partial = render(days, null, wl, null).text;
   assert.match(partial, /PostHog numbers unavailable/);
   assert.match(partial, /Release downloads: unavailable/);
+  assert.doesNotMatch(partial, /us\.posthog\.com/, "no link without a project");
+  assert.match(render(days, null, wl, null, "", "12345").text, /^PostHog: https:\/\/us\.posthog\.com\/project\/12345\/web$/m);
 });
 
 // Download counts as the workflow last sent them: v0.1.4's .dmg (50) and .zip (5).

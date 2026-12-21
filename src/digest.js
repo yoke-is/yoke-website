@@ -93,7 +93,7 @@ const pad = (s, n) => String(s).padEnd(n);
 const list = (rows) => rows.length ? rows.map(([k, n]) => `  ${pad(n, 6)} ${k}`).join("\n") : "  (none)";
 
 /** Plain-text email from the gathered numbers. Pure, so it's tested without the network. */
-export function render(days, ph, wl, dl, sendNote = "") {
+export function render(days, ph, wl, dl, sendNote = "", posthogProject = "") {
   const views = (d) => ph?.byDay.get(d)?.views ?? 0;
   const clicks = (d) => ph?.byDay.get(d)?.clicks ?? 0;
   const views7 = ph ? mean(new Map([...ph.byDay].map(([d, v]) => [d, v.views])), days.week) : 0;
@@ -116,6 +116,7 @@ export function render(days, ph, wl, dl, sendNote = "") {
       ...(dl.stale ? [`  Counts last received ${dl.stale.slice(0, 16).replace("T", " ")} UTC; the workflow hasn't sent newer ones.`] : []),
       list(dl.rows.slice(0, 5).map((r) => [r.tag, r.downloads])), "");
   } else out.push("Release downloads: unavailable (see the Worker log).", "");
+  if (posthogProject) out.push(`PostHog: https://us.posthog.com/project/${posthogProject}/web`);
   if (sendNote) out.push("", sendNote);
   const subject = `Yoke daily stats: ${ph ? views(days.report) : "n/a"} page views, ${wl ? signups(days.report) : "n/a"} sign-ups (${days.label})`;
   return { subject, text: out.join("\n") + "\n" };
@@ -135,7 +136,7 @@ export async function buildDigest(env, now = new Date()) {
     settle("downloads", releaseDownloads(env, now)),
   ]);
   if (dl) dl.delta = await settle("download snapshot", downloadsDelta(env, days.report, dl.total));
-  const email = render(days, ph, wl, dl, env.POSTHOG_API_KEY ? "" : "POSTHOG_API_KEY is not set on the Worker.");
+  const email = render(days, ph, wl, dl, env.POSTHOG_API_KEY ? "" : "POSTHOG_API_KEY is not set on the Worker.", env.POSTHOG_PROJECT_ID);
   return { ...email, snapshot: dl && { day: days.report, total: dl.total } };
 }
 

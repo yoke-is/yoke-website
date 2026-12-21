@@ -1,11 +1,14 @@
 # The site's tests on every pull request and push to main. YOKE_SKIP_DRIFT leaves out the checks
 # that compare the Features page's copy of the Yoke app's CSS with the app's latest release
 # (test/features.test.mjs, "app drift"), so an app change never fails an unrelated site change.
+# Those checks run once a day instead, and keep one issue open while the copy is behind the app.
 name: Test
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 14 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,3 +30,37 @@ jobs:
       - run: node --test --test-concurrency=4 test/*.test.mjs
         env:
           YOKE_SKIP_DRIFT: '1'
+  drift:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: "The Features page's copy of the app's CSS is behind the app"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # Reports only: the fix is `node tools/app-ui.mjs` and a pull request, made by a person.
+      - name: Check the copy against the app, and open or close the issue
+        run: |
+          set -uo pipefail
+          node --test --test-name-pattern='^app drift' test/features.test.mjs > "$RUNNER_TEMP/drift.txt" 2>&1
+          failed=$?
+          # A name pattern that matches nothing passes too, so a renamed check must still count as failed.
+          grep -q '^ℹ pass [1-9]' "$RUNNER_TEMP/drift.txt" || failed=1
+          tail -40 "$RUNNER_TEMP/drift.txt"
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ "$failed" -eq 0 ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "The copy matches the app again."; fi
+            exit 0
+          fi
+          body="The daily check found the app's CSS has moved on from public/app-ui.css or public/deploy-demo.css. Run \`node tools/app-ui.mjs\`, check /features, and open a pull request. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$open" ]; then gh issue comment "$open" --body "Still behind. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          else gh issue create --title "$TITLE" --body "$body"; fi
