@@ -46,9 +46,14 @@ const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env"]);
 // The one repository whose pull requests a page may cite.
 const PUBLIC_REPO = "yoke-is/yoke";
 const AFTER_PUBLIC_REPO = /(?<![\w.\/-])yoke-is\/yoke\s*$/;
-// The property or function a colour value belongs to, from its name to the value: color: #111,
-// "background_color": "#000000", --ink: #222, border: 1px solid #111, linear-gradient(#111, #222).
-const COLOUR = /(colou?r|fill|stroke|background|shadow|border|outline|gradient|--[\w-]+)[\w-]*["']?\s*[:=(][^;{}<>]*$/i;
+// A colour value: the property or function it belongs to, then only CSS value tokens up to it, as in
+// color: #111, "background_color": "#000000", --ink: #222, border: 1px solid #111 and
+// linear-gradient(#111, #222). Prose after the property, as in "Background: fixed in #123", is not.
+const CSS_VALUE = String.raw`(?:\s|,|["']|-?\d+(?:\.\d+)?(?:px|em|rem|%|deg)?|#[0-9a-f]{3,8}|solid|dashed|dotted|double|inset|none|transparent)*`;
+const COLOUR = new RegExp(
+  String.raw`(?:(?:colou?r|fill|stroke|background|shadow|border|outline)[\w-]*["']?\s*[:=]|--[\w-]+\s*:|gradient\()` + CSS_VALUE + "$",
+  "i",
+);
 
 // Returns [{ line, kind }] for one file's text; never the matched text itself.
 // Ticket ids are 8 lowercase hex characters; task ids are yoke- and 3 to 5 characters, with .N for a child.
@@ -124,6 +129,9 @@ test("private references: each kind is caught, and ordinary text is not", () => 
   assert.deepEqual(kinds('"background_color": "#000000", "theme_color": "#11223344"', html), []);
   assert.deepEqual(kinds("--ink: #222; background: linear-gradient(#111, #222)", html), []);
   assert.deepEqual(kinds("color: #12; fill: #12345", html), ["a bare pull request number", "a bare pull request number"]);
+  for (const prose of ["<p>Background: fixed in #123</p>", "Border: see PR #123", "Color (see #123)", "fill (#123)"]) {
+    assert.deepEqual(kinds(prose, html), ["a bare pull request number"], prose);
+  }
   assert.deepEqual(kinds("box-shadow: 0 2px 8px #12345", { file: "public/a.css" }), []);
   assert.deepEqual(kinds("see docs/page.html#2 and docs/chat.md#12"), []);
   assert.deepEqual(kinds("from xyoke-is/yoke #12"), ["a bare pull request number"]);
