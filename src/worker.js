@@ -16,6 +16,7 @@ import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
+import { handleMessages } from "./support-dm.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -288,6 +289,7 @@ export default {
       if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
       return handleDigest(request, env, url);
     }
+    if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);

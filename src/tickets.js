@@ -3,6 +3,7 @@
 
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
 import { hasBearer, signedIn } from "./identity.js";
+import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
 export const ACKS_PER_DAY = 3;
@@ -266,7 +267,7 @@ export async function maybePurge(env, now = Date.now()) {
   const claim = await env.DB.prepare("UPDATE ticket_purge SET ran_at = ?1 WHERE id = 1 AND ran_at < ?2")
     .bind(new Date(now).toISOString(), new Date(now - PURGE_GAP).toISOString()).run();
   if (claim.meta.changes !== 1) return null;
-  const result = await purgeTickets(env, now);
+  const result = { ...(await purgeTickets(env, now)), messages: await purgeMessages(env, now) };
   console.log("ticket purge", JSON.stringify(result));
   return result;
 }
