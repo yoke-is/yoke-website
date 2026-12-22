@@ -90,7 +90,7 @@
       a.textContent = `#${t.id} ${t.subject}`;
       const meta = document.createElement("span");
       meta.className = "who";
-      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
+      meta.textContent = `${t.type === "bug" ? "Bug · " : ""}${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
       li.append(a, meta);
       return li;
     }));
@@ -117,7 +117,7 @@
     }
     note.textContent = "";
     $("ticket-subject").textContent = `#${t.id} ${t.subject}`;
-    $("ticket-meta").textContent = `${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
+    $("ticket-meta").textContent = `${t.type === "bug" ? "Bug · " : ""}${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
       `${t.app_version ? ` · ${t.app_version}` : ""}${t.os ? ` · ${t.os}` : ""} · opened ${when(t.created_at)}`;
     statusForm.elements.status.value = t.status;
     thread.replaceChildren(...t.messages.map((m) => {

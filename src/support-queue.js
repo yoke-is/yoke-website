@@ -45,7 +45,7 @@ async function queue(env, view, pages) {
   const limit = pages * QUEUE_PAGE;
   const statuses = VIEWS[view];
   const rows = (await env.DB.prepare(
-    `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
+    `SELECT id, email, subject, status, source, type, created_at, updated_at FROM tickets
      WHERE status IN (SELECT value FROM json_each(?1))
      ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
        CASE WHEN status = 'resolved' THEN NULL ELSE ${WAITING_SINCE} END ASC, updated_at DESC, id

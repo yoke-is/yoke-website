@@ -22,6 +22,7 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
   const page = (req) => worker.fetch(req, new URL(req.url).pathname === "/admin" ? pageEnv : s.env, s.ctx);
   const mark = await s.addMember("user_mark", "Mark");
   const waiting = await s.ticket("Cannot sign in", { at: "2026-12-18T10:00:00.000Z" });
+  s.db.prepare("UPDATE tickets SET type = 'bug' WHERE id = ?1").run(waiting);
   const answered = await s.ticket("Billing question", { status: "awaiting_user", at: "2026-12-01T10:00:00.000Z" });
   await s.ticket("Old one", { status: "resolved", at: "2026-11-01T10:00:00.000Z" });
 
@@ -54,10 +55,12 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
     assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => a.textContent)`),
       [`#${waiting} Cannot sign in`, `#${answered} Billing question`]);
     assert.equal(await evaluate(`document.querySelector("#queue-list li").className`), "is-waiting");
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list .who")].map((m) => m.textContent.startsWith("Bug · "))`), [true, false], "a bug says so in the queue");
 
     await evaluate(`document.querySelector("#queue-list a").click()`);
     await until(`!document.getElementById("ticket").hidden`, "the ticket");
     assert.equal(await evaluate(`document.getElementById("ticket-subject").textContent`), `#${waiting} Cannot sign in`);
+    assert.equal(await evaluate(`document.getElementById("ticket-meta").textContent.startsWith("Bug · cannotsignin@example.com")`), true);
     assert.equal(await evaluate(`document.querySelector("#status-form select").value`), "awaiting_support");
     await evaluate(`document.querySelector("#reply-form textarea").value = "<b>Try again</b> now"; document.getElementById("reply-form").requestSubmit()`);
     await until(`document.querySelectorAll("#ticket-thread li").length === 2`, "the reply");

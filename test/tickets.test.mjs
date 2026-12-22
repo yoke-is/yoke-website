@@ -13,7 +13,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0020_ticket_type.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
@@ -105,6 +105,19 @@ test("a ticket is created, read and replied to through its secret link, with mai
   assert.equal(full.body.ticket.messages.length, 3);
   assert.equal(full.body.ticket.ip_hash, undefined);
   assert.equal((await env.DB.prepare("SELECT ip_hash FROM tickets").first()).ip_hash.length, 64, "only a salted hash is stored");
+});
+
+test("a ticket filed as a bug says so to support; any other type is an ordinary ticket", async () => {
+  const { req, adminReq, sent } = setup();
+  const types = [];
+  for (const type of ["bug", undefined, "<b>urgent</b>"]) {
+    const { number } = (await req("/api/tickets", { method: "POST", body: ticket({ type }) })).body;
+    types.push((await adminReq(`/api/admin/tickets/${number}`)).body.ticket.type);
+  }
+  assert.deepEqual(types, ["bug", null, null]);
+  assert.deepEqual((await adminReq("/api/admin/tickets")).body.tickets.map((t) => t.type), ["bug", null, null]);
+  const notices = sent.filter((m) => m.to[0] === "ops@example.com").map((m) => m.text.split(" from ")[0]);
+  assert.deepEqual(notices, ["New bug ticket #1", "New ticket #2", "New ticket #3"]);
 });
 
 test("the rate limit refuses the sixth POST in a window, before reading the body", async () => {
