@@ -6,13 +6,13 @@ Each project in the sidebar is one folder with its own Concierge and agents.
 
 *For newcomers:*
 
-Click **+ Add project** in the sidebar. Give it a name, click **Choose…** to pick the project's folder, choose its swarm from the list, and click **Add project**. Leave **Host** as **local** unless the agents run on another computer.
+Click **+ Add project** in the sidebar. Give it a name and click **Add project**. Yoke makes a new folder for it in **Projects**, in your home folder, and gets its swarm ready.
 
-Don't see a swarm to pick? Start one for that folder first (see [Set up agents on this Mac](https://yoke.is/docs/install#agents-setup)).
+Already have a folder, or do the agents run on another computer? Click **Use an existing folder or another Mac…** first, then pick the folder with **Choose…** or set **Host**.
 
 *For builders and engineers:*
 
-**+ Add project** takes a Name, a Host (`local` or an ssh host), a Folder (**Choose…**, local only) and a swarm selection: pick from this Mac's list, or type a name for a remote host, where blank means discover. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
+**+ Add project** needs only a Name: the project gets a new folder under `~/Projects`, named after it with spaces as `-`. A taken name gets `-2`, `-3` and so on, so an existing folder is never reused. **Use an existing folder or another Mac…** shows Host (`local` or an ssh host) and Folder (**Choose…**, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
 
 ## Renaming and forgetting
 
