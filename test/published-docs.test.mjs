@@ -324,7 +324,7 @@ test('readable invite links: the path names the project and role, the secret sta
 test("the Features page gains v0.1.25's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/one person Accountable for everything done in it/, /In progress, not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/one person Accountable for everything done in it/, /Not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 

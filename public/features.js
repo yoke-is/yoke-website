@@ -10,13 +10,13 @@
   if (board) {
     const DISCUSSION = {
       "srch-44": [
-        ["crawler", "9:58", "Ready to raise it. This changes production load, so I'm waiting for an owner's go."],
+        ["crawler", "9:58", "Ready to raise it. This changes production load, so I'm waiting for an owner's go.", "card-comment"],
         ["Marcus Webb", "10:20", "Fine by infra up to 4x today's rate. Start with 500 sites."],
-        ["Lena Ortiz", "10:32", "Agreed. Let's watch error rates for a day before the rest."],
+        ["Lena Ortiz", "10:32", "Agreed. Let's watch error rates for a day before the rest.", "reply"],
       ],
       "srch-42": [
         ["Priya Raman", "10:44", "Keep the boost small for pages older than a week."],
-        ["ranker", "10:46", "Done: the boost fades to zero over seven days."],
+        ["ranker", "10:46", "Done: the boost fades to zero over seven days.", "reply"],
       ],
     };
     const STATUS = { backlog: "Open", blocked: "Blocked", in_progress: "In progress", done: "Closed" };
@@ -48,8 +48,8 @@
       const talk = el("section", "task-section card-discussion");
       talk.append(el("h3", null, `Discussion (${lines.length})`));
       const list = el("ol", "discussion-list");
-      for (const [name, at, text] of lines) {
-        const line = el("li", "discussion-line");
+      for (const [name, at, text, kind] of lines) {
+        const line = el("li", kind ? `discussion-line ${kind}` : "discussion-line");
         const w = el("div", "who");
         w.append(el("b", null, name), ` ${at}`);
         line.append(w, el("div", "text", text));
@@ -66,7 +66,6 @@
     };
     for (const c of cards) c.addEventListener("click", () => open(c));
     board.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) drawer.hidden = true; });
-    drawer.querySelector("[data-close]")?.addEventListener("click", () => { drawer.hidden = true; });
   }
 
   // Voice: Send, Push to talk (hold the button) and Speak (talks, pauses, sends itself).

@@ -22,6 +22,11 @@ test('Features examples and every card drawer use task labels without visible ra
    for(const card of cards){
     const label=card.id.replace('srch-',['srch-41','srch-50'].includes(card.id)?'epic-':'task-');assert.equal(card.label,label);
     const drawer=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);b.querySelector('[data-card="${card.id}"]').click();return {hidden:b.querySelector('.drawer').hidden,label:b.querySelector('.drawer-head .chip').textContent}})()`);
+    if(card.id==='srch-44'){
+     // An opened card's Discussion marks its comment and its reply, and app-ui.css indents the reply.
+     const lines=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);return [...b.querySelectorAll('.drawer .discussion-line')].map(l=>[l.className,getComputedStyle(l).marginLeft])})()`);
+     assert.deepEqual(lines,[['discussion-line card-comment','0px'],['discussion-line','0px'],['discussion-line reply','16px']]);
+    }
     assert.equal(drawer.hidden,false);assert.equal(drawer.label,label);assert.deepEqual(await evaluate(inspect),[]);
    }
    const plan=await evaluate(`(()=>{const r=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot).find(r=>r?.querySelector('.msg .bead-pill'));const p=r?.querySelector('.msg .bead-pill');return p?{text:p.textContent,display:getComputedStyle(p).display,dotWidth:getComputedStyle(p.querySelector('.dot')).width,priority:p.querySelector('.prio').textContent}:null})()`);
