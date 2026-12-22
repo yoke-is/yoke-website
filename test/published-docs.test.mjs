@@ -446,3 +446,12 @@ test('v0.1.25 features are described in their docs sections at every level', asy
  }
  for (const file of ['docs/multiplayer.md', 'llms-full.txt']) assert.match(await read(file), /## Requests to join/, file);
 });
+
+test('the multiplayer docs give yoke.is as the default relay, and staging only for rooms made there', async () => {
+ for (const file of ['docs/multiplayer.html', 'docs/multiplayer.md', 'llms-full.txt']) {
+  const text = await read(file);
+  assert.doesNotMatch(text, /default <code>https:\/\/relay-staging\.yoke\.is|default `https:\/\/relay-staging\.yoke\.is/, file);
+  assert.match(text, /through a relay \(default (<code>|`)https:\/\/yoke\.is(<\/code>|`)/, file);
+  assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the host presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the host presses \*\*Move sharing to the live server\*\*/, file);
+ }
+});
