@@ -6,7 +6,7 @@ import {launchChrome} from './chrome.mjs';
 export {chromePath} from './chrome.mjs';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-// `handler`, if given, answers GETs for paths that aren't files in public/: a Request in, a Response out, as a Worker's fetch.
+// `handler`, if given, answers requests for paths that aren't files in public/: a Request in, a Response out, as a Worker's fetch.
 export async function withBrowser(run, handler = () => new Response(null, {status: 404})) {
   const pub = fileURLToPath(new URL('../public/', import.meta.url));
   const server = createServer(async (req, res) => {
@@ -20,7 +20,10 @@ export async function withBrowser(run, handler = () => new Response(null, {statu
       res.setHeader('Content-Type', mime[extname(path)] || 'application/octet-stream');
       res.end(body);
     } catch {
-      const answer = await (async () => handler(new Request(new URL(req.url, origin), {method: req.method, headers: req.headers})))()
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
+      const answer = await (async () => handler(new Request(new URL(req.url, origin), {method: req.method, headers: req.headers, body})))()
         .catch(error => new Response(String(error?.stack), {status: 500}));
       res.writeHead(answer.status, Object.fromEntries(answer.headers));
       res.end(Buffer.from(await answer.arrayBuffer()));
