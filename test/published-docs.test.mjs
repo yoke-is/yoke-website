@@ -370,7 +370,7 @@ test("the docs follow what v0.1.33 changed", async () => {
  for (const [page, words] of Object.entries(says)) {
   const html = await read(`docs/${page}.html`);
   for (const w of words) { assert.match(html, w, `${page}: ${w}`); assert.match(all, w, `llms-full: ${w}`); }
-  assert.doesNotMatch(html, /far right of the toolbar|\+ Add project/, page);
+  assert.doesNotMatch(html, /far right of the toolbar|\+ Add project|send(s)? the message again by itself/, page);
  }
 });
 
