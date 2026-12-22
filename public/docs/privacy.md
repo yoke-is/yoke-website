@@ -80,7 +80,7 @@ When you invite someone by email, Yoke sends it from Yoke’s address with your 
 
 *For builders:*
 
-Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses [Resend](https://resend.com) to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. The relay keeps neither the address nor the link. For a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), the relay does keep the address, until the person joins, the invite is withdrawn or 30 days pass. Resend [normally keeps sent email, including the address, for 30 days](https://resend.com/security/gdpr).
+Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses [Resend](https://resend.com) to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. In a project shared from a Mac, the relay keeps neither the address nor the link. Resend [normally keeps sent email, including the address, for 30 days](https://resend.com/security/gdpr).
 
 The first person to use the link can ask to join. Check who it is before clicking **Admit**. Click the X beside the address in **Share this Project** to withdraw the invite.
 
@@ -89,6 +89,10 @@ The first person to use the link can ask to join. Check who it is before clickin
 The app calls `POST /api/rooms/<room>/invite-email` with the host’s access token only if the relay says it can send email when it makes the invite. The relay accepts only live single-use invites for the room and refuses added link fields, including a room key (`k=`). The plain-text email comes from Yoke’s invite address and includes your name, the project’s name, the role and the link. The link can point to a task or to that task’s canvas.
 
 The relay retains send timestamps to enforce limits of 10 an hour and 30 a day per room, and 50 a day per sender. Your Mac records each request to the relay to send an email in `room-links.jsonl`, with the invite ID and whether the relay confirmed sending it. The log contains neither the address nor the link. The relay can see the invite token; see [Encrypted rooms](https://yoke.is/docs/privacy#rooms) for what access to that token allows.
+
+*For newcomers, builders and engineers:*
+
+In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass.
 
 ## Encrypted rooms
 
