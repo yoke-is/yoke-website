@@ -9,6 +9,3 @@ reports/
 PRD/
 screenshots/
 
-
-# Left behind when test\/shoot-section-browser.test.mjs is stopped midway
-public/shoot-section-fixture-*
