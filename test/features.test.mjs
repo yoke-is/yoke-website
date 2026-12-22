@@ -496,6 +496,9 @@ test("the update demo names the release the docs cover", async () => {
   const shown = [...features.matchAll(/Yoke (v\d+\.\d+\.\d+) is ready\./g)].map((m) => m[1]);
   assert.ok(shown.length, "features.html lacks the update demo's version");
   for (const v of shown) assert.equal(v, current, "the update demo's version should match docs.html's current release");
+  const menu = [...features.matchAll(/What['’]s new in (\d+\.\d+\.\d+)/g)].map((m) => `v${m[1]}`);
+  assert.ok(menu.length, "features.html lacks the account menu's What's new item");
+  for (const v of menu) assert.equal(v, current, "the account menu's version should match docs.html's current release");
 });
 
 test("app-ui.css still draws the bar, Build's bar and Memory's header the demos use", async () => {
