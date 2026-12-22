@@ -13,7 +13,7 @@
 .frame-chat .panel { border-left: 1px solid var(--rule); }
 
 .frame-board .board-view { margin: 0; height: 520px; }
-/* boardLogic.ts STATUS_COLOR: the column's colour for a card's dot and an epic's strip. */
+/* boardLogic.ts STATUS_COLOR: the column's colour for a card's dot and an epic's task bars. */
 .yk .c-backlog { --dot: var(--idle, #807e77); }
 .yk .c-blocked { --dot: var(--warn-mark, #b05e00); }
 .yk .c-in_progress { --dot: var(--ok, #2a8f52); }
@@ -22,10 +22,8 @@
 /* Authored demo priorities override the app's unspecified-priority fallback. */
 .yk .msg .bead-pill .prio:not(.outline) { background: #2563eb; border: 1px solid #2563eb; color: #fff; }
 
-.yk .strip i[class^="c-"] { background: var(--dot); }
-.yk .strip .grow-1 { flex-grow: 1; }
-.yk .strip .grow-2 { flex-grow: 2; }
-.yk .board-view .card[hidden] { display: none; }
+.yk .epic-board .task-bar[class*="c-"] { background-color: var(--dot); }
+.frame-board .chip .epic-mark { color: var(--dot); vertical-align: -2px; margin-right: 4px; }
 
 .yk.frame-voice { height: 340px; }
 .frame-voice .thread { flex: 1; padding: 20px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -174,11 +172,10 @@
 /* The app's board lanes keep 880px and scroll sideways; the demo frame shows all four, narrower. */
 .yk.frame-board .board-view .board-main { overflow: visible; }
 .yk.frame-board .board-view .lanes { flex: 1; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* Below a 720px viewport the app stacks the epics and lanes; the frame is a desktop window at every
+/* Below a 720px viewport the app stacks the lanes; the frame is a desktop window at every
    viewport, so it puts back the app's desktop values. */
 @media (max-width: 720px) {
   .yk.frame-board .board-view .board-main { flex-direction: row; padding: 16px 22px 18px; gap: 18px; }
-  .yk.frame-board .board-view .epics { width: 251px; overflow-y: auto; }
   .yk.frame-board .board-view .lanes { gap: normal; }
   .yk.frame-board .board-view .lane { padding: 0 8px; border-left: 1px solid var(--b-rule); }
   .yk.frame-board .board-view .lane:first-child { padding: 0 8px 0 0; border-left: 0; }

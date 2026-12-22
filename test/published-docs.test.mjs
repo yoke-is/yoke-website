@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.29\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.30\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -101,9 +101,9 @@ test('Memory disclosures say agents\' conversations with each other go to Sparkl
  const privacy = await read('docs/privacy.html');
  const chat = await read('docs/chat-and-board.html');
  assert.match(privacy, /300 chat lines \(with who said each\), including your agents' conversations with each other: their requests, final replies, tickets and reports, at most 100 of the 300/);
- // The app's own Settings label and one-time Memory button (yoke v0.1.15, src/settings.ts and memoryView.ts).
- assert.match(chat, /"Send &lt;project&gt;'s chat and agent conversations to Sparkle"/);
- assert.match(chat, /"Send &lt;project&gt;'s chat to Sparkle \(agents' conversations with each other wait for your OK in Memory\)"/);
+ // The app's own Settings label and one-time Memory buttons (yoke v0.1.30, src/settings.ts and memoryView.ts).
+ assert.match(chat, /"&lt;project&gt;: chat \+ agents \+ sessions"/);
+ for (const page of [privacy, chat]) assert.match(page, /<strong>Send terminal sessions too<\/strong>/);
  for (const page of [privacy, chat]) assert.match(page, /<strong>Send agent conversations too<\/strong> in Memory/);
  assert.match(chat, /Those include the agents' conversations with each other/);
  assert.doesNotMatch(chat, /\("Send &lt;project&gt;'s chat to Sparkle"\)/);
@@ -324,7 +324,7 @@ test('readable invite links: the path names the project and role, the secret sta
 test("the Features page gains v0.1.25's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/one person Accountable for everything done in it/, /In progress, not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/one person Accountable for everything done in it/, /Not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -356,6 +356,22 @@ test("the Features page gains v0.1.28's main features", async () => {
   assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
   assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
  }
+});
+
+test("the Features page and docs follow what v0.1.30 changed", async () => {
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/A task’s or epic’s .{0,10}Discussion.{0,10} gathers every chat message about it/, /After your Mac restarts, opening Yoke starts each project’s agents again/, /Owner, Team lead, Collaborator or Viewer/]) assert.match(page, words, `${file}: ${words}`);
+ }
+ const board = (await read('docs/chat-and-board.html')).split('<h2 id="board">')[1].split('<h2 ')[0];
+ assert.match(board, /Changed in v0\.1\.30:/);
+ assert.doesNotMatch(board, /an Epics column|Comments \(N\)|Mentioned in chat/);
+ assert.match(await read('docs/projects.html'), /Use an existing folder or another Mac…/);
+ const privacy = await read('docs/privacy.html');
+ for (const words of [/terminal sessions, read when someone opens Memory/, /Settings → Integrations → Builder Index/]) assert.match(privacy, words);
+ assert.doesNotMatch(privacy, /sends no usage data/);
+ // The host the app's reports go to (yoke v0.1.30, src-tauri/src/builder_index_report.rs ENDPOINT), in the list and in the engineers' outbound traffic.
+ for (const words of [/to the Builder Index at <code>tokenmaxxing\.odio\.dev<\/code>/, /the Builder Index's usage endpoint \(<code>tokenmaxxing\.odio\.dev\/api\/usage<\/code>\)/]) assert.match(privacy, words);
 });
 
 test('since v0.1.25, Push to talk holds Fn unless Settings names another key', async () => {
@@ -399,7 +415,7 @@ test('v0.1.25 features are described in their docs sections at every level', asy
  const features = [
   ['docs/chat-and-board.html', 'inbox', 'Inbox cards', /opens as a card/, /<strong>Approve<\/strong>/, /<strong>Discuss<\/strong>/],
   ['docs/chat-and-board.html', 'inbox', 'the folded sidebar', /folds? (it )?to (its icons|a 56-pixel rail)/, /bell with its count/],
-  ['docs/chat-and-board.html', 'board', 'the last-update filter', /<strong>In progress, not updated in<\/strong>/, /[Ll]ast update/],
+  ['docs/chat-and-board.html', 'board', 'the last-update filter', /<strong>Not updated in<\/strong>/, /[Ll]ast update/],
   ['docs/chat-and-board.html', 'project-facts', 'the project\'s Accountable person', /<strong>Accountable<\/strong>/, /Project details|accountable\.jsonl?/],
   ['docs/multiplayer.html', 'people', 'the person page', /their page|A person's page/, /what they shipped|tasks they shipped in the project/],
   ['docs/multiplayer.html', 'join-requests', 'requests to join', /<strong>Request to join<\/strong>|<code>shares\/&lt;id&gt;\/join<\/code>/, /<strong>Admit<\/strong>|<code>join_requests<\/code>/],

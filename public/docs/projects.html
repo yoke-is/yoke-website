@@ -75,12 +75,12 @@
 
         <h2 id="add">Adding a project</h2>
         <div class="doc-level" data-level="novice">
-          <p>Click <strong>+ Add project</strong> in the sidebar. Give it a name, click <strong>Choose…</strong> to pick the project's folder, choose its swarm from the list, and click <strong>Add project</strong>. Leave <strong>Host</strong> as <strong>local</strong> unless the agents run on another computer.</p>
+          <p>Click <strong>+ Add project</strong> in the sidebar. Give it a name and click <strong>Add project</strong>. Yoke makes a new folder for it in <strong>Projects</strong>, in your home folder, and gets its swarm ready.</p>
 
-          <p>Don't see a swarm to pick? Start one for that folder first (see <a href="/docs/install#agents-setup">Set up agents on this Mac</a>).</p>
+          <p>Already have a folder, or do the agents run on another computer? Click <strong>Use an existing folder or another Mac…</strong> first, then pick the folder with <strong>Choose…</strong> or set <strong>Host</strong>.</p>
         </div>
         <div class="doc-level" data-level="builder engineer">
-          <p><strong>+ Add project</strong> takes a Name, a Host (<code>local</code> or an ssh host), a Folder (<strong>Choose…</strong>, local only) and a swarm selection: pick from this Mac's list, or type a name for a remote host, where blank means discover. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in <code>projects.json</code> in app support.</p>
+          <p><strong>+ Add project</strong> needs only a Name: the project gets a new folder under <code>~/Projects</code>, named after it with spaces as <code>-</code>. A taken name gets <code>-2</code>, <code>-3</code> and so on, so an existing folder is never reused. <strong>Use an existing folder or another Mac…</strong> shows Host (<code>local</code> or an ssh host) and Folder (<strong>Choose…</strong>, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in <code>projects.json</code> in app support.</p>
         </div>
 
         <h2 id="manage">Renaming and forgetting</h2>
