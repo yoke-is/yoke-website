@@ -3,8 +3,10 @@
 -- between the two people), and the app says so. Removing a member deletes their conversations, messages
 -- and blocks with them (ON DELETE CASCADE). Retention: a conversation with no message for a year is
 -- deleted with its messages by the daily purge (src/tickets.js maybePurge).
+-- AUTOINCREMENT in both tables: apps poll from the last message id they saw and keep conversation ids,
+-- so a deleted row's id must never be given out again.
 CREATE TABLE IF NOT EXISTS cs_conversations (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   issuer TEXT NOT NULL,                   -- the account that wrote first: a Clerk user id within its issuer
   user_id TEXT NOT NULL,
   member TEXT NOT NULL REFERENCES cs_members (handle) ON DELETE CASCADE,
@@ -17,7 +19,7 @@ CREATE INDEX IF NOT EXISTS idx_cs_conversations_member ON cs_conversations (memb
 CREATE INDEX IF NOT EXISTS idx_cs_conversations_updated ON cs_conversations (updated_at);
 
 CREATE TABLE IF NOT EXISTS cs_messages (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   conversation INTEGER NOT NULL REFERENCES cs_conversations (id) ON DELETE CASCADE,
   role TEXT NOT NULL,                     -- user | member
   body TEXT NOT NULL,

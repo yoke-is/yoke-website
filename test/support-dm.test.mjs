@@ -235,3 +235,17 @@ test("removing a member deletes the conversations with them and their blocks; a 
   assert.equal((await admin(`/api/admin/cs-members/${ada}`, { method: "DELETE" })).status, 200);
   for (const t of ["cs_conversations", "cs_messages", "cs_blocks"]) assert.equal(env.DB.db.prepare(`SELECT count(*) AS n FROM ${t}`).get().n, 0, t);
 });
+
+test("ids are never used again, so a poll from an old cursor still finds what came after", async () => {
+  const { req, env, admin } = setup();
+  const ada = await addMember(admin, "user_ada", "Ada");
+  const say = (message) => req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: ada, message } });
+  const first = await say("one");
+  const { last } = (await req("/api/support/messages", { token: "tok-bob" })).body;
+  env.DB.db.exec("DELETE FROM cs_conversations"); // as the purge does, and removing the member by cascade
+  const again = await say("two");
+  assert.equal(again.status, 200);
+  assert.notEqual(again.body.conversation, first.body.conversation, "a saved conversation id never names another one");
+  const seen = await req(`/api/support/messages?after=${last}`, { token: "tok-bob" });
+  assert.deepEqual(seen.body.conversations.flatMap((c) => c.messages.map((m) => m.body)), ["two"]);
+});
