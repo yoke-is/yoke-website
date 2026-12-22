@@ -204,11 +204,17 @@ export const mailReply = (env, ctx, t, message) =>
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
 // Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
+// Putting the ticket back takes that back (handled_before), so a mistake doesn't cost them their place in
+// the queue. Choosing the status it already has changes nothing.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare(`UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3, handled_to = CASE ?1 WHEN 'awaiting_support'
-     THEN handled_to ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END WHERE id = ?4`)
-    .bind(status, now, status === "resolved" ? now : null, t.id).run();
+  await env.DB.prepare(
+    `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
+       handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
+       handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
+         ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END
+     WHERE id = ?4 AND status <> ?1`,
+  ).bind(status, now, status === "resolved" ? now : null, t.id).run();
 }
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
@@ -242,7 +248,7 @@ async function handleAdmin(request, env, ctx, path) {
   const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
   if (!t) return json(404, { ok: false, error: "not_found" });
   if (!m[2] && request.method === "GET") {
-    const { token, ip_hash, handled_to, ...ticket } = t;
+    const { token, ip_hash, handled_to, handled_before, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
   }
   if (!m[2] && request.method === "PATCH") {

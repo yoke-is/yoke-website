@@ -107,21 +107,84 @@ test("support queue: a ticket resolved or put to waiting on the person without a
   }
 });
 
-test("support queue: only a ticket needing a reply says since when, and one put back by hand waits from then", async () => {
+test("support queue: a status changed by mistake and put back gives the person their place again", async () => {
   const s = setup();
   await s.addMember("user_mark", "Mark");
-  const id = await s.ticket("Hello", { status: "awaiting_user", at: "2026-12-10T10:00:00.000Z" });
+  const old = await s.ticket("Old", { at: "2026-12-10T10:00:00.000Z" });
+  const newer = await s.ticket("Newer", { at: "2026-12-15T10:00:00.000Z" });
+  const patch = (status) => s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status } });
+  const say = (at) => addMessage(s.env, { id: old }, "user", "Still broken", new Date(at));
+  const waits = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets.map((t) => [t.id, t.waiting_since]);
+  const first = [[old, "2026-12-10T10:00:00.000Z"], [newer, "2026-12-15T10:00:00.000Z"]];
+  for (const out of [["resolved"], ["awaiting_user"], ["awaiting_user", "resolved"]]) {
+    for (const status of [...out, "awaiting_support"]) assert.equal((await patch(status)).status, 200);
+    assert.deepEqual(await waits(), first, `${out} and back`);
+  }
+  await say("2026-12-16T10:00:00.000Z");
+  assert.deepEqual(await waits(), first, "writing again keeps it");
+  // Resolved for good, then written on again: a mistake now goes back to that second wait, not the first.
+  await patch("resolved");
+  await say("2026-12-20T10:00:00.000Z");
+  await patch("resolved");
+  await patch("awaiting_support");
+  assert.deepEqual((await waits()).at(-1), [old, "2026-12-20T10:00:00.000Z"]);
+});
+
+test("support queue: choosing the status a ticket already has changes nothing", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    const id = await s.ticket(`Is ${status}`, { at: "2026-12-10T10:00:00.000Z" });
+    const row = () => ({ ...s.db.prepare("SELECT * FROM tickets WHERE id = ?1").get(id) });
+    const patch = () => s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } });
+    await patch();
+    s.db.prepare("UPDATE tickets SET updated_at = ?1, resolved_at = ?2 WHERE id = ?3")
+      .run("2026-12-11T10:00:00.000Z", status === "resolved" ? "2026-12-11T10:00:00.000Z" : null, id);
+    const before = row();
+    assert.deepEqual((await patch()).body, { ok: true, status });
+    assert.deepEqual(row(), before, status);
+  }
+});
+
+test("support queue: only a ticket needing a reply says since when, and an answered one put back waits from then", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Hello", { at: "2026-12-10T10:00:00.000Z" });
   const patch = (status) => s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } });
   const row = async (view) => (await s.req(`/api/support/queue?status=${view}`, { token: "tok-mark" })).body.tickets[0];
+  await addMessage(s.env, { id }, "admin", "Try again", new Date("2026-12-11T10:00:00.000Z"));
   assert.equal((await row("awaiting_user")).waiting_since, null);
   await patch("resolved");
   assert.equal((await row("resolved")).waiting_since, null);
   await patch("awaiting_support");
   const back = await row("awaiting_support");
   assert.equal(back.waiting_since, back.updated_at);
-  assert.ok(back.waiting_since > "2026-12-10T10:00:00.000Z");
-  const ticket = (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket;
-  assert.ok(!("handled_to" in ticket), "kept for the queue's order only");
+  assert.ok(back.waiting_since > "2026-12-11T10:00:00.000Z");
+  const seen = [
+    (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket,
+    (await s.req(`/api/admin/tickets/${id}`, { token: ADMIN })).body.ticket,
+  ];
+  for (const ticket of seen) for (const kept of ["handled_to", "handled_before"]) assert.ok(!(kept in ticket), `${kept} is for the queue's order only`);
+});
+
+test("support queue: the migration counts what was written on tickets already out of the queue as handled", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  // Tickets as they were before the migration, which then runs on them.
+  const columns = s.db.prepare("SELECT name FROM pragma_table_info('tickets') WHERE name LIKE 'handled%'").all();
+  for (const { name } of columns) s.db.exec(`ALTER TABLE tickets DROP COLUMN ${name}`);
+  const ids = {};
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    ids[status] = await s.ticket(`Was ${status}`, { status, at: "2026-12-10T10:00:00.000Z" });
+  }
+  s.db.exec(readFileSync(new URL("../migrations/0019_ticket_handled_to.sql", import.meta.url), "utf8"));
+  for (const id of Object.values(ids)) await addMessage(s.env, { id }, "user", "Hello again", new Date("2026-12-20T10:00:00.000Z"));
+  const { tickets } = (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body;
+  assert.deepEqual(Object.fromEntries(tickets.map((t) => [t.id, t.waiting_since])), {
+    [ids.awaiting_support]: "2026-12-10T10:00:00.000Z",
+    [ids.awaiting_user]: "2026-12-20T10:00:00.000Z",
+    [ids.resolved]: "2026-12-20T10:00:00.000Z",
+  });
 });
 
 test("support queue: a long queue says there is more", async () => {

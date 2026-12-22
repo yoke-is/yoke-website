@@ -61,7 +61,7 @@ async function ticketWithThread(env, t) {
     `SELECT m.role, m.body, m.created_at, c.name AS author_name FROM ticket_messages m
      LEFT JOIN cs_members c ON c.handle = m.author WHERE m.ticket_id = ?1 ORDER BY m.id`,
   ).bind(t.id).all()).results;
-  const { token, ip_hash, user_id, issuer, acked, handled_to, ...ticket } = t;
+  const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, ...ticket } = t;
   return { ...ticket, signed_in: Boolean(user_id), messages };
 }
 
