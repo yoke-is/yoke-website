@@ -32,7 +32,7 @@ export async function myTickets(env, signed) {
   };
 }
 
-/** The most tickets one read of the updates answers, newest message first. */
+/** The most waiting tickets, and the most replies, one read of the updates answers, newest message first. */
 export const UPDATES_MAX = 100;
 /** How long a reply stays in the updates of the person who asked. */
 const REPLY_DAYS = 30;
@@ -50,24 +50,29 @@ export async function ticketUpdates(env, signed) {
   const newest = (role) => `m.id = (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = t.id${role ? ` AND role = '${role}'` : ""})`;
   const columns = `t.id, t.token, t.subject, m.id AS message, substr(m.body, 1, ${EXCERPT}) AS body, m.created_at`;
   const waiting = me ? (await env.DB.prepare(
-    `SELECT ${columns}, NOT EXISTS (SELECT 1 FROM ticket_messages e WHERE e.ticket_id = t.id AND e.id < m.id) AS first
+    `SELECT ${columns}, NOT EXISTS (SELECT 1 FROM ticket_messages e WHERE e.ticket_id = t.id AND e.id != m.id) AS first
      FROM tickets t JOIN ticket_messages m ON ${newest("user")}
      WHERE t.status = 'awaiting_support' ORDER BY m.id DESC LIMIT ?1`,
-  ).bind(UPDATES_MAX).all()).results : [];
+  ).bind(UPDATES_MAX + 1).all()).results : [];
   // A member who answered their own ticket isn't told about it.
   const replies = (await env.DB.prepare(
     `SELECT ${columns} FROM tickets t JOIN ticket_messages m ON ${newest()}
      WHERE t.issuer = ?1 AND t.user_id = ?2 AND m.role = 'admin' AND m.created_at > ?3 AND m.author IS NOT ?4
      ORDER BY m.id DESC LIMIT ?5`,
-  ).bind(signed.issuer, signed.user, new Date(Date.now() - REPLY_DAYS * 86400e3).toISOString(), me?.handle ?? "", UPDATES_MAX).all()).results;
+  ).bind(signed.issuer, signed.user, new Date(Date.now() - REPLY_DAYS * 86400e3).toISOString(), me?.handle ?? "", UPDATES_MAX + 1).all()).results;
   const entry = (t, kind, url) => ({ number: t.id, kind, subject: t.subject, message: t.message, body: t.body, created_at: t.created_at, url });
+  // Each kind has its own cap, so a long queue never hides a reply to the member's own ticket.
+  const all = [
+    ...waiting.slice(0, UPDATES_MAX).map((t) => entry(t, t.first ? "new" : "message", `${SITE_ORIGIN}/admin#t${t.id}`)),
+    ...replies.slice(0, UPDATES_MAX).map((t) => entry(t, "reply", ticketUrl(t.token))),
+  ].sort((a, b) => b.message - a.message);
+  const seen = new Set();
   return {
     member: Boolean(me),
     // new: nobody has written since it was made. message: the person wrote again. reply: support answered.
-    tickets: [
-      ...waiting.map((t) => entry(t, t.first ? "new" : "message", `${SITE_ORIGIN}/admin#t${t.id}`)),
-      ...replies.map((t) => entry(t, "reply", ticketUrl(t.token))),
-    ].sort((a, b) => b.message - a.message).slice(0, UPDATES_MAX),
+    // A member's own ticket, answered and then put back to waiting, is in both lists: its newest message wins.
+    tickets: all.filter((t) => !seen.has(t.number) && seen.add(t.number)),
+    more: waiting.length > UPDATES_MAX || replies.length > UPDATES_MAX,
   };
 }
 
@@ -80,7 +85,7 @@ const newHandle = () => `cs_${[...crypto.getRandomValues(new Uint8Array(8))].map
 // GET /api/support/me: whether the caller is in the group. GET /api/support/team: who is, for @mention.
 // GET /api/support/my-tickets: the caller's own tickets (myTickets).
 // GET /api/support/ticket-updates: tickets waiting on the caller or answered for them (ticketUpdates).
-// Known limit: me, team and ticket-updates check the token, not Clerk's profile, so a banned account answers until its token expires.
+// Known limit: me and team check the token, not Clerk's profile, so a banned account answers until its token expires.
 export async function handleSupport(request, env, url) {
   const p = url.pathname;
   if (!["me", "team", "my-tickets", "ticket-updates"].some((x) => p === `/api/support/${x}`)) return json(404, { ok: false, error: "not_found" });
@@ -89,7 +94,13 @@ export async function handleSupport(request, env, url) {
   const { signed, error } = await signedIn(request, env, { profile: mine });
   if (error) return error;
   if (mine) return json(200, { ok: true, ...(await myTickets(env, signed)) });
-  if (p === "/api/support/ticket-updates") return json(200, { ok: true, ...(await ticketUpdates(env, signed)) });
+  if (p === "/api/support/ticket-updates") {
+    const updates = await ticketUpdates(env, signed);
+    // Apps poll this, so Clerk's profile is read only when there is something to hand over: a banned,
+    // locked or deleted account gets no ticket's words and no link.
+    const { error: refused } = updates.tickets.length ? await signedIn(request, env, { profile: true }) : {};
+    return refused ?? json(200, { ok: true, ...updates });
+  }
   if (p === "/api/support/me") {
     const m = await memberFor(env, signed);
     return json(200, m ? { ok: true, member: true, handle: m.handle, name: m.name } : { ok: true, member: false });

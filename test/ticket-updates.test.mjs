@@ -1,6 +1,7 @@
 // GET /api/support/ticket-updates: what the app's Inbox shows a customer success member and a ticket's maker.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { UPDATES_MAX } from "../src/support.js";
 import { setup } from "./support-env.mjs";
 
 const make = async (s, subject, token) =>
@@ -46,7 +47,7 @@ test("the maker gets support's newest reply with their ticket's own link, also o
   const s = setup();
   await s.addMember("user_mark", "Mark");
   const t = await make(s, "Broken", "tok-eve");
-  assert.deepEqual(await updates(s, "tok-eve"), { ok: true, member: false, tickets: [] });
+  assert.deepEqual(await updates(s, "tok-eve"), { ok: true, member: false, tickets: [], more: false });
   await answer(s, t, "Try this.", "tok-mark");
   await answer(s, t, "Or that.", "tok-mark");
   await s.req(`/api/support/tickets/${t.number}`, { method: "PATCH", token: "tok-mark", body: { status: "resolved" } });
@@ -81,7 +82,41 @@ test("a person removed from the group stops getting tickets at once, and signed 
   await make(s, "Broken");
   assert.equal((await updates(s, "tok-mark")).tickets.length, 1);
   await s.req(`/api/admin/cs-members/${handle}`, { method: "DELETE", token: s.env.ADMIN_TOKEN });
-  assert.deepEqual(await updates(s, "tok-mark"), { ok: true, member: false, tickets: [] });
+  assert.deepEqual(await updates(s, "tok-mark"), { ok: true, member: false, tickets: [], more: false });
   for (const [token, status] of [[undefined, 401], ["tok-dev", 401], ["tok-down", 503]]) assert.equal((await s.req("/api/support/ticket-updates", { token })).status, status);
   assert.equal((await s.req("/api/support/ticket-updates", { method: "POST", token: "tok-mark" })).status, 405);
+});
+
+test("a member's own ticket, answered and then put back to waiting, is listed once, at the reply; for another member it isn't new", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  await s.addMember("user_dro", "Dro");
+  const t = await make(s, "Mark's", "tok-mark");
+  await answer(s, t, "From Dro.", "tok-dro");
+  await s.req(`/api/support/tickets/${t.number}`, { method: "PATCH", token: "tok-dro", body: { status: "awaiting_support" } });
+  assert.deepEqual(brief(await updates(s, "tok-mark")), [[t.number, "reply", "From Dro."]]);
+  assert.deepEqual(brief(await updates(s, "tok-dro")), [[t.number, "message", "About Mark's"]]);
+});
+
+test("past the cap it says there are more, and a long queue doesn't hide a reply to the member's own ticket", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  await s.addMember("user_dro", "Dro");
+  const own = await make(s, "Mark's", "tok-mark");
+  await answer(s, own, "From Dro.", "tok-dro");
+  for (let i = 0; i < UPDATES_MAX; i++) await make(s, `Waiting ${i}`);
+  assert.equal((await updates(s, "tok-mark")).more, false);
+  await make(s, "One more");
+  const u = await updates(s, "tok-mark");
+  assert.equal(u.more, true);
+  assert.equal(u.tickets.length, UPDATES_MAX + 1);
+  assert.equal(u.tickets.at(-1).number, own.number);
+});
+
+test("a banned account gets no ticket", async () => {
+  const s = setup();
+  await s.addMember("user_ban", "Ban");
+  assert.equal((await s.req("/api/support/ticket-updates", { token: "tok-ban" })).status, 200);
+  await make(s, "Broken");
+  assert.deepEqual(await s.req("/api/support/ticket-updates", { token: "tok-ban" }), { status: 401, body: { ok: false, error: "sign_in_required" } });
 });
