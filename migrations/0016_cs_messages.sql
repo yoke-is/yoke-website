@@ -2,7 +2,8 @@
 -- conversation per account and member. The site reads and stores the words as sent (no key is shared
 -- between the two people), and the app says so. Removing a member deletes their conversations, messages
 -- and blocks with them (ON DELETE CASCADE). Retention: a conversation with no message for a year is
--- deleted with its messages by the daily purge (src/tickets.js maybePurge).
+-- deleted with its messages by the daily purge (src/tickets.js maybePurge); while the member blocks its
+-- writer only the messages go, and the conversation's row stays until they unblock them.
 -- AUTOINCREMENT in both tables: apps poll from the last message id they saw and keep conversation ids,
 -- so a deleted row's id must never be given out again.
 CREATE TABLE IF NOT EXISTS cs_conversations (
