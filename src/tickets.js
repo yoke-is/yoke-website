@@ -76,9 +76,10 @@ async function createTicket(request, env, ctx) {
   // Honeypot: the form hides this field from people, so a filled one is a bot. Pretend success.
   if (body.website) return json(200, { ok: true });
 
-  // Signed in, the ticket belongs to that account and its replies go to the account's verified address,
-  // whatever address was typed. A sign-in that fails is refused rather than taken as signed out, so the
-  // app never makes a ticket it then can't list.
+  // Signed in, the ticket belongs to that account and its replies go to the account's verified address
+  // (its primary one, else another it verified), whatever address was typed; an account with no verified
+  // address gets them at the typed one. A sign-in that fails is refused rather than taken as signed out,
+  // so the app never makes a ticket it then can't list.
   let account = null;
   if (hasBearer(request)) {
     const who = await signedIn(request, env, { profile: true });
