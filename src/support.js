@@ -40,6 +40,7 @@ const newHandle = () => `cs_${[...crypto.getRandomValues(new Uint8Array(8))].map
 
 // GET /api/support/me: whether the caller is in the group. GET /api/support/team: who is, for @mention.
 // GET /api/support/my-tickets: the caller's own tickets (myTickets).
+// Known limit: me and team check the token, not Clerk's profile, so a banned account answers until its token expires.
 export async function handleSupport(request, env, url) {
   const p = url.pathname;
   if (p !== "/api/support/me" && p !== "/api/support/team" && p !== "/api/support/my-tickets") return json(404, { ok: false, error: "not_found" });

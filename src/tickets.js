@@ -3,6 +3,7 @@
 
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
 import { hasBearer, signedIn } from "./identity.js";
+import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
 export const ACKS_PER_DAY = 3;
@@ -75,9 +76,10 @@ async function createTicket(request, env, ctx) {
   // Honeypot: the form hides this field from people, so a filled one is a bot. Pretend success.
   if (body.website) return json(200, { ok: true });
 
-  // Signed in, the ticket belongs to that account and its replies go to the account's verified address,
-  // whatever address was typed. A sign-in that fails is refused rather than taken as signed out, so the
-  // app never makes a ticket it then can't list.
+  // Signed in, the ticket belongs to that account and its replies go to the account's verified address
+  // (its primary one, else another it verified), whatever address was typed; an account with no verified
+  // address gets them at the typed one. A sign-in that fails is refused rather than taken as signed out,
+  // so the app never makes a ticket it then can't list.
   let account = null;
   if (hasBearer(request)) {
     const who = await signedIn(request, env, { profile: true });
@@ -276,7 +278,7 @@ export async function maybePurge(env, now = Date.now()) {
   const claim = await env.DB.prepare("UPDATE ticket_purge SET ran_at = ?1 WHERE id = 1 AND ran_at < ?2")
     .bind(new Date(now).toISOString(), new Date(now - PURGE_GAP).toISOString()).run();
   if (claim.meta.changes !== 1) return null;
-  const result = await purgeTickets(env, now);
+  const result = { ...(await purgeTickets(env, now)), messages: await purgeMessages(env, now) };
   console.log("ticket purge", JSON.stringify(result));
   return result;
 }

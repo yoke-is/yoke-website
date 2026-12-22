@@ -312,8 +312,8 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const roles = mini("roles");
-  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>(\w+)</g)].map((m) => m[1]), ["Owner", "Collaborator", "Viewer"]);
-  assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2"]);
+  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Owner", "Team lead", "Collaborator", "Viewer"]);
+  assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2", "3"]);
   assert.match(roles, /class="share-role has-link open"[\s\S]*class="share-copy" aria-label="Copy Collaborator secret link"[\s\S]*>Revoke</);
   const email = mini("email-invite");
   assert.match(email, /<form class="room-email-form"><input type="email" class="room-email"[^>]*> <button[^>]*class="link"[^>]*>Email invite<\/button><\/form>/);
@@ -448,6 +448,24 @@ test("app drift: deploy-demo.css is the app's src/deploy.css, scoped like app-ui
   const marker = copy.indexOf("/* Site adjustments");
   assert.ok(marker >= 0, "deploy-demo.css lost its /* Site adjustments marker");
   assert.ok(copy.slice(0, marker).trimEnd().endsWith(scoped(deploy).trimEnd()), "rebuild the generated part of public/deploy-demo.css from the app's src/deploy.css");
+});
+
+test("features: the board demo keeps each epic in its status lane, as app-ui.css draws it", () => {
+  const demo = html.slice(html.indexOf('data-demo="board"')).split("</template>")[0];
+  assert.doesNotMatch(demo, /class="epics"|Comments \(/);
+  assert.deepEqual([...demo.matchAll(/class="card epic-card" data-card="([\w-]+)"/g)].map((m) => m[1]), ["srch-41", "srch-50"]);
+  // Each lane's heading counts its epics, then its tasks, as its cards do.
+  for (const lane of demo.split('<section class="lane ').slice(1)) {
+    const cards = lane.split("</section>")[0];
+    const epics = (cards.match(/class="card epic-card"/g) ?? []).length;
+    const tasks = (cards.match(/class="card"/g) ?? []).length;
+    const count = epics ? `${epics} epic${epics === 1 ? "" : "s"}, ${tasks} task${tasks === 1 ? "" : "s"}` : String(tasks);
+    assert.equal(cards.match(/<h3[^>]*>[^<]*<span>([^<]*)<\/span>/)?.[1], count);
+  }
+  for (const cls of ["epic-card", "epic-board", "task-bar"]) {
+    assert.ok(demo.includes(cls), cls);
+    assert.ok(committed.includes(`.${cls}`), `app-ui.css doesn't draw .${cls}`);
+  }
 });
 
 test("features: every demo's bar is Build | Deploy | Shipped, and the old invite dialog is gone", () => {

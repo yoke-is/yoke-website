@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { ADMIN, LIVE, setup } from "./support-env.mjs";
 import { QUEUE_PAGE } from "../src/support-queue.js";
+import { addMessage } from "../src/tickets.js";
 import { publishableKey } from "../src/admin-page.js";
 
 const ROUTES = (id) => [
@@ -71,6 +72,20 @@ test("support queue: needing a reply first, each oldest first; resolved only whe
   assert.deepEqual(await ids("resolved"), [done2, done], "resolved: most recent first");
   assert.deepEqual((await s.req("/api/support/queue?status=all", { token: "tok-mark" })).body, { ok: false, error: "invalid_status" });
   assert.equal((await s.req("/api/support/queue", { method: "POST", token: "tok-mark" })).status, 405);
+});
+
+test("support queue: a follow-up doesn't lose the person their place; a reply from support starts a new wait", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const old = await s.ticket("Old", { at: "2026-12-10T10:00:00.000Z" });
+  const newer = await s.ticket("Newer", { at: "2026-12-15T10:00:00.000Z" });
+  const say = (id, role, at) => addMessage(s.env, { id }, role, "Any update?", new Date(at));
+  const ids = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets.map((t) => t.id);
+  await say(old, "user", "2026-12-18T10:00:00.000Z");
+  assert.deepEqual(await ids(), [old, newer], "still waiting since its first message");
+  await say(old, "admin", "2026-12-19T10:00:00.000Z");
+  await say(old, "user", "2026-12-20T10:00:00.000Z");
+  assert.deepEqual(await ids(), [newer, old], "answered, so waiting only since the next message");
 });
 
 test("support queue: a long queue says there is more", async () => {

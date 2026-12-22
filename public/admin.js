@@ -15,6 +15,9 @@
   const ticketStatus = $("ticket-status");
   let clerk = null;
   let refused = false;
+  let shown = null; // the ticket on screen, which a reply or status change goes to
+  let latest = 0; // counts loads: an answer to any but the latest one is dropped
+  const drafts = new Map(); // unsent replies, by ticket
 
   const say = (el, kind, text) => { el.className = `status ${kind === "error" ? "is-error" : "is-ok"}`; el.textContent = text; };
   const when = (iso) => new Date(iso).toLocaleString();
@@ -39,25 +42,30 @@
   };
 
   async function call(path, init = {}) {
-    const token = clerk?.session ? await clerk.session.getToken().catch(() => null) : null;
-    if (!token) return { ok: false, status: 401, error: "sign_in_required" };
     let r;
     try {
+      const token = await clerk.session?.getToken();
+      if (!token) {
+        refuse("sign_in_required");
+        return { ok: false, status: 401, error: "sign_in_required" };
+      }
       r = await fetch(path, { ...init, headers: { ...init.headers, authorization: `Bearer ${token}`, ...(init.body && { "content-type": "application/json" }) } });
     } catch {
       return { ok: false, status: 0, error: "network" };
     }
     const body = await r.json().catch(() => ({}));
-    if (r.status === 401 || r.status === 403 || (r.status === 503 && body.error === "unavailable")) refuse(body.error || "unavailable");
+    if (r.status === 401 || r.status === 403) refuse(body.error || "unavailable");
     return { status: r.status, ...body };
   }
 
   const ticketId = () => (/^#t(\d+)$/.exec(location.hash) || [])[1] || null;
 
   async function showQueue() {
+    const load = ++latest;
     const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}`);
+    if (load !== latest || refused) return;
     if (!r.ok) {
-      if (!refused) note.textContent = "Couldn't load the queue. Try again.";
+      note.textContent = "Couldn't load the queue. Try again.";
       return;
     }
     const waiting = r.tickets.filter((t) => t.status === "awaiting_support").length;
@@ -80,12 +88,21 @@
   }
 
   async function showTicket(id) {
+    const load = ++latest;
     const r = await call(`/api/support/tickets/${id}`);
+    if (load !== latest || refused) return;
     if (!r.ok) {
-      if (!refused) note.textContent = r.error === "not_found" ? `There's no ticket #${id}.` : "Couldn't load that ticket. Try again.";
+      note.textContent = r.error === "not_found" ? `There's no ticket #${id}.` : "Couldn't load that ticket. Try again.";
       return;
     }
     const t = r.ticket;
+    const box = replyForm.elements.message;
+    if (shown !== id) {
+      if (shown) drafts.set(shown, box.value);
+      box.value = drafts.get(id) || "";
+      ticketStatus.textContent = "";
+      shown = id;
+    }
     note.textContent = "";
     $("ticket-subject").textContent = `#${t.id} ${t.subject}`;
     $("ticket-meta").textContent = `${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
@@ -111,30 +128,36 @@
     return id ? showTicket(id) : showQueue();
   };
 
+  // What became of a reply or status change, unless the member has opened another ticket since.
+  const tell = (id, kind, text) => { if (shown === id && !refused) say(ticketStatus, kind, text); };
+
   statusForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = ticketId();
+    const id = shown;
     const r = await call(`/api/support/tickets/${id}`, { method: "PATCH", body: JSON.stringify({ status: statusForm.elements.status.value }) });
     if (refused) return;
-    if (!r.ok) return say(ticketStatus, "error", "Couldn't change the status. Try again.");
-    await showTicket(id);
-    say(ticketStatus, "ok", `Status: ${STATUS[r.status]}.`);
+    if (!r.ok) return tell(id, "error", "Couldn't change the status. Try again.");
+    if (ticketId() === id) await showTicket(id);
+    tell(id, "ok", `Status: ${STATUS[r.status]}.`);
   });
 
   replyForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = ticketId();
+    const id = shown;
     const box = replyForm.elements.message;
-    if (!box.value.trim()) return say(ticketStatus, "error", "Write a reply first.");
+    const message = box.value;
+    if (!message.trim()) return say(ticketStatus, "error", "Write a reply first.");
     const button = replyForm.querySelector("button");
     button.disabled = true;
-    const r = await call(`/api/support/tickets/${id}/messages`, { method: "POST", body: JSON.stringify({ message: box.value }) });
+    const r = await call(`/api/support/tickets/${id}/messages`, { method: "POST", body: JSON.stringify({ message }) });
     button.disabled = false;
     if (refused) return;
-    if (!r.ok) return say(ticketStatus, "error", r.error === "message_too_long" ? "That reply is too long." : "Couldn't send the reply. Try again.");
-    box.value = "";
-    await showTicket(id);
-    say(ticketStatus, "ok", "Sent, and emailed to the person.");
+    if (!r.ok) return tell(id, "error", r.error === "message_too_long" ? "That reply is too long." : "Couldn't send the reply. Try again.");
+    // Only what was sent is cleared: the member may have typed more, or opened another ticket, meanwhile.
+    if (shown === id && box.value === message) box.value = "";
+    if (drafts.get(id) === message) drafts.delete(id);
+    if (ticketId() === id) await showTicket(id);
+    tell(id, "ok", "Sent, and emailed to the person.");
   });
 
   $("ticket-back").addEventListener("click", (e) => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
