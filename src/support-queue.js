@@ -30,6 +30,13 @@ async function member(request, env) {
   return m ? { member: m } : { error: json(403, { ok: false, error: "not_a_member" }) };
 }
 
+// When a ticket waiting on support began to wait: the person's first message since support last replied,
+// so writing again doesn't cost them their place. Anything else waits since its last change.
+const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE((
+  SELECT MIN(m.created_at) FROM ticket_messages m WHERE m.ticket_id = tickets.id AND m.role = 'user' AND m.id > COALESCE((
+    SELECT MAX(a.id) FROM ticket_messages a WHERE a.ticket_id = tickets.id AND a.role = 'admin'), 0)
+), updated_at) ELSE updated_at END`;
+
 // Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
 // newest first. The secret link's token and the sender's IP hash never leave here.
 async function queue(env, view) {
@@ -38,7 +45,7 @@ async function queue(env, view) {
     `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
      WHERE status IN (SELECT value FROM json_each(?1))
      ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
-       CASE WHEN status = 'resolved' THEN NULL ELSE updated_at END ASC, updated_at DESC, id
+       CASE WHEN status = 'resolved' THEN NULL ELSE ${WAITING_SINCE} END ASC, updated_at DESC, id
      LIMIT ?2`,
   ).bind(JSON.stringify(statuses), QUEUE_PAGE + 1).all()).results;
   return { tickets: rows.slice(0, QUEUE_PAGE), more: rows.length > QUEUE_PAGE };

@@ -75,7 +75,10 @@ export function setup({ identity = true } = {}) {
     const r = await req("/api/tickets", { method: "POST", body: { email: `${subject.toLowerCase().replace(/\W+/g, "")}@example.com`, subject, message: `About ${subject}` } });
     const id = r.body.number;
     if (status) db.prepare("UPDATE tickets SET status = ?1 WHERE id = ?2").run(status, id);
-    if (at) db.prepare("UPDATE tickets SET created_at = ?1, updated_at = ?1 WHERE id = ?2").run(at, id);
+    if (at) {
+      db.prepare("UPDATE tickets SET created_at = ?1, updated_at = ?1 WHERE id = ?2").run(at, id);
+      db.prepare("UPDATE ticket_messages SET created_at = ?1 WHERE ticket_id = ?2").run(at, id);
+    }
     return id;
   };
   return { env, ctx, db, sent, req, addMember, ticket };

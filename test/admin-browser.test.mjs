@@ -10,7 +10,7 @@ if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the s
 
 const CLERK = `(() => {
   const as = new URLSearchParams(location.search).get("as");
-  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => as } : null };
+  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => window.testToken === undefined ? as : window.testToken } : null };
 })()`;
 
 test("admin page: a member works the queue; anyone else sees a refusal and no tickets", { skip: !chromePath, timeout: 60000 }, async () => {
@@ -88,6 +88,90 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
     await evaluate(`location.hash = "#t${answered}"`);
     await until(`!document.getElementById("ticket").hidden`, "the ticket on a phone");
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
+    assert.deepEqual(errors, []);
+  }, page);
+});
+
+test("admin page: a draft and a reply stay with the ticket on screen; a brief outage keeps the page", { skip: !chromePath, timeout: 60000 }, async () => {
+  const s = setup();
+  const pageEnv = { ...s.env, TRUSTED_ISSUERS: "" };
+  await s.addMember("user_mark", "Mark");
+  const a = await s.ticket("First", { at: "2026-12-10T10:00:00.000Z" });
+  const b = await s.ticket("Second", { at: "2026-12-11T10:00:00.000Z" });
+  // While held, GETs of that ticket wait for release().
+  let held = null, release = () => {}, waiting = 0;
+  const hold = (id) => { let go; const gate = new Promise((r) => { go = r; }); held = { path: `/api/support/tickets/${id}`, gate }; release = () => { held = null; go(); }; };
+  const page = async (req) => {
+    const path = new URL(req.url).pathname;
+    if (held && req.method === "GET" && path === held.path) { const { gate } = held; waiting++; await gate; waiting--; }
+    return worker.fetch(req, path === "/admin" ? pageEnv : s.env, s.ctx);
+  };
+  const replies = (id) => s.db.prepare("SELECT body FROM ticket_messages WHERE ticket_id = ?1 AND role = 'admin' ORDER BY id").all(id).map((m) => m.body);
+
+  await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    const poll = async (check, what) => {
+      for (let n = 0; n < 250; n++) { if (await check()) return; await sleep(20); }
+      assert.fail(`timed out waiting for ${what}`);
+    };
+    const subject = () => evaluate(`document.getElementById("ticket").hidden ? "" : document.getElementById("ticket-subject").textContent`);
+    const go = (id) => evaluate(`location.hash = "#t${id}"`);
+    const opened = (id) => poll(async () => (await subject()).startsWith(`#${id} `), `ticket ${id}`);
+    const box = () => evaluate(`document.querySelector("#reply-form textarea").value`);
+    const type = (text) => evaluate(`document.querySelector("#reply-form textarea").value = ${JSON.stringify(text)}`);
+    const submit = () => evaluate(`document.getElementById("reply-form").requestSubmit()`);
+
+    await send("Page.navigate", { url: `${origin}/admin?as=tok-mark` });
+    await poll(() => evaluate(`document.querySelectorAll("#queue-list li").length === 2`), "the queue");
+
+    await go(a); await opened(a);
+    await type("First draft");
+    await go(b); await opened(b);
+    assert.equal(await box(), "", "the reply box is clear for the next ticket");
+    await go(a); await opened(a);
+    assert.equal(await box(), "First draft", "and is kept for its own");
+
+    // The second ticket is still loading, so the first is on screen: the reply goes to the first.
+    hold(b);
+    await go(b);
+    await poll(async () => waiting === 1, "the held request");
+    await submit();
+    await poll(async () => replies(a).length + replies(b).length === 1, "the reply");
+    assert.deepEqual([replies(a), replies(b)], [["First draft"], []]);
+    release();
+    await opened(b);
+    assert.equal(await box(), "");
+
+    // A slow answer for a ticket the member has since left doesn't replace the one they opened after it.
+    hold(a);
+    await go(a);
+    await poll(async () => waiting === 1, "the held request");
+    await evaluate(`location.hash = ""`);
+    await poll(() => evaluate(`!document.getElementById("queue").hidden`), "the queue");
+    await go(b); await opened(b);
+    release();
+    await sleep(200);
+    assert.ok((await subject()).startsWith(`#${b} `), "the late answer is dropped");
+
+    // A brief outage: the ticket and the typed reply stay, and sending again works.
+    await type("Still here");
+    await evaluate(`window.testToken = "tok-down"`);
+    await submit();
+    await poll(() => evaluate(`document.getElementById("ticket-status").textContent === "Couldn't send the reply. Try again."`), "the error");
+    assert.ok((await subject()).startsWith(`#${b} `));
+    assert.equal(await box(), "Still here");
+    await evaluate(`window.testToken = undefined`);
+    await submit();
+    await poll(async () => replies(b).length === 1, "the retry");
+    await poll(async () => (await box()) === "", "the box to clear");
+
+    // Signed out in another tab: the ticket goes, and the page offers sign-in.
+    await evaluate(`window.testToken = null`);
+    await type("x");
+    await submit();
+    await poll(() => evaluate(`!!document.querySelector("#admin-status a[href='/sign-in']")`), "the sign-in link");
+    assert.equal(await subject(), "");
+    assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), 0);
     assert.deepEqual(errors, []);
   }, page);
 });
