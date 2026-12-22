@@ -13,7 +13,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 - [Chat and Board](https://yoke.is/docs/chat-and-board.md): Ask the Concierge for work in Yoke's chat, and watch the tasks move across the Board from Backlog to Done.
 - [Projects and remote Macs](https://yoke.is/docs/projects.md): Add projects to Yoke's sidebar, rename or forget them, and run a project's agents on another Mac over ssh.
 - [Multiplayer: hosting and joining](https://yoke.is/docs/multiplayer.md): Invite people into a Yoke project, or join one with a link.
-- [Privacy](https://yoke.is/docs/privacy.md): What Yoke keeps on your Mac, what leaves it, and how room messages are encrypted end to end.
+- [Privacy](https://yoke.is/docs/privacy.md): What Yoke keeps on your Mac, what leaves it, and which messages Yoke's server can read.
 
 ## Features
 
