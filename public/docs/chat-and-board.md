@@ -90,7 +90,7 @@ Changed in v0.1.23: **Speak** reads each new reply aloud, and the top bar's **Re
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
 
-Under your message Yoke shows what's happening: **Waiting for … to pick it up**, then **… is working on it** with a timer, and short progress notes along the way. The Concierge writes back in the chat when it's done. If there's no answer after 10 minutes, Yoke says so and offers **Ask again**.
+Under your message Yoke shows what's happening: **Waiting for … to pick it up**, then **… is working on it** with a timer, and short progress notes along the way. The Concierge writes back in the chat when it's done. If there's no answer after 10 minutes, Yoke says so and offers **Ask again**. If the agent still has your message, that sends it a short reminder instead of a second copy. Messages you send while an earlier one still waits are answered together, each with its own reply.
 
 Once your message is filed as tasks, a line under it says how far they've got: **Received**, **Assigned**, **Working**, **Blocked** or **Done**. It says Done only when all of them are.
 
@@ -136,7 +136,7 @@ An image in chat has three buttons: thumbs up, thumbs down and **Annotate** (som
 
 The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
 
-A sent message shows "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. After 10 minutes with no answer you get **Ask again**. Replies render Markdown (lists, code, bold, links); links open in your browser.
+A sent message shows "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. After 10 minutes with no answer you get **Ask again**. It reminds an agent that still has the message, under the same message, and sends the words again only when the agent doesn't have it. Messages you send while an earlier one is still queued join its turn, and each gets its own reply. Replies render Markdown (lists, code, bold, links); links open in your browser.
 
 Under a message that's been filed as tasks, a line gives their state: "Received" (nobody is on them yet), "Assigned to X", "Working: X", "Blocked", "Blocked, needs you" or "Done". One blocked task makes it Blocked, and it's Done only when every task is. Point at it to see which tasks say so.
 
