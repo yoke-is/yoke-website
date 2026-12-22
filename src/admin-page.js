@@ -66,6 +66,8 @@ export function adminPage(request, env) {
           </select>
         </label>
         <ol id="queue-list" class="queue-list"></ol>
+        <p><button id="queue-more" class="button queue-more" type="button" hidden>Load more</button></p>
+        <p id="queue-status" class="status" role="status" aria-live="polite"></p>
       </div>
       <article id="ticket" class="queue-ticket" hidden>
         <p><a href="#" id="ticket-back">Back to the queue</a></p>

@@ -8,6 +8,8 @@
   const queueBox = $("queue");
   const list = $("queue-list");
   const view = $("queue-view");
+  const more = $("queue-more");
+  const queueStatus = $("queue-status");
   const ticketBox = $("ticket");
   const thread = $("ticket-thread");
   const statusForm = $("status-form");
@@ -18,6 +20,7 @@
   let shown = null; // the ticket on screen, which a reply or status change goes to
   let latest = 0; // counts loads: an answer to any but the latest one is dropped
   const drafts = new Map(); // unsent replies, by ticket
+  let pages = 1; // how many pages of the queue are on screen, kept while a ticket is open
 
   const say = (el, kind, text) => { el.className = `status ${kind === "error" ? "is-error" : "is-ok"}`; el.textContent = text; };
   const when = (iso) => new Date(iso).toLocaleString();
@@ -60,14 +63,22 @@
 
   const ticketId = () => (/^#t(\d+)$/.exec(location.hash) || [])[1] || null;
 
-  async function showQueue() {
+  async function showQueue(want = pages) {
     const load = ++latest;
-    const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}`);
+    more.disabled = true;
+    queueStatus.textContent = "";
+    const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}&pages=${want}`);
+    more.disabled = false;
     if (load !== latest || refused) return;
     if (!r.ok) {
+      if (want > pages) return say(queueStatus, "error", "Couldn't load more tickets. Try again.");
       note.textContent = "Couldn't load the queue. Try again.";
       return;
     }
+    // After Load more, focus goes to the ticket that follows the one that was last.
+    const last = want > pages ? list.querySelector("li:last-child a")?.hash : null;
+    pages = want;
+    more.hidden = !r.more;
     const waiting = r.tickets.filter((t) => t.status === "awaiting_support").length;
     note.textContent = `${r.tickets.length}${r.more ? "+" : ""} ticket${r.tickets.length === 1 ? "" : "s"}` +
       (view.value === "open" ? `, ${waiting} needing a reply` : "");
@@ -85,6 +96,7 @@
     }));
     ticketBox.hidden = true;
     queueBox.hidden = false;
+    if (last) (list.querySelector(`li:has(a[href="${last}"]) + li a`) || list.querySelector("li:last-child a"))?.focus();
   }
 
   async function showTicket(id) {
@@ -161,7 +173,8 @@
   });
 
   $("ticket-back").addEventListener("click", (e) => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
-  view.addEventListener("change", route);
+  view.addEventListener("change", () => { pages = 1; more.hidden = true; route(); });
+  more.addEventListener("click", () => showQueue(pages + 1));
   addEventListener("hashchange", route);
 
   addEventListener("load", async () => {

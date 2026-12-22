@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
 import worker from "../src/worker.js";
 import { setup } from "./support-env.mjs";
+import { QUEUE_PAGE } from "../src/support-queue.js";
+import { addMessage } from "../src/tickets.js";
 
 if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the support queue page checks");
 
@@ -172,6 +174,108 @@ test("admin page: a draft and a reply stay with the ticket on screen; a brief ou
     await poll(() => evaluate(`!!document.querySelector("#admin-status a[href='/sign-in']")`), "the sign-in link");
     assert.equal(await subject(), "");
     assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), 0);
+    assert.deepEqual(errors, []);
+  }, page);
+});
+
+test("admin page: Load more reaches every ticket in a long view", { skip: !chromePath, timeout: 60000 }, async () => {
+  const s = setup();
+  const pageEnv = { ...s.env, TRUSTED_ISSUERS: "" };
+  await s.addMember("user_mark", "Mark");
+  const total = QUEUE_PAGE * 2 + 5;
+  const insert = s.db.prepare("INSERT INTO tickets (token, email, subject, ip_hash, created_at, updated_at) VALUES (?1, 'a@example.com', 's', 'h', ?2, ?2)");
+  for (let i = 0; i < total; i++) insert.run(`t${i}`, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString());
+  await s.ticket("Old one", { status: "resolved", at: "2025-11-01T10:00:00.000Z" });
+  let gate = null; // while set, a request for more than one page waits for it
+  let asked = 0;
+  const page = async (req) => {
+    const url = new URL(req.url);
+    if (Number(url.searchParams.get("pages")) > 1) { asked++; await gate; }
+    return worker.fetch(req, url.pathname === "/admin" ? pageEnv : s.env, s.ctx);
+  };
+
+  await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    const poll = async (check, what) => {
+      for (let n = 0; n < 250; n++) { if (await check()) return; await sleep(20); }
+      assert.fail(`timed out waiting for ${what}`);
+    };
+    const ids = () => evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => Number(a.hash.slice(2)))`);
+    const listed = (n) => poll(async () => (await ids()).length === n, `${n} tickets`);
+    const note = () => evaluate(`document.getElementById("admin-status").textContent`);
+    const button = () => evaluate(`(({ hidden, disabled, offsetHeight }) => ({ hidden, disabled, seen: offsetHeight > 0 }))(document.getElementById("queue-more"))`);
+    const click = () => evaluate(`document.getElementById("queue-more").click()`);
+    const show = (v) => evaluate(`(() => { const e = document.getElementById("queue-view"); e.value = "${v}"; e.dispatchEvent(new Event("change")); })()`);
+
+    await send("Page.navigate", { url: `${origin}/admin?as=tok-mark` });
+    await listed(QUEUE_PAGE);
+    assert.equal(await note(), `${QUEUE_PAGE}+ tickets, ${QUEUE_PAGE} needing a reply`);
+    assert.deepEqual(await button(), { hidden: false, disabled: false, seen: true });
+
+    // An outage keeps the list and says so by the button; asking again works.
+    await evaluate(`window.testToken = "tok-down"`);
+    await click();
+    await poll(() => evaluate(`document.getElementById("queue-status").textContent === "Couldn't load more tickets. Try again."`), "the error");
+    assert.equal((await ids()).length, QUEUE_PAGE);
+    await evaluate(`window.testToken = undefined`);
+
+    // Meanwhile the first two tickets are answered, so they belong at the end, and the resolved one is opened
+    // again by a new message, so it belongs before others already on screen: each shows once, in place.
+    await addMessage(s.env, { id: 1 }, "admin", "Answered", new Date("2026-02-01T10:00:00.000Z"));
+    await addMessage(s.env, { id: 2 }, "admin", "Answered", new Date("2026-02-02T10:00:00.000Z"));
+    await addMessage(s.env, { id: total + 1 }, "user", "Broken again", new Date("2025-11-02T10:00:00.000Z"));
+    await click();
+    await listed(QUEUE_PAGE * 2);
+    assert.equal(await evaluate(`document.getElementById("queue-status").textContent`), "");
+    assert.equal(await evaluate(`document.activeElement.hash`), `#t${QUEUE_PAGE + 1}`, "focus goes to the first ticket added");
+    await click();
+    await listed(total + 1);
+    const all = [total + 1, ...Array.from({ length: total - 2 }, (_, i) => i + 3), 1, 2];
+    assert.deepEqual(await ids(), all);
+    assert.equal(await note(), `${total + 1} tickets, ${total - 1} needing a reply`);
+    assert.deepEqual(await button(), { hidden: true, disabled: false, seen: false });
+
+    // Back from a ticket, everything loaded before is still there.
+    await evaluate(`location.hash = "#t300"`);
+    await poll(() => evaluate(`!document.getElementById("ticket").hidden`), "the ticket");
+    await evaluate(`document.getElementById("ticket-back").click()`);
+    await poll(() => evaluate(`!document.getElementById("queue").hidden`), "the queue");
+    assert.deepEqual(await ids(), all);
+    await s.req(`/api/support/tickets/${total + 1}`, { method: "PATCH", token: "tok-mark", body: { status: "resolved" } });
+
+    // Another view starts at one page, and a page that arrives after the view changed isn't added to it.
+    await show("awaiting_support");
+    await listed(QUEUE_PAGE);
+    await evaluate(`(() => {
+      const real = window.fetch;
+      window.answers = 0;
+      window.fetch = async (...args) => {
+        const r = await real(...args), json = r.json.bind(r);
+        r.json = async () => { const body = await json(); window.answers++; return body; };
+        return r;
+      };
+    })()`);
+    let release;
+    gate = new Promise((r) => { release = r; });
+    const before = asked;
+    await click();
+    await poll(async () => asked === before + 1, "the held request");
+    await show("resolved");
+    await listed(1);
+    assert.equal(await evaluate(`window.answers`), 1, "the late page is still held");
+    release();
+    await poll(() => evaluate(`window.answers === 2`), "the late page");
+    assert.equal((await ids()).length, 1);
+    assert.equal(await note(), "1 ticket");
+    assert.equal((await button()).hidden, true);
+
+    // A view that can't be loaded offers no more of itself.
+    await show("awaiting_support");
+    await listed(QUEUE_PAGE);
+    await evaluate(`window.testToken = "tok-down"`);
+    await show("awaiting_user");
+    await poll(async () => (await note()) === "Couldn't load the queue. Try again.", "the failed view");
+    assert.equal((await button()).hidden, true);
     assert.deepEqual(errors, []);
   }, page);
 });

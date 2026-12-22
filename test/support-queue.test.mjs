@@ -99,6 +99,35 @@ test("support queue: a long queue says there is more", async () => {
   assert.equal(r.body.tickets[0].id, 1);
 });
 
+test("support queue: every ticket in a view is reachable by asking for more pages, in order", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const insert = s.db.prepare("INSERT INTO tickets (token, email, subject, status, ip_hash, created_at, updated_at) VALUES (?1, 'a@example.com', 's', ?2, 'h', ?3, ?3)");
+  const each = QUEUE_PAGE + 50;
+  const ids = {};
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    ids[status] = [];
+    for (let i = 0; i < each; i++) ids[status].push(Number(insert.run(`${status}${i}`, status, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString()).lastInsertRowid));
+  }
+  const read = async (status, pages) => {
+    const { ok, tickets, more } = (await s.req(`/api/support/queue?status=${status}&pages=${pages}`, { token: "tok-mark" })).body;
+    assert.equal(ok, true);
+    return { ids: tickets.map((t) => t.id), more };
+  };
+  const open = [...ids.awaiting_support, ...ids.awaiting_user];
+  assert.deepEqual(await read("open", 1), { ids: open.slice(0, QUEUE_PAGE), more: true });
+  assert.deepEqual(await read("open", 2), { ids: open.slice(0, QUEUE_PAGE * 2), more: true });
+  assert.deepEqual(await read("open", 3), { ids: open, more: false });
+  assert.deepEqual(await read("awaiting_support", 2), { ids: ids.awaiting_support, more: false });
+  assert.deepEqual(await read("awaiting_user", 2), { ids: ids.awaiting_user, more: false });
+  assert.deepEqual(await read("resolved", 2), { ids: ids.resolved.toReversed(), more: false });
+
+  for (const bad of ["", "0", "-1", "1.5", "01", "x", "10000"]) {
+    const r = await s.req(`/api/support/queue?pages=${bad}`, { token: "tok-mark" });
+    assert.deepEqual([r.status, r.body], [400, { ok: false, error: "invalid_pages" }], bad);
+  }
+});
+
 test("support queue: a member opens a ticket, replies as Yoke with their name kept, and changes its status", async () => {
   const s = setup();
   const mark = await s.addMember("user_mark", "Mark");
