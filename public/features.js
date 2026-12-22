@@ -1,14 +1,14 @@
-// The Features page's live demos: the board's epic filter and card drawer, and the voice
+// The Features page's live demos: the board's card drawer, and the voice
 // composer's three modes. Everything is local and made up; nothing is sent anywhere.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Each demo lives in its own shadow root, so the page's styles never reach it.
   const find = (sel) => [...document.querySelectorAll(".demo-host")].map((h) => h.shadowRoot?.querySelector(sel)).find(Boolean);
 
-  // Board: an epic filters the lanes; a card opens the drawer.
+  // Board: a card opens the drawer; an epic card shows its tasks' count there too.
   const board = find('[data-demo="board"]');
   if (board) {
-    const COMMENTS = {
+    const DISCUSSION = {
       "srch-44": [
         ["crawler", "9:58", "Ready to raise it. This changes production load, so I'm waiting for an owner's go."],
         ["Marcus Webb", "10:20", "Fine by infra up to 4x today's rate. Start with 500 sites."],
@@ -20,7 +20,6 @@
       ],
     };
     const STATUS = { backlog: "Open", blocked: "Blocked", in_progress: "In progress", done: "Closed" };
-    const epics = [...board.querySelectorAll(".epic")];
     const cards = [...board.querySelectorAll(".card")];
     const drawer = board.querySelector(".drawer");
     const el = (tag, cls, text) => {
@@ -29,54 +28,38 @@
       if (text != null) n.textContent = text;
       return n;
     };
-    const filter = (id) => {
-      for (const e of epics) {
-        const on = e.dataset.epic === id;
-        e.classList.toggle("on", on);
-        e.setAttribute("aria-pressed", String(on));
-      }
-      for (const c of cards) c.hidden = !!id && c.dataset.epic !== id;
-      if (!drawer.hidden && cards.some((c) => c.hidden && c.dataset.card === drawer.dataset.card)) {
-        drawer.hidden = true;
-        epics.find((e) => e.dataset.epic === id)?.focus();
-      }
-      for (const lane of board.querySelectorAll(".lane")) {
-        const shown = lane.querySelectorAll(".card:not([hidden])").length;
-        lane.querySelector("[data-count]").textContent = String(shown);
-        // An empty lane says so, as the app's board does.
-        let empty = lane.querySelector(".lane-empty");
-        if (!shown && !empty) lane.querySelector(".lane-cards").append((empty = el("p", "lane-empty", "Nothing here")));
-        if (empty) empty.hidden = shown > 0;
-      }
-    };
-    for (const e of epics) e.addEventListener("click", () => filter(e.classList.contains("on") ? null : e.dataset.epic));
     const open = (card) => {
       const id = card.dataset.card;
       const lane = card.closest(".lane").classList[1].replace("lane-", "");
-      const epic = epics.find((e) => e.dataset.epic === card.dataset.epic);
-      const who = card.querySelector(".s span:not(.chip):not(.size)");
+      const epic = cards.find((c) => c.dataset.card === card.dataset.epic);
+      const who = card.querySelector(".s > span:not(.chip):not(.size)");
       const head = el("div", "drawer-head");
-      head.append(el("span", "chip", card.querySelector(".chip").textContent));
+      head.append(card.querySelector(".chip").cloneNode(true));
       const close = el("button", "close", "×");
       close.type = "button";
       close.setAttribute("aria-label", "Close");
       close.addEventListener("click", () => { drawer.hidden = true; card.focus(); });
       head.append(close);
       const dl = el("dl");
-      for (const [k, v] of [["Status", STATUS[lane]], ["Responsible", who ? who.textContent : id === "srch-44" ? "crawler" : "Nobody"], ["Epic", epic.querySelector(".t").textContent]]) {
+      for (const [k, v] of [["Status", STATUS[lane]], ["Responsible", who ? who.textContent : id === "srch-44" ? "crawler" : "Nobody"], ...(epic ? [["Epic", epic.querySelector(".t").textContent]] : [["Tasks", card.querySelector(".line").textContent]])]) {
         dl.append(el("dt", null, k), el("dd", null, v));
       }
-      const comments = COMMENTS[id] ?? [];
-      const nodes = [head, el("h2", null, card.querySelector(".t").textContent), dl, el("h3", null, `Comments (${comments.length})`)];
-      for (const [name, at, text] of comments) {
-        const c = el("div", "comment");
+      const lines = DISCUSSION[id] ?? [];
+      const talk = el("section", "task-section card-discussion");
+      talk.append(el("h3", null, `Discussion (${lines.length})`));
+      const list = el("ol", "discussion-list");
+      for (const [name, at, text] of lines) {
+        const line = el("li", "discussion-line");
         const w = el("div", "who");
         w.append(el("b", null, name), ` ${at}`);
-        c.append(w, el("p", null, text));
-        nodes.push(c);
+        line.append(w, el("div", "text", text));
+        list.append(line);
       }
-      if (!comments.length) nodes.push(el("p", "muted", "No comments yet."));
-      drawer.replaceChildren(...nodes);
+      talk.append(lines.length ? list : el("p", "muted", `No messages about this ${epic ? "task" : "epic"} yet.`));
+      const nodes = [head, el("h2", null, card.querySelector(".t").textContent), dl, talk];
+      const content = el("div", "task-panel-content");
+      content.append(...nodes);
+      drawer.replaceChildren(content);
       drawer.dataset.card = id;
       drawer.hidden = false;
       close.focus();

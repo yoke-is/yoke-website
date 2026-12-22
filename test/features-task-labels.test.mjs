@@ -18,9 +18,9 @@ test('Features examples and every card drawer use task labels without visible ra
    const inspect=`(()=>{const roots=[document,...[...document.querySelectorAll('*')].filter(e=>e.shadowRoot).map(e=>e.shadowRoot)];return roots.flatMap(r=>[...r.querySelectorAll('*')].flatMap(e=>{const text=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('');return [text,...['title','aria-label','aria-description','alt','placeholder'].map(a=>e.getAttribute(a)||'')].filter(t=>/srch-\\d+/.test(t))}))})()`;
    assert.deepEqual(await evaluate(inspect),[]);
    const cards=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);return [...b.querySelectorAll('.card')].map(c=>({id:c.dataset.card,label:c.querySelector('.chip').textContent}))})()`);
-   assert.equal(cards.length,8);
+   assert.equal(cards.length,10);
    for(const card of cards){
-    const label=card.id.replace('srch-','task-');assert.equal(card.label,label);
+    const label=card.id.replace('srch-',['srch-41','srch-50'].includes(card.id)?'epic-':'task-');assert.equal(card.label,label);
     const drawer=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);b.querySelector('[data-card="${card.id}"]').click();return {hidden:b.querySelector('.drawer').hidden,label:b.querySelector('.drawer-head .chip').textContent}})()`);
     assert.equal(drawer.hidden,false);assert.equal(drawer.label,label);assert.deepEqual(await evaluate(inspect),[]);
    }

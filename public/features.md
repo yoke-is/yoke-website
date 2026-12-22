@@ -37,7 +37,7 @@ Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agen
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and **In progress, not updated in** keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. Connect a project’s Board to Linear, for one Linear project or a whole team: edits go to Linear, your Beads tasks stay in place, and you can switch back. An epic’s **Discussion** gathers every chat message about it, and a task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and **In progress, not updated in** keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. Connect a project’s Board to Linear, for one Linear project or a whole team: edits go to Linear, your Beads tasks stay in place, and you can switch back. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 ## Talk to your swarm
 
@@ -65,7 +65,7 @@ You don’t have to be technical to use Yoke. Invite anyone to sketch with the t
 
 ## See the whole swarm in one glance
 
-Green is working, red needs you, amber is waiting. Turn on automatic staffing to add agents when tasks are ready and retire them when they’re idle. Open an agent to watch its screen live. Turn on a Marketing or Engineering job with a lead, its agents and the rules they follow; the Board refuses a task that breaks a rule you marked as one that stops work. **Leads** groups the project’s agents by job and shows whether each job’s rules hold. Connect a Claude Code or Codex session you run yourself to send and receive project messages.
+Green is working, red needs you, amber is waiting. Turn on automatic staffing to add agents when tasks are ready and retire them when they’re idle. Open an agent to watch its screen live. Turn on a Marketing or Engineering job with a lead, its agents and the rules they follow; the Board refuses a task that breaks a rule you marked as one that stops work. Your own agents come first, and every level folds. After your Mac restarts, opening Yoke starts each project’s agents again with their conversations; a swarm you stopped stays stopped. **Leads** groups the project’s agents by job and shows whether each job’s rules hold. Connect a Claude Code or Codex session you run yourself to send and receive project messages.
 
 ## Deploy what you built
 
@@ -175,7 +175,7 @@ Your name at the bottom of the sidebar opens Settings, Help, What’s new and up
 
 ### A secret link for each role
 
-Anyone with the link joins as that role. Copy it again from its button, or revoke it any time.
+Owner, Team lead, Collaborator or Viewer: anyone with the link joins as that role. Copy or revoke it any time.
 
 ### Email invite
 
