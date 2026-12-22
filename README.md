@@ -6,7 +6,7 @@ This is the public copy of the site's code. The live site at https://yoke.is is 
 
 ## What's here
 
-Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/join/*` invite links and the `/app-images/*` screenshots.
+Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, which loads Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/join/*` invite links and the `/app-images/*` screenshots.
 
 ```
 public/         the pages, styles, scripts and images (index.html, features.html, docs/, blog/, ...)
@@ -40,16 +40,17 @@ The generated files are committed. After you edit their sources, rebuild them wi
 1. With a Cloudflare account, create the database with `npx wrangler@4 d1 create yoke-waitlist`. Put its id in `database_id` in `wrangler.toml`, and apply the schema with `npx wrangler@4 d1 migrations apply yoke-waitlist --remote`.
 2. In `wrangler.toml`, change `routes` to your own domain (or set `workers_dev = true` and remove `routes`). Also change `MAIL_FROM`, `SUPPORT_NOTIFY` and `WEB_JOIN_RELAY`, and set `DIGEST_TO` and `POSTHOG_PROJECT_ID` if you want the daily stats email.
 3. Add the secrets with `npx wrangler@4 secret put NAME`. Only `IP_SALT` (any long random string) is required. Each optional one turns on a feature: `RESEND_API_KEY` sends email, `ADMIN_TOKEN` opens the `/api/admin/*` routes, `POSTHOG_API_KEY` adds visitor numbers to the daily email, and `CHANGELOG_TOKEN` lets the app's CI post changelog entries. The X and LinkedIn keys are listed at the end of `wrangler.toml`. Without them, posts to those sites are only logged, never sent.
-4. Visitor stats use PostHog through the Worker's `/ph` proxy, with no cookies and no storage in the browser. Put your own project token in `public/analytics.js`, or remove that file's `<script>` tags to turn stats off.
-5. Deploy with `npx wrangler@4 deploy`.
+4. Signed-in support (tickets tied to an account, the customer success group under `/api/support/*`) asks Yoke's relay who is signed in, through the `IDENTITY` service binding in `wrangler.toml`; it needs a deployed relay in the same Cloudflare account, and `TRUSTED_ISSUERS` naming your Clerk instance. Without them, leave the binding out: those routes answer 503 and tickets made signed out work as before. Members work every ticket at `/admin` (the API is `/api/support/queue` and `/api/support/tickets/:id`). Anyone signed in can write to a member of the group from the app (`/api/support/messages`, `src/support-dm.js`): the site stores those conversations as sent and can read them, with limits per account. A conversation with no message for a year is deleted with its messages; a member's blocks are kept until the member unblocks or is removed. Removing a member from the group deletes every conversation with them, the writers' messages included, and their blocks. Add or remove a member of the group with `node tools/cs-member.mjs` (it reads `ADMIN_TOKEN` and `CLERK_SECRET_KEY` from the environment).
+5. Visitor stats use PostHog through the Worker's `/ph` proxy, with no cookies and no storage in the browser. Put your own project token in `public/analytics.js`, or remove that file's `<script>` tags to turn stats off.
+6. Deploy with `npx wrangler@4 deploy`.
 
-A few links are still fixed to `https://yoke.is` in the code: the `SITE` constant in `src/tickets.js` (the support thread links in ticket emails), `src/changelog-mail.js`, `src/blog-mail.js`, `src/release-mail.js`, `src/changelog.js` and `src/changelog-x.js` (links in emails, posts and the changelog page), the release-visuals address in `src/release-visuals.js`, and the trusted invite origins in `src/join.js`. Change them to your own address.
+A few links are still fixed to `https://yoke.is` in the code: the `SITE` constant in `src/tickets.js` (the support thread links in ticket emails), `src/changelog-mail.js`, `src/blog-mail.js`, `src/release-mail.js`, `src/changelog.js` and `src/changelog-x.js` (links in emails, posts and the changelog page), the release-visuals address in `src/release-visuals.js`, the trusted invite origins in `src/join.js`, and `SITE_ORIGIN` in `src/identity.js` (the page origin browser sign-ins are pinned to). Change them to your own address.
 
 The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull request. It doesn't deploy anything.
 
 ## Log links
 
-The Yoke app's Copy logs can put the log text it cleaned on the Mac behind a secret link, so a coding agent can read it with a plain GET (`src/logs.js`, table `logs` in `migrations/0014_logs.sql`).
+The Yoke app's Copy logs can put the log text it cleaned on the Mac behind a secret link, so a coding agent can read it with a plain GET (`src/logs.js`, table `logs` in `migrations/0018_logs.sql`).
 
 - `POST /api/logs` with `{"text": "..."}` (at most 64 KiB) answers `{"ok": true, "url": "https://yoke.is/logs/<token>", "delete_token": "...", "expires_at": "..."}`. Errors: `text_required` (400), `too_large` (413), `too_many_links` (429, past 20 live links from one IP), `rate_limited` (429), `unavailable` (503).
 - `GET /logs/<token>` serves the text as `text/plain`, marked `noindex` and `no-store`. A link that expired, was deleted, or never existed gets the same 404.

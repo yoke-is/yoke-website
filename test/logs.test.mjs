@@ -11,7 +11,7 @@ const DAY = 86400e3;
 
 function setup({ limit = Infinity, salt = "salt" } = {}) {
   const keys = [];
-  const env = { DB: d1(["0014_logs.sql"]), IP_SALT: salt,
+  const env = { DB: d1(["0018_logs.sql"]), IP_SALT: salt,
     TICKETS_RL: { limit: async ({ key }) => ({ success: keys.push(key) <= limit }) } };
   const pending = [];
   const ctx = { waitUntil: (p) => pending.push(p) };

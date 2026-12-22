@@ -13,7 +13,7 @@ binding = "ASSETS"
 not_found_handling = "none"   # unknown paths 404; never fall back to index.html (keeps /api honest)
 # The text files in src/text-assets.js go through the Worker too, for their charset.
 run_worker_first = [
-  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/logs/*",
+  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/admin", "/admin/", "/logs/*",
   "/llms.txt", "/llms-full.txt", "/blog/rss.xml", "/docs.md", "/features.md",
   "/docs/agents.md", "/docs/chat-and-board.md", "/docs/install.md", "/docs/multiplayer.md",
   "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md", "/blog/why-im-building-yoke.md",
@@ -43,6 +43,14 @@ name = "POSTHOG_RL"
 namespace_id = "1003"
 simple = { limit = 120, period = 60 }
 
+# Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
+# (yoke-is/yoke relay/src/identity.ts). RPC has no URL. A copy without the relay leaves this out, and
+# every signed-in call answers 503; secret ticket links still work.
+[[services]]
+binding = "IDENTITY"
+service = "yoke-relay"
+entrypoint = "Identity"
+
 # Workers Logs keep the Worker's console lines (such as "sign-up failed") so they can be queried.
 # Only those: per-request invocation logs would keep each visitor's request metadata.
 [observability]
@@ -59,6 +67,7 @@ LINKEDIN_POST_ENABLED = "false"   # The same posts to Yoke's LinkedIn page (src/
 LINKEDIN_ORG_ID = ""             # The page's organization id (the number in urn:li:organization:N).
 LINKEDIN_VERSION = "202611"      # LinkedIn-Version (YYYYMM) for the Posts API; bump before LinkedIn retires it.
 BLOG_MAIL_ENABLED = "true"       # New blog posts to confirmed blog subscribers (src/blog-mail.js).
+TRUSTED_ISSUERS = "https://clerk.yoke.is"   # Clerk instances whose sign-ins count here (comma-separated); never a development one
 MAIL_FROM = "Yoke <hello@yoke.is>"
 SUPPORT_NOTIFY = "hello@yoke.is"   # new-ticket and reply notifications; switch to support@yoke.is once it exists
 WEB_JOIN_RELAY = "https://yoke.is"   # The invite page (src/join.js) offers the browser app for links to rooms on this relay.
