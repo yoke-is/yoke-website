@@ -90,7 +90,7 @@
       a.textContent = `#${t.id} ${t.subject}`;
       const meta = document.createElement("span");
       meta.className = "who";
-      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
+      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · ${t.waiting_since ? `waiting since ${when(t.waiting_since)}` : `last change ${when(t.updated_at)}`}`;
       li.append(a, meta);
       return li;
     }));

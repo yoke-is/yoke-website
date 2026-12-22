@@ -63,7 +63,7 @@ test("support queue: needing a reply first, each oldest first; resolved only whe
   assert.equal(r.body.view, "open");
   assert.equal(r.body.more, false);
   assert.deepEqual(r.body.tickets.map((t) => t.id), [waitOld, waitNew, userOld, userNew]);
-  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "updated_at"]);
+  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "updated_at", "waiting_since"]);
   assert.equal(r.body.tickets[0].email, "waitingold@example.com");
 
   const ids = async (status) => (await s.req(`/api/support/queue?status=${status}`, { token: "tok-mark" })).body.tickets.map((t) => t.id);
@@ -86,6 +86,42 @@ test("support queue: a follow-up doesn't lose the person their place; a reply fr
   await say(old, "admin", "2026-12-19T10:00:00.000Z");
   await say(old, "user", "2026-12-20T10:00:00.000Z");
   assert.deepEqual(await ids(), [newer, old], "answered, so waiting only since the next message");
+});
+
+test("support queue: a ticket resolved or put to waiting on the person without a reply starts a new wait when they write again", async () => {
+  for (const status of ["resolved", "awaiting_user"]) {
+    const s = setup();
+    await s.addMember("user_mark", "Mark");
+    const old = await s.ticket("Old", { at: "2026-12-10T10:00:00.000Z" });
+    const newer = await s.ticket("Newer", { at: "2026-12-15T10:00:00.000Z" });
+    const waits = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets.map((t) => [t.id, t.waiting_since]);
+    const say = (at) => addMessage(s.env, { id: old }, "user", "Still broken", new Date(at));
+    assert.deepEqual(await waits(), [[old, "2026-12-10T10:00:00.000Z"], [newer, "2026-12-15T10:00:00.000Z"]]);
+    assert.equal((await s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status } })).status, 200);
+    await say("2026-12-20T10:00:00.000Z");
+    await say("2026-12-21T10:00:00.000Z");
+    assert.deepEqual(await waits(), [[newer, "2026-12-15T10:00:00.000Z"], [old, "2026-12-20T10:00:00.000Z"]], `${status}, then two more messages`);
+    // Saving the status it already has isn't an answer.
+    await s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status: "awaiting_support" } });
+    assert.deepEqual((await waits()).at(-1), [old, "2026-12-20T10:00:00.000Z"], status);
+  }
+});
+
+test("support queue: only a ticket needing a reply says since when, and one put back by hand waits from then", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Hello", { status: "awaiting_user", at: "2026-12-10T10:00:00.000Z" });
+  const patch = (status) => s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } });
+  const row = async (view) => (await s.req(`/api/support/queue?status=${view}`, { token: "tok-mark" })).body.tickets[0];
+  assert.equal((await row("awaiting_user")).waiting_since, null);
+  await patch("resolved");
+  assert.equal((await row("resolved")).waiting_since, null);
+  await patch("awaiting_support");
+  const back = await row("awaiting_support");
+  assert.equal(back.waiting_since, back.updated_at);
+  assert.ok(back.waiting_since > "2026-12-10T10:00:00.000Z");
+  const ticket = (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket;
+  assert.ok(!("handled_to" in ticket), "kept for the queue's order only");
 });
 
 test("support queue: a long queue says there is more", async () => {
