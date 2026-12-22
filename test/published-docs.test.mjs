@@ -345,7 +345,7 @@ test("the Features page gains v0.1.27's main features", async () => {
 test("the Features page gains v0.1.28's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/People you invite see the channels they can read; Owners and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /Connect a project’s Board to Linear, for one Linear project or a whole team/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project registry → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/People you invite see the channels they can read; Owners and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project registry → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
   assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
  }
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
@@ -355,6 +355,22 @@ test("the Features page gains v0.1.28's main features", async () => {
   assert.doesNotMatch(page, /messages from people you invited still wait for your Approve|YOLO doesn't approve invited people's messages|messages to your Concierge still wait|the agents don't start until you say so. Their message waits|An invited person's message to the project's agents is held on your Mac until/, file);
   assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
   assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
+ }
+});
+
+test("the docs follow what v0.1.33 changed", async () => {
+ const says = {
+  agents: [/Emergency Stop….{0,30} in the Yoke menu/],
+  "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /after 1, 2, 4, 8, 16 and 32 minutes/, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
+  multiplayer: [/how long under .{0,20}New links last/, /until it expires or the host revokes it/],
+  privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
+  projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/],
+ };
+ const all = await read("llms-full.txt");
+ for (const [page, words] of Object.entries(says)) {
+  const html = await read(`docs/${page}.html`);
+  for (const w of words) { assert.match(html, w, `${page}: ${w}`); assert.match(all, w, `llms-full: ${w}`); }
+  assert.doesNotMatch(html, /far right of the toolbar|\+ Add project/, page);
  }
 });
 
