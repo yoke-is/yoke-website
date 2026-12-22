@@ -186,11 +186,11 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
   const insert = s.db.prepare("INSERT INTO tickets (token, email, subject, ip_hash, created_at, updated_at) VALUES (?1, 'a@example.com', 's', 'h', ?2, ?2)");
   for (let i = 0; i < total; i++) insert.run(`t${i}`, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString());
   await s.ticket("Old one", { status: "resolved", at: "2025-11-01T10:00:00.000Z" });
-  let gate = null; // while set, a request for a further page waits for it
+  let gate = null; // while set, a request for more than one page waits for it
   let asked = 0;
   const page = async (req) => {
     const url = new URL(req.url);
-    if (url.searchParams.has("after")) { asked++; await gate; }
+    if (Number(url.searchParams.get("pages")) > 1) { asked++; await gate; }
     return worker.fetch(req, url.pathname === "/admin" ? pageEnv : s.env, s.ctx);
   };
 
@@ -219,19 +219,30 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
     assert.equal((await ids()).length, QUEUE_PAGE);
     await evaluate(`window.testToken = undefined`);
 
-    // The first ticket is answered meanwhile, so it now belongs at the end: it shows once, there.
+    // Meanwhile the first ticket is answered, so it belongs at the end, and the resolved one is opened
+    // again by a new message, so it belongs before others already on screen: each shows once, in place.
     await addMessage(s.env, { id: 1 }, "admin", "Answered");
+    await addMessage(s.env, { id: total + 1 }, "user", "Broken again", new Date("2025-11-02T10:00:00.000Z"));
     await click();
     await listed(QUEUE_PAGE * 2);
     assert.equal(await evaluate(`document.getElementById("queue-status").textContent`), "");
     assert.equal(await evaluate(`document.activeElement.hash`), `#t${QUEUE_PAGE + 1}`, "focus goes to the first ticket added");
     await click();
-    await listed(total);
-    assert.deepEqual(await ids(), [...Array.from({ length: total - 1 }, (_, i) => i + 2), 1]);
-    assert.equal(await note(), `${total} tickets, ${total - 1} needing a reply`);
+    await listed(total + 1);
+    const all = [total + 1, ...Array.from({ length: total - 1 }, (_, i) => i + 2), 1];
+    assert.deepEqual(await ids(), all);
+    assert.equal(await note(), `${total + 1} tickets, ${total} needing a reply`);
     assert.deepEqual(await button(), { hidden: true, disabled: false, seen: false });
 
-    // A page that arrives after the member changed the view isn't added to the new one.
+    // Back from a ticket, everything loaded before is still there.
+    await evaluate(`location.hash = "#t300"`);
+    await poll(() => evaluate(`!document.getElementById("ticket").hidden`), "the ticket");
+    await evaluate(`document.getElementById("ticket-back").click()`);
+    await poll(() => evaluate(`!document.getElementById("queue").hidden`), "the queue");
+    assert.deepEqual(await ids(), all);
+    await s.req(`/api/support/tickets/${total + 1}`, { method: "PATCH", token: "tok-mark", body: { status: "resolved" } });
+
+    // Another view starts at one page, and a page that arrives after the view changed isn't added to it.
     await show("awaiting_support");
     await listed(QUEUE_PAGE);
     let release;

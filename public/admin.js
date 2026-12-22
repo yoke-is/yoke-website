@@ -20,8 +20,7 @@
   let shown = null; // the ticket on screen, which a reply or status change goes to
   let latest = 0; // counts loads: an answer to any but the latest one is dropped
   const drafts = new Map(); // unsent replies, by ticket
-  const rows = new Map(); // the queue's tickets on screen, by id, in order
-  let next = null; // where the queue on screen goes on, when the server has more
+  let pages = 1; // how many pages of the queue are on screen, kept while a ticket is open
 
   const say = (el, kind, text) => { el.className = `status ${kind === "error" ? "is-error" : "is-ok"}`; el.textContent = text; };
   const when = (iso) => new Date(iso).toLocaleString();
@@ -38,7 +37,6 @@
     queueBox.hidden = true;
     ticketBox.hidden = true;
     list.replaceChildren();
-    rows.clear();
     thread.replaceChildren();
     if (error === "sign_in_required") return signInNote();
     note.textContent = error === "not_a_member"
@@ -65,63 +63,39 @@
 
   const ticketId = () => (/^#t(\d+)$/.exec(location.hash) || [])[1] || null;
 
-  function queueRow(t) {
-    const li = document.createElement("li");
-    li.className = t.status === "awaiting_support" ? "is-waiting" : "";
-    const a = document.createElement("a");
-    a.href = `#t${t.id}`;
-    a.textContent = `#${t.id} ${t.subject}`;
-    const meta = document.createElement("span");
-    meta.className = "who";
-    meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
-    li.append(a, meta);
-    return li;
-  }
-
-  // Adds a page to the queue on screen. A ticket that moved down since an earlier page shows once, in
-  // its new place.
-  function addPage(r) {
-    for (const t of r.tickets) {
-      rows.get(t.id)?.li.remove();
-      rows.delete(t.id);
-      const li = queueRow(t);
-      rows.set(t.id, { status: t.status, li });
-      list.append(li);
-    }
-    next = r.next;
-    more.hidden = !next;
-    const waiting = [...rows.values()].filter((t) => t.status === "awaiting_support").length;
-    note.textContent = `${rows.size}${next ? "+" : ""} ticket${rows.size === 1 ? "" : "s"}` +
-      (view.value === "open" ? `, ${waiting} needing a reply` : "");
-  }
-
-  async function showQueue() {
+  async function showQueue(want = pages) {
     const load = ++latest;
-    more.hidden = true; // until this view's first page says where it goes on
+    more.disabled = true;
     queueStatus.textContent = "";
-    const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}`);
+    const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}&pages=${want}`);
+    more.disabled = false;
     if (load !== latest || refused) return;
     if (!r.ok) {
+      if (want > pages) return say(queueStatus, "error", "Couldn't load more tickets. Try again.");
       note.textContent = "Couldn't load the queue. Try again.";
       return;
     }
-    list.replaceChildren();
-    rows.clear();
-    addPage(r);
+    const added = want > pages ? list.children.length : -1;
+    pages = want;
+    more.hidden = !r.more;
+    const waiting = r.tickets.filter((t) => t.status === "awaiting_support").length;
+    note.textContent = `${r.tickets.length}${r.more ? "+" : ""} ticket${r.tickets.length === 1 ? "" : "s"}` +
+      (view.value === "open" ? `, ${waiting} needing a reply` : "");
+    list.replaceChildren(...r.tickets.map((t) => {
+      const li = document.createElement("li");
+      li.className = t.status === "awaiting_support" ? "is-waiting" : "";
+      const a = document.createElement("a");
+      a.href = `#t${t.id}`;
+      a.textContent = `#${t.id} ${t.subject}`;
+      const meta = document.createElement("span");
+      meta.className = "who";
+      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
+      li.append(a, meta);
+      return li;
+    }));
     ticketBox.hidden = true;
     queueBox.hidden = false;
-  }
-
-  async function showMore() {
-    const load = latest; // a view or ticket opened meanwhile drops this page
-    more.disabled = true;
-    queueStatus.textContent = "";
-    const r = await call(`/api/support/queue?status=${encodeURIComponent(view.value)}&after=${encodeURIComponent(next)}`);
-    more.disabled = false;
-    if (load !== latest || refused) return;
-    if (!r.ok) return say(queueStatus, "error", "Couldn't load more tickets. Try again.");
-    addPage(r);
-    rows.get(r.tickets[0]?.id)?.li.querySelector("a").focus();
+    list.children[added]?.querySelector("a").focus();
   }
 
   async function showTicket(id) {
@@ -198,8 +172,8 @@
   });
 
   $("ticket-back").addEventListener("click", (e) => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
-  view.addEventListener("change", route);
-  more.addEventListener("click", showMore);
+  view.addEventListener("change", () => { pages = 1; route(); });
+  more.addEventListener("click", () => showQueue(pages + 1));
   addEventListener("hashchange", route);
 
   addEventListener("load", async () => {
