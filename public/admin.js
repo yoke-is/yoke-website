@@ -75,7 +75,8 @@
       note.textContent = "Couldn't load the queue. Try again.";
       return;
     }
-    const added = want > pages ? list.children.length : -1;
+    // After Load more, focus goes to the ticket that follows the one that was last.
+    const last = want > pages ? list.querySelector("li:last-child a")?.hash : null;
     pages = want;
     more.hidden = !r.more;
     const waiting = r.tickets.filter((t) => t.status === "awaiting_support").length;
@@ -95,7 +96,7 @@
     }));
     ticketBox.hidden = true;
     queueBox.hidden = false;
-    list.children[added]?.querySelector("a").focus();
+    if (last) (list.querySelector(`li:has(a[href="${last}"]) + li a`) || list.querySelector("li:last-child a"))?.focus();
   }
 
   async function showTicket(id) {
@@ -172,7 +173,7 @@
   });
 
   $("ticket-back").addEventListener("click", (e) => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
-  view.addEventListener("change", () => { pages = 1; route(); });
+  view.addEventListener("change", () => { pages = 1; more.hidden = true; route(); });
   more.addEventListener("click", () => showQueue(pages + 1));
   addEventListener("hashchange", route);
 

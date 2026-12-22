@@ -219,9 +219,10 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
     assert.equal((await ids()).length, QUEUE_PAGE);
     await evaluate(`window.testToken = undefined`);
 
-    // Meanwhile the first ticket is answered, so it belongs at the end, and the resolved one is opened
+    // Meanwhile the first two tickets are answered, so they belong at the end, and the resolved one is opened
     // again by a new message, so it belongs before others already on screen: each shows once, in place.
-    await addMessage(s.env, { id: 1 }, "admin", "Answered");
+    await addMessage(s.env, { id: 1 }, "admin", "Answered", new Date("2026-02-01T10:00:00.000Z"));
+    await addMessage(s.env, { id: 2 }, "admin", "Answered", new Date("2026-02-02T10:00:00.000Z"));
     await addMessage(s.env, { id: total + 1 }, "user", "Broken again", new Date("2025-11-02T10:00:00.000Z"));
     await click();
     await listed(QUEUE_PAGE * 2);
@@ -229,9 +230,9 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
     assert.equal(await evaluate(`document.activeElement.hash`), `#t${QUEUE_PAGE + 1}`, "focus goes to the first ticket added");
     await click();
     await listed(total + 1);
-    const all = [total + 1, ...Array.from({ length: total - 1 }, (_, i) => i + 2), 1];
+    const all = [total + 1, ...Array.from({ length: total - 2 }, (_, i) => i + 3), 1, 2];
     assert.deepEqual(await ids(), all);
-    assert.equal(await note(), `${total + 1} tickets, ${total} needing a reply`);
+    assert.equal(await note(), `${total + 1} tickets, ${total - 1} needing a reply`);
     assert.deepEqual(await button(), { hidden: true, disabled: false, seen: false });
 
     // Back from a ticket, everything loaded before is still there.
@@ -245,6 +246,15 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
     // Another view starts at one page, and a page that arrives after the view changed isn't added to it.
     await show("awaiting_support");
     await listed(QUEUE_PAGE);
+    await evaluate(`(() => {
+      const real = window.fetch;
+      window.answers = 0;
+      window.fetch = async (...args) => {
+        const r = await real(...args), json = r.json.bind(r);
+        r.json = async () => { const body = await json(); window.answers++; return body; };
+        return r;
+      };
+    })()`);
     let release;
     gate = new Promise((r) => { release = r; });
     const before = asked;
@@ -252,11 +262,19 @@ test("admin page: Load more reaches every ticket in a long view", { skip: !chrom
     await poll(async () => asked === before + 1, "the held request");
     await show("resolved");
     await listed(1);
+    assert.equal(await evaluate(`window.answers`), 1, "the late page is still held");
     release();
-    await poll(async () => !(await button()).disabled, "the late page");
-    await sleep(100);
+    await poll(() => evaluate(`window.answers === 2`), "the late page");
     assert.equal((await ids()).length, 1);
     assert.equal(await note(), "1 ticket");
+    assert.equal((await button()).hidden, true);
+
+    // A view that can't be loaded offers no more of itself.
+    await show("awaiting_support");
+    await listed(QUEUE_PAGE);
+    await evaluate(`window.testToken = "tok-down"`);
+    await show("awaiting_user");
+    await poll(async () => (await note()) === "Couldn't load the queue. Try again.", "the failed view");
     assert.equal((await button()).hidden, true);
     assert.deepEqual(errors, []);
   }, page);
