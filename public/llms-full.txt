@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.31. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.32. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
