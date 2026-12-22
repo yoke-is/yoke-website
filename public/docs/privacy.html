@@ -158,7 +158,7 @@
           <p>When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, your own mail app opens with a draft for you to send.</p>
         </div>
         <div class="doc-level" data-level="builder">
-          <p>Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses <a href="https://resend.com">Resend</a> to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. In a project shared from a Mac, the relay keeps neither the address nor the link. Resend <a href="https://resend.com/security/gdpr">normally keeps sent email, including the address, for 30 days</a>.</p>
+          <p>Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses <a href="https://resend.com">Resend</a> to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. In a project shared from a Mac, the relay keeps neither the address nor the link.</p>
 
           <p>The first person to use the link can ask to join. Check who it is before clicking <strong>Admit</strong>. Click the X beside the address in <strong>Share this Project</strong> to withdraw the invite.</p>
         </div>
@@ -168,7 +168,7 @@
           <p>The relay retains send timestamps to enforce limits of 10 an hour and 30 a day per room, and 50 a day per sender. Your Mac records each request to the relay to send an email in <code>room-links.jsonl</code>, with the invite ID and whether the relay confirmed sending it. The log contains neither the address nor the link. The relay can see the invite token; see <a href="#rooms">Encrypted rooms</a> for what access to that token allows.</p>
         </div>
         <div class="doc-level" data-level="novice builder engineer">
-          <p>In a project <a href="#hosted">hosted on yoke.is</a>, Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through <a href="https://resend.com">Resend</a>, which normally keeps the email, with the address, for 30 days.</p>
+          <p>In a project <a href="#hosted">hosted on yoke.is</a>, Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which <a href="https://resend.com/security/gdpr">normally keeps the email, including the address, for 30 days</a>.</p>
         </div>
 
         <h2 id="rooms">Encrypted rooms</h2>
