@@ -370,6 +370,8 @@ test("the Features page and docs follow what v0.1.30 changed", async () => {
  const privacy = await read('docs/privacy.html');
  for (const words of [/terminal sessions, read when someone opens Memory/, /Settings → Integrations → Builder Index/]) assert.match(privacy, words);
  assert.doesNotMatch(privacy, /sends no usage data/);
+ // The host the app's reports go to (yoke v0.1.30, src-tauri/src/builder_index_report.rs ENDPOINT), in the list and in the engineers' outbound traffic.
+ for (const words of [/to the Builder Index at <code>tokenmaxxing\.odio\.dev<\/code>/, /the Builder Index's usage endpoint \(<code>tokenmaxxing\.odio\.dev\/api\/usage<\/code>\)/]) assert.match(privacy, words);
 });
 
 test('since v0.1.25, Push to talk holds Fn unless Settings names another key', async () => {
