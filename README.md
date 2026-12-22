@@ -47,6 +47,16 @@ A few links are still fixed to `https://yoke.is` in the code: the `SITE` constan
 
 The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull request. It doesn't deploy anything.
 
+## Log links
+
+The Yoke app's Copy logs can put the log text it cleaned on the Mac behind a secret link, so a coding agent can read it with a plain GET (`src/logs.js`, table `logs` in `migrations/0014_logs.sql`).
+
+- `POST /api/logs` with `{"text": "..."}` (at most 64 KiB) answers `{"ok": true, "url": "https://yoke.is/logs/<token>", "delete_token": "...", "expires_at": "..."}`. Errors: `text_required` (400), `too_large` (413), `too_many_links` (429, past 20 live links from one IP), `rate_limited` (429), `unavailable` (503).
+- `GET /logs/<token>` serves the text as `text/plain`, marked `noindex` and `no-store`. A link that expired, was deleted, or never existed gets the same 404.
+- `DELETE /logs/<token>` with `Authorization: Bearer <delete_token>` deletes it at once.
+
+The site keeps only the text encrypted under a key derived from the token, a hash of the delete token, the sender's salted IP hash (for the 20-link cap) and the two times. The row's id is derived from the token under its own label, so the database alone can't open the text. Expired rows are already unreadable, and the Worker's scheduled runs delete them.
+
 ## License
 
 MIT, the same as Yoke itself: see `LICENSE`. Bundled third-party icons and libraries keep their own licenses, listed in `LICENSES/`, the `NOTICE-*` files and `public/vendor/posthog-LICENSE.txt`.
