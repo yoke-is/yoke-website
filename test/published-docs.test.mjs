@@ -331,7 +331,7 @@ test("the Features page gains v0.1.25's main features", async () => {
 test("the Features page gains v0.1.26's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/Show.{0,10} puts epics, tasks or both on the Board/, /Discussion.{0,10} gathers every chat message about it/, /audit log lists each change to its status, priority or assignee/, /Only you can do.{0,10} lists the steps only you can take/, /Tasks that need you.{0,10} lists every task waiting on you/, /Requests to your agents.{0,10} until you .{0,10}Approve/, /Move to the live server.{0,10}, and everyone you let in keeps their access/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/Show.{0,10} puts epics, tasks or both on the Board/, /Discussion.{0,10} gathers every chat message about it/, /audit log lists each change to its status, priority or assignee/, /Only you can do.{0,10} lists the steps only you can take/, /Tasks that need you.{0,10} lists every task waiting on you/, /Requests to your agents.{0,10} until you .{0,10}Approve/, /Move sharing to the live server.{0,10} moves only its sharing, and everyone you let in keeps their access/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
