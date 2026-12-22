@@ -92,7 +92,7 @@ The relay retains send timestamps to enforce limits of 10 an hour and 30 a day p
 
 *For newcomers, builders and engineers:*
 
-In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass.
+In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through [Resend](https://resend.com), which normally keeps the email, with the address, for 30 days.
 
 ## Encrypted rooms
 
