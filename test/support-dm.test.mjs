@@ -260,6 +260,25 @@ test("a block outlives the yearly purge, and the member can still find it and li
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM cs_conversations").get().n, 0);
 });
 
+test("a block pressed as the purge takes its conversation leaves no block nobody can lift", async () => {
+  const { req, admin, env } = setup();
+  const ada = await addMember(admin, "user_ada", "Ada");
+  await req("/api/support/messages", { method: "POST", token: "tok-bob", body: { to: ada, message: "hi" } });
+  const block = () => req("/api/support/messages/1/block", { method: "POST", token: "tok-ada" });
+  assert.equal((await block()).status, 200);
+  assert.deepEqual(await block(), { status: 200, body: { ok: true, blocked: true } }, "blocking twice is fine");
+  await req("/api/support/messages/1/block", { method: "DELETE", token: "tok-ada" });
+  const prepare = env.DB.prepare;
+  let taken = 0;
+  env.DB.prepare = (sql) => {
+    if (/INTO cs_blocks/.test(sql)) taken += Number(env.DB.db.prepare("DELETE FROM cs_conversations").run().changes);
+    return prepare(sql);
+  };
+  assert.deepEqual(await block(), { status: 404, body: { ok: false, error: "not_found" } });
+  assert.equal(taken, 1);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM cs_blocks").get().n, 0);
+});
+
 test("a member someone blocked can't answer in a conversation that person started", async () => {
   const { req, admin, env } = setup();
   const ada = await addMember(admin, "user_ada", "Ada");
@@ -328,7 +347,8 @@ test("reading pages through everything once, in order, by the caller's own index
   assert.ok(reads.length > 0);
   for (const sql of reads) {
     const plan = env.DB.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail);
-    assert.deepEqual(plan.filter((d) => /^SCAN/.test(d)), [], sql);
+    // A walk from `after` over everyone's messages reads as a SEARCH by the messages' own key.
+    assert.deepEqual(plan.filter((d) => /^SCAN|^SEARCH m USING INTEGER PRIMARY KEY/.test(d)), [], sql);
   }
 });
 

@@ -11,8 +11,9 @@
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
 // count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
-// A member's blocks stay until they unblock or are removed, so while one stands the emptied conversation
-// stays too, with the writer's name: it is where the member finds the block and lifts it. Removing a member
+// A member's blocks stay until they unblock or are removed, so after that year, while one stands, only the
+// messages go: the conversation's own row (the writer's account id and name, and its dates) stays, since it
+// is where the member finds the block and lifts it. Removing a member
 // from the group deletes their conversations, the writers' messages included, and their blocks
 // (migrations/0016_cs_messages.sql).
 
@@ -160,11 +161,17 @@ async function block(request, env, id, on) {
   const s = await side(env, id, signed);
   if (!s) return json(404, { ok: false, error: "not_found" });
   if (s.role !== "member") return json(403, { ok: false, error: "members_only" });
-  await (on
-    ? env.DB.prepare("INSERT OR IGNORE INTO cs_blocks (member, issuer, user_id, created_at) VALUES (?1, ?2, ?3, ?4)")
-      .bind(s.c.member, s.c.issuer, s.c.user_id, new Date().toISOString())
-    : env.DB.prepare("DELETE FROM cs_blocks WHERE member = ?1 AND issuer = ?2 AND user_id = ?3")
-      .bind(s.c.member, s.c.issuer, s.c.user_id)).run();
+  if (on) {
+    // Only while the conversation is there: the purge may have just taken it, and a block without one can't be lifted.
+    const kept = await env.DB.prepare(
+      `INSERT INTO cs_blocks (member, issuer, user_id, created_at) SELECT member, issuer, user_id, ?2 FROM cs_conversations WHERE id = ?1
+       ON CONFLICT (member, issuer, user_id) DO UPDATE SET created_at = created_at RETURNING member`,
+    ).bind(id, new Date().toISOString()).first();
+    if (!kept) return json(404, { ok: false, error: "not_found" });
+  } else {
+    await env.DB.prepare("DELETE FROM cs_blocks WHERE member = ?1 AND issuer = ?2 AND user_id = ?3")
+      .bind(s.c.member, s.c.issuer, s.c.user_id).run();
+  }
   return json(200, { ok: true, blocked: on });
 }
 
