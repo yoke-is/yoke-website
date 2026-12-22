@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy · Yoke docs</title>
-  <meta name="description" content="What Yoke keeps on your Mac, what leaves it, and how room messages are encrypted end to end.">
+  <meta name="description" content="What Yoke keeps on your Mac, what leaves it, and which messages Yoke's server can read.">
   <link rel="canonical" href="https://yoke.is/docs/privacy">
   <meta name="theme-color" content="#FFFFFF">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Yoke">
   <meta property="og:url" content="https://yoke.is/docs/privacy">
   <meta property="og:title" content="Privacy · Yoke docs">
-  <meta property="og:description" content="What Yoke keeps on your Mac, what leaves it, and how room messages are encrypted end to end.">
+  <meta property="og:description" content="What Yoke keeps on your Mac, what leaves it, and which messages Yoke's server can read.">
   <meta property="og:image" content="https://yoke.is/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -71,14 +71,14 @@
       <div class="level" data-level-picker hidden></div>
       <article class="docs-prose">
         <h1>Privacy</h1>
-        <p class="lede">Today Yoke keeps your projects, chats and voice on your own Macs. A project you share in a <a href="/docs/multiplayer">room</a> also sends its chat through Yoke's relay, encrypted so the relay can't read it.</p>
+        <p class="lede">Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a <a href="/docs/multiplayer">room</a>, its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project <a href="#hosted">hosted on yoke.is</a>, and the messages you send Yoke's support team.</p>
 
         <h2 id="local">What stays on your Mac</h2>
         <div class="doc-level" data-level="novice">
           <ul>
             <li><strong>Your voice.</strong> Speech is turned into text on your Mac, and the audio isn't sent anywhere.</li>
 
-            <li><strong>Your chats and projects.</strong> They're saved as plain files on your Mac. In a project you share in a <a href="/docs/multiplayer">room</a>, Yoke's relay also keeps the latest messages for up to a day, locked so only the room can read them (<a href="#rooms">how</a>). You need a Yoke sign-in for rooms and for credits, which Memory uses.</li>
+            <li><strong>Your chats and projects.</strong> They're saved as plain files on your Mac, except for a project <a href="#hosted">hosted on yoke.is</a>, which is kept on Yoke's server. In a project you share from your Mac in a <a href="/docs/multiplayer">room</a>, Yoke's relay also keeps the latest messages for up to a day, locked so only the room can read them (<a href="#rooms">how</a>). You need a Yoke sign-in for rooms and for credits, which Memory uses.</li>
 
             <li><strong>Your Library.</strong> The files, text, links and recordings in a project's <a href="/docs/chat-and-board#library">Library</a> are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. When the host chooses <strong>Find memories</strong>, Yoke sends the item's text to Sparkle.</li>
 
@@ -171,17 +171,19 @@
           <p>Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed.</p>
         </div>
         <div class="doc-level" data-level="novice">
-          <p>Messages in a shared project are locked with a room key. A reusable secret link carries that key. With a single-use invite, such as an email invite, the other person's Yoke gets the key when you click <strong>Admit</strong>. The relay that passes messages along can't read their contents. A link from Yoke after v0.1.23 also shows the project's name and the role in its address, where Yoke's relay and any app that previews the link can read them.</p>
+          <p>This section is about projects shared from a Mac. A project <a href="#hosted">hosted on yoke.is</a> isn't encrypted this way.</p>
+
+          <p>Messages in a project shared from a Mac are locked with a room key. A reusable secret link carries that key. With a single-use invite, such as an email invite, the other person's Yoke gets the key when you click <strong>Admit</strong>. The relay that passes messages along can't read their contents. A link from Yoke after v0.1.23 also shows the project's name and the role in its address, where Yoke's relay and any app that previews the link can read them.</p>
 
           <p>Everyone you let in, Viewers too, also gets the project's tasks, locked the same way, with who is Accountable for each. For up to 20 of the latest that were blocked or done, they get who is on the Informed list as well, so each person's Yoke can tell them about theirs.</p>
         </div>
         <div class="doc-level" data-level="builder">
-          <p>Room messages are end-to-end encrypted. A reusable secret link carries the room key after the <code>#</code>, in the browser fragment. Treat that link like a password. A single-use link carries a one-time token there. Links from Yoke after v0.1.23 also name the project and the role you're invited as, before the <code>#</code>: that part isn't secret. Yoke's relay sees it, and so does any app that shows a preview of the link. When you admit the person who used it, your Yoke encrypts the room key so their Yoke can open it, then sends it through the relay. The relay keeps a room's latest encrypted messages for up to a day so anyone who was offline can catch up. It can see who is in the room and when messages pass.</p>
+          <p>In a project shared from a Mac, room messages are end-to-end encrypted. In one <a href="#hosted">hosted on yoke.is</a>, they aren't. A reusable secret link carries the room key after the <code>#</code>, in the browser fragment. Treat that link like a password. A single-use link carries a one-time token there. Links from Yoke after v0.1.23 also name the project and the role you're invited as, before the <code>#</code>: that part isn't secret. Yoke's relay sees it, and so does any app that shows a preview of the link. When you admit the person who used it, your Yoke encrypts the room key so their Yoke can open it, then sends it through the relay. The relay keeps a room's latest encrypted messages for up to a day so anyone who was offline can catch up. It can see who is in the room and when messages pass.</p>
 
           <p>The project's tasks go to every member the same way, with who is Accountable for each. With them go up to 20 of the latest tasks that were blocked or done, each with its title and which members it concerns: the Accountable person and those on its Informed list. The list keeps only tasks that are still blocked or done and concern someone, so it can hold fewer. Every member's Yoke gets the whole list and shows only the ones that concern them.</p>
         </div>
         <div class="doc-level" data-level="engineer">
-          <p>Room messages are sealed with XChaCha20-Poly1305 under a random 32-byte room key. Frame type, room id and message id are bound as associated data. Each participant's Yoke stores the key in app support, in <code>rooms/</code> on the host's Mac and <code>guest.json</code> on the invited person's Mac. The relay does see room and member ids, message ids, timing and sizes, and each member's Clerk user id, name and email (see <a href="#sign-in">Signing in</a>). Plain http to a relay is allowed only for localhost, private and Tailscale ranges.</p>
+          <p>In a project shared from a Mac, room messages are sealed with XChaCha20-Poly1305 under a random 32-byte room key. Frame type, room id and message id are bound as associated data. Each participant's Yoke stores the key in app support, in <code>rooms/</code> on the host's Mac and <code>guest.json</code> on the invited person's Mac. The relay does see the project's name, room and member ids, message ids, timing and sizes, and each member's Clerk user id, name and email (see <a href="#sign-in">Signing in</a>). Plain http to a relay is allowed only for localhost, private and Tailscale ranges.</p>
 
           <p>A reusable secret link carries the room key as <code>k=</code>. For a single-use invite, the invited person's Yoke sends a one-time X25519 public key and an HMAC-SHA256 proof made with the invite token (<code>w=</code>). At <strong>Admit</strong>, the host's Yoke wraps the room key to that public key using X25519, HKDF-SHA256 salted with the token, and ChaCha20-Poly1305. These two handover frames are sent outside the room-key encryption. The relay retains the public key and proof and the wrapped room key for up to 24 hours.</p>
 
@@ -191,6 +193,22 @@
         </div>
         <div class="doc-level" data-level="novice builder engineer">
           <p>Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. It sees member and request IDs, the size of each part and when it passes.</p>
+        </div>
+
+        <h2 id="hosted">Projects hosted on yoke.is</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>A project hosted on yoke.is lives on Yoke's server instead of a Mac, so it works with no Mac turned on. The server keeps its messages, tasks, comments and memories as plain text. They aren't end-to-end encrypted: the server can read them, and so can whoever runs it.</p>
+
+          <ul>
+            <li><strong>Who in the project can read it.</strong> Everyone let in to the project, except that only a private channel's people and the project's creator can read that channel. Private channels are plain text on the server too.</li>
+
+            <li><strong>How long it's kept.</strong> Until the project is deleted, or its creator deletes their Yoke account. Changing a task or forgetting a memory keeps the earlier version in the project's history. Removing someone from the project doesn't delete what they wrote there.</li>
+          </ul>
+
+          <p>If Yoke's server must not be able to read a project's messages, keep the project on your Mac and share it from there.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>A hosted project is an append-only log in its room's Durable Object on the relay, in plain text: messages, channels, tasks with their comments, memories, requests to agents, and members' names and roles. Changes add a version and keep the old one. There is no room key. A private channel is kept private by the relay's access check, not by encryption, so whoever runs the relay can read it. Only deleting the project or its creator's Yoke account erases the log; removing a member leaves their messages in it.</p>
         </div>
       </article>
     </main>
