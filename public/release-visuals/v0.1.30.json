@@ -49,10 +49,6 @@
           "demo": null
         },
         {
-          "text": "Known problem: if Yoke can't reach its server when you deploy a project that has its own Worker, it can publish the site's files without the Worker and still say Deployed. Deploy again once you're online: the Deploy tab then says it leaves the Worker out.",
-          "demo": null
-        },
-        {
           "text": "After a Mac restart, opening Yoke starts each project's agents again by itself, with their saved conversations, on this Mac and on any other Mac a project runs on. A swarm you stopped on purpose stays stopped.",
           "demo": null
         },
@@ -157,7 +153,7 @@
           "demo": null
         },
         {
-          "text": "Buttons are black, and amber only to call one out. The autonomy slider has an amber handle on an ink track.",
+          "text": "Most buttons are black, with amber for the ones to notice. The autonomy slider has an amber handle on an ink track.",
           "demo": null
         },
         {
