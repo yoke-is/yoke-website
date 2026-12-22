@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
 import worker from "../src/worker.js";
 import { setup } from "./support-env.mjs";
+import { QUEUE_PAGE } from "../src/support-queue.js";
+import { addMessage } from "../src/tickets.js";
 
 if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the support queue page checks");
 
@@ -172,6 +174,79 @@ test("admin page: a draft and a reply stay with the ticket on screen; a brief ou
     await poll(() => evaluate(`!!document.querySelector("#admin-status a[href='/sign-in']")`), "the sign-in link");
     assert.equal(await subject(), "");
     assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), 0);
+    assert.deepEqual(errors, []);
+  }, page);
+});
+
+test("admin page: Load more reaches every ticket in a long view", { skip: !chromePath, timeout: 60000 }, async () => {
+  const s = setup();
+  const pageEnv = { ...s.env, TRUSTED_ISSUERS: "" };
+  await s.addMember("user_mark", "Mark");
+  const total = QUEUE_PAGE * 2 + 5;
+  const insert = s.db.prepare("INSERT INTO tickets (token, email, subject, ip_hash, created_at, updated_at) VALUES (?1, 'a@example.com', 's', 'h', ?2, ?2)");
+  for (let i = 0; i < total; i++) insert.run(`t${i}`, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString());
+  await s.ticket("Old one", { status: "resolved", at: "2025-11-01T10:00:00.000Z" });
+  let gate = null; // while set, a request for a further page waits for it
+  let asked = 0;
+  const page = async (req) => {
+    const url = new URL(req.url);
+    if (url.searchParams.has("after")) { asked++; await gate; }
+    return worker.fetch(req, url.pathname === "/admin" ? pageEnv : s.env, s.ctx);
+  };
+
+  await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    const poll = async (check, what) => {
+      for (let n = 0; n < 250; n++) { if (await check()) return; await sleep(20); }
+      assert.fail(`timed out waiting for ${what}`);
+    };
+    const ids = () => evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => Number(a.hash.slice(2)))`);
+    const listed = (n) => poll(async () => (await ids()).length === n, `${n} tickets`);
+    const note = () => evaluate(`document.getElementById("admin-status").textContent`);
+    const button = () => evaluate(`(({ hidden, disabled, offsetHeight }) => ({ hidden, disabled, seen: offsetHeight > 0 }))(document.getElementById("queue-more"))`);
+    const click = () => evaluate(`document.getElementById("queue-more").click()`);
+    const show = (v) => evaluate(`(() => { const e = document.getElementById("queue-view"); e.value = "${v}"; e.dispatchEvent(new Event("change")); })()`);
+
+    await send("Page.navigate", { url: `${origin}/admin?as=tok-mark` });
+    await listed(QUEUE_PAGE);
+    assert.equal(await note(), `${QUEUE_PAGE}+ tickets, ${QUEUE_PAGE} needing a reply`);
+    assert.deepEqual(await button(), { hidden: false, disabled: false, seen: true });
+
+    // An outage keeps the list and says so by the button; asking again works.
+    await evaluate(`window.testToken = "tok-down"`);
+    await click();
+    await poll(() => evaluate(`document.getElementById("queue-status").textContent === "Couldn't load more tickets. Try again."`), "the error");
+    assert.equal((await ids()).length, QUEUE_PAGE);
+    await evaluate(`window.testToken = undefined`);
+
+    // The first ticket is answered meanwhile, so it now belongs at the end: it shows once, there.
+    await addMessage(s.env, { id: 1 }, "admin", "Answered");
+    await click();
+    await listed(QUEUE_PAGE * 2);
+    assert.equal(await evaluate(`document.getElementById("queue-status").textContent`), "");
+    assert.equal(await evaluate(`document.activeElement.hash`), `#t${QUEUE_PAGE + 1}`, "focus goes to the first ticket added");
+    await click();
+    await listed(total);
+    assert.deepEqual(await ids(), [...Array.from({ length: total - 1 }, (_, i) => i + 2), 1]);
+    assert.equal(await note(), `${total} tickets, ${total - 1} needing a reply`);
+    assert.deepEqual(await button(), { hidden: true, disabled: false, seen: false });
+
+    // A page that arrives after the member changed the view isn't added to the new one.
+    await show("awaiting_support");
+    await listed(QUEUE_PAGE);
+    let release;
+    gate = new Promise((r) => { release = r; });
+    const before = asked;
+    await click();
+    await poll(async () => asked === before + 1, "the held request");
+    await show("resolved");
+    await listed(1);
+    release();
+    await poll(async () => !(await button()).disabled, "the late page");
+    await sleep(100);
+    assert.equal((await ids()).length, 1);
+    assert.equal(await note(), "1 ticket");
+    assert.equal((await button()).hidden, true);
     assert.deepEqual(errors, []);
   }, page);
 });

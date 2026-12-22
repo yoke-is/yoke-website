@@ -383,4 +383,6 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .queue-list li.is-waiting { border-color: var(--amber); }
 .queue-list a { font-weight: 600; }
 .queue-list .who { display: block; font-size: .875rem; color: var(--muted); margin-top: 4px; }
+.queue-more { margin-top: 20px; }
+.queue-more[hidden] { display: none; }
 .queue-status { grid-template-columns: auto auto; align-items: end; justify-content: start; }

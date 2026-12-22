@@ -99,6 +99,53 @@ test("support queue: a long queue says there is more", async () => {
   assert.equal(r.body.tickets[0].id, 1);
 });
 
+test("support queue: every ticket in a view is reachable a page at a time, in order, even as tickets are answered", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const insert = s.db.prepare("INSERT INTO tickets (token, email, subject, status, ip_hash, created_at, updated_at) VALUES (?1, 'a@example.com', 's', ?2, 'h', ?3, ?3)");
+  const each = QUEUE_PAGE + 50;
+  // Every seven tickets share a time, so pages also end between tickets that only their id tells apart.
+  const at = (i) => new Date(Date.UTC(2026, 0, 1, 0, Math.floor(i / 7))).toISOString();
+  const ids = {};
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    ids[status] = [];
+    for (let i = 0; i < each; i++) ids[status].push(Number(insert.run(`${status}${i}`, status, at(i)).lastInsertRowid));
+  }
+  const page = async (status, next) =>
+    (await s.req(`/api/support/queue?status=${status}${next ? `&after=${encodeURIComponent(next)}` : ""}`, { token: "tok-mark" })).body;
+  const walk = async (status, between = async () => {}) => {
+    const pages = [];
+    for (let next; next !== null; ) {
+      const r = await page(status, next);
+      assert.equal(r.ok, true);
+      assert.equal(r.more, r.next !== null);
+      pages.push(r.tickets.map((t) => t.id));
+      assert.ok(pages.length < 10, "the pages end");
+      next = r.next;
+      if (pages.length === 1) await between(r);
+    }
+    return pages;
+  };
+
+  assert.deepEqual((await walk("open")).map((p) => p.length), [QUEUE_PAGE, QUEUE_PAGE, 100]);
+  assert.deepEqual((await walk("open")).flat(), [...ids.awaiting_support, ...ids.awaiting_user]);
+  assert.deepEqual((await walk("awaiting_support")).flat(), ids.awaiting_support);
+  assert.deepEqual((await walk("awaiting_user")).flat(), ids.awaiting_user);
+  const newestFirst = ids.resolved.map((id, i) => [Math.floor(i / 7), id]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(([, id]) => id);
+  assert.deepEqual((await walk("resolved")).flat(), newestFirst);
+
+  // A member answers 30 tickets from the first page before asking for the second: none is skipped.
+  const seen = (await walk("awaiting_support", async (r) => {
+    for (const t of r.tickets.slice(0, 30)) await addMessage(s.env, t, "admin", "Answered");
+  })).flat();
+  assert.deepEqual(seen, ids.awaiting_support);
+
+  for (const bad of ["", "x", "[]", "1", "null", '[0,"a","b"]', '[0,"a","b","c"]', '[null,"a","b",1]', '[0,{},"b",1]']) {
+    const r = await s.req(`/api/support/queue?after=${encodeURIComponent(bad)}`, { token: "tok-mark" });
+    assert.deepEqual([r.status, r.body], [400, { ok: false, error: "invalid_after" }], bad);
+  }
+});
+
 test("support queue: a member opens a ticket, replies as Yoke with their name kept, and changes its status", async () => {
   const s = setup();
   const mark = await s.addMember("user_mark", "Mark");

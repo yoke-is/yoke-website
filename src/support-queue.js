@@ -39,16 +39,36 @@ const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE((
 
 // Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
 // newest first. The secret link's token and the sender's IP hash never leave here.
-async function queue(env, view) {
-  const statuses = VIEWS[view];
+// `next` is where this page ended in that order (null on the last page), and `after` starts the next one
+// there. It is a place rather than a count, so answering tickets on one page skips none on the next.
+async function queue(env, view, after) {
   const rows = (await env.DB.prepare(
-    `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
-     WHERE status IN (SELECT value FROM json_each(?1))
-     ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
-       CASE WHEN status = 'resolved' THEN NULL ELSE ${WAITING_SINCE} END ASC, updated_at DESC, id
+    `SELECT * FROM (
+       SELECT id, email, subject, status, source, created_at, updated_at,
+         CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END AS place,
+         CASE WHEN status = 'resolved' THEN '' ELSE ${WAITING_SINCE} END AS since
+       FROM tickets WHERE status IN (SELECT value FROM json_each(?1)))
+     WHERE ?3 IS NULL OR (place, since) > (?3, ?4)
+       OR ((place, since) = (?3, ?4) AND (updated_at < ?5 OR (updated_at = ?5 AND id > ?6)))
+     ORDER BY place, since, updated_at DESC, id
      LIMIT ?2`,
-  ).bind(JSON.stringify(statuses), QUEUE_PAGE + 1).all()).results;
-  return { tickets: rows.slice(0, QUEUE_PAGE), more: rows.length > QUEUE_PAGE };
+  ).bind(JSON.stringify(VIEWS[view]), QUEUE_PAGE + 1, ...(after ?? [null, null, null, null])).all()).results;
+  const more = rows.length > QUEUE_PAGE;
+  const last = rows[QUEUE_PAGE - 1];
+  return {
+    tickets: rows.slice(0, QUEUE_PAGE).map(({ place, since, ...ticket }) => ticket),
+    more,
+    next: more ? JSON.stringify([last.place, last.since, last.updated_at, last.id]) : null,
+  };
+}
+
+// A page's `next`, back from the browser: its four values, or null when it isn't one.
+function readPlace(text) {
+  let v;
+  try { v = JSON.parse(text); } catch { return null; }
+  const ok = Array.isArray(v) && v.length === 4 && Number.isSafeInteger(v[0]) && typeof v[1] === "string" &&
+    typeof v[2] === "string" && Number.isSafeInteger(v[3]);
+  return ok ? v : null;
 }
 
 async function ticketWithThread(env, t) {
@@ -66,9 +86,12 @@ export async function handleSupportQueue(request, env, ctx, path) {
   if (who.error) return who.error;
   if (path === "/queue") {
     if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
-    const view = new URL(request.url).searchParams.get("status") || "open";
+    const params = new URL(request.url).searchParams;
+    const view = params.get("status") || "open";
     if (!Object.hasOwn(VIEWS, view)) return json(400, { ok: false, error: "invalid_status" });
-    return json(200, { ok: true, view, ...(await queue(env, view)) });
+    const after = params.has("after") ? readPlace(params.get("after")) : null;
+    if (params.has("after") && !after) return json(400, { ok: false, error: "invalid_after" });
+    return json(200, { ok: true, view, ...(await queue(env, view, after)) });
   }
   const m = /^\/tickets\/([1-9]\d{0,15})(\/messages)?$/.exec(path);
   if (!m) return json(404, { ok: false, error: "not_found" });
