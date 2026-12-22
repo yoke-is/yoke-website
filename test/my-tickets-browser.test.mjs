@@ -52,6 +52,15 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.equal(await evaluate(`document.querySelector("#mine-status a").getAttribute("href")`), "/sign-in");
     assert.deepEqual(await open("tok-down"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] });
 
+    const linkPage = async (url) => {
+      const { pathname, hash } = new URL(url);
+      await send("Page.navigate", { url: `${origin}${pathname}index.html?t=${hash.slice(1, 9)}${hash}` });
+      for (let n = 0; n < 250 && !(await evaluate(`document.querySelectorAll("#ticket-thread li").length`)); n++) await sleep(20);
+      return evaluate(`document.getElementById("ticket-meta").textContent.split(" · ")[0]`);
+    };
+    assert.equal(await linkPage(dros.url), `Bug #${dros.number}`);
+    assert.equal(await linkPage(mine.url), `Ticket #${mine.number}`);
+
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await open("tok-mark");
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");

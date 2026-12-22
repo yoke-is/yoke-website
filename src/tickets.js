@@ -183,7 +183,7 @@ async function handleThread(request, env, ctx) {
   if (request.method === "GET") {
     const t = await byToken(request, env);
     if (!t) return json(404, { ok: false, error: "not_found" });
-    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, created_at: t.created_at,
+    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at,
       messages: await thread(env, t.id) } });
   }
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST" });

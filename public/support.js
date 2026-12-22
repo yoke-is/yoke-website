@@ -55,7 +55,7 @@
 
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
-    meta.textContent = `Ticket #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
+    meta.textContent = `${t.type === "bug" ? "Bug" : "Ticket"} #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
     list.replaceChildren(...t.messages.map((m) => {
       const li = document.createElement("li");
       li.className = m.role === "admin" ? "is-admin" : "";
