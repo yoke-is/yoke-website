@@ -13,7 +13,7 @@ binding = "ASSETS"
 not_found_handling = "none"   # unknown paths 404; never fall back to index.html (keeps /api honest)
 # The text files in src/text-assets.js go through the Worker too, for their charset.
 run_worker_first = [
-  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/admin", "/admin/", "/support/mine", "/support/mine/",
+  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/admin", "/admin/", "/support/mine", "/support/mine/", "/logs/*",
   "/llms.txt", "/llms-full.txt", "/blog/rss.xml", "/docs.md", "/features.md",
   "/docs/agents.md", "/docs/chat-and-board.md", "/docs/install.md", "/docs/multiplayer.md",
   "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md", "/blog/why-im-building-yoke.md",
@@ -25,23 +25,28 @@ database_name = "yoke-waitlist"
 database_id = "00000000-0000-0000-0000-000000000000"   # from `wrangler d1 create yoke-waitlist`
 migrations_dir = "migrations"
 
+# Rate limiters with the same namespace_id share counters across every Worker in the account. The relay
+# (yoke-is/yoke relay/wrangler.toml) has 1002 to 1005, so a new limiter takes a number neither repo uses.
+
 # Per-IP-hash limit on POST /api/waitlist (per Cloudflare location, best effort).
 [[ratelimits]]
 name = "WAITLIST_RL"
 namespace_id = "1001"
 simple = { limit = 5, period = 60 }
 
-# Per-IP-hash limit on the public ticket POSTs (new ticket, reply on a thread).
+# Per-IP-hash limit on the public ticket POSTs (new ticket, reply on a thread) and, counted apart, new log links.
 [[ratelimits]]
 name = "TICKETS_RL"
-namespace_id = "1002"
+namespace_id = "1011"
 simple = { limit = 5, period = 60 }
 
 # Per-IP-hash limit on the /ph analytics proxy: well above what one visitor's pages send.
 [[ratelimits]]
 name = "POSTHOG_RL"
-namespace_id = "1003"
+namespace_id = "1012"
 simple = { limit = 120, period = 60 }
+# Counted apart, by account: requests to send a message to the customer success group (src/support-dm.js).
+# A new ticket made signed in counts by account too, on TICKETS_RL.
 
 # Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
 # (yoke-is/yoke relay/src/identity.ts). RPC has no URL. A copy without the relay leaves this out, and

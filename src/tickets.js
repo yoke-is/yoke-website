@@ -2,7 +2,7 @@
 // daily retention purge.
 
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
-import { hasBearer, signedIn } from "./identity.js";
+import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
@@ -13,18 +13,18 @@ const DAY = 86400e3;
 const SITE = "https://yoke.is";
 export const ticketUrl = (token) => `${SITE}/support/t/#${token}`;
 
-function newToken() {
+export function newToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export async function readJson(request) {
+export async function readJson(request, max = LIMITS.body) {
   if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return { error: [415, "json_required"] };
   }
-  if (Number(request.headers.get("content-length")) > LIMITS.body) return { error: [413, "too_large"] };
+  if (Number(request.headers.get("content-length")) > max) return { error: [413, "too_large"] };
   // Read with a running byte count, so a body sent without Content-Length can't be buffered past the cap.
   const chunks = [];
   let size = 0;
@@ -32,7 +32,7 @@ export async function readJson(request) {
     const reader = request.body.getReader();
     for (let r; !(r = await reader.read()).done;) {
       size += r.value.byteLength;
-      if (size > LIMITS.body) {
+      if (size > max) {
         await reader.cancel();
         return { error: [413, "too_large"] };
       }
@@ -50,14 +50,25 @@ export async function readJson(request) {
   }
 }
 
-// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit.
-async function gate(request, env) {
+// The address a limit counts by. One IPv6 customer usually has a whole /64 to pick addresses from, so those
+// count as one; IPv4, also when written as IPv6 (::ffff:1.2.3.4), counts by the address.
+function sender(ip) {
+  ip = ip.replace(/^::ffff:(?=\d+\.)/i, "");
+  if (!ip.includes(":")) return ip;
+  const [left, right] = ip.split("::").map((part) => (part ? part.split(":") : []));
+  const zeros = right ? Array(Math.max(0, 8 - left.length - right.length)).fill("0") : [];
+  return `${[...left, ...zeros, ...(right ?? [])].slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
+// Shared gate for the public POSTs: same-origin browsers only, salted hash of the sender's address (an IPv6
+// one's /64), then the rate limit, counted apart for each `scope`.
+export async function gate(request, env, scope = "") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  const ipHash = await sha256Hex(`${env.IP_SALT}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
   if (env.TICKETS_RL) {
-    const { success } = await env.TICKETS_RL.limit({ key: ipHash });
+    const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
   }
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
@@ -82,6 +93,10 @@ async function createTicket(request, env, ctx) {
   // so the app never makes a ticket it then can't list.
   let account = null;
   if (hasBearer(request)) {
+    const { signed, error: signedOut } = await signedIn(request, env);
+    if (signedOut) return signedOut;
+    const over = await accountLimit(env, signed, "TICKETS_RL", "account:");
+    if (over) return over;
     const who = await signedIn(request, env, { profile: true });
     if (who.error) return who.error;
     account = who.signed;
@@ -203,10 +218,18 @@ export const mailReply = (env, ctx, t, message) =>
     text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
+// Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
+// Putting the ticket back takes that back (handled_before), so a mistake doesn't cost them their place in
+// the queue. Choosing the status it already has changes nothing.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
-    .bind(status, now, status === "resolved" ? now : null, t.id).run();
+  await env.DB.prepare(
+    `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
+       handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
+       handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
+         ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END
+     WHERE id = ?4 AND status <> ?1`,
+  ).bind(status, now, status === "resolved" ? now : null, t.id).run();
 }
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
@@ -240,7 +263,7 @@ async function handleAdmin(request, env, ctx, path) {
   const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
   if (!t) return json(404, { ok: false, error: "not_found" });
   if (!m[2] && request.method === "GET") {
-    const { token, ip_hash, ...ticket } = t;
+    const { token, ip_hash, handled_to, handled_before, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
   }
   if (!m[2] && request.method === "PATCH") {

@@ -47,13 +47,19 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
 
     await open();
     assert.equal((await shown()).note, "Sign in with your Yoke account, then open yoke.is/admin again.");
-    assert.equal(await evaluate(`document.querySelector("#admin-status a").getAttribute("href")`), "/sign-in");
+    assert.equal(await evaluate(`document.querySelector("#admin-status a").getAttribute("href")`), "/sign-in#log-in");
 
     await open("tok-mark");
     assert.deepEqual(await shown(), { note: "2 tickets, 1 needing a reply", queue: true, ticket: false, items: 2 });
     assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => a.textContent)`),
       [`#${waiting} Cannot sign in`, `#${answered} Billing question`]);
     assert.equal(await evaluate(`document.querySelector("#queue-list li").className`), "is-waiting");
+    // What each row's time means: how long it has waited for a reply, or when it last changed.
+    const when = (iso) => evaluate(`new Date("${iso}").toLocaleString()`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list .who")].map((e) => e.textContent)`), [
+      `Needs a reply · cannotsignin@example.com · waiting since ${await when("2026-12-18T10:00:00.000Z")}`,
+      `Waiting on the person · billingquestion@example.com · last change ${await when("2026-12-01T10:00:00.000Z")}`,
+    ]);
 
     await evaluate(`document.querySelector("#queue-list a").click()`);
     await until(`!document.getElementById("ticket").hidden`, "the ticket");
@@ -171,7 +177,7 @@ test("admin page: a draft and a reply stay with the ticket on screen; a brief ou
     await evaluate(`window.testToken = null`);
     await type("x");
     await submit();
-    await poll(() => evaluate(`!!document.querySelector("#admin-status a[href='/sign-in']")`), "the sign-in link");
+    await poll(() => evaluate(`!!document.querySelector("#admin-status a[href='/sign-in#log-in']")`), "the sign-in link");
     assert.equal(await subject(), "");
     assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), 0);
     assert.deepEqual(errors, []);
