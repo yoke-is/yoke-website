@@ -26,7 +26,7 @@ function d1() {
   const db = new DatabaseSync(":memory:");
   // D1 enforces foreign keys, as SQLite does only when asked.
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql"]) {
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0023_message_storage.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
   const total = () => db.prepare("SELECT total_changes() AS n").get().n;
