@@ -4,7 +4,7 @@
 
 import { json, normalizeEmail } from "./worker.js";
 import { SITE_ORIGIN, signedIn, trustedIssuers } from "./identity.js";
-import { isAdmin, ticketUrl } from "./tickets.js";
+import { isAdmin, rateLimited, ticketUrl } from "./tickets.js";
 
 const NAME_MAX = 40;
 /** The most tickets one list answers, newest change first. */
@@ -16,15 +16,21 @@ const ADDRESSES_MAX = 20;
  * The signed-in account's tickets: those made from it, and those made signed out (before tickets
  * kept an account) to an address Clerk verified as theirs. A ticket made from another account is
  * never theirs, even at an address they share. Each comes with its secret link, which its address
- * was already mailed.
+ * was already mailed. The account and each address are read apart, each from an index in the order
+ * shown, so none reads more tickets than the list may show.
  */
 export async function myTickets(env, signed) {
   const addresses = [...new Set([signed.email, ...(signed.emails ?? [])].map(normalizeEmail).filter(Boolean))].slice(0, ADDRESSES_MAX);
-  const byAddress = addresses.length ? ` OR (user_id IS NULL AND email IN (${addresses.map((_, i) => `?${i + 4}`).join(", ")}))` : "";
-  const rows = (await env.DB.prepare(
+  const newest = (where, ...args) => env.DB.prepare(
     `SELECT id, token, subject, status, created_at, updated_at, user_id FROM tickets
-     WHERE (issuer = ?1 AND user_id = ?2)${byAddress} ORDER BY updated_at DESC, id DESC LIMIT ?3`,
-  ).bind(signed.issuer, signed.user, MY_TICKETS_MAX + 1, ...addresses).all()).results;
+     WHERE ${where} ORDER BY updated_at DESC, id DESC LIMIT ${MY_TICKETS_MAX + 1}`,
+  ).bind(...args);
+  const lists = await env.DB.batch([
+    newest("issuer = ?1 AND user_id = ?2", signed.issuer, signed.user),
+    ...addresses.map((a) => newest("user_id IS NULL AND email = ?1", a)),
+  ]);
+  const rows = lists.flatMap((l) => l.results)
+    .sort((a, b) => (a.updated_at === b.updated_at ? b.id - a.id : a.updated_at < b.updated_at ? 1 : -1));
   return {
     // signed_in false: matched by address, so whoever typed it may not be them.
     tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
@@ -34,6 +40,8 @@ export async function myTickets(env, signed) {
 
 /** The most waiting tickets, and the most replies, one read of the updates answers, newest message first. */
 export const UPDATES_MAX = 100;
+/** The most of an account's own tickets one read looks through for replies, newest change first. */
+export const UPDATES_LOOK = 500;
 /** How long a reply stays in the updates of the person who asked. */
 const REPLY_DAYS = 30;
 const EXCERPT = 300;
@@ -44,6 +52,7 @@ const EXCERPT = 300;
  * from their account, as its secret link. One entry per ticket, at its newest message: `message` grows with
  * each one, so an app that keeps the last id it showed shows each once. A ticket another member answered
  * is no longer waiting, so it leaves everyone's. Replies on tickets made signed out go by email alone.
+ * more: some were left out, or the account has more changed tickets than one read looks through.
  */
 export async function ticketUpdates(env, signed) {
   const me = await memberFor(env, signed);
@@ -54,12 +63,17 @@ export async function ticketUpdates(env, signed) {
      FROM tickets t JOIN ticket_messages m ON ${newest("user")}
      WHERE t.status = 'awaiting_support' ORDER BY m.id DESC LIMIT ?1`,
   ).bind(UPDATES_MAX + 1).all()).results : [];
+  // A reply changes its ticket, so one still shown is on a ticket that changed since.
+  const since = new Date(Date.now() - REPLY_DAYS * 86400e3).toISOString();
+  const changed = "FROM tickets WHERE issuer = ?1 AND user_id = ?2 AND updated_at > ?3 ORDER BY updated_at DESC, id DESC";
   // A member who answered their own ticket isn't told about it.
-  const replies = (await env.DB.prepare(
-    `SELECT ${columns} FROM tickets t JOIN ticket_messages m ON ${newest()}
-     WHERE t.issuer = ?1 AND t.user_id = ?2 AND m.role = 'admin' AND m.created_at > ?3 AND m.author IS NOT ?4
-     ORDER BY m.id DESC LIMIT ?5`,
-  ).bind(signed.issuer, signed.user, new Date(Date.now() - REPLY_DAYS * 86400e3).toISOString(), me?.handle ?? "", UPDATES_MAX + 1).all()).results;
+  const [{ results: replies }, { results: beyond }] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT ${columns} FROM (SELECT id, token, subject ${changed} LIMIT ${UPDATES_LOOK}) t JOIN ticket_messages m ON ${newest()}
+       WHERE m.role = 'admin' AND m.created_at > ?3 AND m.author IS NOT ?4 ORDER BY m.id DESC LIMIT ?5`,
+    ).bind(signed.issuer, signed.user, since, me?.handle ?? "", UPDATES_MAX + 1),
+    env.DB.prepare(`SELECT 1 ${changed} LIMIT 1 OFFSET ${UPDATES_LOOK}`).bind(signed.issuer, signed.user, since),
+  ]);
   const entry = (t, kind, url) => ({ number: t.id, kind, subject: t.subject, message: t.message, body: t.body, created_at: t.created_at, url });
   // Each kind has its own cap, so a long queue never hides a reply to the member's own ticket.
   const all = [
@@ -72,7 +86,7 @@ export async function ticketUpdates(env, signed) {
     // new: nobody has written since it was made. message: the person wrote again. reply: support answered.
     // A member's own ticket, answered and then put back to waiting, is in both lists: its newest message wins.
     tickets: all.filter((t) => !seen.has(t.number) && seen.add(t.number)),
-    more: waiting.length > UPDATES_MAX || replies.length > UPDATES_MAX,
+    more: waiting.length > UPDATES_MAX || replies.length > UPDATES_MAX || beyond.length > 0,
   };
 }
 
@@ -91,10 +105,16 @@ export async function handleSupport(request, env, url) {
   if (!["me", "team", "my-tickets", "ticket-updates"].some((x) => p === `/api/support/${x}`)) return json(404, { ok: false, error: "not_found" });
   if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
   const mine = p === "/api/support/my-tickets";
-  const { signed, error } = await signedIn(request, env, { profile: mine });
+  const news = p === "/api/support/ticket-updates";
+  const { signed, error } = await signedIn(request, env);
   if (error) return error;
-  if (mine) return json(200, { ok: true, ...(await myTickets(env, signed)) });
-  if (p === "/api/support/ticket-updates") {
+  // Before the profile, which is a call to Clerk, and before any table.
+  if ((mine || news) && env.ACCOUNT_RL && !(await env.ACCOUNT_RL.limit({ key: `${signed.issuer} ${signed.user}` })).success) return rateLimited();
+  if (mine) {
+    const { signed: person, error: refused } = await signedIn(request, env, { profile: true });
+    return refused ?? json(200, { ok: true, ...(await myTickets(env, person)) });
+  }
+  if (news) {
     const updates = await ticketUpdates(env, signed);
     // Apps poll this, so Clerk's profile is read only when there is something to hand over: a banned,
     // locked or deleted account gets no ticket's words and no link.

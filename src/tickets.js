@@ -88,7 +88,7 @@ export async function gate(request, env, scope = "", limiter = "TICKETS_RL") {
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
 }
 
-const rateLimited = () => json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" });
+export const rateLimited = () => json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" });
 
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
