@@ -7,7 +7,7 @@
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { STATUSES, addMessage, mailReply, readJson, readMessage, setStatus } from "./tickets.js";
+import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, ticketById } from "./tickets.js";
 
 export const QUEUE_PAGE = 200;
 
@@ -85,13 +85,14 @@ export async function handleSupportQueue(request, env, ctx, path) {
   }
   const m = /^\/tickets\/([1-9]\d{0,15})(\/messages)?$/.exec(path);
   if (!m) return json(404, { ok: false, error: "not_found" });
-  const t = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first();
-  if (!t) return json(404, { ok: false, error: "not_found" });
+  const t = await ticketById(env, Number(m[1]));
+  if (!t) return notFound();
   if (m[2]) {
     if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const status = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    const { status, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    if (refused) return refused;
     mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }
@@ -100,7 +101,7 @@ export async function handleSupportQueue(request, env, ctx, path) {
     const { body, error } = await readJson(request);
     if (error) return json(error[0], { ok: false, error: error[1] });
     if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
-    await setStatus(env, t, body.status);
+    if (!(await setStatus(env, t, body.status))) return notFound();
     return json(200, { ok: true, status: body.status });
   }
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, PATCH" });

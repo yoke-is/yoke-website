@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, STORE, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -13,12 +13,16 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
     if (/RETURNING|^\s*SELECT/i.test(sql)) return { results: db.prepare(sql).all(...args), meta: { changes: 0 } };
-    return { results: [], meta: { changes: Number(db.prepare(sql).run(...args).changes) } };
+    // Like D1's, the count takes in the rows that triggers changed.
+    const total = () => db.prepare("SELECT total_changes() AS n").get().n;
+    const before = total();
+    db.prepare(sql).run(...args);
+    return { results: [], meta: { changes: total() - before } };
   };
   const stmt = (sql, args = []) => ({
     sql, args,
@@ -263,6 +267,47 @@ test("retention clears diagnostics 90 days after resolution and deletes the tick
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = 3").get().n, 0);
 });
 
+test("the yearly purge never frees the newest ticket's number", async () => {
+  const { env, req, adminReq } = setup();
+  const db = env.DB.db;
+  const make = async () => (await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) })).body;
+  const resolve = () => db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z' WHERE status <> 'deleted'");
+  const rows = () => db.prepare("SELECT id, token, email, subject, status FROM tickets ORDER BY id").all().map((r) => Object.values(r));
+  const bare = (id) => [id, `deleted-${id}`, "", "", "deleted"];
+  assert.deepEqual(await purgeTickets(env), { cleared: 0, deleted: 0 }, "with no ticket at all");
+  await make(); await make();
+  const { token } = await make();
+  resolve();
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-01")), { cleared: 3, deleted: 3 });
+  assert.deepEqual(rows(), [bare(3)], "only the newest leaves a row, with nothing of the ticket in it");
+  assert.deepEqual([count(env, "ticket_messages"), stored(env)], [0, 512]);
+  assert.equal((await adminReq("/api/admin/tickets/3")).status, 404);
+  assert.equal((await req("/api/tickets/thread", { headers: { "x-ticket-token": token } })).status, 404);
+
+  assert.equal((await make()).number, 4);
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-02")), { cleared: 0, deleted: 0 });
+  assert.equal(count(env, "tickets"), 2, "a purge that takes nothing adds nothing");
+  resolve();
+  assert.equal((await make()).number, 5);
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-03")), { cleared: 1, deleted: 1 });
+  assert.deepEqual(rows().map((r) => [r[0], r[4]]), [[3, "deleted"], [5, "awaiting_support"]], "with a newer ticket no row is needed");
+});
+
+test("a ticket made while the purge runs keeps its own row", async () => {
+  const { env, req } = setup();
+  await req("/api/tickets", { method: "POST", body: ticket() });
+  env.DB.db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z'");
+  const { batch } = env.DB;
+  let made;
+  env.DB.batch = async (stmts) => {
+    env.DB.batch = batch;
+    made = (await req("/api/tickets", { method: "POST", body: ticket() })).body.number;
+    return batch(stmts);
+  };
+  assert.equal((await purgeTickets(env, Date.parse("2027-06-01"))).deleted, 1);
+  assert.deepEqual(env.DB.db.prepare("SELECT id, status FROM tickets").all().map((r) => [r.id, r.status]), [[made, "awaiting_support"]]);
+});
+
 test("without RESEND_API_KEY a ticket is still taken and no mail is attempted", async () => {
   const { req, sent } = setup({ resendKey: null });
   const r = await req("/api/tickets", { method: "POST", body: ticket() });
@@ -302,4 +347,210 @@ test("hidden ticket forms stay hidden despite the form's display: grid", () => {
   assert.match(css, /\.ticket-form\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
   const thread = readFileSync(new URL("../public/support/t/index.html", import.meta.url), "utf8");
   assert.match(thread, /<form id="reply-form" class="ticket-form" hidden>/);
+});
+
+// Stores tickets until `free` bytes are left under `limit`, as the site counts them (migrations/0021_ticket_storage.sql).
+const fill = (env, limit, free = 0) => {
+  env.DB.db.prepare(`INSERT INTO tickets (token, email, subject, diagnostics, ip_hash, created_at, updated_at)
+    VALUES (hex(randomblob(24)), 'a@b.co', 's', zeroblob(?), 'h', '2026-01-01', '2026-01-01')`).run(limit - free - 8192 - stored(env));
+};
+const stored = (env) => env.DB.db.prepare("SELECT bytes FROM ticket_storage").get().bytes;
+const quietly = async (run) => {
+  const [real, lines] = [console.error, []];
+  console.error = (...a) => lines.push(a.join(" "));
+  try { return { ...(await run()), lines }; } finally { console.error = real; }
+};
+const count = (env, table) => env.DB.db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+
+test("past the first storage limit a ticket keeps its message, loses its diagnostics, and both people are told", async () => {
+  const { env, req, adminReq, sent } = setup();
+  fill(env, STORE.diagnostics, 1);
+  assert.equal(stored(env), STORE.diagnostics - 1);
+  const last = await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) });
+  assert.equal(last.body.diagnostics_dropped, undefined);
+  assert.equal((await adminReq(`/api/admin/tickets/${last.body.number}`)).body.ticket.diagnostics, "log tail");
+  sent.length = 0;
+  const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.diagnostics_dropped, true);
+  assert.equal(r.lines.length, 1);
+  const { ticket: kept } = (await adminReq(`/api/admin/tickets/${r.body.number}`)).body;
+  assert.equal(kept.diagnostics, null);
+  assert.deepEqual(kept.messages.map((m) => m.body), ["It crashed."]);
+  assert.equal(sent.length, 2);
+  for (const m of sent) assert.match(m.text, /no room/i);
+  assert.doesNotMatch(sent[0].text, /Diagnostics attached/);
+  const plain = await quietly(() => req("/api/tickets", { method: "POST", body: ticket() }));
+  assert.deepEqual([plain.status, plain.body.diagnostics_dropped, plain.lines.length], [200, undefined, 0]);
+});
+
+test("a ticket made with exactly the first limit stored loses its diagnostics", async () => {
+  const { env, req } = setup();
+  fill(env, STORE.diagnostics);
+  assert.equal(stored(env), STORE.diagnostics);
+  const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
+  assert.deepEqual([r.status, r.body.diagnostics_dropped], [200, true]);
+});
+
+test("past the last storage limit new tickets and replies are refused with an address to write to; support still answers", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  fill(env, STORE.all);
+  sent.length = 0;
+  const [tickets, messages] = [count(env, "tickets"), count(env, "ticket_messages")];
+  const headers = { "x-ticket-token": token };
+  for (const [path, init] of [["/api/tickets", { body: ticket() }], ["/api/tickets/thread", { headers, body: { message: "Still broken." } }]]) {
+    const r = await quietly(() => req(path, { method: "POST", ...init }));
+    assert.deepEqual([r.status, r.body], [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }], path);
+    assert.equal(r.lines.length, 1, path);
+  }
+  assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 0]);
+  assert.equal((await req("/api/tickets/thread", { headers })).body.ticket.status, "resolved", "a refused reply doesn't reopen the ticket");
+  assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).body.status, "awaiting_user");
+});
+
+test("the storage limit counts messages, and is checked in the same statement as the insert", async () => {
+  const { env, req } = setup();
+  fill(env, STORE.all, 1);
+  const all = await quietly(async () => ({ r: await Promise.all(Array.from({ length: 5 }, () => req("/api/tickets", { method: "POST", body: ticket() }))) }));
+  assert.deepEqual(all.r.map((x) => x.status).sort(), [200, 503, 503, 503, 503]);
+  const other = setup();
+  const { token } = (await other.req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const reply = () => quietly(() => other.req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } }));
+  other.env.DB.db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01'");
+  other.env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (1, 'admin', zeroblob(?), '2026-01-01')").run(STORE.all - 2304 - stored(other.env) - 1);
+  const last = await reply();
+  assert.deepEqual([last.status, last.body.status], [200, "awaiting_support"]);
+  assert.equal(other.env.DB.db.prepare("SELECT status FROM tickets").get().status, "awaiting_support", "the reply that reaches the limit still reopens its ticket");
+  assert.equal((await reply()).status, 503);
+});
+
+test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as written", async () => {
+  const { env, req } = setup();
+  const message = "Не открывается 日本語 🙂";
+  const bad = Buffer.concat([Buffer.from('{"email":"a@b.co","subject":"s","message":"'), Buffer.from([0xff, 0xfe]), Buffer.from('"}')]);
+  const res = await worker.fetch(new Request("https://yoke.is/api/tickets", {
+    method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: bad,
+  }), env, { waitUntil() {} });
+  assert.deepEqual([res.status, (await res.json()).error], [400, "invalid_json"]);
+  assert.equal(count(env, "tickets"), 0);
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket({ message }) })).status, 200);
+  assert.equal(env.DB.db.prepare("SELECT body FROM ticket_messages").get().body, message);
+});
+
+test("the stored total follows every change, and the API can delete a ticket to make room", async () => {
+  const { env, req, adminReq } = setup();
+  const db = env.DB.db;
+  // The total from scratch, by the migration's own count.
+  const recount = () => {
+    const kept = stored(env);
+    db.exec("DELETE FROM ticket_storage");
+    db.exec(readFileSync(new URL("../migrations/0021_ticket_storage.sql", import.meta.url), "utf8"));
+    assert.equal(stored(env), kept);
+    return kept;
+  };
+  assert.equal(recount(), 0);
+  const make = async (over) => (await req("/api/tickets", { method: "POST", body: ticket(over) })).body;
+  const [a, b] = [await make({ diagnostics: "é\0log", message: "日本\0語" }), await make()];
+  assert.equal(recount(), 2 * (8192 + 2304) + 6 + 10 + "It crashed.".length);
+  await req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": a.token }, body: { message: "ы" } });
+  await adminReq(`/api/admin/tickets/${b.number}/messages`, { method: "POST", body: { message: "Hi." } });
+  assert.equal(recount(), 2 * 8192 + 4 * 2304 + 6 + 10 + 11 + 2 + 3);
+  db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z'");
+  await purgeTickets(env, Date.parse("2026-05-01"));
+  assert.equal(recount(), 2 * 8192 + 4 * 2304 + 10 + 11 + 2 + 3, "diagnostics purged");
+
+  fill(env, STORE.all);
+  assert.equal((await quietly(() => req("/api/tickets", { method: "POST", body: ticket() }))).status, 503);
+  const big = db.prepare("SELECT max(id) AS id FROM tickets").get().id;
+  assert.equal((await req(`/api/admin/tickets/${big}`, { method: "DELETE" })).status, 401);
+  assert.equal((await adminReq(`/api/admin/tickets/${big}`, { method: "DELETE" })).status, 200);
+  assert.equal((await adminReq(`/api/admin/tickets/${a.number}`, { method: "DELETE" })).status, 200);
+  assert.equal((await req("/api/tickets/thread", { headers: { "x-ticket-token": a.token } })).status, 404);
+  assert.equal(recount(), 2 * 512 + 8192 + 2 * 2304 + 11 + 3);
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).status, 200);
+  await purgeTickets(env, Date.parse("2027-05-01"));
+  assert.equal(recount(), 2 * 512 + 8192 + 2304 + 11, "only the unresolved ticket and the deleted ones' numbers are left");
+});
+
+test("a deleted ticket keeps its number and nothing else, and every route treats it as gone", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const db = env.DB.db;
+  const kept = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const t = (await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail", app_version: "1.2", os: "macOS" }) })).body;
+  db.prepare("UPDATE tickets SET user_id = 'user_pat', issuer = 'https://clerk.yoke.is' WHERE id = ?").run(t.number);
+  sent.length = 0;
+  const path = `/api/admin/tickets/${t.number}`;
+  assert.equal((await adminReq(path, { method: "DELETE" })).status, 200);
+  const { created_at, updated_at, ...row } = db.prepare("SELECT * FROM tickets WHERE id = ?").get(t.number);
+  assert.deepEqual({ ...row }, { id: t.number, token: `deleted-${t.number}`, email: "", subject: "", status: "deleted", source: "web", app_version: null,
+    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null, handled_to: null, handled_before: null });
+  assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
+
+  for (const [what, r] of Object.entries({
+    get: await adminReq(path),
+    patch: await adminReq(path, { method: "PATCH", body: { status: "resolved" } }),
+    reply: await adminReq(`${path}/messages`, { method: "POST", body: { message: "Hi." } }),
+    again: await adminReq(path, { method: "DELETE" }),
+    link: await req("/api/tickets/thread", { headers: { "x-ticket-token": t.token } }),
+    answer: await req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t.token }, body: { message: "Hello?" } }),
+    stub: await req("/api/tickets/thread", { headers: { "x-ticket-token": row.token } }),
+  })) assert.deepEqual([r.status, r.body.error], [404, "not_found"], what);
+  assert.equal((await adminReq(`/api/admin/tickets/${kept.number}`, { method: "PATCH", body: { status: "deleted" } })).status, 400);
+  assert.deepEqual((await adminReq("/api/admin/tickets")).body.tickets.map((x) => x.id), [kept.number]);
+  assert.equal(sent.length, 0);
+
+  await purgeTickets(env, Date.parse("2099-01-01"));
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).body.number, t.number + 1, "the number isn't given out again");
+});
+
+test("two deletes of one ticket at the same moment leave one row, counted once", async () => {
+  const { env, req, adminReq } = setup();
+  const { number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const both = await Promise.all([1, 2].map(() => adminReq(`/api/admin/tickets/${number}`, { method: "DELETE" })));
+  assert.deepEqual(both.map((r) => r.status), [200, 200], "both found the ticket before either deleted it");
+  assert.deepEqual([count(env, "tickets"), stored(env)], [1, 512]);
+});
+
+test("a ticket deleted before its confirmation is claimed sends none", async () => {
+  const { env, req, sent } = setup();
+  const { prepare } = env.DB;
+  env.DB.prepare = (sql) => {
+    if (/SET acked = 1/.test(sql)) env.DB.db.exec("DELETE FROM tickets; INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (1, 'gone', '', '', 'deleted', '', 'x', 'x')");
+    return prepare(sql);
+  };
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).body.confirmation, false);
+  assert.deepEqual(sent.map((m) => m.to), [["ops@example.com"]], "only support's own notice went out");
+});
+
+test("a ticket deleted while a reply or a status change is on its way takes neither, and nobody is mailed", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const db = env.DB.db;
+  const { prepare } = env.DB;
+  for (const act of [
+    (t) => adminReq(`/api/admin/tickets/${t.number}/messages`, { method: "POST", body: { message: "Hi." } }),
+    (t) => adminReq(`/api/admin/tickets/${t.number}`, { method: "PATCH", body: { status: "resolved" } }),
+    (t) => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t.token }, body: { message: "Hello?" } }),
+  ]) {
+    const t = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+    sent.length = 0;
+    // The request has found the ticket; the delete lands before its first write.
+    let gone;
+    env.DB.prepare = (sql) => {
+      if (/^UPDATE tickets SET status/.test(sql) && !gone) {
+        env.DB.prepare = prepare;
+        db.prepare("DELETE FROM tickets WHERE id = ?").run(t.number);
+        gone = db.prepare("INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (?, 'gone' || ?1, '', '', 'deleted', '', 'x', 'x')").run(t.number);
+      }
+      return prepare(sql);
+    };
+    const r = await act(t);
+    env.DB.prepare = prepare;
+    assert.ok(gone, "the delete landed in between");
+    assert.deepEqual([r.status, r.body.error], [404, "not_found"], String(act));
+    assert.equal(db.prepare("SELECT status FROM tickets WHERE id = ?").get(t.number).status, "deleted");
+    assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
+    assert.equal(sent.length, 0);
+  }
 });
