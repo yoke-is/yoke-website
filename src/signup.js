@@ -1,4 +1,5 @@
-import { json, normalizeEmail, sha256Hex } from "./worker.js";
+import { json, normalizeEmail } from "./worker.js";
+import { senderHash } from "./tickets.js";
 import { requestConfirmation } from "./changelog-mail.js";
 
 const CSP = "default-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
@@ -39,7 +40,7 @@ export async function handleSignup(request, env, ctx) {
   const updates = isForm ? body?.updates === "on" : body?.updates === true;
   if (!email || (!isForm && body?.updates !== undefined && typeof body.updates !== "boolean")) return fail(400, "Enter a complete email address and a valid email preference.");
   if (updates && !env.RESEND_API_KEY) return fail(503, "Email updates are unavailable. Please try again later.");
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  const ipHash = await senderHash(request, env);
   if (env.WAITLIST_RL && !(await env.WAITLIST_RL.limit({ key: `signup:${ipHash}` })).success) return fail(429, "Too many attempts. Wait a minute and try again.");
   try {
     const now = new Date().toISOString();

@@ -7,7 +7,7 @@ import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
-import { handleTickets, isAdmin, maybePurge } from "./tickets.js";
+import { handleTickets, isAdmin, maybePurge, senderHash } from "./tickets.js";
 import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
@@ -181,8 +181,7 @@ export async function handleWaitlist(request, env, ctx) {
     console.error("IP_SALT secret is not set");
     return fail(503, "unavailable");
   }
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${ip}`);
+  const ipHash = await senderHash(request, env);
   if (env.WAITLIST_RL) {
     const { success } = await env.WAITLIST_RL.limit({ key: ipHash });
     if (!success) return fail(429, "rate_limited", { "retry-after": "60" });
@@ -241,7 +240,7 @@ export async function proxyPostHog(request, url, env) {
   // analytics), and a limiter error lets the request through.
   if (env.POSTHOG_RL && request.method === "POST") {
     try {
-      const key = await sha256Hex(`${env.IP_SALT ?? ""}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+      const key = await senderHash(request, env);
       const { success } = await env.POSTHOG_RL.limit({ key });
       if (!success) return new Response("Too many requests", { status: 429, headers: { "retry-after": "60" } });
     } catch (err) {
