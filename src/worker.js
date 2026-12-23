@@ -20,7 +20,7 @@ import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
-import { handleAdminMessages, handleMessages, warnStorage } from "./support-dm.js";
+import { handleAdminMessages, handleMessages, warnStorage, warnTicketStorage } from "./support-dm.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -318,8 +318,9 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
-    // And a mail when support messages are running out of room.
+    // And a mail when support messages or tickets are running out of room.
     ctx.waitUntil(warnStorage(env).catch((err) => console.error("message storage warning failed:", err?.message ?? err)));
+    ctx.waitUntil(warnTicketStorage(env).catch((err) => console.error("ticket storage warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
         if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");
