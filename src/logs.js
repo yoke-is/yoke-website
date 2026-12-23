@@ -5,6 +5,8 @@
 import { gate, newToken, readJson } from "./tickets.js";
 import { json, sha256Hex } from "./worker.js";
 
+// Whether new links can be made. Off until the app release that makes them; links already made still open and delete.
+export const NEW_LINKS = false;
 export const MAX_LOG = 64 * 1024;   // bytes of text
 export const LIVE_LINKS = 20;       // live links one sender (IP hash) can have
 // Links stored at once from everyone. A row is at most about 88 KB, so this is about 180 MB of the database
@@ -37,8 +39,9 @@ const plain = (request, status, text, extra = {}) =>
   });
 const nothing = (request) => plain(request, 404, "No logs here. The link may have expired, been deleted, or be missing its end.\n");
 
-export async function handleMakeLog(request, env) {
+export async function handleMakeLog(request, env, on = NEW_LINKS) {
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  if (!on) return json(503, { ok: false, error: "not_available_yet" });
   const g = await gate(request, env, "logs:");
   if (g.error) return g.error;
   // JSON escapes can make a text up to six times longer than it is.
