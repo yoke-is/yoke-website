@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { LIVE_LINKS, MAX_LOG, STORED_LINKS, purgeLogs } from "../src/logs.js";
+import { LIVE_LINKS, MAX_LOG, NEW_LINKS, STORED_LINKS, handleMakeLog, purgeLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
 
 const TEXT = "Yoke 9.9.9\nmacos\n\nyoke: planted-line-é one\n";
@@ -15,15 +15,18 @@ function setup({ limit = Infinity, salt = "salt" } = {}) {
     TICKETS_RL: { limit: async ({ key }) => ({ success: keys.push(key) <= limit }) } };
   const pending = [];
   const ctx = { waitUntil: (p) => pending.push(p) };
-  const req = (path, { method = "GET", body, headers = {} } = {}) => worker.fetch(new Request(`https://yoke.is${path}`, {
+  const request = (path, { method = "GET", body, headers = {} } = {}) => new Request(`https://yoke.is${path}`, {
     method, headers: { "cf-connecting-ip": "203.0.113.9", ...(body !== undefined && { "content-type": "application/json" }), ...headers },
     body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
-  }), env, ctx);
+  });
+  const live = (path, init) => worker.fetch(request(path, init), env, ctx);
+  // Links are made here whichever way NEW_LINKS is set; `live` is what the site itself answers.
+  const req = (path, init) => (path === "/api/logs" ? handleMakeLog(request(path, init), env, true) : live(path, init));
   const make = async (text = TEXT, headers) => {
     const res = await req("/api/logs", { method: "POST", body: { text }, headers });
     return { status: res.status, ...(await res.json()) };
   };
-  return { env, req, make, keys, ctx, pending };
+  return { env, req, live, make, keys, ctx, pending };
 }
 const path = (url) => new URL(url).pathname;
 const rows = (env) => env.DB.db.prepare("SELECT * FROM logs").all();
@@ -47,6 +50,20 @@ test("a link serves the text exactly, as plain text that is never indexed, cache
   const head = await req(path(made.url), { method: "HEAD" });
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
+});
+
+test("while new links are off a post is told so and stores nothing, and links already made still open and delete", async () => {
+  const { env, req, live, make, keys } = setup();
+  const made = await make();
+  const asked = keys.length;
+  const post = { method: "POST", body: { text: TEXT } };
+  const off = await handleMakeLog(new Request("https://yoke.is/api/logs", { method: "POST", body: JSON.stringify(post.body) }), env, false);
+  assert.deepEqual([off.status, await off.json()], [503, { ok: false, error: "not_available_yet" }]);
+  assert.deepEqual([rows(env).length, keys.length], [1, asked]);
+  assert.equal((await live("/api/logs", post)).status, NEW_LINKS ? 200 : 503, "the site follows NEW_LINKS");
+  assert.equal(await (await req(path(made.url))).text(), TEXT);
+  assert.equal((await req(path(made.url), { method: "DELETE", headers: { authorization: `Bearer ${made.delete_token}` } })).status, 200);
+  assert.equal((await req(path(made.url))).status, 404);
 });
 
 test("what is stored holds neither the text nor a token", async () => {
