@@ -361,7 +361,7 @@ test("the Features page gains v0.1.28's main features", async () => {
 test("the docs follow what v0.1.33 changed", async () => {
  const says = {
   agents: [/Emergency Stop….{0,30} in the Yoke menu/],
-  "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /after 1, 2, 4, 8, 16 and 32 minutes/, /A paused or held agent reads the reminder once it's running again/, /no answer since the last ask/, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
+  "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /after 1, 2, 4, 8, 16 and 32 minutes/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /no answer since the last ask/, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
   multiplayer: [/how long under .{0,20}New links last/, /until it expires or the host revokes it/, /keeps working until it expires or you click/],
   privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
   projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/, /badge beside each one in the project menu/],
