@@ -62,10 +62,10 @@ const blocked = async (env, member, signed) =>
 // Every request to send, sent or not, counts on this for its account, members' replies too.
 const sendLimit = (env, signed) => accountLimit(env, signed, "POSTHOG_RL", "messages:");
 
-// What an account (?1, ?2) has stored: how many since ?3, and the bytes of all of them. STORE.account keeps
-// this short to read. STORED is everyone's.
+// What an account (?1, ?2) has stored: how many since ?3, and the bytes of all of them, counted as the
+// migration counts them. STORE.account bounds how many there are to read. STORED is everyone's.
 const SENT = "count(*) FILTER (WHERE m.created_at > ?3)";
-const SIZE = "total(1024 + octet_length(m.body))";
+const SIZE = "total(2304 + octet_length(m.body))";
 const OWN = `FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
      WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user'`;
 const STORED = "(SELECT bytes FROM message_storage)";
@@ -111,25 +111,23 @@ async function addUserMessage(env, conversation, signed, message, now) {
 async function firstMessage(env, member, signed, message, now) {
   const at = now.toISOString();
   const hour = new Date(now - HOUR).toISOString();
-  const [made, added] = await env.DB.batch([
+  const [, added] = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO cs_conversations (issuer, user_id, member, name, created_at, updated_at)
        SELECT ?1, ?2, k.handle, ?5, ?6, ?6 FROM cs_members k WHERE k.handle = ?4 AND ${NOT_BLOCKED("k.handle", "?1", "?2")} AND ${FITS} AND
          (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?7) < ${NEW_PER_DAY}
-       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
-       RETURNING id`,
+       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
     ).bind(signed.issuer, signed.user, hour, member.handle, name(signed), at, new Date(now - DAY).toISOString()),
     env.DB.prepare(
       `INSERT INTO cs_messages (conversation, role, body, created_at)
-       SELECT id, 'user', ?5, ?6 FROM cs_conversations
-       WHERE issuer = ?1 AND user_id = ?2 AND member = ?4 AND updated_at = ?6 AND ${FITS}
-       RETURNING id`,
+       SELECT t.id, 'user', ?5, ?6 FROM cs_conversations t
+       WHERE t.issuer = ?1 AND t.user_id = ?2 AND t.member = ?4 AND t.updated_at = ?6 AND ${NOT_BLOCKED("t.member", "?1", "?2")} AND ${FITS}
+       RETURNING id, conversation`,
     ).bind(signed.issuer, signed.user, hour, member.handle, message, at),
   ]);
-  const conversation = made.results[0]?.id;
-  const id = added.results[0]?.id;
-  if (!conversation || !id) return refusedWrite(env, member.handle, signed, "no_member", now, true);
-  return json(200, { ok: true, conversation, message: id });
+  const stored = added.results[0];
+  if (!stored) return refusedWrite(env, member.handle, signed, "no_member", now, true);
+  return json(200, { ok: true, conversation: stored.conversation, message: stored.id });
 }
 
 // Why a write stored nothing: the member is gone, or blocked the account, or a limit stood in the way.

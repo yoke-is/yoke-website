@@ -191,6 +191,18 @@ test("what changes while the profile is read still counts: a removed member, a b
   assert.equal(kept().messages, 0);
 });
 
+test("only a block by this member, of this account, stops a message", async () => {
+  const s = await site();
+  const dro = await s.addMember("user_dro", "Dro");
+  const block = (member, issuer, user) => s.db.prepare("INSERT INTO cs_blocks (member, issuer, user_id, created_at) VALUES (?, ?, ?, '2026-01-01')").run(member, issuer, user);
+  block(dro, LIVE, "user_eve");
+  block(s.mark, LIVE, "user_other");
+  block(s.mark, "https://elsewhere.example", "user_eve");
+  assert.equal((await s.send("tok-eve", { to: s.mark, message: "hi" })).status, 200, "a first message");
+  assert.equal((await s.send("tok-eve", { to: s.mark, message: "hi" })).status, 200, "another");
+  assert.equal((await s.send("tok-eve", { message: "hi" }, `${MESSAGES}/1`)).status, 200, "in the conversation");
+});
+
 test("a member the writer has blocked can't answer, and no profile is read unless the block came meanwhile", async () => {
   const s = await site();
   const eve = await s.addMember("user_eve", "Eve");
