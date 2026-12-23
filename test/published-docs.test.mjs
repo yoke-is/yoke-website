@@ -68,6 +68,19 @@ test('0.1.13 docs describe Memory credits and the shared task pill as shipped', 
  }
 });
 
+test('privacy says, at every reading level and in every copy, what a secret link to your logs sends and keeps', async () => {
+ const privacy = await read('docs/privacy.html');
+ const leaves = privacy.split('<h2 id="network">')[1].split('<h2 ')[0];
+ for (const level of ['novice builder', 'engineer']) {
+  const body = leaves.split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
+  for (const fact of [/<strong>Make a secret link<\/strong>/, /Copying (alone )?sends nothing/, /<code>\[hidden\]<\/code>/, /[Aa]nyone with the link can read it for 7 days/, /<strong>Delete link<\/strong>/, /[Dd]eleting your Yoke account doesn't delete/]) assert.match(body, fact, level);
+  assert.match(body, /keeps which (Yoke )?account made (it|the link)/, level);
+ }
+ // Making a link takes a sign-in, so the page can't say only rooms and credits do.
+ for (const said of [/when you use rooms or credits, or make a secret link to your logs/, /You sign in to Yoke to host or join a room, to use credits, which Memory needs, and to make a secret link to your logs/]) assert.match(privacy, said);
+ for (const file of ['docs/privacy.md', 'llms-full.txt']) assert.match(await read(file), /only when you press \*\*Make a secret link\*\*/, file);
+});
+
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
  const privacy = await read('docs/privacy.html');
  assert.match(privacy, /data-level="novice builder engineer">\s*<p>You also sign in to open a private product[^<]* keeps your account id and when you used the link until that person removes the link or takes the product down/);
