@@ -54,6 +54,12 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
     assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list a")].map((a) => a.textContent)`),
       [`#${waiting} Cannot sign in`, `#${answered} Billing question`]);
     assert.equal(await evaluate(`document.querySelector("#queue-list li").className`), "is-waiting");
+    // What each row's time means: how long it has waited for a reply, or when it last changed.
+    const when = (iso) => evaluate(`new Date("${iso}").toLocaleString()`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("#queue-list .who")].map((e) => e.textContent)`), [
+      `Needs a reply · cannotsignin@example.com · waiting since ${await when("2026-12-18T10:00:00.000Z")}`,
+      `Waiting on the person · billingquestion@example.com · last change ${await when("2026-12-01T10:00:00.000Z")}`,
+    ]);
 
     await evaluate(`document.querySelector("#queue-list a").click()`);
     await until(`!document.getElementById("ticket").hidden`, "the ticket");
