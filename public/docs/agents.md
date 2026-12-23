@@ -121,7 +121,7 @@ Your Concierge rates every task it files as **Low**, **Medium**, **High** or **V
 
 **Settings → Risk levels** has four editable definitions (Low, Medium, High, Very high), saved on this Mac with **Save risk levels**. The **Ask before merging at** threshold is in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy). Both are included in every message to your Concierges, so a change applies to their next message. Each task is rated with one `risk:low`, `risk:medium`, `risk:high` or `risk:very-high` label.
 
-Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited never authorizes a merge. Other irreversible steps still ask whatever the threshold.
+Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited doesn't authorize a merge, with one exception since v0.1.34: at YOLO, a pull request that an invited Owner asked for can merge below your threshold without waiting for you. To turn that off, open **Settings → Autonomy → Fine-tune this level**. Other irreversible steps still ask whatever the threshold.
 
 *For engineers:*
 

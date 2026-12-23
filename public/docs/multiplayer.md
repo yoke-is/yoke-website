@@ -98,6 +98,8 @@ Added in v0.1.25.
 
 *For newcomers:*
 
+Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one.
+
 When you share a message, task or epic with a secret link, someone who opens it but isn't in the project can click **Request to join**, once they're signed in to Yoke. Their request shows as a card in the project's chat, and in **Share this Project** under **People**, with their name, their email and the item they asked from.
 
 **Admit** sends them an invite as a Viewer; they're let in when they use it. **Dismiss** turns the request down, and they aren't told. Both have **Undo**.
