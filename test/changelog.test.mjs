@@ -282,7 +282,8 @@ test("pictures: a title gets its own feature's picture, an unmatched feature its
   assert.equal(pick("See who's consulted and informed on each task", ["board"]), "arci-rows");
   assert.equal(pick("Stay informed when an agent finishes", ["agents"]), "agent-counts", "an ordinary informed");
   assert.equal(pick("React to chat messages with a quick emoji"), "reactions");
-  assert.equal(pick("Agents react to new messages sooner", ["agents"]), "agent-counts", "an ordinary react to");
+  assert.equal(pick("React to an agent's reply"), "reactions");
+  assert.equal(pick("Agents react to messages sooner", ["agents"]), "agent-counts", "an ordinary react to");
   assert.equal(pick("Chat replies appear almost instantly"), "reply-mentions");
   assert.equal(pick("Clearer sign-in prompt", ["updates"]), null, "an area with no picture");
   assert.equal(pick("Clearer sign-in prompt", ["updates", "agents"]), "agent-counts", "the first area that has one");

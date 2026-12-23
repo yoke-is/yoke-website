@@ -95,6 +95,8 @@ test('changelog: a picture is as wide as its entry, 16:9, at desktop and phone w
   };
   const laptop=await open(1440,780);
   assert.ok(laptop.tall<=0&&laptop.pan<=0&&laptop.footIn,`the whole picture fits a short laptop screen: ${JSON.stringify(laptop)}`);
+  const sideways=await open(844,390);
+  assert.ok(sideways.ratio>=1&&sideways.footIn,`no smaller than on the page on a phone held sideways: ${JSON.stringify(sideways)}`);
   const phone=await open(390,800);
   assert.ok(phone.ratio>2&&phone.pan>300&&phone.footIn&&phone.page<=390,`a phone shows it larger, dragged sideways: ${JSON.stringify(phone)}`);
   await evaluate(`document.querySelector('.cl-shot[data-feature]').click()`);

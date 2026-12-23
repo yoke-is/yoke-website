@@ -300,8 +300,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 /* Keyboard focus on the timeline is a quiet amber ring; a pointer leaves none (public/changelog.js). */
 .cl-timeline :focus-visible, .cl-modal :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .cl-pointer .cl-timeline :focus, .cl-pointer .cl-modal :focus { outline: none; }
-/* No wider than a 16:9 picture that fits the screen's height with the close button and the words below. */
-.cl-modal { width: min(1200px, 94vw, (90vh - 140px) * 16 / 9 + 32px); min-width: min(340px, 94vw); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
+/* A 16:9 picture that fits the screen's height with the close button and the words below, but never one
+   smaller than on the page: on a very short screen the body scrolls. */
+.cl-modal { width: min(1200px, 94vw, max(860px, (90vh - 140px) * 16 / 9 + 32px)); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
 .cl-modal::backdrop { background: rgb(20 20 18 / .55); }
 .cl-modal[open] { display: flex; flex-direction: column; animation: cl-modal-in .22s cubic-bezier(.2, .8, .3, 1); }
 .cl-modal[open]::backdrop { animation: cl-backdrop-in .22s ease-out; }

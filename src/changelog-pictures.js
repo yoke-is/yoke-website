@@ -36,7 +36,7 @@ export const PICTURES = [
   shot("direct-messages", 862, 484, "A direct message conversation with one person, beside the project chat",
     /\bdirect messages?\b|\bprivate messages?\b|\bdirectly\b.*\bunread\b/i),
   shot("reactions", 1344, 756, "Reactions under a reply, with the reaction picker open",
-    /\breact to (chat|and|messages?|repl(y|ies))\b/i),
+    /^react to\b/i),
   shot("mention-menu", 1800, 1013, "The message box’s @ menu, with people, agents, chats and tasks in groups",
     /@ menu\b|\btype @|\bmention (anything|tasks|suggestions)\b|\bfrom the chat box\b/i),
   shot("person-panel", 1800, 1012, "A person’s side panel beside the chat: what waits on them, their messages and Library items",
