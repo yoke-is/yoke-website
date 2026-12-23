@@ -352,7 +352,7 @@ YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both
 
 *For engineers:*
 
-Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
+Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
 
 *For newcomers, builders and engineers:*
 
@@ -1321,7 +1321,7 @@ A room opens one project to the people you invite. Their Macs run no tools, exce
 
 *For engineers:*
 
-The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots.
+The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins.
 
 ## Hosting: inviting someone
 

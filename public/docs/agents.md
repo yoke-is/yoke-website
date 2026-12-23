@@ -189,7 +189,7 @@ YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both
 
 *For engineers:*
 
-Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
+Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
 
 *For newcomers, builders and engineers:*
 

@@ -372,6 +372,10 @@ test("the docs follow what v0.1.34 changed", async () => {
   for (const w of words) { assert.match(html, w, `${page}: ${w}`); assert.match(all, w, `llms-full: ${w}`); }
   assert.doesNotMatch(html, /Project registry|Reply puts a quote|Reply with a quote|never authorizes a merge/, page);
  }
+ for (const file of ["docs/multiplayer.html", "docs/agents.html"]) {
+  const engineer = (await read(file)).split('<div class="doc-level" data-level="engineer">').slice(1).map((s) => s.split("</div>")[0]).join("\n");
+  assert.match(engineer, /An agent that an admitted Owner adds runs on the Owner's own Mac/, file);
+ }
  // Outside the level blocks, so every reader sees who can open a new link.
  assert.match(await read("docs/multiplayer.html"), /<\/div>\s*<p>Since v0\.1\.34, a new secret link/);
 });

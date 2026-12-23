@@ -16,7 +16,7 @@ A room opens one project to the people you invite. Their Macs run no tools, exce
 
 *For engineers:*
 
-The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots.
+The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins.
 
 ## Hosting: inviting someone
 
