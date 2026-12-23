@@ -71,16 +71,16 @@
       <div class="level" data-level-picker hidden></div>
       <article class="docs-prose">
         <h1>Projects and remote Macs</h1>
-        <p class="lede">Each project in the sidebar is one folder with its own Concierge and agents.</p>
+        <p class="lede">Each project in the project menu is one folder with its own Concierge and agents.</p>
 
         <h2 id="add">Adding a project</h2>
         <div class="doc-level" data-level="novice">
-          <p>Click <strong>+ Add project</strong> in the sidebar. Give it a name and click <strong>Add project</strong>. Yoke makes a new folder for it in <strong>Projects</strong>, in your home folder, and gets its swarm ready.</p>
+          <p>Click the project's name in the sidebar, then the <strong>+</strong> beside <strong>Projects</strong>. Give it a name and click <strong>Add project</strong>. Yoke makes a new folder for it in <strong>Projects</strong>, in your home folder, and gets its swarm ready.</p>
 
           <p>Already have a folder, or do the agents run on another computer? Click <strong>Use an existing folder or another Mac…</strong> first, then pick the folder with <strong>Choose…</strong> or set <strong>Host</strong>.</p>
         </div>
         <div class="doc-level" data-level="builder engineer">
-          <p><strong>+ Add project</strong> needs only a Name: the project gets a new folder under <code>~/Projects</code>, named after it with spaces as <code>-</code>. A taken name gets <code>-2</code>, <code>-3</code> and so on, so an existing folder is never reused. <strong>Use an existing folder or another Mac…</strong> shows Host (<code>local</code> or an ssh host) and Folder (<strong>Choose…</strong>, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in <code>projects.json</code> in app support.</p>
+          <p>Open the project menu from the project's name in the sidebar and click the <strong>+</strong> beside <strong>Projects</strong>. <strong>Add project</strong> needs only a Name: the project gets a new folder under <code>~/Projects</code>, named after it with spaces as <code>-</code>. A taken name gets <code>-2</code>, <code>-3</code> and so on, so an existing folder is never reused. <strong>Use an existing folder or another Mac…</strong> shows Host (<code>local</code> or an ssh host) and Folder (<strong>Choose…</strong>, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in <code>projects.json</code> in app support.</p>
         </div>
 
         <h2 id="manage">Renaming and forgetting</h2>
@@ -90,7 +90,7 @@
 
         <h2 id="lights">Status squares</h2>
         <div class="doc-level" data-level="novice">
-          <p>Each project's square in the sidebar has one of four colours: <strong>red</strong> when something needs you (an agent asked you a question or is waiting at a prompt for your answer, a task waits on you, or someone is waiting for you to let them in), an agent is stuck, or Yoke can't reach the project's computer, <strong>amber</strong> when a task is blocked by something else, such as another task, <strong>green</strong> when work is moving, and <strong>gray</strong> when nothing is happening. Point at it to see why. A number beside the name counts <a href="/docs/chat-and-board#inbox">what's new in its chat</a>.</p>
+          <p>Each project's square in the project menu has one of four colours: <strong>red</strong> when something needs you (an agent asked you a question or is waiting at a prompt for your answer, a task waits on you, or someone is waiting for you to let them in), an agent is stuck, or Yoke can't reach the project's computer, <strong>amber</strong> when a task is blocked by something else, such as another task, <strong>green</strong> when work is moving, and <strong>gray</strong> when nothing is happening. Point at it to see why. A number beside the name counts <a href="/docs/chat-and-board#inbox">what's new in its chat</a>.</p>
         </div>
         <div class="doc-level" data-level="builder">
           <p>In order of precedence: <strong>red</strong> when an agent is stopped at a prompt only you can answer ("Concierge is waiting on you"), someone is waiting to join the project, an open bead is labelled <code>needs-you</code>, an agent's question waits on your answer, an agent is blocked, or the swarm can't be reached; <strong>amber</strong> when the Board has tasks blocked on something else, such as another task; <strong>green</strong> when the project has its own tasks in progress; <strong>gray</strong> when it has none. The tooltip leads with the reason, for example "1 question waits on your answer; 2 agents are working". Writing in the thread again clears a waiting question. The number beside a project's name counts <a href="/docs/chat-and-board#inbox">what's new in its chat</a>.</p>
@@ -121,7 +121,7 @@
           <p>Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set only the split.</p>
         </div>
         <div class="doc-level" data-level="novice">
-          <p>Every project has its own swarm. With two or more projects, a small badge beside each one in the sidebar shows its share of the agents, like <strong>50%</strong>. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.</p>
+          <p>Every project has its own swarm. With two or more projects, a small badge beside each one in the project menu shows its share of the agents, like <strong>50%</strong>. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.</p>
         </div>
         <div class="doc-level" data-level="builder">
           <p>The badge opens <strong>Split agents across projects</strong>. Drag a divider, or focus it and use the arrow keys (Shift moves 5 points), or click a percentage and type a share from 0 to 100. Each project shows its share and about how many agents that is, out of Yoke's own estimate: "Your Macs can run ~N agents at once". Changes save as you make them; there's no Save button. The split starts equal and goes back to equal when you add or remove a project. Yoke tells each project's Concierge to keep within about its share once it has an estimate.</p>
