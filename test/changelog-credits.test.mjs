@@ -103,3 +103,23 @@ test("contributors.json: public and read-only; a failed read is an error, not an
   assert.equal(down.status, 503, "the migration isn't applied");
   assert.equal(down.headers.get("cache-control"), "no-store");
 });
+
+test("contributors.json: one database read serves every request for a while, whatever its query string", async () => {
+  const env = await withEntries("a");
+  let reads = 0;
+  const counted = { ...env, DB: { prepare: (sql) => { reads++; return env.DB.prepare(sql); } } };
+  const store = new Map();
+  globalThis.caches = { default: { match: async (k) => store.get(k)?.clone(), put: async (k, r) => { store.set(k, r); } } };
+  try {
+    const down = await call({ ...env, DB: d1(["0006_changelog_entries.sql"]) }, "/changelog/contributors.json");
+    assert.equal(down.status, 503);
+    assert.equal(store.size, 0, "a failure isn't kept");
+    const first = await (await call(counted, "/changelog/contributors.json")).json();
+    const once = reads;
+    assert.ok(once > 0);
+    for (const q of ["", "?x=1", "?x=2"]) assert.deepEqual(await (await call(counted, `/changelog/contributors.json${q}`)).json(), first);
+    assert.equal(reads, once);
+    globalThis.caches.default.match = async () => { throw new Error("cache down"); };
+    assert.equal((await call(counted, "/changelog/contributors.json")).status, 200, "without the cache it still answers");
+  } finally { delete globalThis.caches; }
+});

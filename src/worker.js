@@ -283,7 +283,7 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
-    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env);
+    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
     if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");

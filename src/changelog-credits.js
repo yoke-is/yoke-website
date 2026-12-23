@@ -57,8 +57,16 @@ export async function storeCredits(request, env) {
   }
 }
 
-export async function handleContributors(request, env) {
+// Every request reads the whole list, so Cloudflare keeps one answer for each of its locations. The key is
+// fixed: a query string can't get past it.
+const KEPT = "https://yoke.is/changelog/contributors.json";
+const KEEP_SECONDS = 300;
+
+export async function handleContributors(request, env, ctx) {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+  const cache = globalThis.caches?.default;
+  const kept = await cache?.match(KEPT).catch(() => null);
+  if (kept) return kept;
   try {
     const { results: rows } = await env.DB.prepare(
       "SELECT e.sha, e.slug, c.contributors FROM changelog_entries e LEFT JOIN changelog_credits c ON c.sha = e.sha ORDER BY e.shipped_at DESC, e.sha",
@@ -69,7 +77,9 @@ export async function handleContributors(request, env) {
       return { sha: r.sha, slug: r.slug, contributors: ids.length ? ids : "unknown" };
     });
     const credited = new Set(entries.flatMap((e) => (e.contributors === "unknown" ? [] : e.contributors)));
-    return json(200, { contributors: people.filter((p) => credited.has(p.id)), entries }, "public, max-age=60");
+    const res = json(200, { contributors: people.filter((p) => credited.has(p.id)), entries }, `public, max-age=${KEEP_SECONDS}`);
+    if (cache) ctx.waitUntil(cache.put(KEPT, res.clone()).catch((err) => console.error("changelog contributors cache:", err.message)));
+    return res;
   } catch (err) {
     console.error("changelog contributors:", err.message);
     return json(503, { ok: false, error: "unavailable" });
