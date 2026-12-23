@@ -1510,6 +1510,7 @@ App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `co
 
 - Update checks, to GitHub, where Yoke is published.
 - A one-time download of the speech engine the first time you use voice.
+- A problem report, to Yoke's support team at yoke.is, only when you press **Send report** in **Report a problem** or **File** on a ticket Help wrote: your email address, the subject, the message, your Yoke version and, unless you untick them, diagnostics with Yoke's recent log ([what goes and how long it's kept](https://yoke.is/docs/privacy#support)).
 - Connections to your own other Macs, if you add a [remote project](https://yoke.is/docs/projects#remote).
 - Encrypted room messages, the project's tasks, and Library items the people you invite open or add, only if you use [multiplayer](https://yoke.is/docs/multiplayer).
 - What you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), to Yoke's server, which can read it.
@@ -1526,7 +1527,7 @@ Your agents (Claude Code and others) talk to their own AI services. That's betwe
 
 *For engineers:*
 
-Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)), the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
 
 *For newcomers, builders and engineers:*
 
@@ -1579,6 +1580,30 @@ The relay retains send timestamps to enforce limits of 10 an hour and 30 a day p
 *For newcomers, builders and engineers:*
 
 In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which [normally keeps the email, including the address, for 30 days](https://resend.com/security/gdpr).
+
+## Problem reports
+
+*For newcomers and builders:*
+
+When you press **Send report** in **Report a problem**, or **File** on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. Nothing goes to yoke.is before you press it.
+
+Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. The box in the report shows them word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on Help's ticket.
+
+Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses and, inside an error, words from a chat.
+
+*For engineers:*
+
+The app calls `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if the box stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. It sends no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, which can include the end of the previous run's log, cut to 60 KiB with the newest kept.
+
+Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses and text quoted in an error.
+
+yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
+
+*For newcomers, builders and engineers:*
+
+Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, so keep that link to yourself. The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket after a year. A ticket that isn't resolved is kept, and a new message on a resolved one opens it again.
+
+Emails about the ticket, to the support team and to you, go through [Resend](https://resend.com). They hold your email address, your messages and the team's, never the diagnostics, and deleting the ticket doesn't delete them.
 
 ## Encrypted rooms
 
