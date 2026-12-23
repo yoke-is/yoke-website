@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { format } from "node:util";
 import worker from "../src/worker.js";
 import { LIVE_LINKS, MAX_LOG, STORED_LINKS, WARN_LINKS, purgeLogs, warnLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
@@ -145,6 +146,31 @@ test("what is stored holds neither the text nor a token", async () => {
   for (const s of ["planted-line", btoa("planted-line"), made.url.split("/").pop(), made.delete_token, "203.0.113.9"]) {
     assert.ok(!stored.includes(s), s);
   }
+});
+
+test("the row's id is not the key that opens its text", async () => {
+  const { env, make } = setup();
+  await make();
+  const [{ id, iv, text }] = rows(env);
+  assert.match(id, /^[0-9a-f]{64}$/);
+  const key = await crypto.subtle.importKey("raw", Buffer.from(id, "hex"), "AES-GCM", false, ["decrypt"]);
+  const opened = crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(iv, "base64") }, key, Buffer.from(text, "base64"));
+  await assert.rejects(opened, { name: "OperationError" });
+});
+
+test("what is logged when the database fails holds neither a token nor the text", async (t) => {
+  const { env, req, make, admin } = setup();
+  const made = await make();
+  const logged = [];
+  for (const level of ["debug", "log", "info", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(format(...args)));
+  env.DB = { prepare: () => { throw new Error("D1 down"); } };
+  assert.equal((await make()).status, 503);
+  assert.equal((await req(path(made.url))).status, 503);
+  assert.equal((await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status, 503);
+  for (const method of ["POST", "DELETE"]) assert.equal((await admin(method, { url: made.url })).status, 503, method);
+  assert.deepEqual(logged.map((line) => line.includes("D1 down")), Array(5).fill(true));
+  // The refused link's tokens are never sent back, so any run of hex as long as a token counts.
+  for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line/i);
 });
 
 test("a deleted link shows nothing, and only its delete token deletes it", async () => {
