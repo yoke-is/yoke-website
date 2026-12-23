@@ -60,13 +60,17 @@ function sender(ip) {
   return `${[...left, ...zeros, ...(right ?? [])].slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
 }
 
+// The salted hash every public limit counts a request's sender by. Callers that store it check IP_SALT first.
+export const senderHash = (request, env) =>
+  sha256Hex(`${env.IP_SALT ?? ""}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
+
 // Shared gate for the public POSTs: same-origin browsers only, salted hash of the sender's address (an IPv6
 // one's /64), then the rate limit, counted apart for each `scope`.
 export async function gate(request, env, scope = "") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
+  const ipHash = await senderHash(request, env);
   if (env.TICKETS_RL) {
     const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
