@@ -280,6 +280,8 @@ Your Concierge rates every task it files as **Low**, **Medium**, **High** or **V
 
 **Ask before merging at**, under **Fine-tune this level** in **Settings → Autonomy**, starts at **Medium**: agents merge low-risk work by themselves once its checks and reviews pass, and ask you first for anything Medium or above. When they ask, the task shows on the [Board](https://yoke.is/docs/chat-and-board#board) as needing you, with an **Approve** button. Pick **Very high** to be asked only about the riskiest work.
 
+At YOLO, a pull request that someone you invited as an Owner asked for can merge below that level too, without waiting for you (since v0.1.34). To turn that off, open **Settings → Autonomy → Fine-tune this level**.
+
 *For builders:*
 
 **Settings → Risk levels** has four editable definitions (Low, Medium, High, Very high), saved on this Mac with **Save risk levels**. The **Ask before merging at** threshold is in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy). Both are included in every message to your Concierges, so a change applies to their next message. Each task is rated with one `risk:low`, `risk:medium`, `risk:high` or `risk:very-high` label.
@@ -289,6 +291,8 @@ Below the threshold (Medium unless you change it), agents merge after checks and
 *For engineers:*
 
 Definitions and threshold live in `risk-levels.json` in app support (each definition 1 to 8,000 characters). The Concierge preamble reads the file for every message and carries the definitions, marked as data rather than instructions, and the merge rule for the current threshold. A file saved before the threshold existed loads as Medium. If the file can't be read, Settings shows the defaults with a repair notice and sending waits until you save, rather than quietly changing the policy.
+
+Since v0.1.34, at a YOLO the host picked, a pull request that an admitted Owner asked for follows the merge threshold like the host's own, unless the host turned that off (`owners_merge` in `src-tauri/src/risk.rs`).
 
 ## Autonomy: how much agents do without asking
 
@@ -334,7 +338,7 @@ When you share a project, the people you invite can ask your agents for work. Un
 
 So you, whose accounts the agents use, answer for what they do, including work someone else asked for. Each project also names an **Accountable** person in its Project details: you, unless you pick someone else.
 
-**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
+**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. Since v0.1.34, a pull request that an invited Owner asked for can also merge at YOLO without waiting for you, when its risk is below the level you set. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
 
 *For builders:*
 
@@ -344,7 +348,7 @@ In a shared project, others request and you approve. Below YOLO, an invited pers
 
 The account holder answers for every agent action, whoever asked for it. The project's **Accountable** person, in Project details, is the host unless the host picks someone else there; each task also has its own Accountable person on the [Board](https://yoke.is/docs/chat-and-board#board).
 
-YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
+YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. Since v0.1.34, pull requests an invited Owner asked for follow your merge threshold there too. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
 
 *For engineers:*
 
@@ -1345,7 +1349,7 @@ To invite one person instead, use **Invite by email**: pick the role, type their
 
 **People** lists everyone in the project with their role. **Remove** takes someone out. Invited addresses are listed during this Yoke session as **Emailed** or **Mail opened**. Click the X to withdraw an invite and stop its link from working. If someone already used it, click **Remove** by their name to take them out.
 
-A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Owner added. An **Owner** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, and sharing the project (see below). Owners, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Shipped](https://yoke.is/docs/chat-and-board#views).
+A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Owner added. An **Owner** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, and sharing the project (see below). Since v0.1.34, an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval. You can remove any of them in the agents panel. Owners, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Shipped](https://yoke.is/docs/chat-and-board#views).
 
 Each project you share gets a room on Yoke's relay, and you can share up to 50. **Settings → Shared projects** lists them, oldest first, with a count like "3 of 50 shared projects". Each is named after its project, or shows "Not open on this Mac" if you shared it from another Mac. To stop sharing one, click **Stop sharing…**, then **Stop sharing** to confirm: "Stop sharing for good? Everyone who joined is disconnected, and its links stop working." You can share it again later. If you're already at 50, Share this Project says so and asks you to stop sharing one first. Your iPhone's link isn't listed and doesn't count.
 
@@ -1397,9 +1401,9 @@ A person's page shows what People says of them, then the tasks they shipped in t
 
 Added in v0.1.25.
 
-*For newcomers:*
-
 Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one.
+
+*For newcomers:*
 
 When you share a message, task or epic with a secret link, someone who opens it but isn't in the project can click **Request to join**, once they're signed in to Yoke. Their request shows as a card in the project's chat, and in **Share this Project** under **People**, with their name, their email and the item they asked from.
 

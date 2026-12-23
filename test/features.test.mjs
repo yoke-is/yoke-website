@@ -297,8 +297,9 @@ test("mini demos: v0.1.17's shares, image feedback, reply quotes and limit banne
   assert.match(reactions, /<span class="image-reactions"><svg[\s\S]*?<\/svg><span>2<\/span><\/span>/);
   assert.match(css, /\.yk \.image-tools \{/);
   const reply = mini("reply");
-  assert.match(reply, /<div class="msg me"><blockquote class="reply-quote"><div class="reply-quote-head ref-chip"><span>RE: <\/span><button type="button" class="chip msg-pill"[^>]*><svg[\s\S]*?<\/svg>msg-[0-9A-HJKMNP-TV-Z]{7}<\/button><span class="reply-quote-from">ranker<\/span><\/div><div class="reply-quote-text">/);
-  assert.match(css, /\/\* src\/reply\.css \*\/\n\.yk \.reply-quote \{/, "app-ui.css carries the app's reply.css");
+  assert.match(reply, /<div class="msg me">[\s\S]*?<\/div><\/div>\s*<button type="button" class="thread-bar unread"[^>]*><span class="thread-faces">[\s\S]*?<b>2 replies<\/b><span class="thread-waiting">Needs your answer<\/span><span class="thread-last">Last reply [\d:]+ AM<\/span><\/button>/);
+  assert.doesNotMatch(reply, /reply-quote/);
+  assert.match(css, /\.yk \.thread-bar \{/);
   const limits = mini("limits");
   assert.match(limits, /<div class="limit-bar limit-danger">\s*<div class="limit-main"><span>Agents paused: “([^”]+)” hit its limit\. 1 agent on it is paused until someone resumes it\. Yoke is moving its agents to “[^”]+”, one at a time\.<\/span><button type="button" class="btn limit-move"[^>]*>Move paused agents<\/button><button type="button" class="banner-close"[^>]*aria-label="Close paused-agents warning"[^>]*><svg[\s\S]*?<\/svg><\/button><\/div>/);
   assert.match(limits, /<div class="limit-moved"><span>Yoke moved ranker from “([^”]+)” to “([^”]+)” when “\1” hit its limit\.<\/span><div class="limit-moved-actions"><a class="limit-move-details"[^>]*>Details<\/a><button type="button" class="btn limit-back"[^>]*>Move back<\/button><button type="button" class="limit-move-dismiss"[^>]*aria-label="Dismiss move notice"[^>]*><svg[\s\S]*?<\/svg><\/button><\/div><\/div>/);

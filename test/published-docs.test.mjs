@@ -190,8 +190,8 @@ test('Chat and Board docs describe the Build | Deploy | Shipped bar and Memory i
 
 test('the docs and Features page name no control the app has removed', async () => {
  // Swarms page (v0.1.21), Manage team, the typed agent total (v0.1.20), Shipped's placeholder (v0.1.20), Open in Grok/Codex,
- // the Inbox's old headings and the old controls for invited people's messages (v0.1.26).
- const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Needs your answer|Stop holding|(<strong>|\*\*|Send or )Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
+ // and the old controls for invited people's messages (v0.1.26). 'Needs your answer', an old Inbox heading, is back under messages with threads (v0.1.34).
+ const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Stop holding|(<strong>|\*\*|Send or )Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
  for (const file of ['features.html', 'docs/agents.html', 'docs/chat-and-board.html', 'docs/install.html', 'docs/multiplayer.html', 'docs/projects.html', 'llms-full.txt']) {
   assert.doesNotMatch(await read(file), gone, file);
  }
@@ -363,8 +363,8 @@ test("the docs follow what v0.1.34 changed", async () => {
   "docs.html": [/current release, v0\.1\.34\./],
   "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
-  "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/],
-  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/],
+  "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/, /a pull request that an invited Owner asked for can also merge at YOLO/],
+  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval/],
  };
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
@@ -372,6 +372,8 @@ test("the docs follow what v0.1.34 changed", async () => {
   for (const w of words) { assert.match(html, w, `${page}: ${w}`); assert.match(all, w, `llms-full: ${w}`); }
   assert.doesNotMatch(html, /Project registry|Reply puts a quote|Reply with a quote|never authorizes a merge/, page);
  }
+ // Outside the level blocks, so every reader sees who can open a new link.
+ assert.match(await read("docs/multiplayer.html"), /<\/div>\s*<p>Since v0\.1\.34, a new secret link/);
 });
 
 test("the docs follow what v0.1.33 changed", async () => {
