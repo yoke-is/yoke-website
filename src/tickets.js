@@ -160,7 +160,7 @@ async function createTicket(request, env, ctx) {
   // The count and the claim are one statement, so concurrent submissions can't all pass the check.
   const since = new Date(now - DAY).toISOString();
   const confirmation = Boolean(env.RESEND_API_KEY) && (await env.DB.prepare(
-    `UPDATE tickets SET acked = 1 WHERE id = ?1 AND
+    `UPDATE tickets SET acked = 1 WHERE id = ?1 AND status <> 'deleted' AND
        (SELECT count(*) FROM tickets WHERE email = ?2 AND acked = 1 AND created_at > ?3) < ?4 AND
        (?6 = 0 OR (SELECT count(*) FROM tickets WHERE ip_hash = ?5 AND acked = 1 AND created_at > ?3) < ?4)`,
   ).bind(id, email, since, ACKS_PER_DAY, g.ipHash, g.ipKnown ? 1 : 0).run()).meta.changes === 1;

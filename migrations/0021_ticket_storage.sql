@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS ticket_storage (
 );
 
 CREATE TRIGGER IF NOT EXISTS ticket_storage_ticket_added AFTER INSERT ON tickets BEGIN
-  UPDATE ticket_storage SET bytes = bytes + CASE NEW.status WHEN 'deleted' THEN 512 ELSE 8192 END + coalesce(octet_length(NEW.diagnostics), 0);
+  UPDATE ticket_storage SET bytes = bytes + iif(NEW.status = 'deleted', 512, 8192) + coalesce(octet_length(NEW.diagnostics), 0);
 END;
 CREATE TRIGGER IF NOT EXISTS ticket_storage_ticket_removed AFTER DELETE ON tickets BEGIN
-  UPDATE ticket_storage SET bytes = bytes - CASE OLD.status WHEN 'deleted' THEN 512 ELSE 8192 END - coalesce(octet_length(OLD.diagnostics), 0);
+  UPDATE ticket_storage SET bytes = bytes - iif(OLD.status = 'deleted', 512, 8192) - coalesce(octet_length(OLD.diagnostics), 0);
 END;
 CREATE TRIGGER IF NOT EXISTS ticket_storage_diagnostics_changed AFTER UPDATE OF diagnostics ON tickets BEGIN
   UPDATE ticket_storage SET bytes = bytes + coalesce(octet_length(NEW.diagnostics), 0) - coalesce(octet_length(OLD.diagnostics), 0);
@@ -26,5 +26,5 @@ END;
 
 -- Last, so the count takes in everything stored before the triggers existed.
 INSERT OR IGNORE INTO ticket_storage (id, bytes) SELECT 1,
-  (SELECT coalesce(sum(CASE status WHEN 'deleted' THEN 512 ELSE 8192 END + coalesce(octet_length(diagnostics), 0)), 0) FROM tickets) +
+  (SELECT coalesce(sum(iif(status = 'deleted', 512, 8192) + coalesce(octet_length(diagnostics), 0)), 0) FROM tickets) +
   (SELECT count(*) * 2304 + coalesce(sum(octet_length(body)), 0) FROM ticket_messages);

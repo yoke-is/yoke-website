@@ -203,6 +203,30 @@ test("support queue: a ticket deleted by the admin is gone from every view and r
   }
 });
 
+test("support queue: a ticket deleted while a member answers it takes nothing, and nobody is mailed", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const { prepare } = s.env.DB;
+  for (const [method, path, body] of [["POST", "/messages", { message: "Hello." }], ["PATCH", "", { status: "resolved" }]]) {
+    const id = await s.ticket("Going");
+    s.sent.length = 0;
+    // The request has found the ticket; the delete lands before its first write.
+    s.env.DB.prepare = (sql) => {
+      if (/^UPDATE tickets SET status/.test(sql)) {
+        s.db.exec(`DELETE FROM ticket_messages WHERE ticket_id = ${id}; DELETE FROM tickets WHERE id = ${id};
+          INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (${id}, 'gone${id}', '', '', 'deleted', '', 'x', 'x')`);
+      }
+      return prepare(sql);
+    };
+    const r = await s.req(`/api/support/tickets/${id}${path}`, { method, body, token: "tok-mark" });
+    s.env.DB.prepare = prepare;
+    assert.deepEqual([r.status, r.body.error], [404, "not_found"], method);
+    assert.equal(s.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(id).status, "deleted");
+    assert.equal(s.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?1").get(id).n, 0);
+    assert.equal(s.sent.length, 0);
+  }
+});
+
 test("support queue: a member whose account is banned is refused on every route", async () => {
   const s = setup();
   await s.addMember("user_ban", "Ban");
