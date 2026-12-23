@@ -26,10 +26,13 @@ const VIEWS = {
 async function member(request, env) {
   const { signed, error } = await signedIn(request, env);
   if (error) return { error };
-  const m = await memberFor(env, signed);
-  if (!m) return { error: json(403, { ok: false, error: "not_a_member" }) };
+  const outsider = { error: json(403, { ok: false, error: "not_a_member" }) };
+  if (!(await memberFor(env, signed))) return outsider;
   const { error: refused } = await signedIn(request, env, { profile: true });
-  return refused ? { error: refused } : { member: m };
+  if (refused) return { error: refused };
+  // Again, since they may have been removed while the profile was read.
+  const m = await memberFor(env, signed);
+  return m ? { member: m } : outsider;
 }
 
 // When a ticket waiting on support began to wait: the person's first message since support last replied,
