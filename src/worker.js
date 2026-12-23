@@ -4,6 +4,7 @@
 // support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
+import { handleContributors } from "./changelog-credits.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
@@ -282,7 +283,8 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
-    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads"].includes(url.pathname)) return handleChangelogApi(request, env, url);
+    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
+    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
     if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");

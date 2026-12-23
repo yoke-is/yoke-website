@@ -10,6 +10,7 @@ import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
 import { SITE_NAV } from "./site-nav.js";
+import { staleCredits, storeCredits } from "./changelog-credits.js";
 
 const SITE = "https://yoke.is";
 const RELEASES_PAGE = "https://github.com/yoke-is/yoke/releases";
@@ -183,6 +184,8 @@ export async function handleChangelogApi(request, env, url) {
   if (url.pathname === "/api/changelog/known" && request.method === "GET") return known(env);
   if (url.pathname === "/api/changelog/releases" && request.method === "POST") return releaseDates(request, env);
   if (url.pathname === "/api/changelog/downloads" && request.method === "POST") return releaseDownloadCounts(request, env);
+  if (url.pathname === "/api/changelog/credits" && request.method === "GET") return staleCredits(env, url);
+  if (url.pathname === "/api/changelog/credits" && request.method === "POST") return storeCredits(request, env);
   return json(404, { ok: false, error: "not_found" });
 }
 
