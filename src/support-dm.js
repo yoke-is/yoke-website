@@ -10,7 +10,8 @@
 //
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
-// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
+// count). Two more are on what is stored, STORE: for one account's messages, and for everyone's together
+// (migrations/0023_message_storage.sql). Members can always answer. Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
 // A member's blocks stay until they unblock or are removed, so after that year, while one stands, only the
 // messages go: the conversation's own row (the writer's account id and name, and its dates) stays, since it
 // is where the member finds the block and lifts it. Removing a member
@@ -25,6 +26,8 @@ export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
 export const SENT_PER_HOUR = 30;
 export const PAGE = 500;
+/** Past these many bytes stored, a person's message is refused: their own messages, and everyone's with members' answers. */
+export const STORE = { account: 1024 * 1024, all: 50 * 1024 * 1024 };
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const NAME_MAX = 80;
@@ -59,71 +62,81 @@ const blocked = async (env, member, signed) =>
 // Every request to send, sent or not, counts on this for its account, members' replies too.
 const sendLimit = (env, signed) => accountLimit(env, signed, "POSTHOG_RL", "messages:");
 
-// Whether the account is at its hourly limit, or, for a new conversation, the day's. Asked before the
-// profile is read; the write checks again, so requests at once can't pass together.
-async function atLimit(env, signed, now, fresh = false) {
-  const { sent, started } = await env.DB.prepare(
-    `SELECT (SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
-        WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user' AND m.created_at > ?3) AS sent,
-      (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?4) AS started`,
-  ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), new Date(now - DAY).toISOString()).first();
-  return sent >= SENT_PER_HOUR || (fresh && started >= NEW_PER_DAY);
-}
+// What an account (?1, ?2) has stored: how many since ?3, and the bytes of all of them. STORE.account keeps
+// this short to read. STORED is everyone's.
+const SENT = "count(*) FILTER (WHERE m.created_at > ?3)";
+const SIZE = "total(1024 + octet_length(m.body))";
+const OWN = `FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
+     WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user'`;
+const STORED = "(SELECT bytes FROM message_storage)";
+// The limits on every message from a person, for the statement that writes it.
+const FITS = `${STORED} < ${STORE.all} AND (SELECT ${SENT} < ${SENT_PER_HOUR} AND ${SIZE} < ${STORE.account} ${OWN})`;
 
 // Refuses a blocked account in the statement that writes: `k` is the member's handle.
 const NOT_BLOCKED = (k, issuer, user) => `NOT EXISTS (SELECT 1 FROM cs_blocks b WHERE b.member = ${k} AND b.issuer = ${issuer} AND b.user_id = ${user})`;
 
 const tooMany = (seconds) => json(429, { ok: false, error: "rate_limited" }, { "retry-after": String(seconds) });
 
-// One message from the account that wrote first, under the hourly limit. Returns its id, or null when
-// the limit stood in the way, or since the caller looked the member blocked them or was removed.
+// The answer when the account can't send now, or start a conversation (fresh), else null. Asked before the
+// profile is read; the write checks again, so requests at once can't pass together.
+async function refusal(env, signed, now, fresh = false) {
+  const { sent, size, stored, started } = await env.DB.prepare(
+    `SELECT ${SENT} AS sent, ${SIZE} AS size, ${STORED} AS stored,
+       (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?4) AS started ${OWN}`,
+  ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), new Date(now - DAY).toISOString()).first();
+  if (stored >= STORE.all) {
+    console.error("message storage is full: refused a message");
+    return json(503, { ok: false, error: "messages_full", email: "hello@yoke.is" });
+  }
+  if (size >= STORE.account) return json(409, { ok: false, error: "account_messages_full", email: "hello@yoke.is" });
+  return sent >= SENT_PER_HOUR || (fresh && started >= NEW_PER_DAY) ? tooMany(fresh ? 3600 : 600) : null;
+}
+
+// One message from the account that wrote first, under the limits. Returns its id, or null when one stood
+// in the way, or since the caller looked the member blocked them or was removed.
 async function addUserMessage(env, conversation, signed, message, now) {
   const at = now.toISOString();
   const added = await env.DB.prepare(
     `INSERT INTO cs_messages (conversation, role, body, created_at)
-     SELECT t.id, 'user', ?2, ?3 FROM cs_conversations t WHERE t.id = ?1 AND ${NOT_BLOCKED("t.member", "?4", "?5")} AND
-       (SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
-        WHERE c.issuer = ?4 AND c.user_id = ?5 AND m.role = 'user' AND m.created_at > ?6) < ?7
-     RETURNING id`,
-  ).bind(conversation, message, at, signed.issuer, signed.user, new Date(now - HOUR).toISOString(), SENT_PER_HOUR).first();
+     SELECT t.id, 'user', ?5, ?6 FROM cs_conversations t
+     WHERE t.id = ?4 AND ${NOT_BLOCKED("t.member", "?1", "?2")} AND ${FITS} RETURNING id`,
+  ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), conversation, message, at).first();
   if (!added) return null;
   await env.DB.prepare("UPDATE cs_conversations SET updated_at = ?2, name = ?3 WHERE id = ?1").bind(conversation, at, name(signed)).run();
   return added.id;
 }
 
-// A new conversation and its first message, in one transaction, under both limits: a message the
-// hourly limit refuses leaves no conversation to count against the day's.
+// A new conversation and its first message, in one transaction, under the limits: a message one of them
+// refuses leaves no conversation to count against the day's.
 async function firstMessage(env, member, signed, message, now) {
   const at = now.toISOString();
   const hour = new Date(now - HOUR).toISOString();
-  const sentThisHour = `(SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
-     WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user' AND m.created_at > ?3) < ?4`;
   const [made, added] = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO cs_conversations (issuer, user_id, member, name, created_at, updated_at)
-       SELECT ?1, ?2, k.handle, ?6, ?7, ?7 FROM cs_members k WHERE k.handle = ?5 AND ${NOT_BLOCKED("k.handle", "?1", "?2")} AND ${sentThisHour} AND
-         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?8) < ?9
+       SELECT ?1, ?2, k.handle, ?5, ?6, ?6 FROM cs_members k WHERE k.handle = ?4 AND ${NOT_BLOCKED("k.handle", "?1", "?2")} AND ${FITS} AND
+         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?7) < ${NEW_PER_DAY}
        ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
        RETURNING id`,
-    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, name(signed), at, new Date(now - DAY).toISOString(), NEW_PER_DAY),
+    ).bind(signed.issuer, signed.user, hour, member.handle, name(signed), at, new Date(now - DAY).toISOString()),
     env.DB.prepare(
       `INSERT INTO cs_messages (conversation, role, body, created_at)
-       SELECT id, 'user', ?6, ?7 FROM cs_conversations
-       WHERE issuer = ?1 AND user_id = ?2 AND member = ?5 AND updated_at = ?7 AND ${sentThisHour}
+       SELECT id, 'user', ?5, ?6 FROM cs_conversations
+       WHERE issuer = ?1 AND user_id = ?2 AND member = ?4 AND updated_at = ?6 AND ${FITS}
        RETURNING id`,
-    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, message, at),
+    ).bind(signed.issuer, signed.user, hour, member.handle, message, at),
   ]);
   const conversation = made.results[0]?.id;
   const id = added.results[0]?.id;
-  if (!conversation || !id) return refusedWrite(env, member.handle, signed, "no_member", 3600);
+  if (!conversation || !id) return refusedWrite(env, member.handle, signed, "no_member", now, true);
   return json(200, { ok: true, conversation, message: id });
 }
 
 // Why a write stored nothing: the member is gone, or blocked the account, or a limit stood in the way.
-async function refusedWrite(env, member, signed, gone, seconds) {
+async function refusedWrite(env, member, signed, gone, now, fresh = false) {
   if (!(await env.DB.prepare("SELECT 1 AS b FROM cs_members WHERE handle = ?1").bind(member).first())) return json(404, { ok: false, error: gone });
   if (await blocked(env, member, signed)) return json(403, { ok: false, error: "blocked" });
-  return tooMany(seconds);
+  return (await refusal(env, signed, now, fresh)) ?? tooMany(fresh ? 3600 : 600);
 }
 
 async function write(request, env) {
@@ -142,12 +155,13 @@ async function write(request, env) {
   const now = new Date();
   const conv = await env.DB.prepare("SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND member = ?3")
     .bind(signed.issuer, signed.user, member.handle).first();
-  if (await atLimit(env, signed, now, !conv)) return tooMany(conv ? 600 : 3600);
+  const no = await refusal(env, signed, now, !conv);
+  if (no) return no;
   const { signed: person, error: refused } = await signedIn(request, env, { profile: true });
   if (refused) return refused;
   if (!conv) return firstMessage(env, member, person, message, now);
   const id = await addUserMessage(env, conv.id, person, message, now);
-  if (id === null) return refusedWrite(env, member.handle, signed, "no_member", 600);
+  if (id === null) return refusedWrite(env, member.handle, signed, "no_member", now);
   return json(200, { ok: true, conversation: conv.id, message: id });
 }
 
@@ -172,11 +186,12 @@ async function reply(request, env, id) {
   const now = new Date();
   if (s.role === "user") {
     if (await blocked(env, s.c.member, signed)) return json(403, { ok: false, error: "blocked" });
-    if (await atLimit(env, signed, now)) return tooMany(600);
+    const no = await refusal(env, signed, now);
+    if (no) return no;
     const { signed: person, error: refused } = await signedIn(request, env, { profile: true });
     if (refused) return refused;
     const msg = await addUserMessage(env, s.c.id, person, message, now);
-    if (msg === null) return refusedWrite(env, s.c.member, signed, "not_found", 600);
+    if (msg === null) return refusedWrite(env, s.c.member, signed, "not_found", now);
     return json(200, { ok: true, conversation: s.c.id, message: msg });
   }
   // The person who wrote first may be in the group too, and have blocked this member in turn. Asked again

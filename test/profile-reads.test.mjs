@@ -14,7 +14,7 @@ const LIMITED = { ok: false, error: "rate_limited" };
 async function site() {
   const s = setup();
   s.db.exec("PRAGMA foreign_keys = ON"); // as D1 has it
-  s.db.exec(readFileSync(new URL("../migrations/0016_cs_messages.sql", import.meta.url), "utf8"));
+  for (const m of ["0016_cs_messages.sql", "0023_message_storage.sql"]) s.db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   s.profiles = 0;
   const { whoami } = s.env.IDENTITY;
   s.env.IDENTITY.whoami = async (token, options) => {
