@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, STORE, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -420,12 +420,27 @@ test("a ticket is read by its newest messages, oldest of them first, and says wh
   for (const t of await read()) {
     assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.older], [THREAD_MAX, "admin 1", "user 1", true]);
   }
+  // The database is asked for no more than that, however long the ticket is.
+  write(env, number, "user", 50);
+  const { prepare } = env.DB;
+  const given = [];
+  env.DB.prepare = (sql) => {
+    const s = prepare(sql);
+    return !/FROM ticket_messages/.test(sql) ? s : { ...s, bind: (...a) => ({ all: async () => {
+      const r = await s.bind(...a).all();
+      given.push(r.results.length);
+      return r;
+    } }) };
+  };
+  await read();
+  env.DB.prepare = prepare;
+  assert.deepEqual(given, [THREAD_MAX + 1, THREAD_MAX + 1]);
 });
 
 test("reading a ticket has its own rate limit, apart from sending", async () => {
   const { env, req } = setup({ limit: 1 });
   const keys = [];
-  env.THREAD_RL = { limit: async ({ key }) => ({ success: keys.push(key) <= 2 }) };
+  env.THREAD_RL = { limit: async ({ key }) => ({ success: keys.push(key) <= 4 }) };
   const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
   const read = () => req("/api/tickets/thread", { headers: { "x-ticket-token": token } });
   assert.deepEqual([(await read()).status, (await read()).status], [200, 200], "reads don't use up the allowance for sending");
@@ -436,7 +451,42 @@ test("reading a ticket has its own rate limit, apart from sending", async () => 
   assert.deepEqual([r.status, r.body.error], [429, "rate_limited"]);
   const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
   const limit = Number(/\[\[ratelimits\]\]\nname = "THREAD_RL"\nnamespace_id = "\d+"\nsimple = \{ limit = (\d+), period = 60 \}/.exec(toml)?.[1]);
-  assert.ok(limit >= 20, "room for ten open pages, each asking twice a minute");
+  assert.equal(limit, 60);
+});
+
+test("one ticket's reads are counted together, whoever sends them, and another ticket's apart", async () => {
+  const { env, req } = setup();
+  const seen = new Map();
+  env.THREAD_RL = { limit: async ({ key }) => (seen.set(key, (seen.get(key) ?? 0) + 1), { success: seen.get(key) <= 3 }) };
+  const [a, b] = [(await req("/api/tickets", { method: "POST", body: ticket() })).body, (await req("/api/tickets", { method: "POST", body: ticket() })).body];
+  const read = async (t, n) => (await req("/api/tickets/thread", { headers: { "x-ticket-token": t.token, "cf-connecting-ip": `203.0.113.${n}` } })).status;
+  assert.deepEqual([await read(a, 1), await read(a, 2), await read(a, 3), await read(a, 4)], [200, 200, 200, 429]);
+  assert.equal(await read(b, 5), 200);
+  assert.ok(![...seen.keys()].some((k) => k.includes(a.token)), "the secret link isn't handed to the limiter");
+});
+
+test("without a reading limit in its settings, a copy of the site doesn't count reads as sending", async () => {
+  const { req } = setup({ limit: 2 });
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const headers = { "x-ticket-token": token };
+  for (let i = 0; i < 4; i++) assert.equal((await req("/api/tickets/thread", { headers })).status, 200);
+  assert.equal((await req("/api/tickets/thread", { method: "POST", headers, body: { message: "Hi." } })).status, 200);
+});
+
+test("reading a ticket gives at most so many bytes of text, and says older messages are left out", async () => {
+  const { env, req } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const size = 8000 * 3, fit = Math.floor(THREAD_BYTES / size);
+  const add = () => env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?, 'user', ?, '2026-01-01')").run(number, "語".repeat(8000));
+  const read = async () => (await req("/api/tickets/thread", { headers: { "x-ticket-token": token } })).body.ticket;
+  for (let i = 0; i < fit; i++) add();
+  let t = await read();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.older], [fit + 1, "It crashed.", false]);
+  assert.deepEqual(Object.keys(t.messages[0]), ["role", "body", "created_at"]);
+  add();
+  t = await read();
+  assert.deepEqual([t.messages.length, t.older], [fit, true]);
+  assert.ok(t.messages.every((m) => m.body.length === 8000));
 });
 
 test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as written", async () => {

@@ -37,7 +37,7 @@ name = "TICKETS_RL"
 namespace_id = "1002"
 simple = { limit = 5, period = 60 }
 
-# Per-IP-hash limit on reading a ticket by its secret link: its page asks twice a minute. The relay, in the
+# Limit on reading a ticket by its secret link, per IP hash and per ticket: its page asks twice a minute. The relay, in the
 # same account, uses 1002 to 1005.
 [[ratelimits]]
 name = "THREAD_RL"
