@@ -284,6 +284,12 @@ test("pictures: a title gets its own feature's picture, an unmatched feature its
   assert.equal(pick("React to chat messages with a quick emoji"), "reactions");
   assert.equal(pick("React to an agent's reply"), "reactions");
   assert.equal(pick("Agents react to messages sooner", ["agents"]), "agent-counts", "an ordinary react to");
+  assert.equal(pick("React to and annotate images in chat", ["chat"]), "reply-mentions", "not the emoji picker");
+  assert.equal(pick("Add agent account menu stays open while the app refreshes", ["agents"], "bug_fix"), null, "not your own account menu");
+  assert.equal(pick("Account menu stays open while the project refreshes", ["accounts"], "bug_fix"), "account-menu");
+  assert.equal(pick("Sketches keep their channel after Yoke restarts", ["chat"], "bug_fix"), null);
+  assert.equal(pick("Safer site previews keep sensitive files private", ["security"]), "project-audit", "not the product form");
+  assert.equal(pick("Speak no longer charges replies it can't play", ["voice"], "bug_fix"), null, "not the send countdown");
   assert.equal(pick("Chat replies appear almost instantly"), "reply-mentions");
   assert.equal(pick("Clearer sign-in prompt", ["updates"]), null, "an area with no picture");
   assert.equal(pick("Clearer sign-in prompt", ["updates", "agents"]), "agent-counts", "the first area that has one");

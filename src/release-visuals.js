@@ -6,13 +6,17 @@ export async function loadReleaseVisuals(env, tag) {
     const response = await env.ASSETS.fetch(new Request(`https://yoke.is/release-visuals/${tag}.json`));
     if (!response.ok) return null;
     const data = await response.json();
-    const valid = data.tag === tag && Array.isArray(data.sections) && data.sections.length > 0 && data.sections.every((s) =>
-      typeof s.key === "string" && typeof s.title === "string" && Array.isArray(s.bullets) && s.bullets.every((b) => typeof b.text === "string"));
-    return valid ? data : null;
+    return validVisuals(data, tag) ? data : null;
   } catch {
     // An unexported release still has the ordinary changelog email.
     return null;
   }
+}
+
+/** Whether email can use an export. The exporter asks too, so it never writes one email would turn down. */
+export function validVisuals(data, tag) {
+  return data.tag === tag && Array.isArray(data.sections) && data.sections.length > 0 && data.sections.every((s) =>
+    typeof s.title === "string" && Array.isArray(s.bullets) && s.bullets.every((b) => typeof b.text === "string" && (!b.demo || !!stillImage(b.demo))));
 }
 
 /** Only the export's immutable, same-site PNG stills may become email image URLs. */

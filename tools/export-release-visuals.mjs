@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validVisuals } from '../src/release-visuals.js';
 // A demo is 320 CSS pixels wide and email shows it at 592, so 4x stays sharp on a Retina screen.
 const SCALE = 4;
 const [tag, notesFile] = process.argv.slice(2);
@@ -42,7 +43,7 @@ try {
   const data=await page.evaluate(({notes,tag})=>{
     const sections=window.exportNotes.releaseNotes(notes,tag).filter(el=>el.matches('.notes-section'));
     const demoId=(scene)=>scene?.dataset.capture||scene?.className.match(/\bdemo-(?!scene\b|sketch\b|capture\b)([a-z0-9-]+)/)?.[1]||null;
-    return sections.map(el=>({key:el.dataset.section,title:el.querySelector('h3').textContent,bullets:[...el.querySelectorAll('li')].filter(li=>!li.closest('.demo-scene')).map(li=>({text:(li.querySelector('.demo-words')||li).textContent.trim(),demo:demoId(li.querySelector('.demo-scene'))}))}));
+    return sections.map(el=>({title:el.querySelector('h3').textContent,bullets:[...el.querySelectorAll('li')].filter(li=>!li.closest('.demo-scene')).map(li=>({text:(li.querySelector('.demo-words')||li).textContent.trim(),demo:demoId(li.querySelector('.demo-scene'))}))}));
   },{notes,tag});
   if(!data.length) throw Error('No release sections found in annotated notes');
   await mkdir(join(out,source),{recursive:true});
@@ -60,7 +61,9 @@ try {
     if(!images[id]) throw Error(`Demo did not render: ${id}`);
   }
   for(const section of data) for(const bullet of section.bullets) bullet.demo=bullet.demo ? {id:bullet.demo,...images[bullet.demo]} : null;
-  await writeFile(manifestFile,JSON.stringify({tag,source,sections:data},null,2)+'\n');
+  const manifest=JSON.stringify({tag,source,sections:data},null,2)+'\n';
+  if(!validVisuals(JSON.parse(manifest),tag)) throw Error('Email would turn this export down: see validVisuals in src/release-visuals.js');
+  await writeFile(manifestFile,manifest);
   console.log(`Exported ${ids.length} demo PNGs, ${data.length} sections: ${manifestFile}`);
   async function capture(id){
     const info=await page.evaluate(({id,tag})=>{

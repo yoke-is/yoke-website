@@ -1,7 +1,7 @@
 # Release visuals shared by the changelog and email
 
 `public/release-visuals/VERSION.json` is the shared section/bullet content. Each
-section has `key`, `title` and `bullets`. Each bullet
+section has `title` and `bullets` (and, through v0.1.34, a `key` nothing reads). Each bullet
 has plain `text` and `demo` (null, or an image with its demo `id`). Images have
 `src`, `alt`, `width`, and `height`; paths are rooted at `/release-visuals/APP_SHA/`.
 Images are PNGs captured at 4x resolution (2x through v0.1.34). Email shows each one the full
@@ -33,6 +33,9 @@ at the release's tag. Missing exports retain the existing email
 entry cards after a one-hour grace period for the static export deployment. The initial v0.1.10 export uses that version's annotated
 `dev/whatsNewFixture.ts` notes and all 13 app scenes. v0.1.28 is exported from the app
 at its tag (`8e6bedd`), with the release's own captures for its eight marked bullets.
+
+The exporter checks its result with the loader's own `validVisuals`, and writes no JSON that
+email would turn down.
 
 `src/release-visuals.js` loads the shared JSON via the Worker ASSETS binding.
 `src/release-mail.js` consumes the sections for both HTML and plain text. The
