@@ -1,6 +1,6 @@
 # Projects and remote Macs
 
-Each project in the sidebar is one folder with its own Concierge and agents.
+Each project in the project menu is one folder with its own Concierge and agents.
 
 ## Adding a project
 
@@ -24,7 +24,7 @@ Double-click a project (or select it and press `F2`) to rename it and edit its s
 
 *For newcomers:*
 
-Each project's square in the sidebar has one of four colours: **red** when something needs you (an agent asked you a question or is waiting at a prompt for your answer, a task waits on you, or someone is waiting for you to let them in), an agent is stuck, or Yoke can't reach the project's computer, **amber** when a task is blocked by something else, such as another task, **green** when work is moving, and **gray** when nothing is happening. Point at it to see why. A number beside the name counts [what's new in its chat](https://yoke.is/docs/chat-and-board#inbox).
+Each project's square in the project menu has one of four colours: **red** when something needs you (an agent asked you a question or is waiting at a prompt for your answer, a task waits on you, or someone is waiting for you to let them in), an agent is stuck, or Yoke can't reach the project's computer, **amber** when a task is blocked by something else, such as another task, **green** when work is moving, and **gray** when nothing is happening. Point at it to see why. A number beside the name counts [what's new in its chat](https://yoke.is/docs/chat-and-board#inbox).
 
 *For builders:*
 
@@ -58,7 +58,7 @@ Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set
 
 *For newcomers:*
 
-Every project has its own swarm. With two or more projects, a small badge beside each one in the sidebar shows its share of the agents, like **50%**. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.
+Every project has its own swarm. With two or more projects, a small badge beside each one in the project menu shows its share of the agents, like **50%**. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.
 
 *For builders:*
 
