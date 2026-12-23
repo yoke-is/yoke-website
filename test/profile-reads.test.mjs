@@ -14,7 +14,7 @@ const LIMITED = { ok: false, error: "rate_limited" };
 async function site() {
   const s = setup();
   s.db.exec("PRAGMA foreign_keys = ON"); // as D1 has it
-  s.db.exec(readFileSync(new URL("../migrations/0016_cs_messages.sql", import.meta.url), "utf8"));
+  for (const m of ["0016_cs_messages.sql", "0023_message_storage.sql"]) s.db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   s.profiles = 0;
   const { whoami } = s.env.IDENTITY;
   s.env.IDENTITY.whoami = async (token, options) => {
@@ -189,6 +189,18 @@ test("what changes while the profile is read still counts: a removed member, a b
   put();
   assert.deepEqual(await s.costs(() => s.req("/api/support/queue", { token: "tok-mark" })), [403, "not_a_member", 1]);
   assert.equal(kept().messages, 0);
+});
+
+test("only a block by this member, of this account, stops a message", async () => {
+  const s = await site();
+  const dro = await s.addMember("user_dro", "Dro");
+  const block = (member, issuer, user) => s.db.prepare("INSERT INTO cs_blocks (member, issuer, user_id, created_at) VALUES (?, ?, ?, '2026-01-01')").run(member, issuer, user);
+  block(dro, LIVE, "user_eve");
+  block(s.mark, LIVE, "user_other");
+  block(s.mark, "https://elsewhere.example", "user_eve");
+  assert.equal((await s.send("tok-eve", { to: s.mark, message: "hi" })).status, 200, "a first message");
+  assert.equal((await s.send("tok-eve", { to: s.mark, message: "hi" })).status, 200, "another");
+  assert.equal((await s.send("tok-eve", { message: "hi" }, `${MESSAGES}/1`)).status, 200, "in the conversation");
 });
 
 test("a member the writer has blocked can't answer, and no profile is read unless the block came meanwhile", async () => {
