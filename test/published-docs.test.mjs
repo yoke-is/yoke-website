@@ -68,17 +68,25 @@ test('0.1.13 docs describe Memory credits and the shared task pill as shipped', 
  }
 });
 
-test('privacy says, at every reading level and in every copy, what a secret link to your logs sends and keeps', async () => {
+test('privacy says, at every reading level, what a secret link to your logs sends and keeps', async () => {
  const privacy = await read('docs/privacy.html');
- const leaves = privacy.split('<h2 id="network">')[1].split('<h2 ')[0];
- for (const level of ['novice builder', 'engineer']) {
-  const body = leaves.split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
-  for (const fact of [/<strong>Make a secret link<\/strong>/, /Copying (alone )?sends nothing/, /<code>\[hidden\]<\/code>/, /[Aa]nyone with the link can read it for 7 days/, /<strong>Delete link<\/strong>/, /[Dd]eleting your Yoke account doesn't delete/]) assert.match(body, fact, level);
-  assert.match(body, /keeps which (Yoke )?account made (it|the link)/, level);
+ const section = (id, level) => privacy.split(`<h2 id="${id}">`)[1].split('<h2 ')[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
+ const plain = section('network', 'novice builder'), engineer = section('network', 'engineer');
+ for (const body of [plain, engineer]) {
+  for (const fact of [/<strong>Make a secret link<\/strong>/, /Copying sends nothing/, /<code>\[hidden\]<\/code>/, /Anyone with the link can read it for 7 days/, /<strong>Delete link<\/strong>/, /Signing out or deleting your Yoke account doesn't delete/, /keeps which (Yoke )?account made the link/]) assert.match(body, fact);
  }
- // Making a link takes a sign-in, so the page can't say only rooms and credits do.
- for (const said of [/when you use rooms or credits, or make a secret link to your logs/, /You sign in to Yoke to host or join a room, to use credits, which Memory needs, and to make a secret link to your logs/]) assert.match(privacy, said);
- for (const file of ['docs/privacy.md', 'llms-full.txt']) assert.match(await read(file), /only when you press \*\*Make a secret link\*\*/, file);
+ for (const fact of [/your Yoke version, your macOS version, your Mac's type of chip and the log/, /You need to be signed in/, /until the link is deleted, or about 15 minutes after it expires, and doesn't show it to people who open the link/, /Whoever runs yoke\.is can remove a link/]) assert.match(plain, fact);
+ for (const fact of [/with your access token/, /handle the plain text when the link is made and each time it's opened/, /10 live links and so an admin can remove links, and stores no IP address/, /keeps its history for up to 30 days/, /<code>yoke\.is\/api\/logs<\/code>/, /Clerk sign-in if you use rooms or credits or make a secret link to your logs/]) assert.match(engineer, fact);
+ // Report a problem sends the recent log as well, so a link is never called the only way it leaves.
+ assert.match(plain, /<strong>Report a problem<\/strong> can include the recent log/);
+ assert.doesNotMatch(plain, /recent log, to yoke\.is, only/);
+ // Making a link takes a sign-in and sends the access token to the site, so no level can say otherwise.
+ assert.match(section('local', 'novice'), /for credits, which Memory uses, and to make a secret link to your logs/);
+ assert.match(section('local', 'builder'), /for rooms, and to make a secret link to your logs/);
+ assert.match(section('local', 'engineer'), /<code>log-links\.json<\/code>/);
+ assert.match(plain, /when you use rooms or credits, or make a secret link to your logs/);
+ assert.match(section('sign-in', 'novice'), /and to make a secret link to your logs/);
+ assert.match(section('sign-in', 'engineer'), /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is when you make a secret link/);
 });
 
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
