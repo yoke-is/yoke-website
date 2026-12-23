@@ -120,6 +120,8 @@
     $("ticket-meta").textContent = `${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
       `${t.app_version ? ` · ${t.app_version}` : ""}${t.os ? ` · ${t.os}` : ""} · opened ${when(t.created_at)}`;
     statusForm.elements.status.value = t.status;
+    $("ticket-older").hidden = !t.older;
+    $("ticket-older").textContent = `Only the newest ${t.messages.length} messages are shown.`;
     thread.replaceChildren(...t.messages.map((m) => {
       const li = document.createElement("li");
       li.className = m.role === "admin" ? "is-admin" : "";
