@@ -16,7 +16,7 @@ import { sendNewPosts } from "./blog-mail.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
-import { handleLog, handleMakeLog, purgeLogs } from "./logs.js";
+import { handleAdminLogs, handleLog, handleMakeLog, purgeLogs, warnLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
@@ -303,6 +303,7 @@ export default {
     }
     if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
+    if (url.pathname === "/api/admin/logs") return handleAdminLogs(request, env);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
@@ -319,6 +320,7 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
+    ctx.waitUntil(warnLogs(env).catch((err) => console.error("log link warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
         if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");

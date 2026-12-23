@@ -46,7 +46,7 @@ name = "POSTHOG_RL"
 namespace_id = "1012"
 simple = { limit = 120, period = 60 }
 # Counted apart, by account: requests to send a message to the customer success group (src/support-dm.js).
-# A new ticket made signed in counts by account too, on TICKETS_RL.
+# A new ticket made signed in and a new log link count by account too, on TICKETS_RL.
 
 # Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
 # (yoke-is/yoke relay/src/identity.ts). RPC has no URL. A copy without the relay leaves this out, and
@@ -87,6 +87,7 @@ crons = ["0 10 * * *", "*/15 * * * *"]
 
 # Secrets (wrangler secret put): IP_SALT (required), RESEND_API_KEY (optional; email is skipped without it),
 # ADMIN_TOKEN (the /api/admin/* bearer; admin routes answer 503 without it),
+# LOG_LINKS ("on" lets signed-in people make log links, src/logs.js; anything else, or none, refuses new ones),
 # POSTHOG_API_KEY (personal key with query:read on the POSTHOG_PROJECT_ID project; the daily email omits PostHog numbers without it).
 # X_CLIENT_ID, X_CLIENT_SECRET (the X app's OAuth 2.0 client) and X_REFRESH_TOKEN (from tools/x-authorize.mjs, which
 # puts it itself), to post as @yoke_software; without all three, "true" is a dry run. Rotated tokens live in D1 (x_oauth).
