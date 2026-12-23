@@ -13,7 +13,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
@@ -304,11 +304,12 @@ test("hidden ticket forms stay hidden despite the form's display: grid", () => {
   assert.match(thread, /<form id="reply-form" class="ticket-form" hidden>/);
 });
 
-// Stores tickets until `free` bytes are left under `limit`, as the site counts them (src/tickets.js STORED).
+// Stores tickets until `free` bytes are left under `limit`, as the site counts them (migrations/0021_ticket_storage.sql).
 const fill = (env, limit, free = 0) => {
   env.DB.db.prepare(`INSERT INTO tickets (token, email, subject, diagnostics, ip_hash, created_at, updated_at)
-    VALUES (hex(randomblob(24)), 'a@b.co', 's', zeroblob(?), 'h', '2026-01-01', '2026-01-01')`).run(limit - free - 2048);
+    VALUES (hex(randomblob(24)), 'a@b.co', 's', zeroblob(?), 'h', '2026-01-01', '2026-01-01')`).run(limit - free - 8192 - stored(env));
 };
+const stored = (env) => env.DB.db.prepare("SELECT bytes FROM ticket_storage").get().bytes;
 const quietly = async (run) => {
   const [real, lines] = [console.error, []];
   console.error = (...a) => lines.push(a.join(" "));
@@ -355,17 +356,20 @@ test("past the last storage limit new tickets and replies are refused with an ad
   assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).body.status, "awaiting_user");
 });
 
-test("the storage limit counts messages, and holds against posts at the same moment", async () => {
+test("the storage limit counts messages, and is checked in the same statement as the insert", async () => {
   const { env, req } = setup();
-  // Room for one small ticket, then nothing.
-  fill(env, STORE.all, 2048 + 1);
+  fill(env, STORE.all, 1);
   const all = await quietly(async () => ({ r: await Promise.all(Array.from({ length: 5 }, () => req("/api/tickets", { method: "POST", body: ticket() }))) }));
   assert.deepEqual(all.r.map((x) => x.status).sort(), [200, 503, 503, 503, 503]);
   const other = setup();
   const { token } = (await other.req("/api/tickets", { method: "POST", body: ticket() })).body;
-  other.env.DB.db.prepare("UPDATE ticket_messages SET body = zeroblob(?)").run(STORE.all);
-  const reply = await quietly(() => other.req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } }));
-  assert.equal(reply.status, 503);
+  const reply = () => quietly(() => other.req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } }));
+  other.env.DB.db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01'");
+  other.env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (1, 'admin', zeroblob(?), '2026-01-01')").run(STORE.all - 2304 - stored(other.env) - 1);
+  const last = await reply();
+  assert.deepEqual([last.status, last.body.status], [200, "awaiting_support"]);
+  assert.equal(other.env.DB.db.prepare("SELECT status FROM tickets").get().status, "awaiting_support", "the reply that reaches the limit still reopens its ticket");
+  assert.equal((await reply()).status, 503);
 });
 
 test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as written", async () => {
@@ -379,4 +383,39 @@ test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as 
   assert.equal(count(env, "tickets"), 0);
   assert.equal((await req("/api/tickets", { method: "POST", body: ticket({ message }) })).status, 200);
   assert.equal(env.DB.db.prepare("SELECT body FROM ticket_messages").get().body, message);
+});
+
+test("the stored total follows every change, and the API can delete a ticket to make room", async () => {
+  const { env, req, adminReq } = setup();
+  const db = env.DB.db;
+  // The total from scratch, by the migration's own count.
+  const recount = () => {
+    const kept = stored(env);
+    db.exec("DELETE FROM ticket_storage");
+    db.exec(readFileSync(new URL("../migrations/0021_ticket_storage.sql", import.meta.url), "utf8"));
+    assert.equal(stored(env), kept);
+    return kept;
+  };
+  assert.equal(recount(), 0);
+  const make = async (over) => (await req("/api/tickets", { method: "POST", body: ticket(over) })).body;
+  const [a, b] = [await make({ diagnostics: "é\0log", message: "日本\0語" }), await make()];
+  assert.equal(recount(), 2 * (8192 + 2304) + 6 + 10 + "It crashed.".length);
+  await req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": a.token }, body: { message: "ы" } });
+  await adminReq(`/api/admin/tickets/${b.number}/messages`, { method: "POST", body: { message: "Hi." } });
+  assert.equal(recount(), 2 * 8192 + 4 * 2304 + 6 + 10 + 11 + 2 + 3);
+  db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z'");
+  await purgeTickets(env, Date.parse("2026-05-01"));
+  assert.equal(recount(), 2 * 8192 + 4 * 2304 + 10 + 11 + 2 + 3, "diagnostics purged");
+
+  fill(env, STORE.all);
+  assert.equal((await quietly(() => req("/api/tickets", { method: "POST", body: ticket() }))).status, 503);
+  const big = db.prepare("SELECT max(id) AS id FROM tickets").get().id;
+  assert.equal((await req(`/api/admin/tickets/${big}`, { method: "DELETE" })).status, 401);
+  assert.equal((await adminReq(`/api/admin/tickets/${big}`, { method: "DELETE" })).status, 200);
+  assert.equal((await adminReq(`/api/admin/tickets/${a.number}`, { method: "DELETE" })).status, 200);
+  assert.equal((await req("/api/tickets/thread", { headers: { "x-ticket-token": a.token } })).status, 404);
+  assert.equal(recount(), 8192 + 2 * 2304 + 11 + 3);
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).status, 200);
+  await purgeTickets(env, Date.parse("2027-05-01"));
+  assert.equal(recount(), 8192 + 2304 + 11, "only the unresolved ticket is left");
 });

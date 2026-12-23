@@ -6,12 +6,11 @@ import { hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
-// Bytes all tickets together may take of the database that also holds the waitlist. Past `diagnostics` a new
-// ticket is kept without its diagnostics; past `all`, new tickets and replies from people are refused.
+// The storage limit, in bytes for all tickets together. Past `diagnostics` a new ticket is kept without its
+// diagnostics; past `all`, new tickets and replies from people are refused.
 export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
-// What they take now: the two long texts, plus an allowance per row for its short fields and indexes.
-const STORED = `(SELECT count(*) * 2048 + coalesce(sum(octet_length(diagnostics)), 0) FROM tickets) +
-  (SELECT count(*) * 256 + coalesce(sum(octet_length(body)), 0) FROM ticket_messages)`;
+// What they take now, kept by triggers (migrations/0021_ticket_storage.sql).
+const STORED = "(SELECT bytes FROM ticket_storage)";
 export const ACKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
 export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
@@ -48,7 +47,6 @@ export async function readJson(request, max = LIMITS.body) {
   const bytes = new Uint8Array(size);
   chunks.reduce((at, c) => (bytes.set(c, at), at + c.byteLength), 0);
   try {
-    // Only valid UTF-8, so the text is never longer than the body that `max` allowed.
     const body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     return body && typeof body === "object" ? { body } : { error: [400, "invalid_json"] };
   } catch {
@@ -125,8 +123,8 @@ async function createTicket(request, env, ctx) {
   const token = newToken();
   let id, dropped;
   try {
-    // One batch is one transaction: the ticket never exists without its first message. The size check and the
-    // insert are one statement, so posts at the same moment can't all pass it.
+    // One batch is one transaction: the ticket never exists without its first message. The storage limit is
+    // checked in the same statement as the insert.
     const [created] = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer)
@@ -285,6 +283,15 @@ async function handleAdmin(request, env, ctx, path) {
     if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
     await setStatus(env, t, body.status);
     return json(200, { ok: true, status: body.status });
+  }
+  // For good: the ticket, its diagnostics and its messages. This is also how to make room under the storage limit.
+  if (!m[2] && request.method === "DELETE") {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM ticket_messages WHERE ticket_id = ?1").bind(t.id),
+      env.DB.prepare("DELETE FROM tickets WHERE id = ?1").bind(t.id),
+    ]);
+    console.log(`ticket ${t.id} deleted`);
+    return json(200, { ok: true });
   }
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
