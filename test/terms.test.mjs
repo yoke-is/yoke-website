@@ -21,6 +21,19 @@ test("terms: every link to a section of the site's docs opens a section that exi
   for (const [, page, id] of links) assert.ok((await read(`${page}.html`)).includes(`id="${id}"`), `${page}#${id}`);
 });
 
+test("terms: each feature that uses credits links to the docs section that gives its price", async () => {
+  const docs = await read("docs/chat-and-board.html");
+  const section = (id) => docs.slice(docs.indexOf(`<h2 id="${id}"`)).split(/(?=<h2 )/)[0];
+  for (const [id, feature, price] of [
+    ["credits", "Memory", /3 credits per minute/],
+    ["chat", "reading replies aloud", /1 credit per started 1,000 characters/],
+    ["views", "deploy previews", /5 credits for each 30 days/],
+  ]) {
+    assert.ok(html.includes(`<a href="/docs/chat-and-board#${id}">${feature}</a>`), feature);
+    assert.match(section(id), price, `${feature}'s price is in #${id}`);
+  }
+});
+
 // The company's name, the governing law and the date come from a person. Until they're filled in,
 // this fails so an unfinished legal page can't be merged.
 test("terms: no blank is left to fill in", () => {
