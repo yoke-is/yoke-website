@@ -19,10 +19,10 @@
 // from the group deletes their conversations, the writers' messages included, and their blocks
 // (migrations/0016_cs_messages.sql).
 
-import { json, readBounded } from "./worker.js";
+import { json, readBounded, sendMail } from "./worker.js";
 import { accountLimit, signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { isAdmin } from "./tickets.js";
+import { isAdmin, notifyTo } from "./tickets.js";
 
 export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
@@ -299,6 +299,37 @@ export async function handleMessages(request, env, url) {
   if (request.method === "POST") return block(request, env, id, true);
   if (request.method === "DELETE") return block(request, env, id, false);
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST, DELETE" });
+}
+
+/** From this many bytes stored, whoever gets the support notices is mailed. */
+export const WARN_AT = 0.8 * STORE.all;
+
+/**
+ * Mails the support notices' address while messages take most of their room, and again once it is full, so
+ * someone can make room first. The 15-minute cron asks. Resend drops a repeat of the same mail under the
+ * same key for a day, so each goes once a day (UTC), one that failed is tried again, and nothing is kept
+ * here. For that the words must stay the same all day: no numbers from the count.
+ */
+export async function warnStorage(env, now = new Date()) {
+  const { bytes } = await env.DB.prepare(`SELECT ${STORED} AS bytes`).first();
+  if (bytes < WARN_AT) return null;
+  const full = bytes >= STORE.all;
+  const text = `${full
+    ? "Messages to the support group have filled their room in the site's database. New ones from people are refused until some is freed; members can still answer."
+    : "Messages to the support group take more than 80% of their room in the site's database. Once it is full, new ones from people are refused."}
+
+To see which accounts take the most, and to make room (needs ADMIN_TOKEN):
+  node tools/message-room.mjs list
+  node tools/message-room.mjs remove USER... --yes
+
+remove deletes the conversations an account started, for good. To stop an account from writing again, ban it in Clerk first.
+
+This comes once a day until there is room.
+`;
+  return sendMail(env, {
+    kind: "message_storage", to: notifyTo(env), subject: full ? "Support messages: storage is full" : "Support messages: storage is over 80% full", text,
+    idempotencyKey: `message-storage-${full ? "full" : "high"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
+  });
 }
 
 /** The most accounts one admin list answers, the most stored first. */
