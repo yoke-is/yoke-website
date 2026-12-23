@@ -6,6 +6,12 @@ import { hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
+// Bytes all tickets together may take of the database that also holds the waitlist. Past `diagnostics` a new
+// ticket is kept without its diagnostics; past `all`, new tickets and replies from people are refused.
+export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
+// What they take now: the two long texts, plus an allowance per row for its short fields and indexes.
+const STORED = `(SELECT count(*) * 2048 + coalesce(sum(octet_length(diagnostics)), 0) FROM tickets) +
+  (SELECT count(*) * 256 + coalesce(sum(octet_length(body)), 0) FROM ticket_messages)`;
 export const ACKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
 export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
@@ -41,9 +47,9 @@ export async function readJson(request, max = LIMITS.body) {
   }
   const bytes = new Uint8Array(size);
   chunks.reduce((at, c) => (bytes.set(c, at), at + c.byteLength), 0);
-  const text = new TextDecoder().decode(bytes);
   try {
-    const body = JSON.parse(text);
+    // Only valid UTF-8, so the text is never longer than the body that `max` allowed.
+    const body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     return body && typeof body === "object" ? { body } : { error: [400, "invalid_json"] };
   } catch {
     return { error: [400, "invalid_json"] };
@@ -81,6 +87,11 @@ export async function gate(request, env, scope = "") {
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
 
+const full = () => {
+  console.error("ticket storage is full: refused a ticket or reply");
+  return json(503, { ok: false, error: "tickets_full", email: "hello@yoke.is" });
+};
+
 const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
 
 async function createTicket(request, env, ctx) {
@@ -112,19 +123,24 @@ async function createTicket(request, env, ctx) {
 
   const now = new Date();
   const token = newToken();
-  let id;
+  let id, dropped;
   try {
-    // One batch is one transaction: the ticket never exists without its first message.
+    // One batch is one transaction: the ticket never exists without its first message. The size check and the
+    // insert are one statement, so posts at the same moment can't all pass it.
     const [created] = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11) RETURNING id`,
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11
+         FROM (SELECT ${STORED} AS stored) WHERE stored < ${STORE.all} RETURNING id, diagnostics IS NULL AS bare`,
       ).bind(token, email, subject, body.source === "app" ? "app" : "web", str(body.app_version, LIMITS.short),
         str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null),
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
     ]);
+    if (!created.results.length) return full();
     id = created.results[0].id;
+    dropped = Boolean(diagnostics && created.results[0].bare);
+    if (dropped) console.error("ticket storage is nearly full: kept a ticket without its diagnostics");
   } catch (err) {
     console.error("ticket insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });
@@ -135,7 +151,7 @@ async function createTicket(request, env, ctx) {
     kind: "ticket_new", to: notifyTo(env), reply_to: email, subject: `[Yoke ticket #${id}] ${subject}`,
     text: `New ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
       `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
-      `${message}\n\n${diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
+      `${message}\n\n${dropped ? "There was no room to store the diagnostics.\n" : diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
   });
   // Confirmations go only to the submitter, at most ACKS_PER_DAY per address and per sender (IP hash) a day,
   // so the form can't be used to flood someone's inbox, even with a different +tag on each address.
@@ -152,11 +168,12 @@ async function createTicket(request, env, ctx) {
     mail(env, ctx, {
       kind: "ticket_ack", to: email, subject: "We've got your ticket",
       text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
+        (dropped ? "We had no room to store the diagnostics you attached, so only your message was kept.\n\n" : "") +
         `See it and reply here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
         `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
     });
   }
-  return json(200, { ok: true, number: id, url, token, confirmation });
+  return json(200, { ok: true, number: id, url, token, confirmation, ...(dropped && { diagnostics_dropped: true }) });
 }
 
 const thread = async (env, id) =>
@@ -169,16 +186,19 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
+// A person's message is refused, with null, while ticket storage is full; support's never is.
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
 export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) VALUES (?1, ?2, ?3, ?4, ?5)")
-      .bind(ticket.id, role, body, now.toISOString(), author),
-    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
+  const room = role === "admin" ? "1" : `${STORED} < ${STORE.all}`;
+  // The status first: it takes no space, so both statements see the same total.
+  const [, added] = await env.DB.batch([
+    env.DB.prepare(`UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3 AND ${room}`)
       .bind(status, now.toISOString(), ticket.id),
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${room}`)
+      .bind(ticket.id, role, body, now.toISOString(), author),
   ]);
-  return status;
+  return added.meta.changes ? status : null;
 }
 
 export const readMessage = async (request) => {
@@ -207,6 +227,7 @@ async function handleThread(request, env, ctx) {
   const { message, error } = await readMessage(request);
   if (error) return error;
   const status = await addMessage(env, t, "user", message);
+  if (!status) return full();
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });

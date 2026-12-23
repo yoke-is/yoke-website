@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, STORE, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -302,4 +302,81 @@ test("hidden ticket forms stay hidden despite the form's display: grid", () => {
   assert.match(css, /\.ticket-form\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
   const thread = readFileSync(new URL("../public/support/t/index.html", import.meta.url), "utf8");
   assert.match(thread, /<form id="reply-form" class="ticket-form" hidden>/);
+});
+
+// Stores tickets until `free` bytes are left under `limit`, as the site counts them (src/tickets.js STORED).
+const fill = (env, limit, free = 0) => {
+  env.DB.db.prepare(`INSERT INTO tickets (token, email, subject, diagnostics, ip_hash, created_at, updated_at)
+    VALUES (hex(randomblob(24)), 'a@b.co', 's', zeroblob(?), 'h', '2026-01-01', '2026-01-01')`).run(limit - free - 2048);
+};
+const quietly = async (run) => {
+  const [real, lines] = [console.error, []];
+  console.error = (...a) => lines.push(a.join(" "));
+  try { return { ...(await run()), lines }; } finally { console.error = real; }
+};
+const count = (env, table) => env.DB.db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+
+test("past the first storage limit a ticket keeps its message, loses its diagnostics, and both people are told", async () => {
+  const { env, req, adminReq, sent } = setup();
+  fill(env, STORE.diagnostics, 1);
+  const last = await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) });
+  assert.equal(last.body.diagnostics_dropped, undefined);
+  assert.equal((await adminReq(`/api/admin/tickets/${last.body.number}`)).body.ticket.diagnostics, "log tail");
+  sent.length = 0;
+  const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.diagnostics_dropped, true);
+  assert.equal(r.lines.length, 1);
+  const { ticket: kept } = (await adminReq(`/api/admin/tickets/${r.body.number}`)).body;
+  assert.equal(kept.diagnostics, null);
+  assert.deepEqual(kept.messages.map((m) => m.body), ["It crashed."]);
+  assert.equal(sent.length, 2);
+  for (const m of sent) assert.match(m.text, /no room/i);
+  assert.doesNotMatch(sent[0].text, /Diagnostics attached/);
+  const plain = await quietly(() => req("/api/tickets", { method: "POST", body: ticket() }));
+  assert.deepEqual([plain.status, plain.body.diagnostics_dropped, plain.lines.length], [200, undefined, 0]);
+});
+
+test("past the last storage limit new tickets and replies are refused with an address to write to; support still answers", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  fill(env, STORE.all);
+  sent.length = 0;
+  const [tickets, messages] = [count(env, "tickets"), count(env, "ticket_messages")];
+  const headers = { "x-ticket-token": token };
+  for (const [path, init] of [["/api/tickets", { body: ticket() }], ["/api/tickets/thread", { headers, body: { message: "Still broken." } }]]) {
+    const r = await quietly(() => req(path, { method: "POST", ...init }));
+    assert.deepEqual([r.status, r.body], [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }], path);
+    assert.equal(r.lines.length, 1, path);
+  }
+  assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 0]);
+  assert.equal((await req("/api/tickets/thread", { headers })).body.ticket.status, "resolved", "a refused reply doesn't reopen the ticket");
+  assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).body.status, "awaiting_user");
+});
+
+test("the storage limit counts messages, and holds against posts at the same moment", async () => {
+  const { env, req } = setup();
+  // Room for one small ticket, then nothing.
+  fill(env, STORE.all, 2048 + 1);
+  const all = await quietly(async () => ({ r: await Promise.all(Array.from({ length: 5 }, () => req("/api/tickets", { method: "POST", body: ticket() }))) }));
+  assert.deepEqual(all.r.map((x) => x.status).sort(), [200, 503, 503, 503, 503]);
+  const other = setup();
+  const { token } = (await other.req("/api/tickets", { method: "POST", body: ticket() })).body;
+  other.env.DB.db.prepare("UPDATE ticket_messages SET body = zeroblob(?)").run(STORE.all);
+  const reply = await quietly(() => other.req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } }));
+  assert.equal(reply.status, 503);
+});
+
+test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as written", async () => {
+  const { env, req } = setup();
+  const message = "Не открывается 日本語 🙂";
+  const bad = Buffer.concat([Buffer.from('{"email":"a@b.co","subject":"s","message":"'), Buffer.from([0xff, 0xfe]), Buffer.from('"}')]);
+  const res = await worker.fetch(new Request("https://yoke.is/api/tickets", {
+    method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: bad,
+  }), env, { waitUntil() {} });
+  assert.deepEqual([res.status, (await res.json()).error], [400, "invalid_json"]);
+  assert.equal(count(env, "tickets"), 0);
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket({ message }) })).status, 200);
+  assert.equal(env.DB.db.prepare("SELECT body FROM ticket_messages").get().body, message);
 });
