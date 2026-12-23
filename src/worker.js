@@ -19,7 +19,7 @@ import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
-import { handleMessages } from "./support-dm.js";
+import { handleAdminMessages, handleMessages } from "./support-dm.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -300,6 +300,7 @@ export default {
     if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
+    if (url.pathname === "/api/admin/messages") return handleAdminMessages(request, env);
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
     return env.ASSETS.fetch(request);

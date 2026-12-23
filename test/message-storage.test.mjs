@@ -72,7 +72,7 @@ test("once everyone's messages fill the storage, people's are refused and member
   }
   assert.deepEqual([s.count("cs_messages"), s.count("cs_conversations")], [1, 1]);
   assert.equal((await s.req(MESSAGES, { method: "POST", token: "tok-eve", body: { to: s.mark, message: "x" } })).body.email, "hello@yoke.is");
-  assert.deepEqual([...new Set(logged)], ["message storage is full: refused a message"]);
+  assert.deepEqual([...new Set(logged)], ["message storage is full: refused a message (tools/message-room.mjs makes room)"]);
   assert.deepEqual(await s.send("tok-mark", { message: "answer" }, `${MESSAGES}/1`), [200, "ok"]);
   s.db.prepare("UPDATE message_storage SET bytes = ?").run(STORE.all - 1);
   assert.deepEqual(await s.send("tok-dro", { to: s.mark, message: "x" }), [200, "ok"], "the last one that fits");
