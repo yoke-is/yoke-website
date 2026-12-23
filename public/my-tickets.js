@@ -39,7 +39,7 @@
       a.textContent = `#${t.number} ${t.subject}`;
       const meta = document.createElement("span");
       meta.className = "who";
-      meta.textContent = `${STATUS[t.status] || t.status} · last change ${new Date(t.updated_at).toLocaleString()}` +
+      meta.textContent = `${t.type === "bug" ? "Bug · " : ""}${STATUS[t.status] || t.status} · last change ${new Date(t.updated_at).toLocaleString()}` +
         (t.signed_in ? "" : " · opened without signing in");
       li.append(a, meta);
       return li;

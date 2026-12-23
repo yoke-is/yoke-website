@@ -63,7 +63,7 @@ test("support queue: needing a reply first, each oldest first; resolved only whe
   assert.equal(r.body.view, "open");
   assert.equal(r.body.more, false);
   assert.deepEqual(r.body.tickets.map((t) => t.id), [waitOld, waitNew, userOld, userNew]);
-  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "updated_at"]);
+  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "type", "updated_at"]);
   assert.equal(r.body.tickets[0].email, "waitingold@example.com");
 
   const ids = async (status) => (await s.req(`/api/support/queue?status=${status}`, { token: "tok-mark" })).body.tickets.map((t) => t.id);

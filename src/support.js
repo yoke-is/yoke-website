@@ -22,12 +22,12 @@ export async function myTickets(env, signed) {
   const addresses = [...new Set([signed.email, ...(signed.emails ?? [])].map(normalizeEmail).filter(Boolean))].slice(0, ADDRESSES_MAX);
   const byAddress = addresses.length ? ` OR (user_id IS NULL AND email IN (${addresses.map((_, i) => `?${i + 4}`).join(", ")}))` : "";
   const rows = (await env.DB.prepare(
-    `SELECT id, token, subject, status, created_at, updated_at, user_id FROM tickets
+    `SELECT id, token, subject, status, type, created_at, updated_at, user_id FROM tickets
      WHERE (issuer = ?1 AND user_id = ?2)${byAddress} ORDER BY updated_at DESC, id DESC LIMIT ?3`,
   ).bind(signed.issuer, signed.user, MY_TICKETS_MAX + 1, ...addresses).all()).results;
   return {
     // signed_in false: matched by address, so whoever typed it may not be them.
-    tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
+    tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
     more: rows.length > MY_TICKETS_MAX,
   };
 }
