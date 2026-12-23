@@ -169,16 +169,21 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
+// Adds a message and answers the ticket's new status; null, and nothing is kept, when the ticket is gone.
+// link: the token of the secret link the message came through, which must still be the ticket's as it is
+// saved, since the person can replace it (src/support.js replaceLink).
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
-export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
+export async function addMessage(env, ticket, role, body, now = new Date(), author = null, link = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) VALUES (?1, ?2, ?3, ?4, ?5)")
-      .bind(ticket.id, role, body, now.toISOString(), author),
-    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
-      .bind(status, now.toISOString(), ticket.id),
+  const open = "id = ?1 AND (?2 IS NULL OR token = ?2)";
+  const [added] = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author)
+       SELECT id, ?3, ?4, ?5, ?6 FROM tickets WHERE ${open} RETURNING id`)
+      .bind(ticket.id, link, role, body, now.toISOString(), author),
+    env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open}`)
+      .bind(ticket.id, link, status, now.toISOString()),
   ]);
-  return status;
+  return added.results.length ? status : null;
 }
 
 export const readMessage = async (request) => {
@@ -206,16 +211,21 @@ async function handleThread(request, env, ctx) {
   if (!t) return json(404, { ok: false, error: "not_found" });
   const { message, error } = await readMessage(request);
   if (error) return error;
-  const status = await addMessage(env, t, "user", message);
+  const status = await addMessage(env, t, "user", message, new Date(), null, t.token);
+  if (!status) return json(404, { ok: false, error: "not_found" });
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });
 }
 
-// Support's reply goes to the submitter by email, with the secret link to the whole ticket.
+// Support's reply goes to the submitter by email, with the secret link to the whole ticket: the one it has
+// now, which may be newer than `t`'s.
 export const mailReply = (env, ctx, t, message) =>
-  mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
-    text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+  ctx.waitUntil((async () => {
+    const { token } = (await env.DB.prepare("SELECT token FROM tickets WHERE id = ?1").bind(t.id).first()) ?? t;
+    await sendMail(env, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
+      text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(token)}\n\nYoke\n${SITE}\n` });
+  })().catch((err) => console.error("ticket mail error", String(err))));
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
 // Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
@@ -277,6 +287,7 @@ async function handleAdmin(request, env, ctx, path) {
     const { message, error } = await readMessage(request);
     if (error) return error;
     const status = await addMessage(env, t, "admin", message);
+    if (!status) return json(404, { ok: false, error: "not_found" });
     mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }

@@ -92,6 +92,7 @@ export async function handleSupportQueue(request, env, ctx, path) {
     const { message, error } = await readMessage(request);
     if (error) return error;
     const status = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    if (!status) return json(404, { ok: false, error: "not_found" });
     mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }
