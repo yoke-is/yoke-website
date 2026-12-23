@@ -1,6 +1,6 @@
 # Privacy
 
-Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the messages you send Yoke's support team.
+Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the problem reports and messages you send Yoke's support team.
 
 ## What stays on your Mac
 
@@ -101,25 +101,27 @@ In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's se
 
 *For newcomers and builders:*
 
-When you press **Send report** in **Report a problem**, or **File** on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. Nothing goes to yoke.is before you press it.
+When you press **Send report** in **Report a problem**, or **File** on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. None of it goes to Yoke before you press the button. Help's ticket is written by your project's Concierge, so what you ask Help also goes to that agent's AI service.
 
-Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. The box in the report shows them word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on Help's ticket.
+Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. The box in the report shows them word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on Help's ticket. If Yoke can't collect them, the report goes without them.
 
-Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses and, inside an error, words from a chat.
+Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses, the answer you picked when an agent asked a question, and words from a chat quoted in an error.
 
 *For engineers:*
 
-The app calls `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if the box stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. It sends no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, which can include the end of the previous run's log, cut to 60 KiB with the newest kept.
+The app calls `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if **Include diagnostics** (**Attach diagnostics** on Help's ticket) stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. It sends no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, which can include the end of the previous run's log, cut to 60 KiB with the newest kept. The log itself is on your Mac, in `~/Library/Logs/is.yoke.app/`.
 
-Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses and text quoted in an error.
+Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses, the answers you pick in agents' prompts and text quoted in an error.
 
-yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
+yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many tickets and confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
 
 *For newcomers, builders and engineers:*
 
-Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, so keep that link to yourself. The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket after a year. A ticket that isn't resolved is kept, and a new message on a resolved one opens it again.
+Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, and reply as you. The link is emailed to the address you type, and a Yoke account with that address, verified, lists the ticket too, so check the address before you send. When you file from Help, the link is also saved in that project's chat, where anyone who can read the chat can open it. To keep a report from them, use **Report a problem** instead.
 
-Emails about the ticket, to the support team and to you, go through [Resend](https://resend.com). They hold your email address, your messages and the team's, never the diagnostics, and deleting the ticket doesn't delete them.
+The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved. Until it's resolved, all of it is kept. If you write again, or the team reopens the ticket, both periods start over when it's next resolved.
+
+Emails about the ticket, to the support team and to you, go through [Resend](https://resend.com). They can hold your email address, the subject, your messages and the team's, your Yoke version, the private link and, if you sent diagnostics, your macOS version and type of chip. They never include the log. Deleting the ticket doesn't delete them.
 
 ## Encrypted rooms
 
