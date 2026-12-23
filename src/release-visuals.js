@@ -13,10 +13,15 @@ export async function loadReleaseVisuals(env, tag) {
   }
 }
 
-/** Whether email can use an export. The exporter asks too, so it never writes one email would turn down. */
-export function validVisuals(data, tag) {
+/** Whether email can use an export. Email leaves out a picture it can't show, and keeps the rest. */
+function validVisuals(data, tag) {
   return data.tag === tag && Array.isArray(data.sections) && data.sections.length > 0 && data.sections.every((s) =>
-    typeof s.title === "string" && Array.isArray(s.bullets) && s.bullets.every((b) => typeof b.text === "string" && (!b.demo || !!stillImage(b.demo))));
+    typeof s.title === "string" && Array.isArray(s.bullets) && s.bullets.every((b) => typeof b.text === "string"));
+}
+
+/** Whether email would show every picture of an export: the exporter's check on what it writes. */
+export function showsEveryPicture(data, tag) {
+  return validVisuals(data, tag) && data.sections.every((s) => s.bullets.every((b) => !b.demo || !!stillImage(b.demo)));
 }
 
 /** Only the export's immutable, same-site PNG stills may become email image URLs. */

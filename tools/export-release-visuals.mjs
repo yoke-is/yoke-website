@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validVisuals } from '../src/release-visuals.js';
+import { showsEveryPicture } from '../src/release-visuals.js';
 // A demo is 320 CSS pixels wide and email shows it at 592, so 4x stays sharp on a Retina screen.
 const SCALE = 4;
 const [tag, notesFile] = process.argv.slice(2);
@@ -62,7 +62,7 @@ try {
   }
   for(const section of data) for(const bullet of section.bullets) bullet.demo=bullet.demo ? {id:bullet.demo,...images[bullet.demo]} : null;
   const manifest=JSON.stringify({tag,source,sections:data},null,2)+'\n';
-  if(!validVisuals(JSON.parse(manifest),tag)) throw Error('Email would turn this export down: see validVisuals in src/release-visuals.js');
+  if(!showsEveryPicture(JSON.parse(manifest),tag)) throw Error('Email would leave out a picture or all of this export: see showsEveryPicture in src/release-visuals.js');
   await writeFile(manifestFile,manifest);
   console.log(`Exported ${ids.length} demo PNGs, ${data.length} sections: ${manifestFile}`);
   async function capture(id){

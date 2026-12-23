@@ -34,8 +34,8 @@ entry cards after a one-hour grace period for the static export deployment. The 
 `dev/whatsNewFixture.ts` notes and all 13 app scenes. v0.1.28 is exported from the app
 at its tag (`8e6bedd`), with the release's own captures for its eight marked bullets.
 
-The exporter checks its result with the loader's own `validVisuals`, and writes no JSON that
-email would turn down.
+The exporter checks its result with `showsEveryPicture`, next to the loader, and writes no JSON
+that email would turn down or leave a picture out of.
 
 `src/release-visuals.js` loads the shared JSON via the Worker ASSETS binding.
 `src/release-mail.js` consumes the sections for both HTML and plain text. The

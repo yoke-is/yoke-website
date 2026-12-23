@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { releaseMessage } from '../src/release-mail.js';
-import { loadReleaseVisuals, stillImage, validVisuals } from '../src/release-visuals.js';
+import { loadReleaseVisuals, stillImage, showsEveryPicture } from '../src/release-visuals.js';
 const source = 'a'.repeat(40);
 const image = (name) => ({src:`/release-visuals/${source}/${name}.png`,alt:'A <still> & scene',width:640,height:360});
 const visuals = {tag:'v1.2.3',source,sections:[{key:'agents',title:'Agents & chat',banner:image('banner-agents'),bullets:[{text:'Rename <agents> safely',demo:{id:'rename',...image('demo-rename')}},{text:'No demo here',demo:null}]}]};
@@ -45,7 +45,11 @@ test('an export with no section keys, as the app now draws them, keeps its pictu
   assert.ok(published.length>=7);
   for(const f of published) assert.ok(await load(JSON.parse(await readFile(new URL(f,dir),'utf8'))),f);
   const unshowable=structuredClone(keyless);unshowable.sections[0].bullets[0].demo.src='/elsewhere.png';
-  assert.equal(validVisuals(unshowable,'v1.2.3'),false,'the exporter stops at a picture email would leave out');
+  assert.equal(showsEveryPicture(keyless,'v1.2.3'),true);
+  assert.equal(showsEveryPicture(unshowable,'v1.2.3'),false,'the exporter stops at a picture email would leave out');
+  const rest=releaseMessage({tag:'v1.2.3'},[entry],'a'.repeat(64),await load(unshowable)).html;
+  assert.match(rest,/Rename &lt;agents&gt; safely/,'email keeps the notes');
+  assert.doesNotMatch(rest,/elsewhere/);
 });
 
 test('committed export keeps the release bullets separate from the scenes and contains PNGs for all 13 demos', async () => {
