@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.30\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.32\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -331,7 +331,7 @@ test("the Features page gains v0.1.25's main features", async () => {
 test("the Features page gains v0.1.26's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/Show.{0,10} puts epics, tasks or both on the Board/, /Discussion.{0,10} gathers every chat message about it/, /audit log lists each change to its status, priority or assignee/, /Only you can do.{0,10} lists the steps only you can take/, /Tasks that need you.{0,10} lists every task waiting on you/, /Requests to your agents.{0,10} until you .{0,10}Approve/, /Move to the live server.{0,10}, and everyone you let in keeps their access/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/Show.{0,10} puts epics, tasks or both on the Board/, /Discussion.{0,10} gathers every chat message about it/, /audit log lists each change to its status, priority or assignee/, /Only you can do.{0,10} lists the steps only you can take/, /Tasks that need you.{0,10} lists every task waiting on you/, /Requests to your agents.{0,10} until you .{0,10}Approve/, /Move sharing to the live server.{0,10} moves only its sharing, and everyone you let in keeps their access/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -355,6 +355,13 @@ test("the Features page gains v0.1.28's main features", async () => {
   assert.doesNotMatch(page, /messages from people you invited still wait for your Approve|YOLO doesn't approve invited people's messages|messages to your Concierge still wait|the agents don't start until you say so. Their message waits|An invited person's message to the project's agents is held on your Mac until/, file);
   assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
   assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
+ }
+});
+
+test("the Chat docs follow what v0.1.31 changed", async () => {
+ for (const file of ['docs/chat-and-board.html', 'docs/chat-and-board.md', 'llms-full.txt']) {
+  const page = await read(file);
+  for (const words of [/sends it a short reminder instead of a second copy/, /reminds an agent that still has the message/, /join its turn, and each gets its own reply/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -438,4 +445,13 @@ test('v0.1.25 features are described in their docs sections at every level', asy
   assert.match(await read(file), /What it needs from you/, file);
  }
  for (const file of ['docs/multiplayer.md', 'llms-full.txt']) assert.match(await read(file), /## Requests to join/, file);
+});
+
+test('the multiplayer docs give yoke.is as the default relay, and staging only for rooms made there', async () => {
+ for (const file of ['docs/multiplayer.html', 'docs/multiplayer.md', 'llms-full.txt']) {
+  const text = await read(file);
+  assert.doesNotMatch(text, /default <code>https:\/\/relay-staging\.yoke\.is|default `https:\/\/relay-staging\.yoke\.is/, file);
+  assert.match(text, /through a relay \(default (<code>|`)https:\/\/yoke\.is(<\/code>|`)/, file);
+  assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the host presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the host presses \*\*Move sharing to the live server\*\*/, file);
+ }
 });

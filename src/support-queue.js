@@ -38,8 +38,11 @@ const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE((
 ), updated_at) ELSE updated_at END`;
 
 // Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
-// newest first. The secret link's token and the sender's IP hash never leave here.
-async function queue(env, view) {
+// newest first. The secret link's token and the sender's IP hash never leave here. Always read from the
+// top, `pages` pages at once: tickets move as people write and members answer, so a page read on its own
+// could miss one that had moved ahead of it.
+async function queue(env, view, pages) {
+  const limit = pages * QUEUE_PAGE;
   const statuses = VIEWS[view];
   const rows = (await env.DB.prepare(
     `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
@@ -47,8 +50,8 @@ async function queue(env, view) {
      ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
        CASE WHEN status = 'resolved' THEN NULL ELSE ${WAITING_SINCE} END ASC, updated_at DESC, id
      LIMIT ?2`,
-  ).bind(JSON.stringify(statuses), QUEUE_PAGE + 1).all()).results;
-  return { tickets: rows.slice(0, QUEUE_PAGE), more: rows.length > QUEUE_PAGE };
+  ).bind(JSON.stringify(statuses), limit + 1).all()).results;
+  return { tickets: rows.slice(0, limit), more: rows.length > limit };
 }
 
 async function ticketWithThread(env, t) {
@@ -66,9 +69,12 @@ export async function handleSupportQueue(request, env, ctx, path) {
   if (who.error) return who.error;
   if (path === "/queue") {
     if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
-    const view = new URL(request.url).searchParams.get("status") || "open";
+    const params = new URL(request.url).searchParams;
+    const view = params.get("status") || "open";
     if (!Object.hasOwn(VIEWS, view)) return json(400, { ok: false, error: "invalid_status" });
-    return json(200, { ok: true, view, ...(await queue(env, view)) });
+    const pages = params.get("pages") ?? "1";
+    if (!/^[1-9]\d{0,3}$/.test(pages)) return json(400, { ok: false, error: "invalid_pages" });
+    return json(200, { ok: true, view, ...(await queue(env, view, Number(pages))) });
   }
   const m = /^\/tickets\/([1-9]\d{0,15})(\/messages)?$/.exec(path);
   if (!m) return json(404, { ok: false, error: "not_found" });

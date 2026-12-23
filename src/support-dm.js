@@ -10,11 +10,14 @@
 //
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
-// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages);
-// a member's blocks stay until they unblock or are removed. Removing a member from the group deletes
-// their conversations, the writers' messages included, and their blocks (migrations/0016_cs_messages.sql).
+// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
+// A member's blocks stay until they unblock or are removed, so after that year, while one stands, only the
+// messages go: the conversation's own row (the writer's account id and name, and its dates) stays, since it
+// is where the member finds the block and lifts it. Removing a member
+// from the group deletes their conversations, the writers' messages included, and their blocks
+// (migrations/0016_cs_messages.sql).
 
-import { json } from "./worker.js";
+import { json, readBounded } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
 
@@ -27,7 +30,7 @@ const DAY = 24 * HOUR;
 const NAME_MAX = 80;
 
 const name = (signed) => {
-  const n = typeof signed.name === "string" ? signed.name.trim().replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "") : "";
+  const n = typeof signed.name === "string" ? signed.name.replace(/\p{Cf}|(?!\s)\p{Cc}/gu, "").replace(/\s+/g, " ").trim() : "";
   return [...n].slice(0, NAME_MAX).join("") || "Someone using Yoke";
 };
 
@@ -37,9 +40,9 @@ async function readMessage(request) {
   }
   let body;
   try {
-    const text = await request.text();
-    if (text.length > MESSAGE_MAX * 4 + 1024) return { error: json(413, { ok: false, error: "too_large" }) };
-    body = JSON.parse(text);
+    const bytes = await readBounded(request, MESSAGE_MAX * 4 + 1024);
+    if (!bytes) return { error: json(413, { ok: false, error: "too_large" }) };
+    body = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return { error: json(400, { ok: false, error: "invalid_json" }) };
   }
@@ -140,6 +143,9 @@ async function reply(request, env, id) {
     if (msg === null) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "600" });
     return json(200, { ok: true, conversation: s.c.id, message: msg });
   }
+  // The person who wrote first may be in the group too, and have blocked this member in turn.
+  const writer = await memberFor(env, { issuer: s.c.issuer, user: s.c.user_id });
+  if (writer && (await blocked(env, writer.handle, signed))) return json(403, { ok: false, error: "blocked" });
   const at = now.toISOString();
   const [added] = await env.DB.batch([
     env.DB.prepare("INSERT INTO cs_messages (conversation, role, body, created_at) VALUES (?1, 'member', ?2, ?3) RETURNING id")
@@ -155,17 +161,24 @@ async function block(request, env, id, on) {
   const s = await side(env, id, signed);
   if (!s) return json(404, { ok: false, error: "not_found" });
   if (s.role !== "member") return json(403, { ok: false, error: "members_only" });
-  await (on
-    ? env.DB.prepare("INSERT OR IGNORE INTO cs_blocks (member, issuer, user_id, created_at) VALUES (?1, ?2, ?3, ?4)")
-      .bind(s.c.member, s.c.issuer, s.c.user_id, new Date().toISOString())
-    : env.DB.prepare("DELETE FROM cs_blocks WHERE member = ?1 AND issuer = ?2 AND user_id = ?3")
-      .bind(s.c.member, s.c.issuer, s.c.user_id)).run();
+  if (on) {
+    // Only while the conversation is there: the purge may have just taken it, and a block without one can't be lifted.
+    const kept = await env.DB.prepare(
+      `INSERT INTO cs_blocks (member, issuer, user_id, created_at) SELECT member, issuer, user_id, ?2 FROM cs_conversations WHERE id = ?1
+       ON CONFLICT (member, issuer, user_id) DO UPDATE SET created_at = created_at RETURNING member`,
+    ).bind(id, new Date().toISOString()).first();
+    if (!kept) return json(404, { ok: false, error: "not_found" });
+  } else {
+    await env.DB.prepare("DELETE FROM cs_blocks WHERE member = ?1 AND issuer = ?2 AND user_id = ?3")
+      .bind(s.c.member, s.c.issuer, s.c.user_id).run();
+  }
   return json(200, { ok: true, blocked: on });
 }
 
 // What the caller can read: each conversation they are in with its messages after `after`, oldest first,
-// at most PAGE messages a call (`next` is the id to ask after for the rest). The other person is named
-// by their name only: a member by handle and name, an account never by its id or address.
+// at most PAGE messages a call (`next` is the id to ask after for the rest). Reading from the start also
+// gives a member the blocked conversations the purge emptied, so they can still unblock. The other person
+// is named by their name only: a member by handle and name, an account never by its id or address.
 async function list(request, env, url) {
   const { signed, error } = await signedIn(request, env);
   if (error) return error;
@@ -195,6 +208,13 @@ async function list(request, env, url) {
     }
     c.messages.push({ id: r.id, from: r.role === role ? "me" : "them", body: r.body, created_at: r.created_at });
   }
+  if (me && after === 0) {
+    const emptied = (await env.DB.prepare(
+      `SELECT c.id, c.name FROM cs_conversations c JOIN cs_blocks b ON b.member = c.member AND b.issuer = c.issuer AND b.user_id = c.user_id
+       WHERE c.member = ?1 AND NOT EXISTS (SELECT 1 FROM cs_messages m WHERE m.conversation = c.id) ORDER BY c.id`,
+    ).bind(me.handle).all()).results;
+    for (const c of emptied) conversations.set(c.id, { id: c.id, as: "member", with: { name: c.name }, blocked: true, messages: [] });
+  }
   return json(200, {
     ok: true, member: me?.handle ?? null,
     conversations: [...conversations.values()],
@@ -219,12 +239,16 @@ export async function handleMessages(request, env, url) {
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST, DELETE" });
 }
 
-// Retention: a conversation with no message for a year goes, with its messages.
+// Retention: a conversation with no message for a year goes, with its messages. While its writer is
+// blocked only the messages go.
 export async function purgeMessages(env, now = Date.now()) {
   const y1 = new Date(now - 365 * DAY).toISOString();
   const [, deleted] = await env.DB.batch([
     env.DB.prepare("DELETE FROM cs_messages WHERE conversation IN (SELECT id FROM cs_conversations WHERE updated_at < ?1)").bind(y1),
-    env.DB.prepare("DELETE FROM cs_conversations WHERE updated_at < ?1").bind(y1),
+    env.DB.prepare(
+      `DELETE FROM cs_conversations WHERE updated_at < ?1 AND NOT EXISTS
+         (SELECT 1 FROM cs_blocks b WHERE b.member = cs_conversations.member AND b.issuer = cs_conversations.issuer AND b.user_id = cs_conversations.user_id)`,
+    ).bind(y1),
   ]);
   return { conversations: deleted.meta.changes };
 }

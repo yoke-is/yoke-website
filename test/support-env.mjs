@@ -7,7 +7,8 @@ import worker from "../src/worker.js";
 export const LIVE = "https://clerk.yoke.is";
 export const ADMIN = "a".repeat(48);
 const ACCOUNTS = {
-  "tok-mark": { issuer: LIVE, user: "user_mark" },
+  // `emails`: the addresses Clerk verified, which the relay gives only when asked for the profile.
+  "tok-mark": { issuer: LIVE, user: "user_mark", emails: ["mark@example.com", "mark@work.example"] },
   "tok-dro": { issuer: LIVE, user: "user_dro" },
   "tok-eve": { issuer: LIVE, user: "user_eve" },
   // An account Clerk has banned: the relay refuses it when it reads the profile.
@@ -45,12 +46,12 @@ export function setup({ identity = true } = {}) {
     return new Response(JSON.stringify({ id: `mail-${sent.length}` }), { status: 200 });
   }, { real });
   const IDENTITY = {
-    async whoami(token, options) {
+    async whoami(token, { profile = false } = {}) {
       if (token === "tok-down") return { ok: false, error: "unavailable" };
       const a = ACCOUNTS[token];
-      if (!a || (a.banned && options?.profile)) return { ok: false, error: "signed_out" };
-      const { banned, ...signed } = a;
-      return { ok: true, signed: options?.profile ? { ...signed, emails: [], email: "", name: "" } : signed };
+      if (!a || (a.banned && profile)) return { ok: false, error: "signed_out" };
+      const { banned, emails, ...signed } = a;
+      return { ok: true, signed: profile ? { ...signed, emails: emails ?? [], email: emails?.[0] ?? "", name: "" } : signed };
     },
   };
   const env = {

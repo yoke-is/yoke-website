@@ -13,7 +13,7 @@ binding = "ASSETS"
 not_found_handling = "none"   # unknown paths 404; never fall back to index.html (keeps /api honest)
 # The text files in src/text-assets.js go through the Worker too, for their charset.
 run_worker_first = [
-  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/admin", "/admin/", "/logs/*",
+  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/app-images/*", "/join/*", "/admin", "/admin/", "/support/mine", "/support/mine/", "/logs/*",
   "/llms.txt", "/llms-full.txt", "/blog/rss.xml", "/docs.md", "/features.md",
   "/docs/agents.md", "/docs/chat-and-board.md", "/docs/install.md", "/docs/multiplayer.md",
   "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md", "/blog/why-im-building-yoke.md",

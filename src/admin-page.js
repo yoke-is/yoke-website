@@ -11,25 +11,31 @@ export const publishableKey = (issuer) => `pk_live_${btoa(`${new URL(issuer).hos
 
 const escape = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** The headers of a page that signs in with Clerk from `issuer` (none: no Clerk loads). */
+export const clerkPageHeaders = (issuer) => ({
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "no-store",
+  "x-robots-tag": "noindex",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "content-security-policy": `default-src 'self'; script-src 'self'${issuer ? ` ${issuer}` : ""}; ` +
+    `connect-src 'self'${issuer ? ` ${issuer}` : ""}; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; ` +
+    "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+});
+
+/** The tag that loads Clerk's script from `issuer`, or nothing without one. */
+export const clerkScript = (issuer) => issuer
+  ? `<script defer crossorigin="anonymous" data-clerk-publishable-key="${escape(publishableKey(issuer))}" src="${escape(issuer)}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>`
+  : "";
+
 export function adminPage(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
   const issuer = trustedIssuers(env)[0];
-  const headers = {
-    "content-type": "text/html; charset=utf-8",
-    "cache-control": "no-store",
-    "x-robots-tag": "noindex",
-    "x-content-type-options": "nosniff",
-    "referrer-policy": "no-referrer",
-    "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-    "content-security-policy": `default-src 'self'; script-src 'self'${issuer ? ` ${issuer}` : ""}; ` +
-      `connect-src 'self'${issuer ? ` ${issuer}` : ""}; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; ` +
-      "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
-  };
-  const clerk = issuer
-    ? `<script defer crossorigin="anonymous" data-clerk-publishable-key="${escape(publishableKey(issuer))}" src="${escape(issuer)}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>`
-    : "";
+  const headers = clerkPageHeaders(issuer);
+  const clerk = clerkScript(issuer);
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -60,6 +66,8 @@ export function adminPage(request, env) {
           </select>
         </label>
         <ol id="queue-list" class="queue-list"></ol>
+        <p><button id="queue-more" class="button queue-more" type="button" hidden>Load more</button></p>
+        <p id="queue-status" class="status" role="status" aria-live="polite"></p>
       </div>
       <article id="ticket" class="queue-ticket" hidden>
         <p><a href="#" id="ticket-back">Back to the queue</a></p>
