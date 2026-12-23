@@ -334,8 +334,8 @@ This comes once a day until there is room.
 `);
 
 export const warnTicketStorage = (env, now = new Date()) => warn(env, now, "ticket", TICKETS.all, (full) => `${full
-    ? "Support tickets have filled their room in the site's database. New tickets and replies from people are refused until some is freed; support can still answer."
-    : "Support tickets take more than 80% of their room in the site's database. Once it is full, new ones and replies from people are refused."} New tickets are kept without their diagnostics until all of them together take less than ${TICKETS.diagnostics / (1024 * 1024)} MB.
+    ? "Support tickets have filled their room in the site's database. New tickets and replies from people are refused until some is freed; support can still answer. Even once there is room, new tickets are"
+    : "Support tickets take more than 80% of their room in the site's database. Once it is full, new ones and replies from people are refused. Already, new tickets are"} kept without their diagnostics, until all tickets together take less than ${TICKETS.diagnostics / (1024 * 1024)} MB.
 
 To list tickets, oldest first and 200 at a time (add ?after=NUMBER for those after one), and to delete one (both need ADMIN_TOKEN):
   curl -H "authorization: Bearer $ADMIN_TOKEN" "https://yoke.is/api/admin/tickets"

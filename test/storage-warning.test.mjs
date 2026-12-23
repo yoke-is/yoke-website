@@ -98,10 +98,11 @@ test("tickets get their own mails from 80% of their own limit, and once full", a
   assert.deepEqual(s.answers, [200, 200, 200, 200]);
   assert.deepEqual(s.mails.map((m) => [m.to, m.subject]), [
     [["ops@example.com"], "Support tickets: storage is over 80% full"], [["ops@example.com"], "Support tickets: storage is full"]]);
-  assert.match(s.mails[1].text, /refused until some is freed/);
+  assert.match(s.mails[0].text, /Once it is full, new ones and replies from people are refused/);
+  assert.match(s.mails[1].text, /New tickets and replies from people are refused until some is freed/);
   // Both say new tickets lose their diagnostics, which is so from well under 80%.
   assert.ok(TICKETS.diagnostics < 0.8 * TICKETS.all);
-  for (const m of s.mails) assert.match(m.text, /without their diagnostics until all of them together take less than 100 MB/);
+  for (const m of s.mails) assert.match(m.text, /new tickets are kept without their diagnostics, until all tickets together take less than 100 MB/);
   // The same day's mails about messages are others: neither stands in for the other.
   s.stored(STORE.all);
   await warnStorage(s.env, at("01:15"));
@@ -137,4 +138,8 @@ test("the 15-minute cron sends the ticket mail, also when the check on messages 
   assert.equal(s.mails.length, 0);
   await cron("*/15 * * * *");
   assert.deepEqual(s.mails.map((m) => m.subject), ["Support tickets: storage is full"]);
+  // And a failed check on tickets is caught too.
+  s.db.exec("UPDATE ticket_storage SET bytes = 0; ALTER TABLE ticket_storage RENAME TO elsewhere");
+  await cron("*/15 * * * *");
+  assert.equal(s.mails.length, 1);
 });
