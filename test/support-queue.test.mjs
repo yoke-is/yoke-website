@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { ADMIN, LIVE, setup } from "./support-env.mjs";
 import { QUEUE_PAGE } from "../src/support-queue.js";
-import { addMessage } from "../src/tickets.js";
+import { THREAD_MAX, addMessage } from "../src/tickets.js";
 import { publishableKey } from "../src/admin-page.js";
 
 const ROUTES = (id) => [
@@ -177,6 +177,19 @@ test("support queue: a member opens a ticket, replies as Yoke with their name ke
   for (const bad of ["0", "01", "-1", "1x", "abc", "99999999999999999"]) {
     assert.equal((await s.req(`/api/support/tickets/${bad}`, { token: "tok-mark" })).status, 404, bad);
   }
+});
+
+test("support queue: a long ticket opens at its newest messages and says older ones are left out", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Long one");
+  const open = async () => (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket;
+  for (let i = 1; i < THREAD_MAX; i++) s.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'user', ?2, '2026-12-01')").run(id, `more ${i}`);
+  let t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.older], [THREAD_MAX, "About Long one", false]);
+  await s.req(`/api/support/tickets/${id}/messages`, { method: "POST", token: "tok-mark", body: { message: "Hello." } });
+  t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.messages.at(-1).author_name, t.older], [THREAD_MAX, "more 1", "Hello.", "Mark", true]);
 });
 
 test("support queue: a ticket deleted by the admin is gone from every view and route, and from its maker's lists", async () => {
