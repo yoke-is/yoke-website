@@ -77,6 +77,8 @@ test('privacy says, at every reading level, what a secret link to your logs send
  }
  for (const fact of [/your Yoke version, your macOS version, your Mac's type of chip and the log/, /You need to be signed in/, /doesn't show that to people who open the link/, /deleted when the link is deleted, or about 15 minutes after it expires/, /keeps its history for up to 30 days/, /the record of your account wouldn't/, /its server handles the readable text/, /Whoever runs yoke\.is can remove a link/]) assert.match(plain, fact);
  for (const fact of [/with your access token/, /handle the plain text when the link is made and each time it's opened/, /10 live links and so an admin can remove links, and stores no IP address/, /keeps its history for up to 30 days/, /issuer and user id aren't encrypted/, /<code>yoke\.is\/api\/logs<\/code>/, /Clerk sign-in if you use rooms or credits or make a secret link to your logs/]) assert.match(engineer, fact);
+ // The page opens with what the server can read, so it names these logs too.
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.match(await read(page), /handles the text of a log you share with a secret link, when you make the link and each time it's opened/, page);
  // Both forms that send a ticket send the recent log as well, so a link is never called the only way it leaves.
  assert.match(plain, /a ticket you file from <strong>Help<\/strong> unless you untick <strong>Attach diagnostics<\/strong>/);
  assert.match(engineer, /<code>yoke\.is\/api\/tickets<\/code> when you send a problem report or file a ticket from Help/);
