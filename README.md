@@ -53,14 +53,17 @@ The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull
 The Yoke app's Copy logs can put the log text it cleaned on the Mac behind a secret link, so a coding agent can read it with a plain GET (`src/logs.js`, table `logs` in `migrations/0018_logs.sql`).
 
 - Making new links is off until the Worker secret `LOG_LINKS` is `on` (`npx wrangler@4 secret put LOG_LINKS`); until then `POST /api/logs` answers `not_available_yet` (503). Any other value turns it off again, without deploying code. Reading and deleting links work either way.
-- `POST /api/logs` with `{"text": "..."}` (at most 64 KiB) and `Authorization: Bearer <a Yoke sign-in>` answers `{"ok": true, "url": "https://yoke.is/logs/<token>", "delete_token": "...", "expires_at": "..."}`. The sign-in is checked as for signed-in support, so it needs the `IDENTITY` binding and `TRUSTED_ISSUERS`. Errors: `text_required` and `invalid_json` (400), `sign_in_required` (401, also for an account Clerk has banned, locked or deleted), `forbidden` (403, a page on another site), `method_not_allowed` (405), `too_large` (413), `json_required` (415), `too_many_links` (429, past 10 live links from one account), `rate_limited` (429), `links_full` (503, once the site stores 2,000 links in all), `unavailable` (503).
+- `POST /api/logs` with `{"text": "..."}` (at most 64 KiB) and `Authorization: Bearer <a Yoke sign-in>` answers `{"ok": true, "url": "https://yoke.is/logs/<token>", "delete_token": "...", "expires_at": "..."}`. The sign-in is checked as for signed-in support, so it needs the `IDENTITY` binding and `TRUSTED_ISSUERS`. Errors: `text_required` and `invalid_json` (400), `sign_in_required` (401), `account_not_allowed` (403, an account Clerk has banned, locked or deleted), `forbidden` (403, a page on another site), `method_not_allowed` (405), `too_large` (413), `json_required` (415), `too_many_links` (429, past 10 live links from one account), `rate_limited` (429), `links_full` (503, once the site stores 2,000 links in all), `unavailable` (503).
 - `GET /logs/<token>` serves the text as `text/plain`, marked `noindex` and `no-store`. A link that expired, was deleted, or never existed gets the same 404.
 - `DELETE /logs/<token>` with `Authorization: Bearer <delete_token>` deletes it at once.
 
-An admin can remove links, with `Authorization: Bearer <ADMIN_TOKEN>` on `/api/admin/logs`:
+An admin can act on links, with `Authorization: Bearer <ADMIN_TOKEN>` on `/api/admin/logs`:
 
-- `GET` answers how many links are stored, how many fit, and the 100 accounts that store the most.
-- `DELETE` with the JSON body `{"url": "https://yoke.is/logs/<token>"}` removes that link and answers whose it was; `{"issuer": "...", "user": "user_..."}` removes all of an account's; `{"unowned": true}` removes those made before links had owners. To stop an account from making more, ban it in Clerk first.
+- `GET` lists every account that stores links, with how many, their size and when.
+- `POST` with the JSON body `{"url": "https://yoke.is/logs/<token>"}` says which account made that link, and leaves it.
+- `DELETE` with the same body removes that link; `{"issuer": "...", "user": "user_..."}` removes all of an account's; `{"unowned": true}` removes those made before links had owners.
+
+For a reported link: `POST` it to learn the account, ban the account in Clerk, `DELETE` the account's links, and `DELETE` them once more a minute later, in case one was being made during the ban. A link its maker already deleted, or that expired, no longer says whose it was. `SUPPORT_NOTIFY` gets a mail once a day while links take half or more of their room.
 
 The site keeps only the text encrypted under a key derived from the token, a hash of the delete token, the account that made the link (its sign-in issuer and user id), and the two times. The row's id is derived from the token under its own label, so the database alone can't open the text. Expired rows are already unreadable, and the Worker's scheduled runs delete them.
 

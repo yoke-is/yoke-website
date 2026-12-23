@@ -5,13 +5,15 @@
 
 import { accountLimit, signedIn } from "./identity.js";
 import { gate, isAdmin, newToken, readJson } from "./tickets.js";
-import { json, sha256Hex } from "./worker.js";
+import { json, sendMail, sha256Hex } from "./worker.js";
 
 export const MAX_LOG = 64 * 1024;   // bytes of text
 export const LIVE_LINKS = 10;       // live links one account can have
 // Links stored at once from everyone. A row is at most about 88 KB, so this is about 180 MB of the database
 // that also holds the waitlist and the support tickets.
 export const STORED_LINKS = 2000;
+/** From this many links stored, whoever gets the support notices is mailed. */
+export const WARN_LINKS = STORED_LINKS / 2;
 const KEEP = 7 * 86400e3;
 const SITE = "https://yoke.is";
 const TOKEN = /^[0-9a-f]{48}$/;
@@ -77,7 +79,7 @@ export async function handleMakeLog(request, env) {
     if (full) return full;
     // Reading the profile is what refuses an account Clerk has banned, locked or deleted.
     const { error: refused } = await signedIn(request, env, { profile: true });
-    if (refused) return refused;
+    if (refused) return refused.status === 401 ? json(403, { ok: false, error: "account_not_allowed" }) : refused;
     const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await textKey(token), bytes));
     const now = Date.now();
     const expires = new Date(now + KEEP).toISOString();
@@ -98,35 +100,68 @@ export async function handleMakeLog(request, env) {
   }
 }
 
-// /api/admin/logs, for a link someone reports or an account that takes the room. GET lists who stores links,
-// most first. DELETE takes {url}, one link, and says whose it was; {issuer, user}, all of an account's; or
-// {unowned: true}, those made before links had owners. The link is in the body, not the address, to stay
-// out of request logs.
+// /api/admin/logs, for a link someone reports or an account that takes the room. GET lists every account that
+// stores links, most first; there are at most STORED_LINKS. POST {url} says whose a link is and leaves it.
+// DELETE removes {url}, one link; {issuer, user}, all of an account's; or {unowned: true}, those made before
+// links had owners. The link is in the body, not the address, to stay out of request logs.
 export async function handleAdminLogs(request, env) {
   if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
   if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
-  if (request.method === "GET") {
-    const { stored } = await env.DB.prepare("SELECT count(*) AS stored FROM logs").first();
-    const { results } = await env.DB.prepare(
-      `SELECT issuer, user_id AS user, count(*) AS links, max(created_at) AS newest FROM logs
-       GROUP BY issuer, user_id ORDER BY links DESC, newest DESC LIMIT 100`,
-    ).all();
-    return json(200, { ok: true, stored, room: STORED_LINKS, accounts: results });
+  if (!["GET", "POST", "DELETE"].includes(request.method)) return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST, DELETE" });
+  try {
+    if (request.method === "GET") {
+      const { results } = await env.DB.prepare(
+        `SELECT issuer, user_id AS user, count(*) AS links, sum(length(text)) AS size, min(created_at) AS oldest, max(created_at) AS newest
+         FROM logs GROUP BY issuer, user_id ORDER BY links DESC, newest DESC`,
+      ).all();
+      return json(200, { ok: true, stored: results.reduce((n, a) => n + a.links, 0), room: STORED_LINKS, accounts: results });
+    }
+    const { body, error } = await readJson(request, 4096);
+    if (error) return json(error[0], { ok: false, error: error[1] });
+    // As pasted from a report: whatever follows the token, such as a full stop, is dropped.
+    const token = typeof body.url === "string" ? /^\s*https:\/\/yoke\.is\/logs\/([0-9a-f]{48})(?![0-9a-z])/i.exec(body.url)?.[1].toLowerCase() : null;
+    const account = typeof body.issuer === "string" && body.issuer && typeof body.user === "string" && body.user;
+    // Exactly one of the three, so a slip never removes more than was meant.
+    if ([body.url !== undefined, body.issuer !== undefined || body.user !== undefined, body.unowned !== undefined].filter(Boolean).length !== 1
+      || !(token || (request.method === "DELETE" && (account || body.unowned === true)))) {
+      return json(400, { ok: false, error: request.method === "POST" ? "url_required" : "url_or_account_required" });
+    }
+    if (request.method === "POST") {
+      const link = await env.DB.prepare("SELECT issuer, user_id AS user, created_at, expires_at FROM logs WHERE id = ?1").bind(await rowId(token)).first();
+      return link ? json(200, { ok: true, ...link }) : json(404, { ok: false, error: "not_found" });
+    }
+    const [where, args] = token ? ["id = ?1", [await rowId(token)]]
+      : account ? ["issuer = ?1 AND user_id = ?2", [body.issuer.replace(/\/+$/, ""), body.user]]
+        : ["user_id IS NULL", []];
+    const { results } = await env.DB.prepare(`DELETE FROM logs WHERE ${where} RETURNING issuer, user_id AS user`).bind(...args).all();
+    if (!results.length) return json(404, { ok: false, error: "not_found" });
+    return json(200, { ok: true, removed: results.length, ...(token && results[0]) });
+  } catch (err) {
+    console.error("log link admin failed", String(err));
+    return json(503, { ok: false, error: "unavailable" });
   }
-  if (request.method !== "DELETE") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, DELETE" });
-  const { body, error } = await readJson(request, 4096);
-  if (error) return json(error[0], { ok: false, error: error[1] });
-  const token = typeof body.url === "string" ? /^(?:https:\/\/yoke\.is\/logs\/)?([0-9a-f]{48})$/.exec(body.url.trim())?.[1] : null;
-  const account = typeof body.issuer === "string" && body.issuer && typeof body.user === "string" && body.user;
-  // Exactly one of the three, so a slip never removes more than was meant.
-  if ([body.url !== undefined, body.issuer !== undefined || body.user !== undefined, body.unowned !== undefined].filter(Boolean).length !== 1
-    || !(token || account || body.unowned === true)) return json(400, { ok: false, error: "url_or_account_required" });
-  const [where, args] = token ? ["id = ?1", [await rowId(token)]]
-    : account ? ["issuer = ?1 AND user_id = ?2", [body.issuer.replace(/\/+$/, ""), body.user]]
-      : ["user_id IS NULL", []];
-  const { results } = await env.DB.prepare(`DELETE FROM logs WHERE ${where} RETURNING issuer, user_id AS user`).bind(...args).all();
-  if (!results.length) return json(404, { ok: false, error: "not_found" });
-  return json(200, { ok: true, removed: results.length, ...(token && results[0]) });
+}
+
+/**
+ * Mails the support notices' address while log links take half their room or more, and again once it is full,
+ * so someone can look first. The 15-minute cron asks. Resend drops a repeat of the same mail under the same
+ * key for a day, so each goes once a day (UTC). For that the words must stay the same all day: no counts.
+ */
+export async function warnLogs(env, now = new Date()) {
+  const { stored } = await env.DB.prepare("SELECT count(*) AS stored FROM logs").first();
+  if (stored < WARN_LINKS) return null;
+  const full = stored >= STORED_LINKS;
+  return sendMail(env, {
+    kind: "log_links", to: env.SUPPORT_NOTIFY || "hello@yoke.is", subject: full ? "Log links: storage is full" : "Log links: storage is over half full",
+    text: `${full ? "Log links have filled their room on yoke.is, so no one can make a new one until some expire or are removed."
+      : "Log links take half or more of their room on yoke.is. Once it is full, no one can make a new one."}
+
+GET ${SITE}/api/admin/logs (needs ADMIN_TOKEN) lists which accounts store them. The README's "Log links" says how to remove an account's, and how to turn new links off.
+
+This comes once a day until there is room.
+`,
+    idempotencyKey: `log-links-${full ? "full" : "half"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
+  });
 }
 
 export async function handleLog(request, env, url) {

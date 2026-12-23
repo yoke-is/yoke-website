@@ -3,4 +3,6 @@
 -- neither and expire within 7 days of being made.
 ALTER TABLE logs ADD COLUMN issuer TEXT;
 ALTER TABLE logs ADD COLUMN user_id TEXT;
+-- Nothing counts by address any more.
+DROP INDEX IF EXISTS idx_logs_ip;
 CREATE INDEX IF NOT EXISTS idx_logs_owner ON logs (issuer, user_id, expires_at);

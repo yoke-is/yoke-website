@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { LIVE_LINKS, MAX_LOG, STORED_LINKS, purgeLogs } from "../src/logs.js";
+import { LIVE_LINKS, MAX_LOG, STORED_LINKS, WARN_LINKS, purgeLogs, warnLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
 
 const TEXT = "Yoke 9.9.9\nmacos\n\nyoke: planted-line-é one\n";
@@ -89,9 +89,9 @@ test("only a signed-in account makes a link, and the row says whose it is and no
   const { env, req, make, by, asked } = setup({ banned: ["ban"] });
   const signedOut = await req("/api/logs", { method: "POST", body: { text: TEXT } });
   assert.deepEqual([signedOut.status, await signedOut.json()], [401, { ok: false, error: "sign_in_required" }]);
-  for (const name of ["signedout", "dev", "ban"]) {
+  for (const [name, ...want] of [["signedout", 401, "sign_in_required"], ["dev", 401, "sign_in_required"], ["ban", 403, "account_not_allowed"]]) {
     const { status, error } = await by(name);
-    assert.deepEqual([status, error], [401, "sign_in_required"], name);
+    assert.deepEqual([status, error], want, name);
   }
   assert.equal((await by("down")).status, 503);
   assert.equal(rows(env).length, 0);
@@ -251,12 +251,19 @@ test("an admin sees who stores links, and removes a reported one or all of an ac
   assert.deepEqual([seen.status, seen.stored, seen.room], [200, 4, STORED_LINKS]);
   assert.deepEqual(seen.accounts.map(({ issuer, user, links }) => [issuer, user, links]), [[ISSUER, "user_ann", 2], [ISSUER, "user_bob", 1], [null, null, 1]]);
   assert.ok(!JSON.stringify(seen).includes(rows(env)[0].id));
+  // Asking whose a link is leaves it, however the report's text ends.
+  for (const end of ["", ".", "/", "?x=1", ")\n"]) {
+    const { status, issuer, user, expires_at } = await admin("POST", { url: b.url + end });
+    assert.deepEqual([status, issuer, user, expires_at], [200, ISSUER, "user_bob", b.expires_at], end);
+  }
+  assert.equal(await (await req(path(b.url))).text(), TEXT);
   assert.deepEqual(await admin("DELETE", { url: b.url }), { status: 200, ok: true, removed: 1, issuer: ISSUER, user: "user_bob" });
   assert.equal((await req(path(b.url))).status, 404);
   assert.equal((await admin("DELETE", { url: b.url })).status, 404);
+  assert.equal((await admin("POST", { url: b.url })).status, 404);
   assert.equal((await req(path(a.url))).status, 200);
   assert.equal((await admin("DELETE", { issuer: "https://dev.clerk.accounts.dev", user: "user_ann" })).status, 404);
-  assert.deepEqual(await admin("DELETE", { issuer: ISSUER, user: "user_ann" }), { status: 200, ok: true, removed: 2 });
+  assert.deepEqual(await admin("DELETE", { issuer: `${ISSUER}/`, user: "user_ann" }), { status: 200, ok: true, removed: 2 });
   assert.equal((await req(path(a.url))).status, 404);
   assert.deepEqual(await admin("DELETE", { unowned: true }), { status: 200, ok: true, removed: 1 });
   assert.equal(rows(env).length, 0);
@@ -268,14 +275,20 @@ test("the admin route takes only the admin token, and removes nothing unless tol
   for (const token of ["ann", "b".repeat(48), made.delete_token]) {
     assert.equal((await admin("GET", undefined, token)).status, 401);
     assert.equal((await admin("DELETE", { url: made.url }, token)).status, 401);
+    assert.equal((await admin("POST", { url: made.url }, token)).status, 401);
   }
   assert.equal((await req("/api/admin/logs")).status, 401);
-  for (const body of [{}, [], { url: "" }, { url: "https://evil.example/logs/" + "0".repeat(48) }, { url: 7 }, { user: "user_ann" }, { issuer: ISSUER }, { issuer: "", user: "" },
+  for (const body of [{}, [], { url: "" }, { url: made.url.replace("yoke.is", "evil.example") }, { url: `${made.url}0` }, { url: `see ${made.url}` }, { url: 7 }, { user: "user_ann" }, { issuer: ISSUER }, { issuer: "", user: "" },
     { unowned: false }, { unowned: "true" }, { url: made.url, unowned: true }, { url: made.url, issuer: ISSUER, user: "user_ann" }, { user: "user_ann", unowned: true }]) {
     assert.equal((await admin("DELETE", body)).status, 400, JSON.stringify(body));
   }
-  assert.equal((await admin("POST", {})).status, 405);
+  for (const body of [{}, { issuer: ISSUER, user: "user_ann" }, { unowned: true }]) assert.equal((await admin("POST", body)).status, 400, JSON.stringify(body));
+  assert.equal((await admin("PUT", {})).status, 405);
   assert.equal(rows(env).length, 1);
+  const db = env.DB;
+  env.DB = { prepare: () => { throw new Error("D1 down"); } };
+  for (const [method, body] of [["GET"], ["POST", { url: made.url }], ["DELETE", { url: made.url }]]) assert.equal((await admin(method, body)).status, 503, method);
+  env.DB = db;
   delete env.ADMIN_TOKEN;
   assert.equal((await admin()).status, 503);
 });
@@ -296,4 +309,39 @@ test("other addresses under /logs/ are plain 404s, other methods 405, and a data
 
 test("the Worker answers /logs/ before the static files", () => {
   assert.match(readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8"), /run_worker_first = \[[^\]]*"\/logs\/\*"/);
+});
+
+test("an admin sees every account, however many store links", async () => {
+  const { env, admin } = setup();
+  fill(env, 150);
+  assert.equal((await admin()).accounts.length, 150);
+});
+
+test("the 15-minute cron mails once links take half their room, and once they fill it, in words that stay the same all day", async (t) => {
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (String(url) === "https://api.resend.com/emails") sent.push({ key: init.headers["idempotency-key"], ...JSON.parse(init.body) });
+    return new Response(JSON.stringify({ id: "m" }), { status: 200 });
+  });
+  const { env, ctx, pending } = setup();
+  Object.assign(env, { RESEND_API_KEY: "re_test", SUPPORT_NOTIFY: "ops@example.com" });
+  const day = new Date("2026-12-23T10:00:00Z");
+  fill(env, WARN_LINKS - 1);
+  assert.equal(await warnLogs(env, day), null);
+  const add = (id) => env.DB.db.prepare("INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at) VALUES (?, 'd', 'iv', 't', '', '2026-01-01', '2999-01-01')").run(id);
+  add("a");
+  await warnLogs(env, day);
+  add("b");
+  await warnLogs(env, new Date("2026-12-23T23:45:00Z"));
+  assert.deepEqual(sent[0], sent[1]);
+  assert.deepEqual([sent[0].to, sent[0].key], [["ops@example.com"], "log-links-half-2026-12-23"]);
+  env.DB.db.exec("DELETE FROM logs");
+  fill(env, STORED_LINKS);
+  await warnLogs(env, day);
+  assert.equal(sent[2].key, "log-links-full-2026-12-23");
+  assert.match(sent[2].text, /no one can make a new one/);
+  sent.length = 0;
+  await worker.scheduled({ cron: "*/15 * * * *" }, env, ctx);
+  await Promise.allSettled(pending);
+  assert.deepEqual(sent.map((m) => m.subject), ["Log links: storage is full"]);
 });
