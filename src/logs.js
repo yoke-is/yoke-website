@@ -17,6 +17,8 @@ export const WARN_LINKS = STORED_LINKS / 2;
 const KEEP = 7 * 86400e3;
 const SITE = "https://yoke.is";
 const TOKEN = /^[0-9a-f]{48}$/;
+// A link as pasted from a report: whatever follows the token, such as a full stop, is dropped.
+const PASTED = new RegExp(`^[\\s<]*${SITE.replaceAll(".", "\\.")}/logs/([0-9a-f]{48})(?![0-9a-z])`, "i");
 
 const base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
 const unbase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -79,7 +81,11 @@ export async function handleMakeLog(request, env) {
     if (full) return full;
     // Reading the profile is what refuses an account Clerk has banned, locked or deleted.
     const { error: refused } = await signedIn(request, env, { profile: true });
-    if (refused) return refused.status === 401 ? json(403, { ok: false, error: "account_not_allowed" }) : refused;
+    if (refused) {
+      if (refused.status !== 401) return refused;
+      // The relay says the same of a sign-in that ran out since the first check, which still reads as signed out.
+      return (await signedIn(request, env)).error ?? json(403, { ok: false, error: "account_not_allowed" });
+    }
     const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await textKey(token), bytes));
     const now = Date.now();
     const expires = new Date(now + KEEP).toISOString();
@@ -118,8 +124,7 @@ export async function handleAdminLogs(request, env) {
     }
     const { body, error } = await readJson(request, 4096);
     if (error) return json(error[0], { ok: false, error: error[1] });
-    // As pasted from a report: whatever follows the token, such as a full stop, is dropped.
-    const token = typeof body.url === "string" ? /^\s*https:\/\/yoke\.is\/logs\/([0-9a-f]{48})(?![0-9a-z])/i.exec(body.url)?.[1].toLowerCase() : null;
+    const token = typeof body.url === "string" ? PASTED.exec(body.url)?.[1].toLowerCase() : null;
     const account = typeof body.issuer === "string" && body.issuer && typeof body.user === "string" && body.user;
     // Exactly one of the three, so a slip never removes more than was meant.
     if ([body.url !== undefined, body.issuer !== undefined || body.user !== undefined, body.unowned !== undefined].filter(Boolean).length !== 1

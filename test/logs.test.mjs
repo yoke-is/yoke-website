@@ -252,9 +252,9 @@ test("an admin sees who stores links, and removes a reported one or all of an ac
   assert.deepEqual(seen.accounts.map(({ issuer, user, links }) => [issuer, user, links]), [[ISSUER, "user_ann", 2], [ISSUER, "user_bob", 1], [null, null, 1]]);
   assert.ok(!JSON.stringify(seen).includes(rows(env)[0].id));
   // Asking whose a link is leaves it, however the report's text ends.
-  for (const end of ["", ".", "/", "?x=1", ")\n"]) {
-    const { status, issuer, user, expires_at } = await admin("POST", { url: b.url + end });
-    assert.deepEqual([status, issuer, user, expires_at], [200, ISSUER, "user_bob", b.expires_at], end);
+  for (const url of [...["", ".", "/", "?x=1", ")\n"].map((end) => b.url + end), `<${b.url}>`, b.url.toUpperCase()]) {
+    const { status, issuer, user, expires_at } = await admin("POST", { url });
+    assert.deepEqual([status, issuer, user, expires_at], [200, ISSUER, "user_bob", b.expires_at], url);
   }
   assert.equal(await (await req(path(b.url))).text(), TEXT);
   assert.deepEqual(await admin("DELETE", { url: b.url }), { status: 200, ok: true, removed: 1, issuer: ISSUER, user: "user_bob" });
@@ -265,8 +265,10 @@ test("an admin sees who stores links, and removes a reported one or all of an ac
   assert.equal((await admin("DELETE", { issuer: "https://dev.clerk.accounts.dev", user: "user_ann" })).status, 404);
   assert.deepEqual(await admin("DELETE", { issuer: `${ISSUER}/`, user: "user_ann" }), { status: 200, ok: true, removed: 2 });
   assert.equal((await req(path(a.url))).status, 404);
+  const kept = await by("ann");
   assert.deepEqual(await admin("DELETE", { unowned: true }), { status: 200, ok: true, removed: 1 });
-  assert.equal(rows(env).length, 0);
+  assert.equal(rows(env).length, 1);
+  assert.equal((await req(path(kept.url))).status, 200);
 });
 
 test("the admin route takes only the admin token, and removes nothing unless told exactly what", async () => {
@@ -344,4 +346,13 @@ test("the 15-minute cron mails once links take half their room, and once they fi
   await worker.scheduled({ cron: "*/15 * * * *" }, env, ctx);
   await Promise.allSettled(pending);
   assert.deepEqual(sent.map((m) => m.subject), ["Log links: storage is full"]);
+});
+
+test("a sign-in that runs out while the link is made reads as signed out, not as an account that isn't allowed", async () => {
+  const { env, make } = setup();
+  let checks = 0;
+  const { whoami } = env.IDENTITY;
+  env.IDENTITY.whoami = (token, o) => (++checks === 1 ? whoami(token, o) : { ok: false, error: "signed_out" });
+  const { status, error } = await make();
+  assert.deepEqual([status, error, rows(env).length], [401, "sign_in_required", 0]);
 });

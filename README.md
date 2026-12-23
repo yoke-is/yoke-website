@@ -63,7 +63,7 @@ An admin can act on links, with `Authorization: Bearer <ADMIN_TOKEN>` on `/api/a
 - `POST` with the JSON body `{"url": "https://yoke.is/logs/<token>"}` says which account made that link, and leaves it.
 - `DELETE` with the same body removes that link; `{"issuer": "...", "user": "user_..."}` removes all of an account's; `{"unowned": true}` removes those made before links had owners.
 
-For a reported link: `POST` it to learn the account, ban the account in Clerk, `DELETE` the account's links, and `DELETE` them once more a minute later, in case one was being made during the ban. A link its maker already deleted, or that expired, no longer says whose it was. `SUPPORT_NOTIFY` gets a mail once a day while links take half or more of their room.
+For a reported link: `POST` it to learn the account, ban the account in Clerk, `DELETE` the account's links, and `DELETE` them once more a minute later, in case one was being made during the ban (`not_found` then means none was). A link its maker already deleted, or that expired, no longer says whose it was. `SUPPORT_NOTIFY` gets a mail once a day while links take half or more of their room, and another once it is full.
 
 The site keeps only the text encrypted under a key derived from the token, a hash of the delete token, the account that made the link (its sign-in issuer and user id), and the two times. The row's id is derived from the token under its own label, so the database alone can't open the text. Expired rows are already unreadable, and the Worker's scheduled runs delete them.
 
