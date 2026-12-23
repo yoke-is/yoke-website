@@ -267,6 +267,47 @@ test("retention clears diagnostics 90 days after resolution and deletes the tick
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = 3").get().n, 0);
 });
 
+test("the yearly purge never frees the newest ticket's number", async () => {
+  const { env, req, adminReq } = setup();
+  const db = env.DB.db;
+  const make = async () => (await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) })).body;
+  const resolve = () => db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z' WHERE status <> 'deleted'");
+  const rows = () => db.prepare("SELECT id, token, email, subject, status FROM tickets ORDER BY id").all().map((r) => Object.values(r));
+  const bare = (id) => [id, `deleted-${id}`, "", "", "deleted"];
+  assert.deepEqual(await purgeTickets(env), { cleared: 0, deleted: 0 }, "with no ticket at all");
+  await make(); await make();
+  const { token } = await make();
+  resolve();
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-01")), { cleared: 3, deleted: 3 });
+  assert.deepEqual(rows(), [bare(3)], "only the newest leaves a row, with nothing of the ticket in it");
+  assert.deepEqual([count(env, "ticket_messages"), stored(env)], [0, 512]);
+  assert.equal((await adminReq("/api/admin/tickets/3")).status, 404);
+  assert.equal((await req("/api/tickets/thread", { headers: { "x-ticket-token": token } })).status, 404);
+
+  assert.equal((await make()).number, 4);
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-02")), { cleared: 0, deleted: 0 });
+  assert.equal(count(env, "tickets"), 2, "a purge that takes nothing adds nothing");
+  resolve();
+  assert.equal((await make()).number, 5);
+  assert.deepEqual(await purgeTickets(env, Date.parse("2027-06-03")), { cleared: 1, deleted: 1 });
+  assert.deepEqual(rows().map((r) => [r[0], r[4]]), [[3, "deleted"], [5, "awaiting_support"]], "with a newer ticket no row is needed");
+});
+
+test("a ticket made while the purge runs keeps its own row", async () => {
+  const { env, req } = setup();
+  await req("/api/tickets", { method: "POST", body: ticket() });
+  env.DB.db.exec("UPDATE tickets SET status = 'resolved', resolved_at = '2026-01-01T00:00:00.000Z'");
+  const { batch } = env.DB;
+  let made;
+  env.DB.batch = async (stmts) => {
+    env.DB.batch = batch;
+    made = (await req("/api/tickets", { method: "POST", body: ticket() })).body.number;
+    return batch(stmts);
+  };
+  assert.equal((await purgeTickets(env, Date.parse("2027-06-01"))).deleted, 1);
+  assert.deepEqual(env.DB.db.prepare("SELECT id, status FROM tickets").all().map((r) => [r.id, r.status]), [[made, "awaiting_support"]]);
+});
+
 test("without RESEND_API_KEY a ticket is still taken and no mail is attempted", async () => {
   const { req, sent } = setup({ resendKey: null });
   const r = await req("/api/tickets", { method: "POST", body: ticket() });

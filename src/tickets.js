@@ -254,6 +254,13 @@ export async function setStatus(env, t, status) {
   return Boolean(await ticketById(env, t.id));
 }
 
+// The bare row a deleted ticket leaves, to run in the batch that deletes it. where: a condition for leaving it.
+const bareRow = (env, t, where = "1") =>
+  env.DB.prepare(
+    `INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at)
+     SELECT ?1, ?2, '', '', 'deleted', '', ?3, ?4 WHERE ${where}`,
+  ).bind(t.id, `deleted-${t.id}`, t.created_at, new Date().toISOString());
+
 // Deletes a ticket for good: its text, diagnostics, messages, sender and secret link. A bare row stays, so
 // its number is never given out again and a reply meant for it can't reach someone else. That row is written
 // anew, not emptied in place, which would leave most of a page (4 KB) taken for each.
@@ -261,10 +268,7 @@ async function eraseTicket(env, t) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM ticket_messages WHERE ticket_id = ?1").bind(t.id),
     env.DB.prepare("DELETE FROM tickets WHERE id = ?1").bind(t.id),
-    env.DB.prepare(
-      `INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at)
-       VALUES (?1, ?2, '', '', 'deleted', '', ?3, ?4)`,
-    ).bind(t.id, `deleted-${t.id}`, t.created_at, new Date().toISOString()),
+    bareRow(env, t),
   ]);
 }
 
@@ -349,16 +353,20 @@ export async function maybePurge(env, now = Date.now()) {
   return result;
 }
 
-// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after. Counted by the rows
+// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after. When that takes the
+// newest ticket, a bare row stays, since the next number is one more than the highest stored. Counted by the rows
 // returned: D1's own count adds the rows that triggers changed.
 export async function purgeTickets(env, now = Date.now()) {
   const d90 = new Date(now - 90 * DAY).toISOString();
   const y1 = new Date(now - 365 * DAY).toISOString();
   const old = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
+  const newest = await env.DB.prepare("SELECT id, created_at FROM tickets ORDER BY id DESC LIMIT 1").first();
+  if (!newest) return { cleared: 0, deleted: 0 };
   const [cleared, , deleted] = await env.DB.batch([
     env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL RETURNING id").bind(d90),
     env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${old})`).bind(y1),
     env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1 RETURNING id").bind(y1),
+    bareRow(env, newest, "NOT EXISTS (SELECT 1 FROM tickets WHERE id >= ?1)"),
   ]);
   return { cleared: cleared.results.length, deleted: deleted.results.length };
 }
