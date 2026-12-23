@@ -42,6 +42,8 @@ simple = { limit = 5, period = 60 }
 name = "POSTHOG_RL"
 namespace_id = "1003"
 simple = { limit = 120, period = 60 }
+# Counted apart, by account: requests to send a message to the customer success group (src/support-dm.js).
+# A new ticket made signed in counts by account too, on TICKETS_RL.
 
 # Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
 # (yoke-is/yoke relay/src/identity.ts). RPC has no URL. A copy without the relay leaves this out, and

@@ -21,13 +21,18 @@ const VIEWS = {
 
 /**
  * The calling member, or { error } for anyone else: 401 when not signed in, 403 when not a member.
- * The relay reads the account's profile too, so a banned, locked or deleted account is refused.
+ * For a member the relay reads the account's profile too, so a banned, locked or deleted one is refused.
  */
 async function member(request, env) {
-  const { signed, error } = await signedIn(request, env, { profile: true });
+  const { signed, error } = await signedIn(request, env);
   if (error) return { error };
+  const outsider = { error: json(403, { ok: false, error: "not_a_member" }) };
+  if (!(await memberFor(env, signed))) return outsider;
+  const { error: refused } = await signedIn(request, env, { profile: true });
+  if (refused) return { error: refused };
+  // Again, since they may have been removed while the profile was read.
   const m = await memberFor(env, signed);
-  return m ? { member: m } : { error: json(403, { ok: false, error: "not_a_member" }) };
+  return m ? { member: m } : outsider;
 }
 
 // When a ticket waiting on support began to wait: the person's first message since support last replied

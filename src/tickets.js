@@ -2,7 +2,7 @@
 // daily retention purge.
 
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
-import { hasBearer, signedIn } from "./identity.js";
+import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
@@ -93,6 +93,10 @@ async function createTicket(request, env, ctx) {
   // so the app never makes a ticket it then can't list.
   let account = null;
   if (hasBearer(request)) {
+    const { signed, error: signedOut } = await signedIn(request, env);
+    if (signedOut) return signedOut;
+    const over = await accountLimit(env, signed, "TICKETS_RL", "account:");
+    if (over) return over;
     const who = await signedIn(request, env, { profile: true });
     if (who.error) return who.error;
     account = who.signed;

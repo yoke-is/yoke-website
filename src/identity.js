@@ -18,7 +18,8 @@ const bearer = (request) => /^Bearer (\S+)$/.exec(request.headers.get("authoriza
 /**
  * The signed-in account: { signed: { issuer, user, emails?, email?, name? } }, or { error: Response }.
  * With profile, also the addresses Clerk verified and the name. A sign-in from an issuer not in
- * TRUSTED_ISSUERS is refused like no sign-in.
+ * TRUSTED_ISSUERS is refused like no sign-in. A profile costs a call to Clerk, so callers check what they
+ * can without it, and accountLimit, first.
  */
 export async function signedIn(request, env, { profile = false } = {}) {
   const token = bearer(request);
@@ -39,6 +40,15 @@ export async function signedIn(request, env, { profile = false } = {}) {
     return { error: json(401, { ok: false, error: "sign_in_required" }) };
   }
   return { signed: { ...answer.signed, issuer } };
+}
+
+/**
+ * Counts a signed-in account's request on a rate limit of wrangler.toml's (`limiter`, its name; none if a
+ * copy of the site leaves it out), apart for each `scope`. Returns the answer to give when it is over, else null.
+ */
+export async function accountLimit(env, signed, limiter, scope) {
+  if (!env[limiter] || (await env[limiter].limit({ key: `${scope}${signed.issuer} ${signed.user}` })).success) return null;
+  return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" });
 }
 
 /** Whether the request carries a sign-in at all (it may still be refused). */
