@@ -22,7 +22,7 @@
 import { json, readBounded, sendMail } from "./worker.js";
 import { accountLimit, signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { isAdmin, notifyTo } from "./tickets.js";
+import { isAdmin } from "./tickets.js";
 
 export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
@@ -327,7 +327,7 @@ remove deletes the conversations an account started, for good. To stop an accoun
 This comes once a day until there is room.
 `;
   return sendMail(env, {
-    kind: "message_storage", to: notifyTo(env), subject: full ? "Support messages: storage is full" : "Support messages: storage is over 80% full", text,
+    kind: "message_storage", to: env.SUPPORT_NOTIFY || "hello@yoke.is", subject: full ? "Support messages: storage is full" : "Support messages: storage is over 80% full", text,
     idempotencyKey: `message-storage-${full ? "full" : "high"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
   });
 }

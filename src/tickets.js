@@ -66,7 +66,7 @@ async function gate(request, env) {
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
 
-export const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
+const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
 
 async function createTicket(request, env, ctx) {
   const g = await gate(request, env);
