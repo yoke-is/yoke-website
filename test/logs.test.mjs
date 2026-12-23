@@ -147,6 +147,30 @@ test("what is stored holds neither the text nor a token", async () => {
   }
 });
 
+test("the row's id is not the key that opens its text", async () => {
+  const { env, make } = setup();
+  await make();
+  const [{ id, iv, text }] = rows(env);
+  assert.match(id, /^[0-9a-f]{64}$/);
+  const key = await crypto.subtle.importKey("raw", Buffer.from(id, "hex"), "AES-GCM", false, ["decrypt"]);
+  const opened = crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(iv, "base64") }, key, Buffer.from(text, "base64"));
+  await assert.rejects(opened, { name: "OperationError" });
+});
+
+test("what is logged when the database fails holds neither a token nor the text", async (t) => {
+  const { env, req, make } = setup();
+  const made = await make();
+  const logged = [];
+  for (const level of ["log", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(args.map(String).join(" ")));
+  env.DB = { prepare: () => { throw new Error("D1 down"); } };
+  assert.equal((await make()).status, 503);
+  assert.equal((await req(path(made.url))).status, 503);
+  assert.equal((await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status, 503);
+  assert.deepEqual(logged.map((line) => line.includes("D1 down")), [true, true, true]);
+  // The refused link's tokens are never sent back, so any run of hex as long as a token counts.
+  for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line/i);
+});
+
 test("a deleted link shows nothing, and only its delete token deletes it", async () => {
   const { env, req, make } = setup();
   const [a, b] = [await make(), await make("other")];
