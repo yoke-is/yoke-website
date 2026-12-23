@@ -98,16 +98,29 @@ test("the tool lists, asks for --yes before it deletes, and says what it deleted
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => server.close());
-  const run = (...args) => new Promise((done) => execFile(process.execPath, [fileURLToPath(new URL("../tools/message-room.mjs", import.meta.url)), ...args],
-    { env: { SITE: `http://127.0.0.1:${server.address().port}`, ADMIN_TOKEN: ADMIN } }, (err, stdout, stderr) => done([err?.code ?? 0, stdout + stderr])));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const run = (...args) => runWith({}, ...args);
+  const runWith = (env, ...args) => new Promise((done) => execFile(process.execPath, [fileURLToPath(new URL("../tools/message-room.mjs", import.meta.url)), ...args],
+    { env: { SITE: base, ADMIN_TOKEN: ADMIN, ...env } }, (err, stdout, stderr) => done([err?.code ?? 0, stdout + stderr])));
   const [code, listed] = await run("list");
   assert.equal(code, 0);
   assert.match(listed, /^0\.01 MB of 50\.00 MB used\nuser_eve  0\.01 MB  2 written, 1 answered, 2 conversation\(s\)/);
   const [asked, why] = await run("remove", "user_eve", "user_dro");
   assert.equal(asked, 1);
-  assert.match(why, /deletes every message to and from user_eve, user_dro, for good\. Run it again with --yes/);
+  assert.match(why, /deletes every conversation started by user_eve, user_dro, for good\. Run it again with --yes/);
   assert.equal(s.one("SELECT count(*) FROM cs_messages"), 4);
   assert.deepEqual(await run("remove", "user_eve", "user_dro", "--yes"), [0, "user_eve: deleted 3 message(s), 0.01 MB, and 2 conversation(s)\nuser_dro: deleted 1 message(s), 0.00 MB, and 1 conversation(s)\n"]);
-  assert.deepEqual(await run("remove", "user_eve", "--yes"), [1, "message-room: user_eve: the site answered 404 not_found\n"]);
+  assert.deepEqual(await run("remove", "user_eve", "user_dro", "user_ann", "--yes"), [1, "message-room: user_eve: the site answered 404 not_found. Not tried: user_dro, user_ann\n"]);
+  const [refused, words] = await runWith({ ADMIN_TOKEN: "sekrit\nmore" }, "list");
+  assert.equal(refused, 1);
+  assert.doesNotMatch(words, /sekrit|more/);
+  const other = createServer((req, res) => res.end("<html>another site</html>"));
+  await new Promise((done) => other.listen(0, "127.0.0.1", done));
+  t.after(() => other.close());
+  for (const args of [["list"], ["remove", "user_eve", "--yes"]]) {
+    const [failed, said] = await runWith({ SITE: `http://127.0.0.1:${other.address().port}` }, ...args);
+    assert.equal(failed, 1);
+    assert.match(said, /didn't answer as the site does/);
+  }
   for (const args of [[], ["remove"], ["remove", "--yes"], ["remove", "eve@example.com", "--yes"], ["list", "x"]]) assert.equal((await run(...args))[0], 2);
 });

@@ -305,14 +305,14 @@ export async function handleMessages(request, env, url) {
 export const ACCOUNTS_MAX = 50;
 
 // /api/admin/messages: GET lists the accounts whose conversations take the most, members' answers included,
-// never what anyone wrote. DELETE {issuer, user} deletes all of one account's messages, for good, and says
-// what went. As in the purge, a conversation whose writer is blocked keeps its record, so the member can
+// never what anyone wrote. DELETE {issuer, user} deletes the conversations one account started, answers
+// included, for good, and says what went. As in the purge, a conversation whose writer is blocked keeps its record, so the member can
 // still unblock them. The account can write again after.
 export async function handleAdminMessages(request, env) {
   if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
   if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
   if (request.method === "GET") {
-    // `name` is from the account's newest message, the row max() picks.
+    // `name` is the one on the conversation with the newest message, the row max() picks.
     const [accounts, stored] = await env.DB.batch([
       env.DB.prepare(
         `SELECT c.issuer, c.user_id AS user, c.name, count(DISTINCT c.id) AS conversations, count(*) FILTER (WHERE m.role = 'user') AS messages,
