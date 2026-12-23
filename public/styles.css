@@ -289,20 +289,18 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-milestone::before { content: ""; position: absolute; left: -39px; top: .2em; width: 18px; height: 18px; background: var(--ink); transform: rotate(45deg); border-radius: 3px; box-shadow: 0 0 0 4px var(--white); }
 .cl-milestone p { margin: 6px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .cl-milestone .version { margin-right: 6px; vertical-align: 2px; }
-/* A section's banner (art from src/banners.js) and each change's demo thumbnail (public/changelog.js) */
+/* A section's heading, and each change's picture, which public/changelog.js opens larger */
 .cl-section { padding-bottom: 20px; }
 .cl-section[hidden] { display: none; }
-.cl-banner { position: relative; }
-.cl-banner-scene img { display: block; width: 100%; height: auto; aspect-ratio: 760 / 260; object-fit: cover; border-radius: 6px; background: #F7F5EF; }
-.cl-banner h2 { margin: 0 0 10px; font-family: var(--display); font-size: clamp(1.125rem, 3.4vw, 1.75rem); font-weight: 700; color: #3F3E3A; }
-/* z-index: the entry's title (position: relative) would otherwise paint over the floated thumbnail and take its clicks. */
-.cl-demo { float: right; position: relative; z-index: 1; display: block; width: 220px; height: 138px; margin: 0 0 12px 20px; padding: 0; overflow: hidden; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--white); cursor: zoom-in; }
-.cl-demo[hidden] { display: none; }
-.cl-demo:hover, .cl-demo:focus-visible { border-color: var(--amber); }
+.cl-section h2 { margin: 0; font-family: var(--display); font-size: clamp(1.375rem, 3.4vw, 1.625rem); font-weight: 700; }
+.cl-in { align-self: center; font-size: .8125rem; color: var(--muted); }
+.cl-shot { display: block; box-sizing: border-box; aspect-ratio: 16 / 9; margin: 12px 0 14px; overflow: hidden; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--white); cursor: zoom-in; }
+.cl-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cl-shot:hover, .cl-shot:focus-visible { border-color: var(--amber); }
 /* Keyboard focus on the timeline is a quiet amber ring; a pointer leaves none (public/changelog.js). */
 .cl-timeline :focus-visible, .cl-modal :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .cl-pointer .cl-timeline :focus, .cl-pointer .cl-modal :focus { outline: none; }
-.cl-modal { width: min(940px, 94vw); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
+.cl-modal { width: min(1200px, 94vw); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
 .cl-modal::backdrop { background: rgb(20 20 18 / .55); }
 .cl-modal[open] { display: flex; flex-direction: column; animation: cl-modal-in .22s cubic-bezier(.2, .8, .3, 1); }
 .cl-modal[open]::backdrop { animation: cl-backdrop-in .22s ease-out; }
@@ -311,11 +309,8 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-modal-close { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #F3F2EE; font-size: 1.25rem; line-height: 1; cursor: pointer; }
 /* The body scrolls on a short screen, so the close button above it and the link below stay in view. */
 .cl-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.cl-modal-stage { display: block; width: 880px; margin: 0 auto; }
+.cl-modal-body img { display: block; width: 100%; height: auto; }
 .cl-modal-foot { flex: none; margin: 12px 4px 0; font-weight: 600; }
-.cl-demo-stage { position: absolute; top: 0; left: 0; width: 880px; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
-.cl-entry::after { content: ""; display: block; clear: both; }
-@media (max-width: 600px) { .cl-demo { float: none; display: block; margin: 0 0 10px; } }
 .version { padding: 1px 10px; border: 1.5px solid var(--amber); border-radius: 4px; color: var(--ink); font-weight: 600; font-size: .8125rem; text-decoration: none; font-family: var(--text); }
 .version:hover { background: var(--amber); }
 @media (prefers-reduced-motion: reduce) { .cl-entry summary::before { transition: none; } .cl-modal[open], .cl-modal[open]::backdrop { animation: none; } }

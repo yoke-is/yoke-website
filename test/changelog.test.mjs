@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { d1 } from "./d1.mjs";
 import { readFileSync, readdirSync } from "node:fs";
-import { DEMOS, READ_ALOUD_DEMO, demoFor, renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
+import { renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
 import { CATEGORIES } from "../src/changelog-taxonomy.js";
-import { SCENES } from "../src/banners.js";
+import { AREA_PICTURES, PICTURES, pictureFor } from "../src/changelog-pictures.js";
 // An Atom <entry> as github.com/<repo>/releases.atom serves it.
 const release = (tag, updated) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><updated>${updated}</updated><title>Yoke ${tag}</title></entry>`;
 
@@ -208,7 +208,7 @@ test("page: an entry has its date, type and area badges, and a title that expand
   const html = timeline([validEntry(entry())], []).find((h) => h.includes('class="cl-entry"'));
   assert.match(html, /<li class="cl-entry" id="aaaaaaa-pick-an-agent-from-your-chats" data-type="feature" data-cats="agents">/);
   assert.match(html, /<time datetime="2026-12-12T18:40:00.000Z">Dec 12, 2026<\/time> <span>10:40 AM PST<\/span>/);
-  assert.match(html, /class="cl-type cl-feature" data-type="feature"[^>]*>Feature<\/button><button type="button" class="cl-cat" data-cat="agents"[^>]*>Agents</);
+  assert.match(html, /class="cl-type cl-feature" data-type="feature"[^>]*>Feature<\/button><span class="cl-in">in<\/span><button type="button" class="cl-cat" data-cat="agents"[^>]*>AI agents</);
   assert.match(html, /<details open>\s*<summary>Pick an agent from your chats<\/summary>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
 });
 
@@ -229,7 +229,7 @@ test("page: entry text is escaped", () => {
   assert.match(html, /a &quot;b&quot; &amp; c/);
 });
 
-test("page: between releases, changes sit in sections under banners, as in the app's What's new", () => {
+test("page: between releases, changes sit in sections under headings, as in the app's What's new", () => {
   const at = (h) => `2026-12-12T${h}:00:00Z`;
   const items = timeline([
     entry({ sha: sha("a"), title: "Board one", shippedAt: at("20"), categories: ["board"] }),
@@ -242,66 +242,66 @@ test("page: between releases, changes sit in sections under banners, as in the a
   const order = items.map((h) => (h.match(/data-section="([^"]+)"/) || h.match(/id="([^"]+)"/))[1]);
   assert.deepEqual(order, ["board", "aaaaaaa-board-one", "ddddddd-board-two", "chat", "ccccccc-chat-one", "more", "eeeeeee-no-area",
     "fixes", "bbbbbbb-a-fix", "v0.1.6", "board", "fffffff-before-the-release"]);
-  assert.match(items[0], /<li class="cl-section" data-section="board"><div class="cl-banner cl-banner-scene"><h2>Board<\/h2><img /);
+  assert.match(items[0], /^\s*<li class="cl-section" data-section="board"><h2>Task board<\/h2><\/li>$/);
   assert.match(items[7], /<h2>Fixes<\/h2>/);
 });
 
-test("page: every section has a landscape WebP scene under its heading", () => {
-  const keys = [...CATEGORIES.map(([key]) => key), "more", "fixes"];
-  assert.deepEqual(Object.keys(SCENES).sort(), keys.toSorted());
-  for (const key of keys) {
-    const item = validEntry(entry({ categories: key === "more" ? [] : [key], changeType: key === "fixes" ? "bug_fix" : "feature" }));
-    const section = timeline([item], []).find((h) => h.includes(`data-section="${key}"`));
-    const { src, width, height } = SCENES[key];
-    assert.ok(section.includes(`<img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">`), key);
-    assert.doesNotMatch(section, /<svg/);
+test("page: no section or entry shows a drawing", () => {
+  const all = [...CATEGORIES.map(([key]) => [key]), []].flatMap((categories, i) => ["feature", "bug_fix"].map((changeType, j) =>
+    validEntry(entry({ sha: (i * 2 + j).toString(16).padStart(40, "0"), categories, changeType }))));
+  const images = renderPage(all, []).match(/<img [^>]*>/g);
+  assert.ok(images.length > 0);
+  for (const img of images) assert.match(img, /src="\/changelog-pictures\/[a-z-]+\.webp"/);
+});
+
+test("page: an entry reads date, labels, picture, then its words, and the picture links to its full size", () => {
+  const [html] = timeline([validEntry(entry({ title: "Reply threads open beside the chat", categories: ["chat", "design"] }))], []).filter((h) => h.includes("cl-entry"));
+  const order = ["cl-when", "cl-badges", "cl-shot", "<summary>", "cl-body"].map((c) => html.indexOf(c));
+  assert.ok(order.every((at) => at > 0));
+  assert.deepEqual(order, order.toSorted((a, b) => a - b));
+  assert.match(html, /<a class="cl-shot" href="\/changelog-pictures\/reply\.webp" aria-label="Show larger: A message and its reply in a thread, open beside the chat"><img src="\/changelog-pictures\/reply\.webp" alt="A message and its reply in a thread, open beside the chat" width="1800" height="1012" loading="lazy"/);
+});
+
+test("page: labels say which part of Yoke a change is in, and what that part is", () => {
+  const [html] = timeline([validEntry(entry({ categories: ["chat", "board"] }))], []).filter((h) => h.includes("cl-entry"));
+  assert.match(html, />Feature<\/button><span class="cl-in">in<\/span><button type="button" class="cl-cat" data-cat="chat" title="Talking with your agents and teammates in a project\. Click to see only these changes\.">Project chat<\/button>/);
+  assert.match(html, /data-cat="board"[^>]*>Task board</);
+  const [none] = timeline([validEntry(entry({ categories: [] }))], []).filter((h) => h.includes("cl-entry"));
+  assert.doesNotMatch(none, /cl-in/);
+});
+
+test("pictures: a title gets its own feature's picture, an unmatched feature its area's, and an unmatched fix none", () => {
+  const pick = (title, categories = ["chat"], changeType = "feature") => pictureFor({ title, categories, changeType })?.src.match(/([a-z-]+)\.webp$/)[1] ?? null;
+  assert.equal(pick("Steer a busy agent mid-task with Option+Enter"), "steer");
+  assert.equal(pick("Limit a channel to specific agents"), "channel-agents", "the narrow row wins over channels");
+  assert.equal(pick("Give each agent its own autonomy level"), "agent-autonomy");
+  assert.equal(pick("Keep reading replies aloud as they arrive", ["voice", "chat"]), "read-aloud");
+  assert.equal(pick("Talk to Concierge with your voice", ["voice"]), "send-now");
+  assert.equal(pick("Change an agent’s autonomy right from its live view"), "agent-autonomy", "a curly apostrophe reads as a straight one");
+  assert.equal(pick("Board uses less background memory while it stays up to date", ["performance", "board"]), "board-kinds", "a Mac's memory isn't Memory");
+  assert.equal(pick("Chat replies appear almost instantly"), "reply-mentions");
+  assert.equal(pick("Clearer sign-in prompt", ["updates"]), null, "an area with no picture");
+  assert.equal(pick("Clearer sign-in prompt", ["updates", "agents"]), "agent-counts", "the first area that has one");
+  assert.equal(pick("Chat no longer jumps", ["chat"], "bug_fix"), null);
+  assert.equal(pick("Channels load as soon as your swarm is ready", ["chat"], "bug_fix"), "channels");
+});
+
+test("pictures: every file has a row and every row its file, at the size it says, wide enough to show large", () => {
+  const dir = new URL("../public/changelog-pictures/", import.meta.url);
+  assert.deepEqual(readdirSync(dir).filter((f) => f !== "README.md").sort(), PICTURES.map((p) => p.src.split("/").pop()).sort());
+  for (const { src, width, height, alt } of PICTURES) {
     const bytes = readFileSync(new URL(`../public${src}`, import.meta.url));
-    assert.equal(bytes.subarray(8, 12).toString(), "WEBP", `${key} is a WebP`);
-    assert.equal(bytes.subarray(12, 16).toString(), "VP8 ", `${key} is lossy WebP`);
-    assert.equal(bytes.readUInt16LE(26) & 0x3fff, width, `${key} width`);
-    assert.equal(bytes.readUInt16LE(28) & 0x3fff, height, `${key} height`);
+    assert.equal(bytes.subarray(8, 16).toString(), "WEBPVP8 ", src);
+    assert.deepEqual([bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff], [width, height], src);
+    assert.ok(width >= 760 && Math.abs(width / height - 16 / 9) < 0.02, `${src} is ${width}×${height}`);
+    assert.ok(alt.length > 10, src);
   }
 });
 
-test("page: sections share one scene per group and need no doodle symbols", () => {
-  const html = renderPage([entry(), entry({ sha: sha("b"), title: "Other" }), entry({ sha: sha("c"), changeType: "bug_fix" })].map(validEntry),
-    [{ tag: "v0.1.6", name: "Yoke v0.1.6", date: "2026-12-12T18:45:00Z", published: "2026-12-12T18:45:00Z" }]);
-  assert.doesNotMatch(html, /<symbol /);
-  assert.doesNotMatch(html, /cl-banner-sprite|cl-banner-art/);
-  assert.equal(html.match(/src="\/changelog-art\/swarm\.webp"/g).length, 1, "both features share one agents section");
-  assert.equal(html.match(/src="\/changelog-art\/fixes-band\.webp"/g).length, 1);
-});
-
-test("page: a change shows the Features demo of its first area that has one, hidden until the script fills it", () => {
-  const [chat] = timeline([validEntry(entry({ categories: ["updates", "chat", "board"] }))], []).filter((h) => h.includes("cl-entry"));
-  assert.match(chat, /<button type="button" class="cl-demo" data-demo="concierge" aria-label="Show this feature larger" hidden><\/button>/);
-  assert.doesNotMatch(chat, /<a class="cl-demo"|href="\/features#/, "the thumbnail opens a dialog; it never navigates");
-  const [none] = timeline([validEntry(entry({ categories: ["updates"] }))], []).filter((h) => h.includes("cl-entry"));
-  assert.doesNotMatch(none, /cl-demo/);
-});
-
-test("page: a voice change about hearing replies shows the read-aloud demo, not the speaking one", () => {
-  const voice = (title, summary = "Summary.", categories = ["voice", "chat"]) => demoFor(validEntry(entry({ title, summary, categories })));
-  assert.equal(voice("Keep reading replies aloud as they arrive"), READ_ALOUD_DEMO);
-  assert.equal(voice("Read-aloud voices now recover from a failed load", "Summary.", ["voice"]), READ_ALOUD_DEMO);
-  assert.equal(voice("Listen to any reply with a Listen button", "Summary.", ["chat", "voice", "accounts"]), READ_ALOUD_DEMO);
-  assert.equal(voice("Talk to Concierge with your voice"), "voice");
-  assert.equal(voice("Listen mode for dictation"), "voice");
-  assert.equal(voice("Yoke can listen to your microphone while you dictate"), "voice");
-  assert.equal(voice("Listen to a replay of the dictation"), "voice");
-  assert.equal(voice("Listen to all of your replies hands-free"), READ_ALOUD_DEMO);
-  assert.equal(voice("Speak stops listening when you leave Yoke", "Summary.", ["voice", "security"]), "voice");
-  assert.equal(voice("Replies read aloud", "Summary.", ["chat"]), "concierge", "only a Voice change");
-});
-
-test("page: every demo a change can show is a live demo on the Features page", () => {
+test("pictures: an area's picture links to a section that is on the Features page", () => {
   const features = readFileSync(new URL("../public/features.html", import.meta.url), "utf8");
-  for (const id of [...Object.values(DEMOS), READ_ALOUD_DEMO]) {
-    const at = features.indexOf(`id="${id}"`);
-    assert.ok(at > 0, `/features has #${id}`);
-    const next = features.slice(at).search(/<\/(section|article)>/);
-    assert.match(features.slice(at, at + next), /class="demo-host"><template shadowrootmode="open">/, `#${id} is a live demo`);
-  }
+  assert.deepEqual(Object.keys(AREA_PICTURES), ["chat", "voice", "board", "agents", "teams", "setup", "security"]);
+  for (const { feature } of Object.values(AREA_PICTURES)) assert.ok(features.includes(`id="${feature}"`), feature);
 });
 
 test("page: served from D1 with releases, the site's CSP, the filter script and a 1-minute cache", async () => {

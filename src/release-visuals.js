@@ -15,9 +15,9 @@ export async function loadReleaseVisuals(env, tag) {
   }
 }
 
-/** Only the export's immutable, same-site stills (PNG demos, PNG or JPEG banners) may become email image URLs. */
+/** Only the export's immutable, same-site PNG stills may become email image URLs. */
 export function stillImage(asset) {
-  if (!asset || !/^\/release-visuals\/[a-f0-9]{40}\/(?:demo-[a-z0-9-]+\.png|banner-[a-z0-9-]+\.(?:png|jpg))$/.test(asset.src)) return null;
+  if (!asset || !/^\/release-visuals\/[a-f0-9]{40}\/demo-[a-z0-9-]+\.png$/.test(asset.src)) return null;
   if (![asset.width, asset.height].every((n) => Number.isInteger(n) && n > 0 && n <= 2000)) return null;
   return { ...asset, alt: String(asset.alt ?? "") };
 }
