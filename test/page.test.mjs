@@ -120,7 +120,7 @@ test("copy: current wording", () => {
   // "Agents multiply. Attention doesn't." is two full sentences, so it keeps its period; other headings don't.
   for (const [, , id, inner] of headings.filter(([, , id]) => id !== "problem-title")) assert.doesNotMatch(inner.replace(/<[^>]+>/g, "").trim(), /\.$/, `${id} has no trailing period`);
   assert.match(html, /<li class="roster-any">and anything that runs in a terminal<\/li>/);
-  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
+  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a> · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
   assert.doesNotMatch(html, /Open source under the MIT License/);
   assert.match(html, /<title>Yoke: the multiplayer software factory<\/title>/);
   assert.doesNotMatch(html, /harness/i);
