@@ -43,7 +43,7 @@ test('an export with no section keys, as the app now draws them, keeps its pictu
   const dir=new URL('../public/release-visuals/',import.meta.url);
   const published=(await readdir(dir)).filter((f)=>f.endsWith('.json'));
   assert.ok(published.length>=7);
-  for(const f of published) assert.ok(await load(JSON.parse(await readFile(new URL(f,dir),'utf8'))),f);
+  for(const f of published) assert.ok(showsEveryPicture(JSON.parse(await readFile(new URL(f,dir),'utf8')),f.slice(0,-5)),f);
   const unshowable=structuredClone(keyless);unshowable.sections[0].bullets[0].demo.src='/elsewhere.png';
   assert.equal(showsEveryPicture(keyless,'v1.2.3'),true);
   assert.equal(showsEveryPicture(unshowable,'v1.2.3'),false,'the exporter stops at a picture email would leave out');
