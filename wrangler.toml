@@ -25,6 +25,9 @@ database_name = "yoke-waitlist"
 database_id = "00000000-0000-0000-0000-000000000000"   # from `wrangler d1 create yoke-waitlist`
 migrations_dir = "migrations"
 
+# Rate limiters with the same namespace_id share counters across every Worker in the account. The relay
+# (yoke-is/yoke relay/wrangler.toml) has 1002 to 1005, so a new limiter takes a number neither repo uses.
+
 # Per-IP-hash limit on POST /api/waitlist (per Cloudflare location, best effort).
 [[ratelimits]]
 name = "WAITLIST_RL"
@@ -34,13 +37,13 @@ simple = { limit = 5, period = 60 }
 # Per-IP-hash limit on the public ticket POSTs (new ticket, reply on a thread).
 [[ratelimits]]
 name = "TICKETS_RL"
-namespace_id = "1002"
+namespace_id = "1011"
 simple = { limit = 5, period = 60 }
 
 # Per-IP-hash limit on the /ph analytics proxy: well above what one visitor's pages send.
 [[ratelimits]]
 name = "POSTHOG_RL"
-namespace_id = "1003"
+namespace_id = "1012"
 simple = { limit = 120, period = 60 }
 
 # Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
