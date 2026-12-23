@@ -75,17 +75,18 @@ export async function handleMakeLog(request, env, { recoverable = false } = {}) 
       await env.DB.prepare(`INSERT OR IGNORE INTO log_upload_cancellations (delete_hash, expires_at)
         SELECT ?1, ?2 WHERE (SELECT count(*) FROM log_upload_cancellations) < ?3`)
         .bind(hash, new Date(now + KEEP).toISOString(), STORED_LINKS).run();
+      await env.DB.prepare("DELETE FROM logs WHERE delete_hash = ?1").bind(hash).run();
       if (!await env.DB.prepare("SELECT 1 FROM log_upload_cancellations WHERE delete_hash = ?1").bind(hash).first()) {
         return plain(request, 503, "Couldn't confirm deletion just now. Try again later.\n");
       }
-      await env.DB.prepare("DELETE FROM logs WHERE delete_hash = ?1").bind(hash).run();
       // Idempotent: this also confirms there is nothing left when the upload never arrived.
       return plain(request, 200, "Deleted.\n");
-    } catch {
+    } catch (err) {
+      console.error("log upload delete failed", String(err));
       return plain(request, 503, "Couldn't delete the logs just now. Try again.\n");
     }
   }
-  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: recoverable ? "POST, DELETE" : "POST" });
   // A secret, not a wrangler.toml var, so it can be turned on or off at once and a deploy leaves it as it is.
   if (env.LOG_LINKS !== "on") return json(503, { ok: false, error: "not_available_yet" });
   const g = await gate(request, env, "logs:");

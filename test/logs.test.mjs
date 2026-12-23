@@ -139,6 +139,13 @@ test("cancellation receipts are bounded and a full store never falsely confirms 
   const res = await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${"a".repeat(48)}` } });
   assert.equal(res.status, 503);
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, STORED_LINKS);
+  // The text already stored goes all the same.
+  const token = "b".repeat(48);
+  assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash: await sha256Hex(`yoke-logs-delete:${token}`) }, headers: bearer("ann") })).status, 200);
+  assert.equal(rows(env).length, 1);
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: bearer(token) })).status, 503);
+  assert.equal(rows(env).length, 0);
+  assert.equal((await req("/api/log-uploads")).headers.get("allow"), "POST, DELETE");
 });
 
 test("a link serves the text exactly, as plain text that is never indexed, cached or run", async () => {
