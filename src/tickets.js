@@ -173,13 +173,25 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
+/** SQL for when the person's first message that support hasn't dealt with was written, NULL when there is
+ *  none: the first after support's last reply and after message `handled`, a column of tickets. A declaration,
+ *  not a const: src/support-queue.js calls it as it loads, which can be before this file has run. */
+export function firstUnanswered(handled) {
+  return `(
+  SELECT MIN(m.created_at) FROM ticket_messages m WHERE m.ticket_id = tickets.id AND m.role = 'user' AND m.id > MAX(COALESCE((
+    SELECT MAX(a.id) FROM ticket_messages a WHERE a.ticket_id = tickets.id AND a.role = 'admin'), 0), COALESCE(tickets.${handled}, 0)))`;
+}
+
+// A put-back ticket's place (put_back_at) lasts while the person writes on it in the queue. Support's reply,
+// or their message once it was taken out, starts the next wait.
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
 export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
   await env.DB.batch([
     env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) VALUES (?1, ?2, ?3, ?4, ?5)")
       .bind(ticket.id, role, body, now.toISOString(), author),
-    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
+    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL, " +
+      "put_back_at = CASE WHEN ?1 = 'awaiting_support' AND status = 'awaiting_support' THEN put_back_at END WHERE id = ?3")
       .bind(status, now.toISOString(), ticket.id),
   ]);
   return status;
@@ -224,14 +236,17 @@ export const mailReply = (env, ctx, t, message) =>
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
 // Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
 // Putting the ticket back takes that back (handled_before), so a mistake doesn't cost them their place in
-// the queue. Choosing the status it already has changes nothing.
+// the queue. With nothing left to answer, it waits from when it was put back (put_back_at), which a later
+// mistake keeps too. Choosing the status it already has changes nothing.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
   await env.DB.prepare(
     `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
        handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
        handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
-         ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END
+         ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END,
+       put_back_at = CASE WHEN ?1 = 'awaiting_support' AND ${firstUnanswered("handled_before")} IS NULL
+         THEN COALESCE(put_back_at, ?2) ELSE put_back_at END
      WHERE id = ?4 AND status <> ?1`,
   ).bind(status, now, status === "resolved" ? now : null, t.id).run();
 }
@@ -267,7 +282,7 @@ async function handleAdmin(request, env, ctx, path) {
   const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
   if (!t) return json(404, { ok: false, error: "not_found" });
   if (!m[2] && request.method === "GET") {
-    const { token, ip_hash, handled_to, handled_before, ...ticket } = t;
+    const { token, ip_hash, handled_to, handled_before, put_back_at, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
   }
   if (!m[2] && request.method === "PATCH") {

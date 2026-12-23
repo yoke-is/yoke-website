@@ -7,7 +7,7 @@
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { STATUSES, addMessage, mailReply, readJson, readMessage, setStatus } from "./tickets.js";
+import { STATUSES, addMessage, firstUnanswered, mailReply, readJson, readMessage, setStatus } from "./tickets.js";
 
 export const QUEUE_PAGE = 200;
 
@@ -35,13 +35,11 @@ async function member(request, env) {
   return m ? { member: m } : outsider;
 }
 
-// When a ticket waiting on support began to wait: the person's first message since support last replied
-// or took it out of waiting without a reply, so writing again doesn't cost them their place. Anything
-// else waits since its last change.
-const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE((
-  SELECT MIN(m.created_at) FROM ticket_messages m WHERE m.ticket_id = tickets.id AND m.role = 'user' AND m.id > MAX(COALESCE((
-    SELECT MAX(a.id) FROM ticket_messages a WHERE a.ticket_id = tickets.id AND a.role = 'admin'), 0), COALESCE(tickets.handled_to, 0))
-), updated_at) ELSE updated_at END`;
+// When a ticket waiting on support began to wait: when a member put it back with nothing left to answer, else
+// the person's first message since support last replied or took it out of waiting without a reply. So writing
+// again doesn't cost them their place. Anything else waits since its last change.
+const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE(put_back_at, ${firstUnanswered("handled_to")}, updated_at)
+  ELSE updated_at END`;
 
 // Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
 // newest first. The secret link's token and the sender's IP hash never leave here. Always read from the
@@ -66,7 +64,7 @@ async function ticketWithThread(env, t) {
     `SELECT m.role, m.body, m.created_at, c.name AS author_name FROM ticket_messages m
      LEFT JOIN cs_members c ON c.handle = m.author WHERE m.ticket_id = ?1 ORDER BY m.id`,
   ).bind(t.id).all()).results;
-  const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, ...ticket } = t;
+  const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, put_back_at, ...ticket } = t;
   return { ...ticket, signed_in: Boolean(user_id), messages };
 }
 

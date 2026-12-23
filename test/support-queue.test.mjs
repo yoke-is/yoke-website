@@ -164,7 +164,63 @@ test("support queue: only a ticket needing a reply says since when, and an answe
     (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket,
     (await s.req(`/api/admin/tickets/${id}`, { token: ADMIN })).body.ticket,
   ];
-  for (const ticket of seen) for (const kept of ["handled_to", "handled_before"]) assert.ok(!(kept in ticket), `${kept} is for the queue's order only`);
+  for (const ticket of seen) for (const kept of ["handled_to", "handled_before", "put_back_at"]) assert.ok(!(kept in ticket), `${kept} is for the queue's order only`);
+});
+
+test("support queue: an answered ticket put back keeps that place until support replies or it is taken out for good", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Hello", { at: "2026-12-10T10:00:00.000Z" });
+  const patch = async (...statuses) => {
+    for (const status of statuses) assert.equal((await s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } })).status, 200);
+  };
+  // After the put-back, which is stamped with the real time.
+  const say = (role, minutes) => {
+    const at = new Date(Date.now() + minutes * 60_000);
+    return addMessage(s.env, { id }, role, "Hello again", at).then(() => at.toISOString());
+  };
+  const since = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets[0].waiting_since;
+  const answerAndPutBack = async () => {
+    await say("admin", 0);
+    await patch("awaiting_support");
+    return since();
+  };
+  const put = await answerAndPutBack();
+  await say("user", 1);
+  assert.equal(await since(), put, "writing again keeps it");
+  await patch("resolved", "awaiting_support", "awaiting_user", "resolved", "awaiting_support");
+  assert.equal(await since(), put, "so does a status changed by mistake");
+  await say("admin", 2);
+  assert.equal(await say("user", 3), await since(), "support replied, so it waits from the next message");
+
+  for (const out of ["resolved", "awaiting_user"]) {
+    const again = await answerAndPutBack();
+    // Out and back before the person writes at all.
+    s.db.prepare("UPDATE tickets SET put_back_at = '2026-12-12T10:00:00.000Z' WHERE id = ?1 AND put_back_at = ?2").run(id, again);
+    await patch(out, "awaiting_support");
+    assert.equal(await since(), "2026-12-12T10:00:00.000Z", `${out} and back`);
+    await patch(out);
+    const next = await say("user", 4);
+    await say("user", 5);
+    assert.equal(await since(), next, `${out} for good, so it waits from the next message`);
+    await patch("resolved", "awaiting_support");
+    assert.equal(await since(), next, "and a mistake now goes back to that wait");
+  }
+});
+
+test("support queue: the migration keeps the place of a ticket already put back, and no other's", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const at = "2026-12-10T10:00:00.000Z";
+  const ids = {};
+  for (const name of ["Put back", "Asked", "Answered"]) ids[name] = await s.ticket(name, { at });
+  for (const name of ["Put back", "Answered"]) await addMessage(s.env, { id: ids[name] }, "admin", "Try again", new Date("2026-12-11T10:00:00.000Z"));
+  await s.req(`/api/support/tickets/${ids["Put back"]}`, { method: "PATCH", token: "tok-mark", body: { status: "awaiting_support" } });
+  s.db.prepare("UPDATE tickets SET updated_at = '2026-12-12T10:00:00.000Z' WHERE id = ?1").run(ids["Put back"]);
+  s.db.exec("ALTER TABLE tickets DROP COLUMN put_back_at");
+  s.db.exec(readFileSync(new URL("../migrations/0028_ticket_put_back_at.sql", import.meta.url), "utf8"));
+  const rows = s.db.prepare("SELECT id, put_back_at FROM tickets ORDER BY id").all().map((r) => [r.id, r.put_back_at]);
+  assert.deepEqual(rows, [[ids["Put back"], "2026-12-12T10:00:00.000Z"], [ids.Asked, null], [ids.Answered, null]]);
 });
 
 test("support queue: the migration counts what was written on tickets already out of the queue as handled", async () => {
