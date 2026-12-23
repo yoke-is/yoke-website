@@ -1,6 +1,6 @@
 # Privacy
 
-Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the messages you send Yoke's support team.
+Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the problem reports and messages you send Yoke's support team.
 
 ## What stays on your Mac
 
@@ -26,6 +26,7 @@ App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `co
 
 - Update checks, to GitHub, where Yoke is published.
 - A one-time download of the speech engine the first time you use voice.
+- A problem report, to Yoke's support team at yoke.is, only when you press **Send report** in **Report a problem** or **File** on a ticket Help wrote: your email address, the subject, the message, your Yoke version and, unless you untick them, diagnostics with Yoke's recent log ([what goes and how long it's kept](https://yoke.is/docs/privacy#support)).
 - Connections to your own other Macs, if you add a [remote project](https://yoke.is/docs/projects#remote).
 - Encrypted room messages, the project's tasks, and Library items the people you invite open or add, only if you use [multiplayer](https://yoke.is/docs/multiplayer).
 - What you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), to Yoke's server, which can read it.
@@ -43,7 +44,7 @@ Your agents (Claude Code and others) talk to their own AI services. That's betwe
 
 *For engineers:*
 
-Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits or make a secret link to your logs, the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), `yoke.is/api/tickets` when you send a report or file a ticket from Help (with the recent log unless you untick diagnostics), `yoke.is/api/logs` when you make a secret link to your logs, and `yoke.is/logs/<token>` when you delete one, and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits or make a secret link to your logs, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)), `yoke.is/api/logs` when you make a secret link to your logs, and `yoke.is/logs/<token>` when you delete one, the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
 
 Secret links to your logs: **Copy logs** cleans the log on your Mac and puts it on the clipboard. Copying sends nothing. A line keeps its time, its level, the fixed words of the log call that wrote it, and only the fields known to be safe: counts, durations, status codes, Yoke's own ids, words the call itself chooses between, kinds of errors and, for a crash, the place in Yoke's own code. The rest reads `[hidden]`. **Make a secret link** posts that text with your access token; yoke.is takes at most 64 KiB. yoke.is encrypts it with AES-GCM under a key made from the link's token and stores neither the token nor the key, so the stored text can't be opened without the link. The server does handle the plain text when the link is made and each time it's opened. Anyone with the link can read it for 7 days. yoke.is keeps which account made the link (its Clerk issuer and user id), when, and when it expires, to cap an account at 10 live links and so an admin can remove links, and stores no IP address with the link. An expired link stops working at once, and a job that runs every 15 minutes deletes its row. **Delete link** deletes the row at once, with a token kept only on the Mac that made the link. Cloudflare, which hosts the database, keeps its history for up to 30 days, so a deleted row could be restored in that time. Its text still needs the link to open; the account's issuer and user id aren't encrypted. Signing out or deleting your Yoke account doesn't delete the row.
 
@@ -98,6 +99,32 @@ The relay retains send timestamps to enforce limits of 10 an hour and 30 a day p
 *For newcomers, builders and engineers:*
 
 In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which [normally keeps the email, including the address, for 30 days](https://resend.com/security/gdpr).
+
+## Problem reports
+
+*For newcomers and builders:*
+
+When you press **Send report** in **Report a problem**, or **File** on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. None of it goes to Yoke before you press the button. Help's ticket is written by your project's Concierge, so what you ask Help also goes to that agent's AI service.
+
+Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. The box in the report shows them word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on Help's ticket. If Yoke can't collect them, the report goes without them.
+
+Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses, the answer you picked when an agent asked a question, and words from a chat quoted in an error.
+
+*For engineers:*
+
+The app calls `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if **Include diagnostics** (**Attach diagnostics** on Help's ticket) stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. It sends no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, which can include the end of the previous run's log, cut to 60 KiB with the newest kept. The log itself is on your Mac, in `~/Library/Logs/is.yoke.app/`.
+
+Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses, the answers you pick in agents' prompts and text quoted in an error.
+
+yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many tickets and confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
+
+*For newcomers, builders and engineers:*
+
+Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, and reply as you. The link is emailed to the address you type, and a Yoke account with that address, verified, lists the ticket too, so check the address before you send. When you file from Help, the link is also saved in that project's chat, where anyone who can read the chat can open it. To keep a report from them, use **Report a problem** instead.
+
+The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved. Until it's resolved, all of it is kept. If you write again, or the team reopens the ticket, both periods start over when it's next resolved.
+
+Emails about the ticket, to the support team and to you, go through [Resend](https://resend.com). They can hold your email address, the subject, your messages and the team's, your Yoke version, the private link and, if you sent diagnostics, your macOS version and type of chip. They never include the log. Deleting the ticket doesn't delete them.
 
 ## Encrypted rooms
 
