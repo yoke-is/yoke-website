@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { MY_TICKETS_MAX, UPDATES_LOOK } from "../src/support.js";
+import worker from "../src/worker.js";
 import { LIVE, setup } from "./support-env.mjs";
 
 const LISTS = ["/api/support/my-tickets", "/api/support/ticket-updates"];
@@ -58,6 +59,8 @@ test("a refused list reads no table and no profile, and other calls aren't refus
   const { prepare } = s.env.DB;
   s.env.DB.prepare = () => assert.fail("read a table");
   for (const path of LISTS) assert.equal((await s.req(path, { token: "tok-mark" })).status, 429, path);
+  const refused = await worker.fetch(new Request(`https://yoke.is${LISTS[0]}`, { headers: { authorization: "Bearer tok-mark" } }), s.env, s.ctx);
+  assert.equal(refused.headers.get("retry-after"), "60");
   s.env.DB.prepare = prepare;
   assert.equal((await s.req("/api/support/me", { token: "tok-mark" })).status, 200);
 });
@@ -88,6 +91,17 @@ test("my-tickets takes its rows in order from an index, for the account and for 
   }
 });
 
+test("my-tickets looks up at most 20 of an account's addresses", async () => {
+  const s = setup();
+  const emails = Array.from({ length: 21 }, (_, i) => `mark${i}@example.com`);
+  const { whoami } = s.env.IDENTITY;
+  s.env.IDENTITY.whoami = async (token, options) => {
+    const answer = await whoami(token, options);
+    return options.profile ? { ...answer, signed: { ...answer.signed, emails, email: emails[0] } } : answer;
+  };
+  assert.equal((await plans(s, "/api/support/my-tickets", "tok-mark")).length, 21, "the account and 20 addresses");
+});
+
 test("my-tickets merges the account's tickets and each address's by newest change, up to its limit", async () => {
   const s = setup();
   const own = fill(s, MY_TICKETS_MAX, { from: 5 });
@@ -103,8 +117,9 @@ test("my-tickets merges the account's tickets and each address's by newest chang
 });
 
 test("ticket-updates looks at the account's newest changes only, and says there may be more", async () => {
+  assert.equal(UPDATES_LOOK, 500);
   const s = setup();
-  const [old] = fill(s, 1, { role: "admin", from: 3 });
+  const [old] = fill(s, 1, { role: "admin", from: 29 });
   fill(s, UPDATES_LOOK - 1);
   const read = async () => (await s.req("/api/support/ticket-updates", { token: "tok-mark" })).body;
   let u = await read();
