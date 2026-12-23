@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { format } from "node:util";
 import worker from "../src/worker.js";
 import { LIVE_LINKS, MAX_LOG, STORED_LINKS, WARN_LINKS, purgeLogs, warnLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
@@ -158,15 +159,16 @@ test("the row's id is not the key that opens its text", async () => {
 });
 
 test("what is logged when the database fails holds neither a token nor the text", async (t) => {
-  const { env, req, make } = setup();
+  const { env, req, make, admin } = setup();
   const made = await make();
   const logged = [];
-  for (const level of ["log", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(args.map(String).join(" ")));
+  for (const level of ["debug", "log", "info", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(format(...args)));
   env.DB = { prepare: () => { throw new Error("D1 down"); } };
   assert.equal((await make()).status, 503);
   assert.equal((await req(path(made.url))).status, 503);
   assert.equal((await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status, 503);
-  assert.deepEqual(logged.map((line) => line.includes("D1 down")), [true, true, true]);
+  for (const method of ["POST", "DELETE"]) assert.equal((await admin(method, { url: made.url })).status, 503, method);
+  assert.deepEqual(logged.map((line) => line.includes("D1 down")), Array(5).fill(true));
   // The refused link's tokens are never sent back, so any run of hex as long as a token counts.
   for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line/i);
 });
