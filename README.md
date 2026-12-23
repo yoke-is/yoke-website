@@ -52,6 +52,7 @@ The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull
 
 The Yoke app's Copy logs can put the log text it cleaned on the Mac behind a secret link, so a coding agent can read it with a plain GET (`src/logs.js`, table `logs` in `migrations/0018_logs.sql`).
 
+- Making new links is off until the app release that uses them: `POST /api/logs` answers `not_available_yet` (503) while `NEW_LINKS` in `src/logs.js` is `false`. The rest of this list holds once it is `true`; reading and deleting links work either way.
 - `POST /api/logs` with `{"text": "..."}` (at most 64 KiB) answers `{"ok": true, "url": "https://yoke.is/logs/<token>", "delete_token": "...", "expires_at": "..."}`. Errors: `text_required` (400), `too_large` (413), `too_many_links` (429, past 20 live links from one sender), `rate_limited` (429), `links_full` (503, once the site stores 2,000 links in all), `unavailable` (503).
 - `GET /logs/<token>` serves the text as `text/plain`, marked `noindex` and `no-store`. A link that expired, was deleted, or never existed gets the same 404.
 - `DELETE /logs/<token>` with `Authorization: Bearer <delete_token>` deletes it at once.
