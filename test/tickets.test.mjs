@@ -568,6 +568,25 @@ test("a deleted ticket keeps its number and nothing else, and every route treats
   assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).body.number, t.number + 1, "the number isn't given out again");
 });
 
+test("two deletes of one ticket at the same moment leave one row, counted once", async () => {
+  const { env, req, adminReq } = setup();
+  const { number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const both = await Promise.all([1, 2].map(() => adminReq(`/api/admin/tickets/${number}`, { method: "DELETE" })));
+  assert.deepEqual(both.map((r) => r.status), [200, 200], "both found the ticket before either deleted it");
+  assert.deepEqual([count(env, "tickets"), stored(env)], [1, 512]);
+});
+
+test("a ticket deleted before its confirmation is claimed sends none", async () => {
+  const { env, req, sent } = setup();
+  const { prepare } = env.DB;
+  env.DB.prepare = (sql) => {
+    if (/SET acked = 1/.test(sql)) env.DB.db.exec("DELETE FROM tickets; INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (1, 'gone', '', '', 'deleted', '', 'x', 'x')");
+    return prepare(sql);
+  };
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).body.confirmation, false);
+  assert.deepEqual(sent.map((m) => m.to), [["ops@example.com"]], "only support's own notice went out");
+});
+
 test("a ticket deleted while a reply or a status change is on its way takes neither, and nobody is mailed", async () => {
   const { env, req, adminReq, sent } = setup();
   const db = env.DB.db;
