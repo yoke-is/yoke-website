@@ -50,13 +50,23 @@ export async function readJson(request, max = LIMITS.body) {
   }
 }
 
-// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit, counted
-// apart for each `scope`.
+// The address a limit counts by. One IPv6 customer usually has a whole /64 to pick addresses from, so those
+// count as one; IPv4, also when written as IPv6 (::ffff:1.2.3.4), counts by the address.
+function sender(ip) {
+  ip = ip.replace(/^::ffff:(?=\d+\.)/i, "");
+  if (!ip.includes(":")) return ip;
+  const [left, right] = ip.split("::").map((part) => (part ? part.split(":") : []));
+  const zeros = right ? Array(Math.max(0, 8 - left.length - right.length)).fill("0") : [];
+  return `${[...left, ...zeros, ...(right ?? [])].slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
+// Shared gate for the public POSTs: same-origin browsers only, salted hash of the sender's address (an IPv6
+// one's /64), then the rate limit, counted apart for each `scope`.
 export async function gate(request, env, scope = "") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  const ipHash = await sha256Hex(`${env.IP_SALT}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
   if (env.TICKETS_RL) {
     const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };

@@ -7,6 +7,9 @@ import { json, sha256Hex } from "./worker.js";
 
 export const MAX_LOG = 64 * 1024;   // bytes of text
 export const LIVE_LINKS = 20;       // live links one sender (IP hash) can have
+// Links stored at once from everyone. A row is at most about 88 KB, so this is about 180 MB of the database
+// that also holds the waitlist and the support tickets.
+export const STORED_LINKS = 2000;
 const KEEP = 7 * 86400e3;
 const SITE = "https://yoke.is";
 const TOKEN = /^[0-9a-f]{48}$/;
@@ -52,13 +55,21 @@ export async function handleMakeLog(request, env) {
   const expires = new Date(now + KEEP).toISOString();
   try {
     const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await textKey(token), bytes));
-    // The count and the insert are one statement, so posts at the same moment can't all pass the check.
+    // The counts and the insert are one statement, so posts at the same moment can't all pass the check.
     const { meta } = await env.DB.prepare(
       `INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE (SELECT count(*) FROM logs WHERE ip_hash = ?5 AND expires_at > ?6) < ?8`,
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE (SELECT count(*) FROM logs WHERE ip_hash = ?5 AND expires_at > ?6) < ?8
+         AND (SELECT count(*) FROM logs) < ?9`,
     ).bind(await rowId(token), await deleteHash(deleteToken), base64(iv), base64(sealed), g.ipHash,
-      new Date(now).toISOString(), expires, LIVE_LINKS).run();
-    if (meta.changes !== 1) return json(429, { ok: false, error: "too_many_links" });
+      new Date(now).toISOString(), expires, LIVE_LINKS, STORED_LINKS).run();
+    if (meta.changes !== 1) {
+      const { stored } = await env.DB.prepare("SELECT count(*) AS stored FROM logs").first();
+      if (stored >= STORED_LINKS) {
+        console.error(`log links are full: ${stored} stored`);
+        return json(503, { ok: false, error: "links_full" });
+      }
+      return json(429, { ok: false, error: "too_many_links" });
+    }
   } catch (err) {
     console.error("log link insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });

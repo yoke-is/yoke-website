@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { LIVE_LINKS, MAX_LOG, purgeLogs } from "../src/logs.js";
+import { LIVE_LINKS, MAX_LOG, STORED_LINKS, purgeLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
 
 const TEXT = "Yoke 9.9.9\nmacos\n\nyoke: planted-line-é one\n";
@@ -127,6 +127,38 @@ test("the rate limit is its own, and a sender keeps at most LIVE_LINKS live link
   await req(path(one.url), { method: "DELETE", headers: { authorization: `Bearer ${one.delete_token}` } });
   assert.equal((await make()).status, 200);
   assert.equal(rows(env).length, LIVE_LINKS + 1);
+});
+
+test("both limits count an IPv6 sender by its /64, however the address is written, and IPv4 by the address", async () => {
+  const { env, make, keys } = setup();
+  const from = (ip) => make(TEXT, { "cf-connecting-ip": ip });
+  for (let i = 1; i <= LIVE_LINKS; i++) assert.equal((await from(`2001:db8:0:7:${i.toString(16)}::${i}`)).status, 200);
+  for (const ip of ["2001:db8:0:7::", "2001:0DB8:0000:0007:ffff:ffff:ffff:ffff", "2001:db8::7:1:2:3:4"]) {
+    assert.equal((await from(ip)).error, "too_many_links", ip);
+  }
+  assert.equal(new Set(keys).size, 1);
+  assert.equal(new Set(rows(env).map((r) => r.ip_hash)).size, 1);
+  // The next /64, short forms of others, and IPv4 written as IPv6 are each their own sender.
+  const others = ["2001:db8:0:8::1", "2001:db8::1", "::1", "::ffff:203.0.113.9", "::ffff:203.0.113.10"];
+  for (const ip of others) assert.equal((await from(ip)).status, 200, ip);
+  assert.equal(new Set(keys).size, 1 + others.length);
+  await from("203.0.113.9");
+  assert.equal(new Set(keys).size, 1 + others.length);
+});
+
+test("the site stores at most STORED_LINKS links in all, and says so", async () => {
+  const { env, req, make } = setup();
+  const from = (i) => make(TEXT, { "cf-connecting-ip": `198.51.100.${i}` });
+  env.DB.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${STORED_LINKS - 1})
+    INSERT INTO logs SELECT 'row' || i, 'd', 'iv', 'text', 'ip' || i, '2026-01-01T00:00:00.000Z', '2999-01-01T00:00:00.000Z' FROM n`);
+  const all = await Promise.all([1, 2, 3].map(from));
+  const made = all.filter((m) => m.status === 200);
+  assert.equal(made.length, 1);
+  assert.deepEqual(all.filter((m) => m.status !== 200).map((m) => [m.status, m.error]), [[503, "links_full"], [503, "links_full"]]);
+  assert.equal(rows(env).length, STORED_LINKS);
+  assert.equal(await (await req(path(made[0].url))).text(), TEXT);
+  await req(path(made[0].url), { method: "DELETE", headers: { authorization: `Bearer ${made[0].delete_token}` } });
+  assert.equal((await from(4)).status, 200);
 });
 
 test("other addresses under /logs/ are plain 404s, other methods 405, and a database error is a 503", async () => {
