@@ -1,5 +1,5 @@
 // Who shipped each changelog entry. yoke-is/yoke's changelog-sync workflow decides it and posts it here:
-//   GET  /api/changelog/credits?rule=R   { shas }: entries with no credit, or one from another rule
+//   GET  /api/changelog/credits?rule=R   { entries: [{ sha, pr }] } with no credit, or one from another rule
 //   POST /api/changelog/credits          { rule, credits: [{ sha, contributors: [{ id, login }] }] }
 // and anyone can read it at /changelog/contributors.json, where an entry nobody is known for says "unknown".
 
@@ -8,7 +8,7 @@ const RULE = /^[\w.-]{1,40}$/;
 const SHA = /^[0-9a-f]{40}$/;
 // A GitHub account's number and name, and nothing else: an email address fits neither.
 const ID = /^gh-[1-9]\d{0,14}$/;
-const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
+const LOGIN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,38}$/;
 const matches = (re, v) => typeof v === "string" && re.test(v);
 
 const json = (status, body, cache = "no-store") => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
@@ -21,9 +21,9 @@ export async function staleCredits(env, url) {
   if (!matches(RULE, rule)) return json(400, { ok: false, error: "bad_request" });
   try {
     const { results } = await env.DB.prepare(
-      "SELECT e.sha FROM changelog_entries e LEFT JOIN changelog_credits c ON c.sha = e.sha WHERE c.rule IS NOT ?1 ORDER BY e.sha",
+      "SELECT e.sha, e.pr FROM changelog_entries e LEFT JOIN changelog_credits c ON c.sha = e.sha WHERE c.rule IS NOT ?1 ORDER BY e.sha",
     ).bind(rule).all();
-    return json(200, { ok: true, shas: results.map((r) => r.sha) });
+    return json(200, { ok: true, entries: results.map(({ sha, pr }) => ({ sha, pr })) });
   } catch (err) {
     console.error("changelog credits:", err.message);
     return json(500, { ok: false, error: "read_failed" });
@@ -36,7 +36,8 @@ export async function storeCredits(request, env) {
   const credits = body?.credits;
   if (!matches(RULE, body?.rule) || !Array.isArray(credits)) return json(400, { ok: false, error: "bad_request" });
   if (credits.length > MAX_CREDITS) return json(413, { ok: false, error: "too_many" });
-  if (!credits.every(validCredit)) return json(422, { ok: false, error: "invalid" });
+  const bad = credits.flatMap((c, i) => (validCredit(c) ? [] : [matches(SHA, c?.sha) ? c.sha : `credits[${i}]`]));
+  if (bad.length) return json(422, { ok: false, error: "invalid", rejected: bad });
   const people = new Map(credits.flatMap((c) => c.contributors).map((p) => [p.id, p.login]));
   const stmts = [
     ...credits.map((c) => env.DB.prepare(

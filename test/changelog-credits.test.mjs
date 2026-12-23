@@ -9,7 +9,7 @@ const auth = { authorization: `Bearer ${TOKEN}`, "content-type": "application/js
 const mkEnv = () => ({ ASSETS: { fetch: async () => new Response("asset") }, DB: d1(["0006_changelog_entries.sql", "0024_changelog_credits.sql"]), CHANGELOG_TOKEN: TOKEN });
 const call = (env, path, init = {}) => worker.fetch(new Request(`https://yoke.is${path}`, init), env, { waitUntil() {} });
 const send = (env, body, headers = auth) => call(env, "/api/changelog/credits", { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
-const stale = async (env, rule) => (await (await call(env, `/api/changelog/credits?rule=${rule}`, { headers: auth })).json()).shas;
+const stale = async (env, rule) => (await (await call(env, `/api/changelog/credits?rule=${rule}`, { headers: auth })).json()).entries.map((e) => e.sha);
 const shown = async (env) => (await call(env, "/changelog/contributors.json")).json();
 const sha = (c) => c.repeat(40);
 const ada = { id: "gh-11", login: "ada" }, bo = { id: "gh-12", login: "bo" };
@@ -54,11 +54,18 @@ test("credits: a repeat adds nothing, a new rule corrects, and only entries unde
   assert.deepEqual(out.contributors, [bo], "someone credited with nothing is not listed");
 });
 
+test("credits: an entry is asked for with its PR number, or null when it had none", async () => {
+  const env = await withEntries("a");
+  env.DB.db.prepare("INSERT INTO changelog_entries (sha, slug, pr, shipped_at, title, summary, change_type, created_at) VALUES (?, 's', 88, '2026-12-01T00:00:00Z', 't', 's', 'feature', 'x')").run(sha("b"));
+  const body = await (await call(env, "/api/changelog/credits?rule=r1", { headers: auth })).json();
+  assert.deepEqual(body, { ok: true, entries: [{ sha: sha("a"), pr: null }, { sha: sha("b"), pr: 88 }] });
+});
+
 test("credits: a renamed account keeps its id and shows its new name", async () => {
   const env = await withEntries("a", "b");
   await send(env, { rule: "r1", credits: [{ sha: sha("a"), contributors: [ada] }] });
-  await send(env, { rule: "r1", credits: [{ sha: sha("b"), contributors: [{ ...ada, login: "ada-new" }] }] });
-  assert.deepEqual((await shown(env)).contributors, [{ id: "gh-11", login: "ada-new" }]);
+  await send(env, { rule: "r1", credits: [{ sha: sha("b"), contributors: [{ ...ada, login: "ada_new" }] }] });
+  assert.deepEqual((await shown(env)).contributors, [{ id: "gh-11", login: "ada_new" }]);
 });
 
 test("credits: anything but a GitHub account number and name is refused, and nothing in that post is stored", async () => {
@@ -73,6 +80,7 @@ test("credits: anything but a GitHub account number and name is refused, and not
     { sha: "nope", contributors: [] },
     null,
   ]) assert.equal((await send(env, { rule: "r1", credits: [good, bad] })).status, 422, JSON.stringify(bad));
+  assert.deepEqual((await (await send(env, { rule: "r1", credits: [good, { sha: sha("b") }, null] })).json()).rejected, [sha("b"), "credits[2]"], "it says which");
   assert.equal((await send(env, "{")).status, 400);
   assert.equal((await send(env, { credits: [good] })).status, 400, "no rule");
   assert.equal((await send(env, { rule: "r1", credits: Array(101).fill(good) })).status, 413);
