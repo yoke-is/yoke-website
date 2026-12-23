@@ -27,7 +27,7 @@
 
   const signInNote = () => {
     const a = document.createElement("a");
-    a.href = "/sign-in";
+    a.href = "/sign-in#log-in";
     a.textContent = "Sign in";
     note.replaceChildren(a, " with your Yoke account, then open yoke.is/admin again.");
   };
