@@ -8,6 +8,9 @@
 .yk-frame { --chat-left: 0px; --chat-right: 0px; --chat-inset: 0px; }
 .yk-frame .thread { overflow: hidden; padding: 28px 16px 8px 0; }
 .yk-frame .col { width: min(680px, 100% - 64px); }
+/* The app sets an epic's dot in a style attribute, which this site's CSP blocks. */
+.yk-frame .lane-blocked .epic-status { --dot: var(--warn-mark, #b05e00); }
+.yk-frame .lane-in_progress .epic-status { --dot: var(--ok, #2a8f52); }
 .yk-frame .panel { overflow: hidden; }
 .yk span.link { text-decoration: underline; font-weight: 500; }
 

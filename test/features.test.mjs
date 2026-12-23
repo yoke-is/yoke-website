@@ -463,7 +463,8 @@ test("features: the board demo keeps each epic in its status lane, as app-ui.css
     const count = epics ? `${epics} epic${epics === 1 ? "" : "s"}, ${tasks} task${tasks === 1 ? "" : "s"}` : String(tasks);
     assert.equal(cards.match(/<h3[^>]*>[^<]*<span>([^<]*)<\/span>/)?.[1], count);
   }
-  for (const cls of ["epic-card", "epic-board", "task-bar"]) {
+  assert.deepEqual([...demo.matchAll(/<div class="epic-foot"><p class="line">.*?<\/p><span class="epic-status"[^>]*><i aria-hidden="true"><\/i>([^<]+)<\/span><\/div>/g)].map((m) => m[1]), ["Blocked", "In progress"]);
+  for (const cls of ["epic-card", "epic-board", "epic-foot", "epic-status", "task-bar"]) {
     assert.ok(demo.includes(cls), cls);
     assert.ok(committed.includes(`.${cls}`), `app-ui.css doesn't draw .${cls}`);
   }

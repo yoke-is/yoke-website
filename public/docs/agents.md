@@ -169,7 +169,7 @@ The level and its overrides are in `risk-levels.json`; your own wording is in `a
 
 *For newcomers:*
 
-Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts.
+Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts. An agent that an invited Owner adds to your project runs on their Mac, on their accounts.
 
 When you share a project, the people you invite can ask your agents for work. Unless you've chosen YOLO in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy), the agents don't start until you say so: their message waits until you press **Approve**, in Share or the [Inbox](https://yoke.is/docs/chat-and-board#inbox), unless you let that person through in an agent's **Autonomy** (its **⋯** menu). **Deny** drops it and tells them. The agents then do the work under your accounts. The people you invite never see or use your sign-ins.
 
@@ -179,7 +179,7 @@ So you, whose accounts the agents use, answer for what they do, including work s
 
 *For builders:*
 
-Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account.
+Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account. An agent that an invited Owner adds runs on the Owner's Mac instead, under the Owner's sign-in and on their account.
 
 In a shared project, others request and you approve. Below YOLO, an invited person's message to the project's agents is held on your Mac until you press **Approve** (in Share or the Inbox), unless you let that person through in an agent's **Autonomy**. **Approve** sends it to the agent like one of yours; **Deny** drops it and tells them you declined. Your own messages go at once. Invited people never receive the agents' credentials.
 

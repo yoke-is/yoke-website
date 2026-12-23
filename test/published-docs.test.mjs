@@ -363,8 +363,8 @@ test("the docs follow what v0.1.34 changed", async () => {
   "docs.html": [/current release, v0\.1\.34\./],
   "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
-  "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/, /a pull request that an invited Owner asked for can also merge at YOLO/],
-  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval/],
+  "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/, /a pull request that an invited Owner asked for can also merge at YOLO/, /An agent that an invited Owner adds runs on the Owner's Mac instead/],
+  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Owner's Mac, on the Owner's accounts/],
  };
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {

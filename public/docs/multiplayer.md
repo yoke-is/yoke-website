@@ -8,11 +8,11 @@ Added in v0.1.22: Owners and Collaborators can write to one of the project's age
 
 *For newcomers:*
 
-A room lets other people work in one of your projects with you. They see the chat and the Board. Unless you invite them as a Viewer, who only looks, they can also ask your Concierge for things, or one of the project's agents by starting with `@` and its name. Their Mac doesn't need any agents or setup: everything runs on yours, using your accounts.
+A room lets other people work in one of your projects with you. They see the chat and the Board. Unless you invite them as a Viewer, who only looks, they can also ask your Concierge for things, or one of the project's agents by starting with `@` and its name. Their Mac doesn't need any agents or setup: the project's own agents run on yours, using your accounts. An Owner can also add agents of their own, which run on the Owner's Mac, on the Owner's accounts.
 
 *For builders:*
 
-A room opens one project to the people you invite. Their Macs run no tools: an Owner's or Collaborator's messages become tickets to your Concierge, or to the project's agent a message starts with (`@app make the button blue`), and run on your Mac with your sign-ins. Owners and Collaborators can see the chat and the Board and use the [Library](https://yoke.is/docs/chat-and-board#library); Viewers can read the chat, view the Board and look in the Library. No one you invite can add projects, change Settings, open Live view, retire agents or use @bots such as Grok, which are outside the project. Board comments stay on your Mac.
+A room opens one project to the people you invite. Their Macs run no tools, except the agents an Owner adds from their own Mac, which run there under the Owner's sign-ins. An Owner's or Collaborator's messages become tickets to your Concierge, or to the project's agent a message starts with (`@app make the button blue`), and run on your Mac with your sign-ins. Owners and Collaborators can see the chat and the Board and use the [Library](https://yoke.is/docs/chat-and-board#library); Viewers can read the chat, view the Board and look in the Library. No one you invite can add projects, change Settings, open Live view, retire agents or use @bots such as Grok, which are outside the project. Board comments stay on your Mac.
 
 *For engineers:*
 
