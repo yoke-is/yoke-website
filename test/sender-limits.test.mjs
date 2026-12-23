@@ -26,7 +26,8 @@ for (const [path, scope, init] of ENDPOINTS) {
       const request = new Request(`https://yoke.is${path}`, {
         method: "POST", ...init, headers: { ...init.headers, ...(ip && { "cf-connecting-ip": ip }) },
       });
-      // New log links are off on the site, which answers before it counts: this and LOG_LINKS turn them on.
+      // New log links are off on the site, which answers before it counts: `true` turns them on. Nothing reads
+      // LOG_LINKS yet; it is set for when that secret decides instead (#51).
       const res = await (path === "/api/logs" ? handleMakeLog(request, env, true) : worker.fetch(request, env, { waitUntil() {} }));
       assert.equal(res.status, 429, ip);
       return keys.at(-1);
