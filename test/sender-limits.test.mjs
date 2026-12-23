@@ -21,12 +21,12 @@ for (const [path, scope, init] of ENDPOINTS) {
     // The limiter refuses every call, so nothing gets past it to the database, mail or PostHog.
     const keys = [];
     const limiter = { limit: async ({ key }) => (keys.push(key), { success: false }) };
-    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter };
+    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", LOG_LINKS: "on", WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter };
     const from = async (ip) => {
       const request = new Request(`https://yoke.is${path}`, {
         method: "POST", ...init, headers: { ...init.headers, ...(ip && { "cf-connecting-ip": ip }) },
       });
-      // New log links are off on the site, which answers before it counts: this turns them on.
+      // New log links are off on the site, which answers before it counts: this and LOG_LINKS turn them on.
       const res = await (path === "/api/logs" ? handleMakeLog(request, env, true) : worker.fetch(request, env, { waitUntil() {} }));
       assert.equal(res.status, 429, ip);
       return keys.at(-1);
