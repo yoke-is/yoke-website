@@ -8,7 +8,7 @@ import { handleContributors } from "./changelog-credits.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
-import { handleTickets, isAdmin, maybePurge } from "./tickets.js";
+import { handleTickets, isAdmin, maybePurge, senderHash } from "./tickets.js";
 import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
@@ -16,7 +16,7 @@ import { sendNewPosts } from "./blog-mail.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
-import { handleLog, handleMakeLog, purgeLogs } from "./logs.js";
+import { handleAdminLogs, handleLog, handleMakeLog, purgeLogs, warnLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
@@ -182,8 +182,7 @@ export async function handleWaitlist(request, env, ctx) {
     console.error("IP_SALT secret is not set");
     return fail(503, "unavailable");
   }
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${ip}`);
+  const ipHash = await senderHash(request, env);
   if (env.WAITLIST_RL) {
     const { success } = await env.WAITLIST_RL.limit({ key: ipHash });
     if (!success) return fail(429, "rate_limited", { "retry-after": "60" });
@@ -242,7 +241,7 @@ export async function proxyPostHog(request, url, env) {
   // analytics), and a limiter error lets the request through.
   if (env.POSTHOG_RL && request.method === "POST") {
     try {
-      const key = await sha256Hex(`${env.IP_SALT ?? ""}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+      const key = await senderHash(request, env);
       const { success } = await env.POSTHOG_RL.limit({ key });
       if (!success) return new Response("Too many requests", { status: 429, headers: { "retry-after": "60" } });
     } catch (err) {
@@ -279,7 +278,7 @@ export default {
     if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
     if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
     if (url.pathname === "/api/logs") return handleMakeLog(request, env);
-    if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, undefined, true);
+    if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, { recoverable: true });
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
@@ -305,6 +304,7 @@ export default {
     }
     if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
+    if (url.pathname === "/api/admin/logs") return handleAdminLogs(request, env);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
@@ -321,6 +321,7 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
+    ctx.waitUntil(warnLogs(env).catch((err) => console.error("log link warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
         if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");

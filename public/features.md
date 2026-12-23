@@ -83,7 +83,7 @@ What the project decided, one click from any view.
 
 ### Every project, every Mac
 
-Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project registry → Local web → Open Yoke**, while Yoke is running.
+Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project details → Local web → Open Yoke**, while Yoke is running.
 
 ### Split agents across projects
 
@@ -101,9 +101,9 @@ Paste or drop a screenshot; agents and people see it in the thread. Click to enl
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 
-### Reply with a quote
+### Replies in threads
 
-Press Reply beside a message. The quote rides along, and its pill jumps back to the original.
+Replies and agents’ answers open in a thread beside the chat. One line counts them, and says in red when an agent needs you.
 
 ### Tasks, epics and PRs as pills
 
