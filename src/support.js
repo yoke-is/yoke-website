@@ -138,8 +138,9 @@ export async function handleAdminMembers(request, env, path) {
   }
   const m = /^\/(cs_[0-9a-f]{16})$/.exec(path);
   if (m && request.method === "DELETE") {
-    const { meta } = await env.DB.prepare("DELETE FROM cs_members WHERE handle = ?1").bind(m[1]).run();
-    return json(meta.changes === 1 ? 200 : 404, meta.changes === 1 ? { ok: true } : { ok: false, error: "not_found" });
+    // By the row, not D1's count, which takes in the conversations deleted with the member.
+    const removed = await env.DB.prepare("DELETE FROM cs_members WHERE handle = ?1 RETURNING handle").bind(m[1]).first();
+    return json(removed ? 200 : 404, removed ? { ok: true } : { ok: false, error: "not_found" });
   }
   return json(405, { ok: false, error: "method_not_allowed" });
 }

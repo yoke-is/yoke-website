@@ -17,7 +17,7 @@
           "demo": null
         },
         {
-          "text": "If an agent doesn't answer you in your own project, Yoke asks it again by itself, up to six times over about an hour. It stops when the answer arrives, or when you cancel the message or interrupt the agent. It doesn't ask an agent that's paused, and it doesn't do this for messages from people you invited.",
+          "text": "If an agent doesn't answer you in your own project, Yoke asks it again by itself, up to six times over about an hour. It stops when the answer arrives, or when you cancel the message or interrupt the agent. A paused or held agent that already has your message, or has it in its queue, is reminded too, and reads the reminder once it's running again. An interrupted agent isn't asked again until you press Ask again. Yoke doesn't do this for messages from people you invited.",
           "demo": null
         },
         {

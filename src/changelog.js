@@ -10,6 +10,7 @@ import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
 import { SITE_NAV } from "./site-nav.js";
+import { staleCredits, storeCredits } from "./changelog-credits.js";
 
 const SITE = "https://yoke.is";
 const RELEASES_PAGE = "https://github.com/yoke-is/yoke/releases";
@@ -183,6 +184,8 @@ export async function handleChangelogApi(request, env, url) {
   if (url.pathname === "/api/changelog/known" && request.method === "GET") return known(env);
   if (url.pathname === "/api/changelog/releases" && request.method === "POST") return releaseDates(request, env);
   if (url.pathname === "/api/changelog/downloads" && request.method === "POST") return releaseDownloadCounts(request, env);
+  if (url.pathname === "/api/changelog/credits" && request.method === "GET") return staleCredits(env, url);
+  if (url.pathname === "/api/changelog/credits" && request.method === "POST") return storeCredits(request, env);
   return json(404, { ok: false, error: "not_found" });
 }
 
@@ -272,7 +275,7 @@ ${content}
   </main>
   <footer class="site-footer wrap">
     <img src="/logo.svg" alt="Yoke" width="70" height="40">
-    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+    <p><a href="/changelog">Changelog</a> · Crafted with ❤️ by <a href="/contributors">these contributors</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
   </footer>
 </body>
 </html>

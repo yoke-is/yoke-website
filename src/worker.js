@@ -1,9 +1,10 @@
 // yoke.is Worker: static assets from ./public, plus POST /api/waitlist (D1 + Resend confirmation).
 // /changelog is built in src/changelog.js,
 // and its email subscriptions are in src/changelog-mail.js;
-// support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
+// support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; secret links to app logs in src/logs.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
+import { handleContributors } from "./changelog-credits.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
@@ -15,6 +16,7 @@ import { sendNewPosts } from "./blog-mail.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
+import { handleLog, handleMakeLog, purgeLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
@@ -275,6 +277,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/app-images/")) return appImage(request, url);
     if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
+    if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
+    if (url.pathname === "/api/logs") return handleMakeLog(request, env);
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
@@ -282,7 +286,8 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
-    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads"].includes(url.pathname)) return handleChangelogApi(request, env, url);
+    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
+    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
     if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");
@@ -305,8 +310,9 @@ export default {
     return env.ASSETS.fetch(request);
   },
   // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
-  // changelog email and new blog posts by email.
+  // changelog email and new blog posts by email. Both delete expired log links.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(purgeLogs(env).catch((err) => console.error("log purge failed:", err?.message ?? err)));
     if (event.cron === DIGEST_CRON) {
       ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed:", err?.message ?? err)));
       ctx.waitUntil(sendDigest(env).then(
