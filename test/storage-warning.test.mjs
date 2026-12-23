@@ -46,6 +46,7 @@ test("under 80% nothing is sent; from there one mail a day, and another once it 
   assert.match(s.mails[0].text, /node tools\/message-room\.mjs remove USER\.\.\. --yes/);
   s.stored(STORE.all);
   await warnStorage(s.env, at(1, "23:50"));
+  assert.equal(s.mails.length, 2, "full");
   s.stored(STORE.all + 9000);
   await warnStorage(s.env, at(1, "23:55"));
   assert.deepEqual(s.mails.map((m) => m.subject), ["Support messages: storage is over 80% full", "Support messages: storage is full"]);

@@ -306,7 +306,7 @@ export default {
     return env.ASSETS.fetch(request);
   },
   // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
-  // changelog email, new blog posts by email and the warning that support messages are running out of room.
+  // changelog email and new blog posts by email.
   async scheduled(event, env, ctx) {
     if (event.cron === DIGEST_CRON) {
       ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed:", err?.message ?? err)));
@@ -315,6 +315,7 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
+    // And a mail when support messages are running out of room.
     ctx.waitUntil(warnStorage(env).catch((err) => console.error("message storage warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
