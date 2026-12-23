@@ -2,7 +2,7 @@
 // daily retention purge.
 
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
-import { hasBearer, signedIn } from "./identity.js";
+import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
@@ -108,6 +108,10 @@ async function createTicket(request, env, ctx) {
   // so the app never makes a ticket it then can't list.
   let account = null;
   if (hasBearer(request)) {
+    const { signed, error: signedOut } = await signedIn(request, env);
+    if (signedOut) return signedOut;
+    const over = await accountLimit(env, signed, "TICKETS_RL", "account:");
+    if (over) return over;
     const who = await signedIn(request, env, { profile: true });
     if (who.error) return who.error;
     account = who.signed;
@@ -246,11 +250,19 @@ export const mailReply = (env, ctx, t, message) =>
     text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
-// False when the ticket was deleted since the caller read it.
+// Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
+// Putting the ticket back takes that back (handled_before), so a mistake doesn't cost them their place in
+// the queue. Choosing the status it already has changes nothing. False when the ticket was deleted since the
+// caller read it.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4 AND status <> 'deleted'")
-    .bind(status, now, status === "resolved" ? now : null, t.id).run();
+  await env.DB.prepare(
+    `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
+       handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
+       handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
+         ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END
+     WHERE id = ?4 AND status <> ?1 AND status <> 'deleted'`,
+  ).bind(status, now, status === "resolved" ? now : null, t.id).run();
   return Boolean(await ticketById(env, t.id));
 }
 
@@ -303,7 +315,7 @@ async function handleAdmin(request, env, ctx, path) {
   const t = m && (await ticketById(env, Number(m[1])));
   if (!t) return notFound();
   if (!m[2] && request.method === "GET") {
-    const { token, ip_hash, ...ticket } = t;
+    const { token, ip_hash, handled_to, handled_before, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
   }
   if (!m[2] && request.method === "PATCH") {
