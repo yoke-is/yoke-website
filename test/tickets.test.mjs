@@ -18,7 +18,11 @@ function d1() {
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
     if (/RETURNING|^\s*SELECT/i.test(sql)) return { results: db.prepare(sql).all(...args), meta: { changes: 0 } };
-    return { results: [], meta: { changes: Number(db.prepare(sql).run(...args).changes) } };
+    // Like D1's, the count takes in the rows that triggers changed.
+    const total = () => db.prepare("SELECT total_changes() AS n").get().n;
+    const before = total();
+    db.prepare(sql).run(...args);
+    return { results: [], meta: { changes: total() - before } };
   };
   const stmt = (sql, args = []) => ({
     sql, args,
@@ -320,6 +324,7 @@ const count = (env, table) => env.DB.db.prepare(`SELECT count(*) AS n FROM ${tab
 test("past the first storage limit a ticket keeps its message, loses its diagnostics, and both people are told", async () => {
   const { env, req, adminReq, sent } = setup();
   fill(env, STORE.diagnostics, 1);
+  assert.equal(stored(env), STORE.diagnostics - 1);
   const last = await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) });
   assert.equal(last.body.diagnostics_dropped, undefined);
   assert.equal((await adminReq(`/api/admin/tickets/${last.body.number}`)).body.ticket.diagnostics, "log tail");
@@ -336,6 +341,14 @@ test("past the first storage limit a ticket keeps its message, loses its diagnos
   assert.doesNotMatch(sent[0].text, /Diagnostics attached/);
   const plain = await quietly(() => req("/api/tickets", { method: "POST", body: ticket() }));
   assert.deepEqual([plain.status, plain.body.diagnostics_dropped, plain.lines.length], [200, undefined, 0]);
+});
+
+test("a ticket made with exactly the first limit stored loses its diagnostics", async () => {
+  const { env, req } = setup();
+  fill(env, STORE.diagnostics);
+  assert.equal(stored(env), STORE.diagnostics);
+  const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
+  assert.deepEqual([r.status, r.body.diagnostics_dropped], [200, true]);
 });
 
 test("past the last storage limit new tickets and replies are refused with an address to write to; support still answers", async () => {
@@ -414,8 +427,70 @@ test("the stored total follows every change, and the API can delete a ticket to 
   assert.equal((await adminReq(`/api/admin/tickets/${big}`, { method: "DELETE" })).status, 200);
   assert.equal((await adminReq(`/api/admin/tickets/${a.number}`, { method: "DELETE" })).status, 200);
   assert.equal((await req("/api/tickets/thread", { headers: { "x-ticket-token": a.token } })).status, 404);
-  assert.equal(recount(), 8192 + 2 * 2304 + 11 + 3);
+  assert.equal(recount(), 2 * 512 + 8192 + 2 * 2304 + 11 + 3);
   assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).status, 200);
   await purgeTickets(env, Date.parse("2027-05-01"));
-  assert.equal(recount(), 8192 + 2304 + 11, "only the unresolved ticket is left");
+  assert.equal(recount(), 2 * 512 + 8192 + 2304 + 11, "only the unresolved ticket and the deleted ones' numbers are left");
+});
+
+test("a deleted ticket keeps its number and nothing else, and every route treats it as gone", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const db = env.DB.db;
+  const kept = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const t = (await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail", app_version: "1.2", os: "macOS" }) })).body;
+  db.prepare("UPDATE tickets SET user_id = 'user_pat', issuer = 'https://clerk.yoke.is' WHERE id = ?").run(t.number);
+  sent.length = 0;
+  const path = `/api/admin/tickets/${t.number}`;
+  assert.equal((await adminReq(path, { method: "DELETE" })).status, 200);
+  const { created_at, updated_at, ...row } = db.prepare("SELECT * FROM tickets WHERE id = ?").get(t.number);
+  assert.deepEqual({ ...row }, { id: t.number, token: `deleted-${t.number}`, email: "", subject: "", status: "deleted", source: "web", app_version: null,
+    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null });
+  assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
+
+  for (const [what, r] of Object.entries({
+    get: await adminReq(path),
+    patch: await adminReq(path, { method: "PATCH", body: { status: "resolved" } }),
+    reply: await adminReq(`${path}/messages`, { method: "POST", body: { message: "Hi." } }),
+    again: await adminReq(path, { method: "DELETE" }),
+    link: await req("/api/tickets/thread", { headers: { "x-ticket-token": t.token } }),
+    answer: await req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t.token }, body: { message: "Hello?" } }),
+    stub: await req("/api/tickets/thread", { headers: { "x-ticket-token": row.token } }),
+  })) assert.deepEqual([r.status, r.body.error], [404, "not_found"], what);
+  assert.equal((await adminReq(`/api/admin/tickets/${kept.number}`, { method: "PATCH", body: { status: "deleted" } })).status, 400);
+  assert.deepEqual((await adminReq("/api/admin/tickets")).body.tickets.map((x) => x.id), [kept.number]);
+  assert.equal(sent.length, 0);
+
+  await purgeTickets(env, Date.parse("2099-01-01"));
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).body.number, t.number + 1, "the number isn't given out again");
+});
+
+test("a ticket deleted while a reply or a status change is on its way takes neither, and nobody is mailed", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const db = env.DB.db;
+  const { prepare } = env.DB;
+  for (const act of [
+    (t) => adminReq(`/api/admin/tickets/${t.number}/messages`, { method: "POST", body: { message: "Hi." } }),
+    (t) => adminReq(`/api/admin/tickets/${t.number}`, { method: "PATCH", body: { status: "resolved" } }),
+    (t) => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t.token }, body: { message: "Hello?" } }),
+  ]) {
+    const t = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+    sent.length = 0;
+    // The request has found the ticket; the delete lands before its first write.
+    let gone;
+    env.DB.prepare = (sql) => {
+      if (/^UPDATE tickets SET status/.test(sql) && !gone) {
+        env.DB.prepare = prepare;
+        db.prepare("DELETE FROM tickets WHERE id = ?").run(t.number);
+        gone = db.prepare("INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (?, 'gone' || ?1, '', '', 'deleted', '', 'x', 'x')").run(t.number);
+      }
+      return prepare(sql);
+    };
+    const r = await act(t);
+    env.DB.prepare = prepare;
+    assert.ok(gone, "the delete landed in between");
+    assert.deepEqual([r.status, r.body.error], [404, "not_found"], String(act));
+    assert.equal(db.prepare("SELECT status FROM tickets WHERE id = ?").get(t.number).status, "deleted");
+    assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
+    assert.equal(sent.length, 0);
+  }
 });

@@ -90,6 +90,8 @@ const full = () => {
   return json(503, { ok: false, error: "tickets_full", email: "hello@yoke.is" });
 };
 
+export const notFound = () => json(404, { ok: false, error: "not_found" });
+
 const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
 
 async function createTicket(request, env, ctx) {
@@ -184,19 +186,26 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
-// A person's message is refused, with null, while ticket storage is full; support's never is.
+/** The ticket with this number, or null: a deleted one keeps its row (eraseTicket) but is gone for everyone. */
+export const ticketById = (env, id) =>
+  env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
+
+// Adds a message: { status }, the ticket's new one, or { error }, the answer to give instead. A person's
+// message is refused while ticket storage is full; support's never is. Nobody's is kept on a ticket that was
+// deleted since the caller read it.
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
 export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
-  const room = role === "admin" ? "1" : `${STORED} < ${STORE.all}`;
+  const open = `id = ?1 AND status <> 'deleted'${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all}`}`;
   // The status first: it takes no space, so both statements see the same total.
   const [, added] = await env.DB.batch([
-    env.DB.prepare(`UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3 AND ${room}`)
-      .bind(status, now.toISOString(), ticket.id),
-    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${room}`)
+    env.DB.prepare(`UPDATE tickets SET status = ?2, updated_at = ?3, resolved_at = NULL WHERE ${open}`)
+      .bind(ticket.id, status, now.toISOString()),
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?2, ?3, ?4, ?5 FROM tickets WHERE ${open}`)
       .bind(ticket.id, role, body, now.toISOString(), author),
   ]);
-  return added.meta.changes ? status : null;
+  if (added.meta.changes) return { status };
+  return { error: (await ticketById(env, ticket.id)) ? full() : notFound() };
 }
 
 export const readMessage = async (request) => {
@@ -224,8 +233,8 @@ async function handleThread(request, env, ctx) {
   if (!t) return json(404, { ok: false, error: "not_found" });
   const { message, error } = await readMessage(request);
   if (error) return error;
-  const status = await addMessage(env, t, "user", message);
-  if (!status) return full();
+  const { status, error: refused } = await addMessage(env, t, "user", message);
+  if (refused) return refused;
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });
@@ -237,10 +246,26 @@ export const mailReply = (env, ctx, t, message) =>
     text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
+// False when the ticket was deleted since the caller read it.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
+  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4 AND status <> 'deleted'")
     .bind(status, now, status === "resolved" ? now : null, t.id).run();
+  return Boolean(await ticketById(env, t.id));
+}
+
+// Deletes a ticket for good: its text, diagnostics, messages, sender and secret link. A bare row stays, so
+// its number is never given out again and a reply meant for it can't reach someone else. That row is written
+// anew, not emptied in place, which would leave most of a page (4 KB) taken for each.
+async function eraseTicket(env, t) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM ticket_messages WHERE ticket_id = ?1").bind(t.id),
+    env.DB.prepare("DELETE FROM tickets WHERE id = ?1").bind(t.id),
+    env.DB.prepare(
+      `INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at)
+       VALUES (?1, ?2, '', '', 'deleted', '', ?3, ?4)`,
+    ).bind(t.id, `deleted-${t.id}`, t.created_at, new Date().toISOString()),
+  ]);
 }
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
@@ -265,14 +290,14 @@ async function handleAdmin(request, env, ctx, path) {
     const after = Math.max(0, Math.floor(Number(params.get("after")) || 0));
     const tickets = (await env.DB.prepare(
       "SELECT id, email, subject, status, source, created_at, updated_at FROM tickets " +
-      `WHERE id > ?1 ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
+      `WHERE id > ?1 AND status <> 'deleted' ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
     ).bind(after, ADMIN_PAGE, status).all()).results;
     const next = tickets.length === ADMIN_PAGE ? tickets.at(-1).id : null;
     return json(200, { ok: true, tickets, next });
   }
   const m = /^\/(\d+)(\/messages)?$/.exec(path);
-  const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
-  if (!t) return json(404, { ok: false, error: "not_found" });
+  const t = m && (await ticketById(env, Number(m[1])));
+  if (!t) return notFound();
   if (!m[2] && request.method === "GET") {
     const { token, ip_hash, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
@@ -281,22 +306,20 @@ async function handleAdmin(request, env, ctx, path) {
     const { body, error } = await readJson(request);
     if (error) return json(error[0], { ok: false, error: error[1] });
     if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
-    await setStatus(env, t, body.status);
+    if (!(await setStatus(env, t, body.status))) return notFound();
     return json(200, { ok: true, status: body.status });
   }
-  // For good: the ticket, its diagnostics and its messages. This is also how to make room under the storage limit.
+  // This is also how to make room under the storage limit.
   if (!m[2] && request.method === "DELETE") {
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM ticket_messages WHERE ticket_id = ?1").bind(t.id),
-      env.DB.prepare("DELETE FROM tickets WHERE id = ?1").bind(t.id),
-    ]);
+    await eraseTicket(env, t);
     console.log(`ticket ${t.id} deleted`);
     return json(200, { ok: true });
   }
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const status = await addMessage(env, t, "admin", message);
+    const { status, error: refused } = await addMessage(env, t, "admin", message);
+    if (refused) return refused;
     mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }
@@ -326,15 +349,16 @@ export async function maybePurge(env, now = Date.now()) {
   return result;
 }
 
-// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after.
+// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after. Counted by the rows
+// returned: D1's own count adds the rows that triggers changed.
 export async function purgeTickets(env, now = Date.now()) {
   const d90 = new Date(now - 90 * DAY).toISOString();
   const y1 = new Date(now - 365 * DAY).toISOString();
   const old = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
   const [cleared, , deleted] = await env.DB.batch([
-    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL").bind(d90),
+    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL RETURNING id").bind(d90),
     env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${old})`).bind(y1),
-    env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1").bind(y1),
+    env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1 RETURNING id").bind(y1),
   ]);
-  return { cleared: cleared.meta.changes, deleted: deleted.meta.changes };
+  return { cleared: cleared.results.length, deleted: deleted.results.length };
 }

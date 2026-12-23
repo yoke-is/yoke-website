@@ -179,6 +179,30 @@ test("support queue: a member opens a ticket, replies as Yoke with their name ke
   }
 });
 
+test("support queue: a ticket deleted by the admin is gone from every view and route, and from its maker's lists", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const made = await s.req("/api/tickets", { method: "POST", token: "tok-dro", body: { email: "typed@example.com", subject: "Mine", message: "Hi" } });
+  const id = made.body.number;
+  await s.req(`/api/support/tickets/${id}/messages`, { method: "POST", token: "tok-mark", body: { message: "Hello." } });
+  assert.equal((await s.req("/api/support/ticket-updates", { token: "tok-dro" })).body.tickets.length, 1);
+  assert.equal((await s.req("/api/support/my-tickets", { token: "tok-dro" })).body.tickets.length, 1);
+  assert.equal((await s.req(`/api/admin/tickets/${id}`, { method: "DELETE", token: ADMIN })).status, 200);
+  s.sent.length = 0;
+  for (const [method, path, body] of ROUTES(id).filter(([, path]) => path.includes(`/tickets/${id}`))) {
+    assert.deepEqual((await s.req(path, { method, body, token: "tok-mark" })).body, { ok: false, error: "not_found" }, `${method} ${path}`);
+  }
+  assert.equal(s.sent.length, 0);
+  for (const view of ["open", "awaiting_support", "awaiting_user", "resolved"]) {
+    assert.deepEqual((await s.req(`/api/support/queue?status=${view}`, { token: "tok-mark" })).body.tickets, [], view);
+  }
+  assert.equal((await s.req("/api/support/queue?status=deleted", { token: "tok-mark" })).status, 400);
+  for (const token of ["tok-dro", "tok-mark"]) {
+    assert.deepEqual((await s.req("/api/support/ticket-updates", { token })).body.tickets, []);
+    assert.deepEqual((await s.req("/api/support/my-tickets", { token })).body.tickets, []);
+  }
+});
+
 test("support queue: a member whose account is banned is refused on every route", async () => {
   const s = setup();
   await s.addMember("user_ban", "Ban");
