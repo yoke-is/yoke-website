@@ -6,6 +6,11 @@ import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
+// The storage limit, in bytes for all tickets together. Past `diagnostics` a new ticket is kept without its
+// diagnostics; past `all`, new tickets and replies from people are refused.
+export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
+// What they take now, kept by triggers (migrations/0021_ticket_storage.sql).
+const STORED = "(SELECT bytes FROM ticket_storage)";
 export const ACKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
 export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
@@ -13,18 +18,18 @@ const DAY = 86400e3;
 const SITE = "https://yoke.is";
 export const ticketUrl = (token) => `${SITE}/support/t/#${token}`;
 
-function newToken() {
+export function newToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export async function readJson(request) {
+export async function readJson(request, max = LIMITS.body) {
   if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return { error: [415, "json_required"] };
   }
-  if (Number(request.headers.get("content-length")) > LIMITS.body) return { error: [413, "too_large"] };
+  if (Number(request.headers.get("content-length")) > max) return { error: [413, "too_large"] };
   // Read with a running byte count, so a body sent without Content-Length can't be buffered past the cap.
   const chunks = [];
   let size = 0;
@@ -32,7 +37,7 @@ export async function readJson(request) {
     const reader = request.body.getReader();
     for (let r; !(r = await reader.read()).done;) {
       size += r.value.byteLength;
-      if (size > LIMITS.body) {
+      if (size > max) {
         await reader.cancel();
         return { error: [413, "too_large"] };
       }
@@ -41,23 +46,37 @@ export async function readJson(request) {
   }
   const bytes = new Uint8Array(size);
   chunks.reduce((at, c) => (bytes.set(c, at), at + c.byteLength), 0);
-  const text = new TextDecoder().decode(bytes);
   try {
-    const body = JSON.parse(text);
+    const body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     return body && typeof body === "object" ? { body } : { error: [400, "invalid_json"] };
   } catch {
     return { error: [400, "invalid_json"] };
   }
 }
 
-// Shared gate for the public POSTs: same-origin browsers only, salted IP hash, then the rate limit.
-async function gate(request, env) {
+// The address a limit counts by. One IPv6 customer usually has a whole /64 to pick addresses from, so those
+// count as one; IPv4, also when written as IPv6 (::ffff:1.2.3.4), counts by the address.
+function sender(ip) {
+  ip = ip.replace(/^::ffff:(?=\d+\.)/i, "");
+  if (!ip.includes(":")) return ip;
+  const [left, right] = ip.split("::").map((part) => (part ? part.split(":") : []));
+  const zeros = right ? Array(Math.max(0, 8 - left.length - right.length)).fill("0") : [];
+  return `${[...left, ...zeros, ...(right ?? [])].slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
+// The salted hash every public limit counts a request's sender by. Callers that store it check IP_SALT first.
+export const senderHash = (request, env) =>
+  sha256Hex(`${env.IP_SALT ?? ""}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
+
+// Shared gate for the public POSTs: same-origin browsers only, salted hash of the sender's address (an IPv6
+// one's /64), then the rate limit, counted apart for each `scope`.
+export async function gate(request, env, scope = "") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  const ipHash = await senderHash(request, env);
   if (env.TICKETS_RL) {
-    const { success } = await env.TICKETS_RL.limit({ key: ipHash });
+    const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
     if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
   }
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
@@ -65,6 +84,13 @@ async function gate(request, env) {
 
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
+
+const full = () => {
+  console.error("ticket storage is full: refused a ticket or reply");
+  return json(503, { ok: false, error: "tickets_full", email: "hello@yoke.is" });
+};
+
+export const notFound = () => json(404, { ok: false, error: "not_found" });
 
 const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
 
@@ -101,19 +127,24 @@ async function createTicket(request, env, ctx) {
 
   const now = new Date();
   const token = newToken();
-  let id;
+  let id, dropped;
   try {
-    // One batch is one transaction: the ticket never exists without its first message.
+    // One batch is one transaction: the ticket never exists without its first message. The storage limit is
+    // checked in the same statement as the insert.
     const [created] = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11) RETURNING id`,
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11
+         FROM (SELECT ${STORED} AS stored) WHERE stored < ${STORE.all} RETURNING id, diagnostics IS NULL AS bare`,
       ).bind(token, email, subject, body.source === "app" ? "app" : "web", str(body.app_version, LIMITS.short),
         str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null),
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
     ]);
+    if (!created.results.length) return full();
     id = created.results[0].id;
+    dropped = Boolean(diagnostics && created.results[0].bare);
+    if (dropped) console.error("ticket storage is nearly full: kept a ticket without its diagnostics");
   } catch (err) {
     console.error("ticket insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });
@@ -124,7 +155,7 @@ async function createTicket(request, env, ctx) {
     kind: "ticket_new", to: notifyTo(env), reply_to: email, subject: `[Yoke ticket #${id}] ${subject}`,
     text: `New ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
       `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
-      `${message}\n\n${diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
+      `${message}\n\n${dropped ? "There was no room to store the diagnostics.\n" : diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
   });
   // Confirmations go only to the submitter, at most ACKS_PER_DAY per address and per sender (IP hash) a day,
   // so the form can't be used to flood someone's inbox, even with a different +tag on each address.
@@ -133,7 +164,7 @@ async function createTicket(request, env, ctx) {
   // The count and the claim are one statement, so concurrent submissions can't all pass the check.
   const since = new Date(now - DAY).toISOString();
   const confirmation = Boolean(env.RESEND_API_KEY) && (await env.DB.prepare(
-    `UPDATE tickets SET acked = 1 WHERE id = ?1 AND
+    `UPDATE tickets SET acked = 1 WHERE id = ?1 AND status <> 'deleted' AND
        (SELECT count(*) FROM tickets WHERE email = ?2 AND acked = 1 AND created_at > ?3) < ?4 AND
        (?6 = 0 OR (SELECT count(*) FROM tickets WHERE ip_hash = ?5 AND acked = 1 AND created_at > ?3) < ?4)`,
   ).bind(id, email, since, ACKS_PER_DAY, g.ipHash, g.ipKnown ? 1 : 0).run()).meta.changes === 1;
@@ -141,11 +172,12 @@ async function createTicket(request, env, ctx) {
     mail(env, ctx, {
       kind: "ticket_ack", to: email, subject: "We've got your ticket",
       text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
+        (dropped ? "We had no room to store the diagnostics you attached, so only your message was kept.\n\n" : "") +
         `See it and reply here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
         `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
     });
   }
-  return json(200, { ok: true, number: id, url, token, confirmation });
+  return json(200, { ok: true, number: id, url, token, confirmation, ...(dropped && { diagnostics_dropped: true }) });
 }
 
 const thread = async (env, id) =>
@@ -158,16 +190,26 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
+/** The ticket with this number, or null: a deleted one keeps its row (eraseTicket) but is gone for everyone. */
+export const ticketById = (env, id) =>
+  env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
+
+// Adds a message: { status }, the ticket's new one, or { error }, the answer to give instead. A person's
+// message is refused while ticket storage is full; support's never is. Nobody's is kept on a ticket that was
+// deleted since the caller read it.
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
 export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) VALUES (?1, ?2, ?3, ?4, ?5)")
+  const open = `id = ?1 AND status <> 'deleted'${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all}`}`;
+  // The status first: it takes no space, so both statements see the same total.
+  const [, added] = await env.DB.batch([
+    env.DB.prepare(`UPDATE tickets SET status = ?2, updated_at = ?3, resolved_at = NULL WHERE ${open}`)
+      .bind(ticket.id, status, now.toISOString()),
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?2, ?3, ?4, ?5 FROM tickets WHERE ${open}`)
       .bind(ticket.id, role, body, now.toISOString(), author),
-    env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = NULL WHERE id = ?3")
-      .bind(status, now.toISOString(), ticket.id),
   ]);
-  return status;
+  if (added.meta.changes) return { status };
+  return { error: (await ticketById(env, ticket.id)) ? full() : notFound() };
 }
 
 export const readMessage = async (request) => {
@@ -195,7 +237,8 @@ async function handleThread(request, env, ctx) {
   if (!t) return json(404, { ok: false, error: "not_found" });
   const { message, error } = await readMessage(request);
   if (error) return error;
-  const status = await addMessage(env, t, "user", message);
+  const { status, error: refused } = await addMessage(env, t, "user", message);
+  if (refused) return refused;
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });
@@ -207,10 +250,30 @@ export const mailReply = (env, ctx, t, message) =>
     text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
+// False when the ticket was deleted since the caller read it.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4")
+  await env.DB.prepare("UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3 WHERE id = ?4 AND status <> 'deleted'")
     .bind(status, now, status === "resolved" ? now : null, t.id).run();
+  return Boolean(await ticketById(env, t.id));
+}
+
+// The bare row a deleted ticket leaves, to run in the batch that deletes it. where: a condition for leaving it.
+const bareRow = (env, t, where = "1") =>
+  env.DB.prepare(
+    `INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at)
+     SELECT ?1, ?2, '', '', 'deleted', '', ?3, ?4 WHERE ${where}`,
+  ).bind(t.id, `deleted-${t.id}`, t.created_at, new Date().toISOString());
+
+// Deletes a ticket for good: its text, diagnostics, messages, sender and secret link. A bare row stays, so
+// its number is never given out again and a reply meant for it can't reach someone else. That row is written
+// anew, not emptied in place, which would leave most of a page (4 KB) taken for each.
+async function eraseTicket(env, t) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM ticket_messages WHERE ticket_id = ?1").bind(t.id),
+    env.DB.prepare("DELETE FROM tickets WHERE id = ?1").bind(t.id),
+    bareRow(env, t),
+  ]);
 }
 
 export function isAdmin(request, env, secret = "ADMIN_TOKEN") {
@@ -235,14 +298,14 @@ async function handleAdmin(request, env, ctx, path) {
     const after = Math.max(0, Math.floor(Number(params.get("after")) || 0));
     const tickets = (await env.DB.prepare(
       "SELECT id, email, subject, status, source, created_at, updated_at FROM tickets " +
-      `WHERE id > ?1 ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
+      `WHERE id > ?1 AND status <> 'deleted' ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
     ).bind(after, ADMIN_PAGE, status).all()).results;
     const next = tickets.length === ADMIN_PAGE ? tickets.at(-1).id : null;
     return json(200, { ok: true, tickets, next });
   }
   const m = /^\/(\d+)(\/messages)?$/.exec(path);
-  const t = m && (await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1").bind(Number(m[1])).first());
-  if (!t) return json(404, { ok: false, error: "not_found" });
+  const t = m && (await ticketById(env, Number(m[1])));
+  if (!t) return notFound();
   if (!m[2] && request.method === "GET") {
     const { token, ip_hash, ...ticket } = t;
     return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
@@ -251,13 +314,20 @@ async function handleAdmin(request, env, ctx, path) {
     const { body, error } = await readJson(request);
     if (error) return json(error[0], { ok: false, error: error[1] });
     if (!STATUSES.includes(body.status)) return json(400, { ok: false, error: "invalid_status" });
-    await setStatus(env, t, body.status);
+    if (!(await setStatus(env, t, body.status))) return notFound();
     return json(200, { ok: true, status: body.status });
+  }
+  // This is also how to make room under the storage limit.
+  if (!m[2] && request.method === "DELETE") {
+    await eraseTicket(env, t);
+    console.log(`ticket ${t.id} deleted`);
+    return json(200, { ok: true });
   }
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const status = await addMessage(env, t, "admin", message);
+    const { status, error: refused } = await addMessage(env, t, "admin", message);
+    if (refused) return refused;
     mailReply(env, ctx, t, message);
     return json(200, { ok: true, status });
   }
@@ -287,15 +357,20 @@ export async function maybePurge(env, now = Date.now()) {
   return result;
 }
 
-// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after.
+// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after. When that takes the
+// newest ticket, a bare row stays, since the next number is one more than the highest stored. Counted by the rows
+// returned: D1's own count adds the rows that triggers changed.
 export async function purgeTickets(env, now = Date.now()) {
   const d90 = new Date(now - 90 * DAY).toISOString();
   const y1 = new Date(now - 365 * DAY).toISOString();
   const old = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
+  const newest = await env.DB.prepare("SELECT id, created_at FROM tickets ORDER BY id DESC LIMIT 1").first();
+  if (!newest) return { cleared: 0, deleted: 0 };
   const [cleared, , deleted] = await env.DB.batch([
-    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL").bind(d90),
+    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL RETURNING id").bind(d90),
     env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${old})`).bind(y1),
-    env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1").bind(y1),
+    env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1 RETURNING id").bind(y1),
+    bareRow(env, newest, "NOT EXISTS (SELECT 1 FROM tickets WHERE id >= ?1)"),
   ]);
-  return { cleared: cleared.meta.changes, deleted: deleted.meta.changes };
+  return { cleared: cleared.results.length, deleted: deleted.results.length };
 }
