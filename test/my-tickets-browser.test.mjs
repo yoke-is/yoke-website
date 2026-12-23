@@ -51,8 +51,37 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.deepEqual(await open("tok-down"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] });
     assert.deepEqual(await open("offline"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] }, "a signed-in person isn't told to sign in");
 
+    // Replace link asks first, and Cancel leaves the link alone.
+    await open("tok-mark");
+    const row = `[...document.querySelectorAll("#mine-list li")].at(-1)`;
+    const press = (name) => evaluate(`[...${row}.querySelectorAll("button")].find((b) => b.textContent === ${JSON.stringify(name)}).click()`);
+    const read = () => evaluate(`({ href: ${row}.querySelector("a").getAttribute("href"), words: ${row}.querySelector(".replace-link p")?.textContent ?? "", buttons: [...${row}.querySelectorAll("button")].map((b) => b.textContent) })`);
+    const settled = async () => {
+      for (let n = 0; n < 250 && /^Replacing/.test((await read()).words); n++) await sleep(20);
+      return read();
+    };
+    const opens = async (url) => (await s.req("/api/tickets/thread", { headers: { "x-ticket-token": url.split("#")[1] } })).status;
+    assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
+    await press("Replace link");
+    assert.deepEqual((await read()).buttons, ["Replace link", "Cancel"]);
+    await press("Cancel");
+    assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
+    assert.equal(await opens(old.url), 200);
+    await press("Replace link");
+    await press("Replace link");
+    const after = await settled();
+    assert.equal(after.words, "Done. The old link no longer works; this ticket now opens with its new one.");
+    assert.notEqual(after.href, old.url);
+    assert.deepEqual([await opens(old.url), await opens(after.href)], [404, 200]);
+    // A lost answer doesn't claim the old link still works.
+    await evaluate(`window.fetch = async () => { throw new Error("network"); }`);
+    await press("Replace link");
+    await press("Replace link");
+    assert.match((await settled()).words, /^We couldn't tell whether the link was replaced/);
+
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await open("tok-mark");
+    await press("Replace link");
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
     assert.deepEqual(errors, []);
   }, page);
