@@ -364,6 +364,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 }
 .ticket-form textarea { resize: vertical; }
 .ticket-form .button { justify-self: start; }
+.replace-link { margin-top: 12px; }
+.replace-link summary { cursor: pointer; font-size: .9375rem; font-weight: 600; }
+.replace-link .button { margin-top: 16px; }
 .thread { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
 .thread li { border: 1.5px solid var(--rule); border-radius: 14px; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .thread li.is-admin { border-color: var(--amber); }

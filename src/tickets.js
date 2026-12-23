@@ -7,6 +7,7 @@ import { purgeMessages } from "./support-dm.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
 export const ACKS_PER_DAY = 3;
+export const LINKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
 export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
 const DAY = 86400e3;
@@ -212,6 +213,47 @@ async function handleThread(request, env, ctx) {
   return json(200, { ok: true, status });
 }
 
+const MAIL_WAIT = 10_000;
+
+// Replaces a ticket's secret link: the old one stops working and the new one goes by email to the ticket's
+// address, never in the answer. Whoever else holds the old link can ask for this too, so answering with the
+// new one could hand them the ticket and shut its owner out.
+async function replaceLink(request, env) {
+  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  const g = await gate(request, env);
+  if (g.error) return g.error;
+  if (!env.RESEND_API_KEY) return json(503, { ok: false, error: "unavailable" });
+  const t = await byToken(request, env);
+  if (!t) return json(404, { ok: false, error: "not_found" });
+
+  // Anyone can open tickets with someone else's address, so the mail has the confirmations' caps: other
+  // tickets with this address, or from this ticket's sender, whose link was replaced in the last day. This
+  // ticket isn't counted: only its address gets each new link. The caps and the change are one statement, so
+  // of two requests at once only one replaces the link.
+  const now = new Date();
+  const token = newToken();
+  const others = "SELECT count(*) FROM tickets WHERE id <> ?1 AND link_replaced_at > ?5 AND";
+  const { meta } = await env.DB.prepare(
+    `UPDATE tickets SET token = ?3, link_replaced_at = ?4 WHERE id = ?1 AND token = ?2 AND
+       (${others} email = ?6) < ?9 AND (?8 = 0 OR (${others} ip_hash = ?7) < ?9)`,
+  ).bind(t.id, t.token, token, now.toISOString(), new Date(now - DAY).toISOString(), t.email, t.ip_hash, g.ipKnown ? 1 : 0, LINKS_PER_DAY).run();
+  if (meta.changes !== 1) {
+    return (await byToken(request, env)) ? json(429, { ok: false, error: "too_many_links" }) : json(404, { ok: false, error: "not_found" });
+  }
+
+  const sent = await sendMail(env, {
+    kind: "ticket_link", to: t.email, subject: "Your ticket has a new link", signal: AbortSignal.timeout(MAIL_WAIT),
+    text: `Hi,\n\nThe private link to your ticket #${t.id} was replaced, and the old one no longer works.\n\n` +
+      `See your ticket and reply here (keep this link private; anyone with it can read the ticket):\n${ticketUrl(token)}\n\n` +
+      `If you didn't ask for this, someone else who had the old link did. This email is the only place we sent the new one.\n\nYoke\n${SITE}\n`,
+  }).catch((err) => (console.error("ticket mail error", String(err)), {}));
+  if (sent.status >= 200 && sent.status < 300) return json(200, { ok: true });
+  // Without the email nobody has the new link, so the old one works again.
+  await env.DB.prepare("UPDATE tickets SET token = ?1, link_replaced_at = ?2 WHERE id = ?3 AND token = ?4")
+    .bind(t.token, t.link_replaced_at, t.id, token).run();
+  return json(503, { ok: false, error: "mail_failed" });
+}
+
 // Support's reply goes to the submitter by email, with the secret link to the whole ticket.
 export const mailReply = (env, ctx, t, message) =>
   mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
@@ -289,6 +331,7 @@ export async function handleTickets(request, env, ctx, url) {
     return request.method === "POST" ? createTicket(request, env, ctx) : json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
   }
   if (p === "/api/tickets/thread") return handleThread(request, env, ctx);
+  if (p === "/api/tickets/link") return replaceLink(request, env);
   if (p === "/api/admin/tickets" || p.startsWith("/api/admin/tickets/")) return handleAdmin(request, env, ctx, p.slice("/api/admin/tickets".length));
   return json(404, { ok: false, error: "not_found" });
 }

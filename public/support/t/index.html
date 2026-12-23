@@ -25,7 +25,13 @@
           <button class="button" type="submit">Send reply</button>
           <p id="reply-status" class="status" role="status" aria-live="polite"></p>
         </form>
-        <p class="dl-note">Keep this page's link private: anyone with it can read and reply to this ticket.</p>
+        <p id="link-note" class="dl-note">Keep this page's link private: anyone with it can read and reply to this ticket.</p>
+        <details id="replace-link" class="replace-link" hidden>
+          <summary>Replace this link</summary>
+          <p class="dl-note">If someone else may have this link, replace it. It stops working, and we email a new one to the address on this ticket.</p>
+          <button class="button" type="button">Replace link</button>
+        </details>
+        <p id="replace-status" class="status" role="status" aria-live="polite" tabindex="-1"></p>
       </div>
     </section>
   </main>

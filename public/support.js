@@ -7,7 +7,9 @@
     subject_and_message_required: "Add a subject and tell us what happened.",
     message_too_long: "That message is too long (8,000 characters at most).",
     rate_limited: "Too many tickets from here just now. Wait a minute and try again.",
-    not_found: "This ticket link doesn't work. Check that you copied the whole link.",
+    not_found: "This ticket link doesn't work. Check that you copied the whole link. If it was replaced, use the one in our newest email.",
+    too_many_links: "Too many links were replaced today, so this one still works. Try again tomorrow, or email hello@yoke.is.",
+    mail_failed: "We couldn't email you a new link, so this one still works. Try again in a few minutes.",
   };
   const say = (el, kind, text) => {
     el.className = "status " + (kind === "ok" ? "is-ok" : kind === "error" ? "is-error" : "");
@@ -52,6 +54,9 @@
   const replyForm = document.getElementById("reply-form");
   const replyStatus = document.getElementById("reply-status");
   const headers = { "x-ticket-token": token };
+  const replaceBox = document.getElementById("replace-link");
+  const replaceStatus = document.getElementById("replace-status");
+  let replacing = false; // also once it's replaced: this page's link is dead then, so nothing reads with it
 
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
@@ -65,10 +70,12 @@
       li.append(who, m.body);
       return li;
     }));
-    replyForm.hidden = false;
+    replyForm.hidden = replaceBox.hidden = false;
   };
   const load = async () => {
+    if (replacing) return;
     const r = await call("/api/tickets/thread", { headers });
+    if (replacing) return;
     if (r.ok) render(r.ticket);
     else meta.textContent = failText(r.error);
   };
@@ -85,6 +92,22 @@
     box.value = "";
     say(replyStatus, "ok", "Sent. We'll reply here and by email.");
     load();
+  });
+  replaceBox.querySelector("button").addEventListener("click", async (e) => {
+    const button = e.currentTarget;
+    button.disabled = replacing = true;
+    say(replaceStatus, "", "Replacing…");
+    const r = await call("/api/tickets/link", { method: "POST", headers });
+    button.disabled = false;
+    if (!r.ok) {
+      replacing = false;
+      say(replaceStatus, "error", failText(r.error));
+      return load();
+    }
+    replyForm.hidden = replaceBox.hidden = document.getElementById("link-note").hidden = true;
+    meta.textContent = "This page's link no longer works.";
+    say(replaceStatus, "ok", "Link replaced. We emailed the new one to the address on this ticket.");
+    replaceStatus.focus();
   });
   load();
   setInterval(() => { if (!document.hidden) load(); }, 30000);

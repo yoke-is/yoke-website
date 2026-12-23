@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, LINKS_PER_DAY, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -13,7 +13,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0027_ticket_link_replaced.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
@@ -105,6 +105,82 @@ test("a ticket is created, read and replied to through its secret link, with mai
   assert.equal(full.body.ticket.messages.length, 3);
   assert.equal(full.body.ticket.ip_hash, undefined);
   assert.equal((await env.DB.prepare("SELECT ip_hash FROM tickets").first()).ip_hash.length, 64, "only a salted hash is stored");
+});
+
+const LINK = /https:\/\/yoke\.is\/support\/t\/#([0-9a-f]{48})/;
+const replace = (req, token) => req("/api/tickets/link", { method: "POST", headers: { "x-ticket-token": token } });
+const read = async (req, token) => (await req("/api/tickets/thread", { headers: { "x-ticket-token": token } })).status;
+
+test("a replaced ticket link is refused, and the new one goes only to the ticket's address", async () => {
+  const { req, adminReq, sent } = setup();
+  const { token: old, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  sent.length = 0;
+  assert.deepEqual(await replace(req, old), { status: 200, body: { ok: true } }, "whoever asked isn't told the new link");
+  assert.deepEqual(sent.map((m) => [m.to, m.subject]), [[["pat@example.com"], "Your ticket has a new link"]]);
+  const token = LINK.exec(sent[0].text)[1];
+  assert.notEqual(token, old);
+
+  assert.equal(await read(req, old), 404);
+  const reply = (t) => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t }, body: { message: "Me again" } });
+  assert.equal((await reply(old)).status, 404, "nor can the old link reply");
+  assert.equal((await replace(req, old)).status, 404, "nor replace the new one");
+  assert.equal(await read(req, token), 200);
+  assert.equal((await reply(token)).status, 200);
+  await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hello" } });
+  assert.equal(LINK.exec(sent.at(-1).text)[1], token, "support's next reply carries the new link");
+});
+
+test("a ticket link keeps working when the email with its new one can't be sent", async () => {
+  const { req } = setup();
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  for (const fail of [async () => new Response("{}", { status: 500 }), async () => { throw new Error("network"); }]) {
+    globalThis.fetch = fail;
+    assert.deepEqual(await replace(req, token), { status: 503, body: { ok: false, error: "mail_failed" } });
+    assert.equal(await read(req, token), 200);
+  }
+  const noMail = setup({ resendKey: "" });
+  const made = (await noMail.req("/api/tickets", { method: "POST", body: ticket() })).body.token;
+  assert.equal((await replace(noMail.req, made)).status, 503);
+  assert.equal(await read(noMail.req, made), 200);
+});
+
+test("two requests at once replace a ticket link once, with one email", async () => {
+  const { req, sent } = setup();
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  sent.length = 0;
+  const codes = (await Promise.all([replace(req, token), replace(req, token)])).map((r) => r.status);
+  assert.deepEqual(codes.sort(), [200, 404]);
+  assert.equal(sent.length, 1);
+  assert.equal(await read(req, LINK.exec(sent[0].text)[1]), 200);
+});
+
+test("replacing links can't flood an address: three tickets a day for one address, and for one sender", async () => {
+  assert.equal(LINKS_PER_DAY, 3);
+  for (const [what, email, ip] of [["address", () => "pat@example.com", (i) => `203.0.113.${i}`], ["sender", (i) => `pat+${i}@example.com`, () => "203.0.113.9"]]) {
+    const { req, sent, env } = setup();
+    const tokens = [];
+    for (let i = 0; i < 4; i++) tokens.push((await req("/api/tickets", { method: "POST", body: ticket({ email: email(i) }), headers: { "cf-connecting-ip": ip(i) } })).body.token);
+    sent.length = 0;
+    const codes = [];
+    for (const t of tokens) codes.push((await replace(req, t)).status);
+    assert.deepEqual(codes, [200, 200, 200, 429], what);
+    assert.equal(sent.length, 3, what);
+    assert.equal(await read(req, tokens[3]), 200, "the refused one keeps its link");
+    assert.equal((await replace(req, LINK.exec(sent[0].text)[1])).status, 200, "a ticket already counted can be replaced again");
+    env.DB.db.exec("UPDATE tickets SET link_replaced_at = '2020-01-01T00:00:00.000Z' WHERE link_replaced_at IS NOT NULL");
+    assert.equal((await replace(req, tokens[3])).status, 200, "a day later it can be");
+  }
+});
+
+test("replacing a ticket link is refused from another site and past the rate limit", async () => {
+  const { req } = setup({ limit: 2 });
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const from = (origin) => req("/api/tickets/link", { method: "POST", headers: { "x-ticket-token": token, origin } });
+  assert.equal((await from("https://evil.example")).status, 403);
+  assert.equal((await replace(req, "nope")).status, 404);
+  assert.equal((await replace(req, token)).status, 429);
+  assert.equal((await req("/api/tickets/link", { headers: { "x-ticket-token": token } })).status, 405);
+  assert.equal(await read(req, token), 200);
 });
 
 test("the rate limit refuses the sixth POST in a window, before reading the body", async () => {
