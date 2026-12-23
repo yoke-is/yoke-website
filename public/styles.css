@@ -300,7 +300,8 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 /* Keyboard focus on the timeline is a quiet amber ring; a pointer leaves none (public/changelog.js). */
 .cl-timeline :focus-visible, .cl-modal :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .cl-pointer .cl-timeline :focus, .cl-pointer .cl-modal :focus { outline: none; }
-.cl-modal { width: min(1200px, 94vw); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
+/* No wider than a 16:9 picture that fits the screen's height with the close button and the words below. */
+.cl-modal { width: min(1200px, 94vw, (90vh - 140px) * 16 / 9 + 32px); min-width: min(340px, 94vw); max-width: none; max-height: 90vh; padding: 44px 16px 12px; border: 0; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
 .cl-modal::backdrop { background: rgb(20 20 18 / .55); }
 .cl-modal[open] { display: flex; flex-direction: column; animation: cl-modal-in .22s cubic-bezier(.2, .8, .3, 1); }
 .cl-modal[open]::backdrop { animation: cl-backdrop-in .22s ease-out; }
@@ -310,6 +311,8 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 /* The body scrolls on a short screen, so the close button above it and the link below stay in view. */
 .cl-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .cl-modal-body img { display: block; width: 100%; height: auto; }
+/* A phone is no wider than the picture on the page: show it larger and let it be dragged sideways. */
+@media (max-width: 600px) { .cl-modal { width: 94vw; } .cl-modal-body img { width: 760px; } }
 .cl-modal-foot { flex: none; margin: 12px 4px 0; font-weight: 600; }
 .version { padding: 1px 10px; border: 1.5px solid var(--amber); border-radius: 4px; color: var(--ink); font-weight: 600; font-size: .8125rem; text-decoration: none; font-family: var(--text); }
 .version:hover { background: var(--amber); }

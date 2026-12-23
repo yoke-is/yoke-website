@@ -86,6 +86,17 @@ test('changelog: a picture is as wide as its entry, 16:9, at desktop and phone w
    assert.equal(at.shots.length,2);
    for(const s of at.shots){assert.ok(Math.abs(s.short)<1);assert.ok(Math.abs(s.ratio-16/9)<0.02);assert.ok(s.gap>=0&&s.gap<30);assert.ok(s.imgShort<5);}
   }
+  const open=async(width,height)=>{
+   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+   await evaluate(`document.querySelector('.cl-shot').click();Promise.all(document.querySelector('dialog.cl-modal').getAnimations().map(a=>a.finished))`);
+   const at=await evaluate(`(()=>{const b=document.querySelector('.cl-modal-body'),i=b.querySelector('img').getBoundingClientRect(),f=document.querySelector('.cl-modal-foot').getBoundingClientRect();return {tall:b.scrollHeight-b.clientHeight,pan:b.scrollWidth-b.clientWidth,ratio:i.width/document.querySelector('.cl-shot').getBoundingClientRect().width,footIn:f.bottom<=innerHeight,page:document.documentElement.scrollWidth}})()`);
+   await evaluate(`document.querySelector('dialog.cl-modal').close()`);
+   return at;
+  };
+  const laptop=await open(1440,780);
+  assert.ok(laptop.tall<=0&&laptop.pan<=0&&laptop.footIn,`the whole picture fits a short laptop screen: ${JSON.stringify(laptop)}`);
+  const phone=await open(390,800);
+  assert.ok(phone.ratio>2&&phone.pan>300&&phone.footIn&&phone.page<=390,`a phone shows it larger, dragged sideways: ${JSON.stringify(phone)}`);
   await evaluate(`document.querySelector('.cl-shot[data-feature]').click()`);
   assert.equal(await evaluate(`document.querySelector('.cl-modal-foot').innerHTML`),'A project’s Board in Yoke, with its tasks in columns. <a href="/features#board">See it on the Features page →</a>');
   assert.deepEqual(errors,[]);
