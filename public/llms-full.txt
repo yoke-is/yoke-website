@@ -1530,6 +1530,8 @@ Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time
 
 *For newcomers, builders and engineers:*
 
+A project's agents on the Mac that hosts it can use its Library. Yoke tells them what the host has added (each item's type and name, and which site a link is on), and gives them any item a message names, whoever added it. That list and what they read go to their own AI services.
+
 When the host chooses **Find memories** for a Library PDF, Yoke reads its selectable text on the Mac. Sparkle receives and keeps only the extracted text from the PDF. The PDF file, its name and its metadata stay on the Mac.
 
 Before selected text, extracted PDF text or a Memory chat import is sent, Yoke replaces secret-looking strings with `[REDACTED SECRET]`. This check can miss secrets and can also hide ordinary hashes, identifiers or paths; check what you share.
