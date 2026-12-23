@@ -5,13 +5,14 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { LIVE_LINKS, MAX_LOG, NEW_LINKS, STORED_LINKS, handleMakeLog, purgeLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
+import { sha256Hex } from "../src/worker.js";
 
 const TEXT = "Yoke 9.9.9\nmacos\n\nyoke: planted-line-é one\n";
 const DAY = 86400e3;
 
 function setup({ limit = Infinity, salt = "salt" } = {}) {
   const keys = [];
-  const env = { DB: d1(["0018_logs.sql"]), IP_SALT: salt,
+  const env = { DB: d1(["0018_logs.sql", "0026_log_upload_cancellations.sql"]), IP_SALT: salt,
     TICKETS_RL: { limit: async ({ key }) => ({ success: keys.push(key) <= limit }) } };
   const pending = [];
   const ctx = { waitUntil: (p) => pending.push(p) };
@@ -21,7 +22,7 @@ function setup({ limit = Infinity, salt = "salt" } = {}) {
   });
   const live = (path, init) => worker.fetch(request(path, init), env, ctx);
   // Links are made here whichever way NEW_LINKS is set; `live` is what the site itself answers.
-  const req = (path, init) => (path === "/api/logs" ? handleMakeLog(request(path, init), env, true) : live(path, init));
+  const req = (path, init) => (path === "/api/logs" || path === "/api/log-uploads" ? handleMakeLog(request(path, init), env, true, path === "/api/log-uploads") : live(path, init));
   const make = async (text = TEXT, headers) => {
     const res = await req("/api/logs", { method: "POST", body: { text }, headers });
     return { status: res.status, ...(await res.json()) };
@@ -30,6 +31,67 @@ function setup({ limit = Infinity, salt = "salt" } = {}) {
 }
 const path = (url) => new URL(url).pathname;
 const rows = (env) => env.DB.db.prepare("SELECT * FROM logs").all();
+
+test("a Mac that lost the upload answer deletes the stored row using its saved capability alone", async () => {
+  const { env, req, make } = setup();
+  const other = await make("keep this");
+  const token = "c".repeat(48);
+  const delete_hash = await sha256Hex(`yoke-logs-delete:${token}`);
+  // The response is discarded after the real handler and SQLite stored the upload.
+  const lost = await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash } });
+  assert.equal(lost.status, 200);
+  assert.equal(rows(env).length, 2);
+  assert.equal(rows(env).filter((r) => r.delete_hash === delete_hash).length, 1);
+  const del = (bearer) => req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${bearer}` } });
+  assert.equal((await del("d".repeat(48))).status, 200);
+  assert.equal(rows(env).length, 2, "an unrelated capability deletes nothing");
+  assert.equal((await del(token)).status, 200);
+  assert.equal(rows(env).length, 1, "the lost upload's row is gone");
+  assert.equal(await (await req(path(other.url))).text(), "keep this");
+  assert.equal((await del(token)).status, 200, "safe to repeat after losing the delete answer too");
+  assert.equal((await req("/api/log-uploads", { method: "DELETE" })).status, 404);
+});
+
+test("invalid client delete hashes are refused, and deletion still works while new links are off", async () => {
+  const { env, req, live } = setup();
+  assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT } })).status, 400);
+  for (const delete_hash of [null, 7, "x".repeat(64), "a".repeat(63), "A".repeat(64)]) {
+    assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash } })).status, 400);
+  }
+  assert.equal(rows(env).length, 0);
+  const token = "e".repeat(48);
+  await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash: await sha256Hex(`yoke-logs-delete:${token}`) } });
+  assert.equal((await live("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } })).status, 200);
+  assert.equal(rows(env).length, 0);
+  env.DB = { prepare: () => { throw new Error("offline"); } };
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } })).status, 503);
+});
+
+test("deleting before an uncertain upload arrives prevents it being stored later", async () => {
+  const { env, req } = setup();
+  const token = "f".repeat(48);
+  const delete_hash = await sha256Hex(`yoke-logs-delete:${token}`);
+  const del = () => req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } });
+  assert.equal((await del()).status, 200);
+  const late = await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash } });
+  assert.deepEqual([late.status, await late.json()], [409, { ok: false, error: "upload_cancelled" }]);
+  assert.equal(rows(env).length, 0);
+  assert.equal((await del()).status, 200);
+  await purgeLogs(env, Date.now() + 8 * DAY);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, 0);
+});
+
+test("cancellation receipts are bounded and a full store never falsely confirms deletion", async () => {
+  const limited = setup({ limit: 0 });
+  assert.equal((await limited.req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${"a".repeat(48)}` } })).status, 429);
+  assert.equal(limited.env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, 0);
+  const { env, req } = setup();
+  env.DB.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${STORED_LINKS})
+    INSERT INTO log_upload_cancellations SELECT 'hash' || i, '2999-01-01T00:00:00.000Z' FROM n`);
+  const res = await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${"a".repeat(48)}` } });
+  assert.equal(res.status, 503);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, STORED_LINKS);
+});
 
 test("a link serves the text exactly, as plain text that is never indexed, cached or run", async () => {
   const { req, make } = setup();

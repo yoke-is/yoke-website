@@ -279,6 +279,7 @@ export default {
     if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
     if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
     if (url.pathname === "/api/logs") return handleMakeLog(request, env);
+    if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, undefined, true);
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
