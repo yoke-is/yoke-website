@@ -29,9 +29,13 @@ function d1() {
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0023_message_storage.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
-  const exec = (sql, args) => (/RETURNING|^\s*SELECT/i.test(sql)
-    ? { results: db.prepare(sql).all(...args), meta: { changes: 0 } }
-    : { results: [], meta: { changes: Number(db.prepare(sql).run(...args).changes) } });
+  const total = () => db.prepare("SELECT total_changes() AS n").get().n;
+  const exec = (sql, args) => {
+    // Like D1's, the count takes in the rows a foreign key's cascade deleted.
+    const before = total();
+    const results = db.prepare(sql).all(...args);
+    return { results, meta: { changes: total() - before } };
+  };
   const stmt = (sql, args = []) => ({
     sql, args, bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,

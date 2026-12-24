@@ -1,5 +1,5 @@
 // yoke.is/support/mine in headless Chrome against the real Worker: a stand-in for Clerk signs the page in
-// as the account named in ?as=, and the fake Identity entrypoint (test/support-env.mjs) says who that is.
+// as the account named in ?as= (none can be reached for ?as=offline), and the fake Identity entrypoint (test/support-env.mjs) says who that is.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
@@ -10,7 +10,7 @@ if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the s
 
 const CLERK = `(() => {
   const as = new URLSearchParams(location.search).get("as");
-  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => as } : null };
+  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => { if (as === "offline") throw new Error("network"); return as; } } : null };
 })()`;
 
 test("your tickets page: each person sees only their own tickets and each one's status", { skip: !chromePath, timeout: 60000 }, async () => {
@@ -47,8 +47,9 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.deepEqual(await open("tok-dro"), { note: "1 ticket", items: [[`#${mine.number + 2} Dro's ticket`, (await s.req("/api/support/my-tickets", { token: "tok-dro" })).body.tickets[0].url, "Waiting on us"]] });
     assert.deepEqual(await open("tok-eve"), { note: "You have no tickets.", items: [] });
     assert.deepEqual(await open(), { note: "Sign in with your Yoke account to see your tickets. A ticket's own link opens it without signing in.", items: [] });
-    assert.equal(await evaluate(`document.querySelector("#mine-status a").getAttribute("href")`), "/sign-in");
+    assert.equal(await evaluate(`document.querySelector("#mine-status a").getAttribute("href")`), "/sign-in#log-in");
     assert.deepEqual(await open("tok-down"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] });
+    assert.deepEqual(await open("offline"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] }, "a signed-in person isn't told to sign in");
 
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await open("tok-mark");
