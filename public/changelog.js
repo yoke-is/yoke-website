@@ -22,7 +22,10 @@
   // One person's id, or "" for everyone; there is no menu while no entry names anyone.
   const people = document.querySelector(".cl-contributor select");
   const nameOf = (id) => [...(people?.options ?? [])].find((o) => id && o.value === id)?.textContent;
-  let person = !item && nameOf(params.get("contributor")) ? params.get("contributor") : "";
+  // The person a page from the server is for: its own answer, as it drops someone no entry names any more.
+  const servedFor = (doc) => doc.querySelector(".cl-contributor option[selected]")?.value ?? "";
+  // Whose entries and totals are on screen, and who was asked for: the menu names the first until the answer comes.
+  let person = servedFor(document), wanted = person;
 
   const show = () => {
     if (people) people.value = person;
@@ -53,7 +56,7 @@
     const q = new URLSearchParams();
     for (const t of types) q.append("type", t);
     for (const c of cats) q.append("area", c);
-    if (person) q.set("contributor", person);
+    if (wanted) q.set("contributor", wanted);
     const s = q.toString();
     return `/changelog${s ? `?${s}` : ""}`;
   };
@@ -80,6 +83,7 @@
     show();
     const url = query(), n = ++asked;
     list.setAttribute("aria-busy", "true");
+    people?.setAttribute("aria-busy", "true");
     try {
       const doc = await fetchPage(url);
       if (n !== asked) return;
@@ -88,13 +92,16 @@
       list = next;
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
       showTotals(doc);
-      history.replaceState(null, "", url);
+      const options = doc.querySelectorAll(".cl-contributor option");
+      if (options.length) people?.replaceChildren(...[...options].map((o) => document.importNode(o, true)));
+      person = wanted = servedFor(doc);
+      history.replaceState(null, "", query());
       show();
     } catch {
       // The server can always serve the filtered page itself.
       if (n === asked) location.assign(url);
     } finally {
-      if (n === asked) list.removeAttribute("aria-busy");
+      if (n === asked) { list.removeAttribute("aria-busy"); people?.removeAttribute("aria-busy"); }
     }
   };
 
@@ -110,8 +117,8 @@
       const already = types.size === 1 && types.has(t);
       types.clear();
       if (t && !already) types.add(t);
-    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); person = ""; }
-    else if (b.dataset.kind === "contributor") person = "";
+    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); wanted = ""; }
+    else if (b.dataset.kind === "contributor") wanted = "";
     else if (b.classList.contains("cl-pill-x")) (b.dataset.kind === "type" ? types : cats).delete(b.dataset.value);
     else if (b.dataset.type) toggle(types, b.dataset.type);
     else if (b.dataset.cat) toggle(cats, b.dataset.cat);
@@ -119,7 +126,7 @@
     void refilter();
   });
 
-  people?.addEventListener("change", () => { person = people.value; void refilter(); });
+  people?.addEventListener("change", () => { wanted = people.value; void refilter(); });
 
   // The next page's changes go below these, and keyboard focus moves to the first of them. The link to
   // newer changes stays; the next page's own link to older ones replaces this one.
@@ -131,6 +138,8 @@
     try {
       const doc = await fetchPage(link.href);
       if (target !== list || n !== asked) return;
+      // Nobody is credited as this person any more, so these are everyone's changes: start over.
+      if (servedFor(doc) !== person) { wanted = servedFor(doc); void refilter(); return; }
       const items = [...doc.querySelector(".cl-timeline").children].map((li) => document.importNode(li, true));
       list.append(...items);
       list.dataset.page = doc.querySelector(".cl-timeline").dataset.page;

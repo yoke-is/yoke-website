@@ -16,9 +16,12 @@ for(const part of [entries.slice(0,100),entries.slice(100)]){
  const res=await worker.fetch(new Request('https://yoke.is/api/changelog/entries',{method:'POST',headers:{authorization:`Bearer ${env.CHANGELOG_TOKEN}`},body:JSON.stringify({entries:part})}),env);
  assert.equal((await res.json()).inserted,part.length);
 }
-// Ada shipped the first ten changes, and nobody is known for the rest.
-await worker.fetch(new Request('https://yoke.is/api/changelog/credits',{method:'POST',headers:{authorization:`Bearer ${env.CHANGELOG_TOKEN}`},
- body:JSON.stringify({rule:'r1',credits:entries.slice(0,10).map(e=>({sha:e.sha,contributors:[{id:'gh-11',login:'ada'}]}))})}),env);
+const credit=async(list,contributors)=>assert.equal((await worker.fetch(new Request('https://yoke.is/api/changelog/credits',{method:'POST',headers:{authorization:`Bearer ${env.CHANGELOG_TOKEN}`},
+ body:JSON.stringify({rule:'r1',credits:list.map(e=>({sha:e.sha,contributors}))})}),env)).status,200);
+// Ada shipped the first ten changes, Bo the next twenty, and nobody is known for the rest.
+const ada=[{id:'gh-11',login:'ada'}],bo=[{id:'gh-12',login:'bo'}],bos=entries.slice(10,30);
+await credit(entries.slice(0,10),ada);
+await credit(bos,bo);
 // A stored copy of the releases that never goes stale, so the page doesn't ask GitHub for them.
 env.DB.db.prepare("INSERT INTO releases_cache (id, json, fetched_at) VALUES (1, '[]', '9999-01-01T00:00:00Z')").run();
 
@@ -163,9 +166,60 @@ test('changelog paging: picking a contributor filters the entries and the totals
 test('changelog paging: on a phone the contributor menu is 44px tall and the page doesn\'t scroll sideways, even with the longest name',{skip:!chromePath,timeout:30000},async()=>{
  await withBrowser(async(b)=>{
   await open(b);
-  const size=await b.evaluate(`(()=>{const s=document.querySelector('.cl-contributor select');s.options[1].textContent='W'.repeat(39);s.value='gh-11';
+  const size=await b.evaluate(`(()=>{const s=document.querySelector('.cl-contributor select');s.options[1].textContent='W'.repeat(39);s.selectedIndex=1;
    return{height:s.getBoundingClientRect().height,over:document.documentElement.scrollWidth-innerWidth};})()`);
   assert.ok(size.height>=44,`menu ${size.height}px`);
   assert.ok(size.over<=0,`${size.over}px too wide`);
  },serve);
+});
+
+const bosView={n:20,total:'20',chosen:'bo',pills:['bo'],count:'20 of 120',url:'/changelog?contributor=gh-12'};
+const everyone={n:50,total:'120',chosen:'All',pills:[],count:'120 of 120',url:'/changelog'};
+const shownNow=async(b)=>{const {features,period,...rest}=await b.evaluate(seen);return rest;};
+
+test('changelog paging: until a new contributor\'s changes arrive, the page still names the one whose changes and totals it shows',{skip:!chromePath,timeout:60000},async()=>{
+ await withBrowser(async(b)=>{
+  await open(b,'/changelog?contributor=gh-12');
+  assert.deepEqual(await shownNow(b),bosView);
+  let release;
+  slow={'?contributor=gh-11':new Promise(r=>release=r)};
+  await b.evaluate(pick('gh-11'));
+  await until(b,`document.querySelector('.cl-timeline').getAttribute('aria-busy')==='true'`);
+  assert.deepEqual(await shownNow(b),bosView,'Bo\'s changes are still Bo\'s');
+  // Another filter chosen meanwhile keeps the pick that was asked for.
+  await b.evaluate(`document.querySelector('.cl-type-filter[data-type="feature"]').click()`);
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='4'`);
+  assert.equal(await b.evaluate(`location.search`),'?type=feature&contributor=gh-11');
+  assert.equal(await b.evaluate(`document.querySelector('.cl-contributor select').selectedOptions[0].textContent`),'ada');
+  release();
+  await b.sleep(200);
+  assert.equal(await b.evaluate(`document.querySelector('.cl-timeline').dataset.matching`),'4','the late answer is dropped');
+  assert.deepEqual(b.errors,[]);
+ },serve);
+});
+
+test('changelog paging: a contributor whose last credit has gone is never named beside everyone\'s changes',{skip:!chromePath,timeout:60000},async()=>{
+ try{
+  await withBrowser(async(b)=>{
+   await open(b);
+   await credit(bos,[]);
+   await b.evaluate(pick('gh-12'));
+   await until(b,`document.querySelector('.cl-timeline').getAttribute('aria-busy')===null`);
+   assert.deepEqual(asked,['','?contributor=gh-12']);
+   assert.deepEqual(await shownNow(b),everyone);
+   assert.deepEqual(await b.evaluate(`[...document.querySelector('.cl-contributor select').options].map(o=>o.textContent)`),['All','ada'],'nor offered again');
+   assert.deepEqual(b.errors,[]);
+  },serve);
+  // The same, found out by Show older: with 60 changes, Bo has a second page. A new browser has no page cached.
+  await withBrowser(async(b)=>{
+   await credit(entries.slice(10,70),bo);
+   await open(b,'/changelog?contributor=gh-12');
+   await credit(entries.slice(10,70),[]);
+   await b.evaluate(`document.querySelector('.cl-older').click()`);
+   await until(b,`document.querySelector('.cl-timeline').dataset.matching==='120'`);
+   assert.deepEqual(asked,['?contributor=gh-12','?contributor=gh-12&page=2','']);
+   assert.deepEqual(await shownNow(b),everyone);
+   assert.deepEqual(b.errors,[]);
+  },serve);
+ }finally{await credit(entries.slice(10,70),[]);await credit(bos,bo);}
 });
