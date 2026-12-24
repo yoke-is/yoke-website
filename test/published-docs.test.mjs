@@ -93,7 +93,7 @@ test("privacy says when a ticket's diagnostics aren't kept, with the limits yoke
  assert.deepEqual([STORE.diagnostics, SHARE.diagnostics], [104857600, 2097152]);
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
   const text = await read(page);
-  assert.match(text, /A ticket is saved without its diagnostics when storage for tickets is nearly full: when all tickets together already take up about 100 MB, or the ones sent without a sign-in from your internet address about 2 MB\. Your message is still saved, with your macOS version and type of chip, but the log isn't\./, page);
+  assert.match(text, /A ticket is saved without its diagnostics when storage for tickets is nearly full: when all tickets together already take up about 100 MB, or the ones sent without a sign-in from your internet address about 2 MB\. Your message is still saved, with your macOS version and type of chip if supplied, but the log isn't\. If yoke\.is emails you to confirm the ticket, that email says the log was left out\./, page);
   assert.doesNotMatch(text, /all of it is kept/, page);
  }
 });

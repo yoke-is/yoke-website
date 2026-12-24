@@ -1623,7 +1623,7 @@ yoke.is stores the ticket as text its server can read, with a salted hash of you
 
 Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, and reply as you. The link is emailed to the address you type, and a Yoke account with that address, verified, lists the ticket too, so check the address before you send. For a ticket you make with **Create ticket** in Help, the link goes to your Yoke account's email address, and your account lists the ticket. When you press **File** on a ticket Help wrote, the link is also saved in that project's chat, where anyone who can read the chat can open it. To keep a report from them, use **Report a problem** instead.
 
-A ticket is saved without its diagnostics when storage for tickets is nearly full: when all tickets together already take up about 100 MB, or the ones sent without a sign-in from your internet address about 2 MB. Your message is still saved, with your macOS version and type of chip, but the log isn't. If yoke.is emails you to confirm the ticket, that email says so.
+A ticket is saved without its diagnostics when storage for tickets is nearly full: when all tickets together already take up about 100 MB, or the ones sent without a sign-in from your internet address about 2 MB. Your message is still saved, with your macOS version and type of chip if supplied, but the log isn't. If yoke.is emails you to confirm the ticket, that email says the log was left out.
 
 The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved. Until it's resolved, everything saved with it is kept. If you write again, or the team reopens the ticket, both periods start over when it's next resolved.
 
