@@ -3,33 +3,150 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { LIVE_LINKS, MAX_LOG, NEW_LINKS, STORED_LINKS, handleMakeLog, purgeLogs } from "../src/logs.js";
+import { LIVE_LINKS, MAX_LOG, STORED_LINKS, WARN_LINKS, purgeLogs, warnLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
+import { sha256Hex } from "../src/worker.js";
 
 const TEXT = "Yoke 9.9.9\nmacos\n\nyoke: planted-line-é one\n";
 const DAY = 86400e3;
 
-function setup({ limit = Infinity, salt = "salt" } = {}) {
-  const keys = [];
-  const env = { DB: d1(["0018_logs.sql"]), IP_SALT: salt,
-    TICKETS_RL: { limit: async ({ key }) => ({ success: keys.push(key) <= limit }) } };
+const ISSUER = "https://clerk.yoke.is", ADMIN = "a".repeat(48);
+const bearer = (token) => ({ authorization: `Bearer ${token}` });
+// `Bearer <name>` signs in user_<name>. `banned`: accounts the relay refuses once it reads the profile, as it
+// does. `meanwhile` runs during that read. `asked` keeps each check: the name, and whether it read the profile.
+function setup({ limit = () => true, salt = "salt", on = "on", banned = [], meanwhile = async () => {} } = {}) {
+  const keys = [], asked = [];
+  const IDENTITY = { async whoami(token, { profile = false } = {}) {
+    asked.push([token, profile]);
+    if (token === "down") return { ok: false, error: "unavailable" };
+    if (token === "signedout") return { ok: false, error: "signed_out" };
+    if (profile) await meanwhile();
+    if (profile && banned.includes(token)) return { ok: false, error: "signed_out" };
+    return { ok: true, signed: { issuer: token === "dev" ? "https://dev.clerk.accounts.dev" : ISSUER, user: `user_${token}` } };
+  } };
+  const env = { DB: d1(["0018_logs.sql", "0025_logs_owner.sql", "0026_log_upload_cancellations.sql"]), IP_SALT: salt, LOG_LINKS: on, IDENTITY, TRUSTED_ISSUERS: ISSUER, ADMIN_TOKEN: ADMIN,
+    TICKETS_RL: { limit: async ({ key }) => { keys.push(key); return { success: limit(key) }; } } };
   const pending = [];
   const ctx = { waitUntil: (p) => pending.push(p) };
-  const request = (path, { method = "GET", body, headers = {} } = {}) => new Request(`https://yoke.is${path}`, {
+  const req = (path, { method = "GET", body, headers = {} } = {}) => worker.fetch(new Request(`https://yoke.is${path}`, {
     method, headers: { "cf-connecting-ip": "203.0.113.9", ...(body !== undefined && { "content-type": "application/json" }), ...headers },
     body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
-  });
-  const live = (path, init) => worker.fetch(request(path, init), env, ctx);
-  // Links are made here whichever way NEW_LINKS is set; `live` is what the site itself answers.
-  const req = (path, init) => (path === "/api/logs" ? handleMakeLog(request(path, init), env, true) : live(path, init));
+  }), env, ctx);
   const make = async (text = TEXT, headers) => {
-    const res = await req("/api/logs", { method: "POST", body: { text }, headers });
+    const res = await req("/api/logs", { method: "POST", body: { text }, headers: { ...bearer("ann"), ...headers } });
     return { status: res.status, ...(await res.json()) };
   };
-  return { env, req, live, make, keys, ctx, pending };
+  const by = (name, text) => make(text, bearer(name));
+  const admin = async (method = "GET", body, token = ADMIN) => {
+    const res = await req("/api/admin/logs", { method, body, headers: bearer(token) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  return { env, req, make, by, admin, keys, asked, ctx, pending };
 }
+/** Store `n` live links, each of its own account, or all of `user`. */
+const fill = (env, n, user = null) => env.DB.db.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?1)
+  INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at, issuer, user_id)
+  SELECT 'row' || i, 'd', 'iv', 'text', '', '2026-01-01T00:00:00.000Z', '2999-01-01T00:00:00.000Z', ?2, coalesce(?3, 'user_other' || i) FROM n`).run(n, ISSUER, user);
 const path = (url) => new URL(url).pathname;
 const rows = (env) => env.DB.db.prepare("SELECT * FROM logs").all();
+
+test("a Mac that lost the upload answer deletes the stored row using its saved capability alone", async () => {
+  const { env, req, make } = setup();
+  const other = await make("keep this");
+  const token = "c".repeat(48);
+  const delete_hash = await sha256Hex(`yoke-logs-delete:${token}`);
+  // The response is discarded after the real handler and SQLite stored the upload.
+  const lost = await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: bearer("ann") });
+  assert.equal(lost.status, 200);
+  assert.equal(rows(env).length, 2);
+  assert.equal(rows(env).filter((r) => r.delete_hash === delete_hash).length, 1);
+  const del = (saved) => req("/api/log-uploads", { method: "DELETE", headers: bearer(saved) });
+  assert.equal((await del("d".repeat(48))).status, 200);
+  assert.equal(rows(env).length, 2, "an unrelated capability deletes nothing");
+  assert.equal((await del(token)).status, 200);
+  assert.equal(rows(env).length, 1, "the lost upload's row is gone");
+  assert.equal(await (await req(path(other.url))).text(), "keep this");
+  assert.equal((await del(token)).status, 200, "safe to repeat after losing the delete answer too");
+  assert.equal((await req("/api/log-uploads", { method: "DELETE" })).status, 404);
+});
+
+test("invalid client delete hashes are refused, and deletion still works while new links are off", async () => {
+  const { env, req } = setup();
+  assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT }, headers: bearer("ann") })).status, 400);
+  for (const delete_hash of [null, 7, "x".repeat(64), "a".repeat(63), "A".repeat(64)]) {
+    assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: bearer("ann") })).status, 400);
+  }
+  assert.equal(rows(env).length, 0);
+  const token = "e".repeat(48);
+  await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash: await sha256Hex(`yoke-logs-delete:${token}`) }, headers: bearer("ann") });
+  assert.equal(rows(env).length, 1);
+  env.LOG_LINKS = "off";
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } })).status, 200);
+  assert.equal(rows(env).length, 0);
+  env.DB = { prepare: () => { throw new Error("offline"); } };
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } })).status, 503);
+});
+
+test("deleting before an uncertain upload arrives prevents it being stored later", async () => {
+  const { env, req } = setup();
+  const token = "f".repeat(48);
+  const delete_hash = await sha256Hex(`yoke-logs-delete:${token}`);
+  const del = () => req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${token}` } });
+  assert.equal((await del()).status, 200);
+  const late = await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: bearer("ann") });
+  assert.deepEqual([late.status, await late.json()], [409, { ok: false, error: "upload_cancelled" }]);
+  assert.equal(rows(env).length, 0);
+  assert.equal((await del()).status, 200);
+  await purgeLogs(env, Date.now() + 8 * DAY);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, 0);
+});
+
+test("a recoverable upload needs the same sign-in as any link, and counts for the account that made it", async () => {
+  const { env, req, make, admin } = setup();
+  const up = (headers, delete_hash) => req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers });
+  const hashOf = (token) => sha256Hex(`yoke-logs-delete:${token}`);
+  const out = await up({}, await hashOf("1".repeat(48)));
+  assert.deepEqual([out.status, (await out.json()).error], [401, "sign_in_required"]);
+  assert.equal(rows(env).length, 0);
+  const made = await (await up(bearer("ann"), await hashOf("1".repeat(48)))).json();
+  assert.equal(made.delete_token, undefined, "the Mac already has it");
+  assert.deepEqual(rows(env).map((r) => [r.issuer, r.user_id]), [[ISSUER, "user_ann"]]);
+  for (let i = 1; i < LIVE_LINKS; i++) assert.equal((await make()).status, 200);
+  assert.equal((await (await up(bearer("ann"), await hashOf("2".repeat(48)))).json()).error, "too_many_links");
+  // Deleted already: that is the answer, whatever else would refuse it.
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: bearer("3".repeat(48)) })).status, 200);
+  assert.equal((await up(bearer("ann"), await hashOf("3".repeat(48)))).status, 409);
+  assert.equal((await admin("DELETE", { issuer: ISSUER, user: "user_ann" })).removed, LIVE_LINKS);
+});
+
+test("a delete that lands while the upload is being checked still wins", async () => {
+  const token = "4".repeat(48);
+  const late = setup({ meanwhile: async () => {
+    assert.equal((await late.req("/api/log-uploads", { method: "DELETE", headers: bearer(token) })).status, 200);
+  } });
+  const res = await late.req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash: await sha256Hex(`yoke-logs-delete:${token}`) }, headers: bearer("ann") });
+  assert.deepEqual([res.status, (await res.json()).error], [409, "upload_cancelled"]);
+  assert.equal(rows(late.env).length, 0);
+});
+
+test("cancellation receipts are bounded and a full store never falsely confirms deletion", async () => {
+  const limited = setup({ limit: () => false });
+  assert.equal((await limited.req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${"a".repeat(48)}` } })).status, 429);
+  assert.equal(limited.env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, 0);
+  const { env, req } = setup();
+  env.DB.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${STORED_LINKS})
+    INSERT INTO log_upload_cancellations SELECT 'hash' || i, '2999-01-01T00:00:00.000Z' FROM n`);
+  const res = await req("/api/log-uploads", { method: "DELETE", headers: { authorization: `Bearer ${"a".repeat(48)}` } });
+  assert.equal(res.status, 503);
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM log_upload_cancellations").get().n, STORED_LINKS);
+  // The text already stored goes all the same.
+  const token = "b".repeat(48);
+  assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash: await sha256Hex(`yoke-logs-delete:${token}`) }, headers: bearer("ann") })).status, 200);
+  assert.equal(rows(env).length, 1);
+  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: bearer(token) })).status, 503);
+  assert.equal(rows(env).length, 0);
+  assert.equal((await req("/api/log-uploads")).headers.get("allow"), "POST, DELETE");
+});
 
 test("a link serves the text exactly, as plain text that is never indexed, cached or run", async () => {
   const { req, make } = setup();
@@ -52,18 +169,72 @@ test("a link serves the text exactly, as plain text that is never indexed, cache
   assert.equal(await head.text(), "");
 });
 
-test("while new links are off a post is told so and stores nothing, and links already made still open and delete", async () => {
-  const { env, req, live, make, keys } = setup();
+test("new links are off unless LOG_LINKS is exactly on: nothing is asked or stored, and links already made still open and delete", async () => {
+  const { env, req, make, keys, asked } = setup();
   const made = await make();
-  const asked = keys.length;
-  const post = { method: "POST", body: { text: TEXT } };
-  const off = await handleMakeLog(new Request("https://yoke.is/api/logs", { method: "POST", body: JSON.stringify(post.body) }), env, false);
-  assert.deepEqual([off.status, await off.json()], [503, { ok: false, error: "not_available_yet" }]);
-  assert.deepEqual([rows(env).length, keys.length], [1, asked]);
-  assert.equal((await live("/api/logs", post)).status, NEW_LINKS ? 200 : 503, "the site follows NEW_LINKS");
+  const before = [keys.length, asked.length];
+  for (const off of [undefined, "", "off", "true", "ON", "on "]) {
+    env.LOG_LINKS = off;
+    const { status, error } = await make();
+    assert.deepEqual([status, error], [503, "not_available_yet"], String(off));
+  }
+  assert.deepEqual([keys.length, asked.length, rows(env).length], [...before, 1]);
   assert.equal(await (await req(path(made.url))).text(), TEXT);
-  assert.equal((await req(path(made.url), { method: "DELETE", headers: { authorization: `Bearer ${made.delete_token}` } })).status, 200);
+  assert.equal((await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status, 200);
   assert.equal((await req(path(made.url))).status, 404);
+});
+
+test("only a signed-in account makes a link, and the row says whose it is and nothing of the address", async () => {
+  const { env, req, make, by, asked } = setup({ banned: ["ban"] });
+  const signedOut = await req("/api/logs", { method: "POST", body: { text: TEXT } });
+  assert.deepEqual([signedOut.status, await signedOut.json()], [401, { ok: false, error: "sign_in_required" }]);
+  for (const [name, ...want] of [["signedout", 401, "sign_in_required"], ["dev", 401, "sign_in_required"], ["ban", 403, "account_not_allowed"]]) {
+    const { status, error } = await by(name);
+    assert.deepEqual([status, error], want, name);
+  }
+  assert.equal((await by("down")).status, 503);
+  assert.equal(rows(env).length, 0);
+  asked.length = 0;
+  assert.equal((await make()).status, 200);
+  assert.deepEqual(asked, [["ann", false], ["ann", true]]);
+  const [row] = rows(env);
+  assert.deepEqual([row.issuer, row.user_id, row.ip_hash], [ISSUER, "user_ann", ""]);
+  delete env.IDENTITY;
+  assert.equal((await make()).status, 503);
+});
+
+test("Clerk is asked for the profile only once everything else allows the link", async () => {
+  const { asked, make, env } = setup();
+  const profiles = () => asked.filter(([, profile]) => profile).length;
+  assert.equal((await make(" ")).status, 400);
+  assert.equal((await make("x".repeat(MAX_LOG + 1))).status, 413);
+  assert.equal(profiles(), 0);
+  for (let i = 0; i < LIVE_LINKS; i++) await make();
+  assert.equal(profiles(), LIVE_LINKS);
+  assert.equal((await make()).error, "too_many_links");
+  fill(env, STORED_LINKS - LIVE_LINKS);
+  assert.equal((await make(TEXT, bearer("bob"))).error, "links_full");
+  assert.equal(profiles(), LIVE_LINKS);
+});
+
+test("an account is its issuer and user id together, and hears of its own limit before the site's", async () => {
+  const { env, make } = setup();
+  fill(env, LIVE_LINKS, "user_ann");
+  env.DB.db.exec("UPDATE logs SET issuer = 'https://clerk.example.com'");
+  assert.equal((await make()).status, 200);
+  env.DB.db.prepare("UPDATE logs SET issuer = ?").run(ISSUER);
+  assert.equal((await make()).error, "too_many_links");
+  env.DB.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${STORED_LINKS})
+    INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at) SELECT 'more' || i, 'd', 'iv', 't', '', '2026-01-01', '2999-01-01' FROM n`);
+  assert.equal((await make()).error, "too_many_links");
+});
+
+test("a limit reached while the profile is read still holds", async () => {
+  for (const [n, user, error] of [[LIVE_LINKS, "user_ann", "too_many_links"], [STORED_LINKS, undefined, "links_full"]]) {
+    const made = setup({ meanwhile: async () => fill(made.env, n, user) });
+    assert.equal((await made.make()).error, error);
+    assert.equal(rows(made.env).length, n);
+  }
 });
 
 test("what is stored holds neither the text nor a token", async () => {
@@ -121,61 +292,106 @@ test("bad, empty, oversized and cross-site posts make no link", async () => {
   assert.equal((await make("x".repeat(MAX_LOG + 1))).status, 413);
   assert.equal((await make("é".repeat(MAX_LOG / 2 + 1))).status, 413);
   assert.equal((await make(TEXT, { origin: "https://evil.example" })).status, 403);
-  assert.equal((await req("/api/logs", { method: "POST", body: "{" })).status, 400);
-  assert.equal((await req("/api/logs", { method: "POST", body: "null" })).status, 400);
+  assert.equal((await req("/api/logs", { method: "POST", body: "{", headers: bearer("ann") })).status, 400);
+  assert.equal((await req("/api/logs", { method: "POST", body: "null", headers: bearer("ann") })).status, 400);
   assert.equal((await req("/api/logs")).status, 405);
   assert.equal(rows(env).length, 0);
   // The largest the app sends, with every character escaped in JSON, fits.
   assert.equal((await make("x" + "\u0001".repeat(MAX_LOG - 1))).status, 200);
 });
 
-test("the rate limit is its own, and a sender keeps at most LIVE_LINKS live links", async () => {
-  const limited = setup({ limit: 0 });
-  assert.equal((await limited.make()).status, 429);
-  assert.match(limited.keys[0], /^logs:/);
+test("the rate limits are its own, by address before the sign-in and then by account", async () => {
+  const byAddress = setup({ limit: (key) => !/^logs:/.test(key) });
+  assert.equal((await byAddress.make()).status, 429);
+  assert.equal(byAddress.asked.length, 0);
+  const byAccount = setup({ limit: (key) => !/^logs-account:/.test(key) });
+  assert.equal((await byAccount.make()).error, "rate_limited");
+  assert.deepEqual([byAccount.asked.length, rows(byAccount.env).length], [1, 0]);
+  assert.equal(byAccount.keys[1], `logs-account:${ISSUER} user_ann`);
   assert.equal((await setup({ salt: "" }).make()).status, 503);
-  const { env, req, make } = setup();
-  const all = await Promise.all(Array.from({ length: LIVE_LINKS + 3 }, () => make()));
+});
+
+test("an account keeps at most LIVE_LINKS live links, wherever it makes them", async () => {
+  const { env, req, make, by } = setup();
+  const all = await Promise.all(Array.from({ length: LIVE_LINKS + 3 }, (_, i) => make(TEXT, { "cf-connecting-ip": `203.0.113.${i}` })));
   assert.equal(all.filter((m) => m.status === 200).length, LIVE_LINKS);
   assert.equal(all.filter((m) => m.status === 429 && m.error === "too_many_links").length, 3);
-  assert.equal((await make(TEXT, { "cf-connecting-ip": "203.0.113.10" })).status, 200);
-  // Deleting one makes room for another.
-  const one = all.find((m) => m.status === 200);
-  await req(path(one.url), { method: "DELETE", headers: { authorization: `Bearer ${one.delete_token}` } });
+  // Someone else at the same address has their own.
+  assert.equal((await by("bob")).status, 200);
+  // Deleting one makes room for another, and so does one expiring.
+  const [one, two] = all.filter((m) => m.status === 200);
+  await req(path(one.url), { method: "DELETE", headers: bearer(one.delete_token) });
   assert.equal((await make()).status, 200);
-  assert.equal(rows(env).length, LIVE_LINKS + 1);
+  assert.equal((await make()).error, "too_many_links");
+  env.DB.db.prepare("UPDATE logs SET expires_at = ? WHERE rowid = (SELECT max(rowid) FROM logs WHERE user_id = 'user_ann')").run(new Date(Date.now() - 1).toISOString());
+  assert.equal((await make()).status, 200);
+  assert.equal((await req(path(two.url))).status, 200);
 });
 
-test("both limits count an IPv6 sender by its /64, however the address is written, and IPv4 by the address", async () => {
-  const { env, make, keys } = setup();
-  const from = (ip) => make(TEXT, { "cf-connecting-ip": ip });
-  for (let i = 1; i <= LIVE_LINKS; i++) assert.equal((await from(`2001:db8:0:7:${i.toString(16)}::${i}`)).status, 200);
-  for (const ip of ["2001:db8:0:7::", "2001:0DB8:0000:0007:ffff:ffff:ffff:ffff", "2001:db8::7:1:2:3:4"]) {
-    assert.equal((await from(ip)).error, "too_many_links", ip);
-  }
-  assert.equal(new Set(keys).size, 1);
-  assert.equal(new Set(rows(env).map((r) => r.ip_hash)).size, 1);
-  // The next /64, short forms of others, and IPv4 written as IPv6 are each their own sender.
-  const others = ["2001:db8:0:8::1", "2001:db8::1", "::1", "::ffff:203.0.113.9", "::ffff:203.0.113.10"];
-  for (const ip of others) assert.equal((await from(ip)).status, 200, ip);
-  assert.equal(new Set(keys).size, 1 + others.length);
-  await from("203.0.113.9");
-  assert.equal(new Set(keys).size, 1 + others.length);
-});
-
-test("the site stores at most STORED_LINKS links in all, and says so", async () => {
-  const { env, req, make } = setup();
-  const from = (i) => make(TEXT, { "cf-connecting-ip": `198.51.100.${i}` });
-  env.DB.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${STORED_LINKS - 1})
-    INSERT INTO logs SELECT 'row' || i, 'd', 'iv', 'text', 'ip' || i, '2026-01-01T00:00:00.000Z', '2999-01-01T00:00:00.000Z' FROM n`);
-  const all = await Promise.all([1, 2, 3].map(from));
+test("the site stores at most STORED_LINKS links in all, expired ones too until they are purged, and says so", async () => {
+  const { env, req, by } = setup();
+  fill(env, STORED_LINKS - 1);
+  env.DB.db.exec("UPDATE logs SET expires_at = '2000-01-01T00:00:00.000Z' WHERE id = 'row1'");
+  const all = await Promise.all(["ann", "bob", "cat"].map((name) => by(name)));
   const made = all.filter((m) => m.status === 200);
   assert.equal(made.length, 1);
   assert.deepEqual(all.filter((m) => m.status !== 200).map((m) => [m.status, m.error]), [[503, "links_full"], [503, "links_full"]]);
   assert.equal(rows(env).length, STORED_LINKS);
   assert.equal(await (await req(path(made[0].url))).text(), TEXT);
-  await req(path(made[0].url), { method: "DELETE", headers: { authorization: `Bearer ${made[0].delete_token}` } });
-  assert.equal((await from(4)).status, 200);
+  assert.equal(await purgeLogs(env), 1);
+  assert.equal((await by("dan")).status, 200);
+});
+
+test("an admin sees who stores links, and removes a reported one or all of an account's", async () => {
+  const { env, req, by, admin } = setup();
+  const [a, , b] = [await by("ann"), await by("ann"), await by("bob")];
+  env.DB.db.exec("INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at) VALUES ('old', 'd', 'iv', 't', 'ip', '2026-01-01', '2999-01-01')");
+  const seen = await admin();
+  assert.deepEqual([seen.status, seen.stored, seen.room], [200, 4, STORED_LINKS]);
+  assert.deepEqual(seen.accounts.map(({ issuer, user, links }) => [issuer, user, links]), [[ISSUER, "user_ann", 2], [ISSUER, "user_bob", 1], [null, null, 1]]);
+  assert.ok(!JSON.stringify(seen).includes(rows(env)[0].id));
+  // Asking whose a link is leaves it, however the report's text ends.
+  for (const url of [...["", ".", "/", "?x=1", ")\n"].map((end) => b.url + end), `<${b.url}>`, b.url.toUpperCase()]) {
+    const { status, issuer, user, expires_at } = await admin("POST", { url });
+    assert.deepEqual([status, issuer, user, expires_at], [200, ISSUER, "user_bob", b.expires_at], url);
+  }
+  assert.equal(await (await req(path(b.url))).text(), TEXT);
+  assert.deepEqual(await admin("DELETE", { url: b.url }), { status: 200, ok: true, removed: 1, issuer: ISSUER, user: "user_bob" });
+  assert.equal((await req(path(b.url))).status, 404);
+  assert.equal((await admin("DELETE", { url: b.url })).status, 404);
+  assert.equal((await admin("POST", { url: b.url })).status, 404);
+  assert.equal((await req(path(a.url))).status, 200);
+  assert.equal((await admin("DELETE", { issuer: "https://dev.clerk.accounts.dev", user: "user_ann" })).status, 404);
+  assert.deepEqual(await admin("DELETE", { issuer: `${ISSUER}/`, user: "user_ann" }), { status: 200, ok: true, removed: 2 });
+  assert.equal((await req(path(a.url))).status, 404);
+  const kept = await by("ann");
+  assert.deepEqual(await admin("DELETE", { unowned: true }), { status: 200, ok: true, removed: 1 });
+  assert.equal(rows(env).length, 1);
+  assert.equal((await req(path(kept.url))).status, 200);
+});
+
+test("the admin route takes only the admin token, and removes nothing unless told exactly what", async () => {
+  const { env, req, make, admin } = setup();
+  const made = await make();
+  for (const token of ["ann", "b".repeat(48), made.delete_token]) {
+    assert.equal((await admin("GET", undefined, token)).status, 401);
+    assert.equal((await admin("DELETE", { url: made.url }, token)).status, 401);
+    assert.equal((await admin("POST", { url: made.url }, token)).status, 401);
+  }
+  assert.equal((await req("/api/admin/logs")).status, 401);
+  for (const body of [{}, [], { url: "" }, { url: made.url.replace("yoke.is", "evil.example") }, { url: `${made.url}0` }, { url: `see ${made.url}` }, { url: 7 }, { user: "user_ann" }, { issuer: ISSUER }, { issuer: "", user: "" },
+    { unowned: false }, { unowned: "true" }, { url: made.url, unowned: true }, { url: made.url, issuer: ISSUER, user: "user_ann" }, { user: "user_ann", unowned: true }]) {
+    assert.equal((await admin("DELETE", body)).status, 400, JSON.stringify(body));
+  }
+  for (const body of [{}, { issuer: ISSUER, user: "user_ann" }, { unowned: true }]) assert.equal((await admin("POST", body)).status, 400, JSON.stringify(body));
+  assert.equal((await admin("PUT", {})).status, 405);
+  assert.equal(rows(env).length, 1);
+  const db = env.DB;
+  env.DB = { prepare: () => { throw new Error("D1 down"); } };
+  for (const [method, body] of [["GET"], ["POST", { url: made.url }], ["DELETE", { url: made.url }]]) assert.equal((await admin(method, body)).status, 503, method);
+  env.DB = db;
+  delete env.ADMIN_TOKEN;
+  assert.equal((await admin()).status, 503);
 });
 
 test("other addresses under /logs/ are plain 404s, other methods 405, and a database error is a 503", async () => {
@@ -194,4 +410,48 @@ test("other addresses under /logs/ are plain 404s, other methods 405, and a data
 
 test("the Worker answers /logs/ before the static files", () => {
   assert.match(readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8"), /run_worker_first = \[[^\]]*"\/logs\/\*"/);
+});
+
+test("an admin sees every account, however many store links", async () => {
+  const { env, admin } = setup();
+  fill(env, 150);
+  assert.equal((await admin()).accounts.length, 150);
+});
+
+test("the 15-minute cron mails once links take half their room, and once they fill it, in words that stay the same all day", async (t) => {
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (String(url) === "https://api.resend.com/emails") sent.push({ key: init.headers["idempotency-key"], ...JSON.parse(init.body) });
+    return new Response(JSON.stringify({ id: "m" }), { status: 200 });
+  });
+  const { env, ctx, pending } = setup();
+  Object.assign(env, { RESEND_API_KEY: "re_test", SUPPORT_NOTIFY: "ops@example.com" });
+  const day = new Date("2026-12-23T10:00:00Z");
+  fill(env, WARN_LINKS - 1);
+  assert.equal(await warnLogs(env, day), null);
+  const add = (id) => env.DB.db.prepare("INSERT INTO logs (id, delete_hash, iv, text, ip_hash, created_at, expires_at) VALUES (?, 'd', 'iv', 't', '', '2026-01-01', '2999-01-01')").run(id);
+  add("a");
+  await warnLogs(env, day);
+  add("b");
+  await warnLogs(env, new Date("2026-12-23T23:45:00Z"));
+  assert.deepEqual(sent[0], sent[1]);
+  assert.deepEqual([sent[0].to, sent[0].key], [["ops@example.com"], "log-links-half-2026-12-23"]);
+  env.DB.db.exec("DELETE FROM logs");
+  fill(env, STORED_LINKS);
+  await warnLogs(env, day);
+  assert.equal(sent[2].key, "log-links-full-2026-12-23");
+  assert.match(sent[2].text, /no one can make a new one/);
+  sent.length = 0;
+  await worker.scheduled({ cron: "*/15 * * * *" }, env, ctx);
+  await Promise.allSettled(pending);
+  assert.deepEqual(sent.map((m) => m.subject), ["Log links: storage is full"]);
+});
+
+test("a sign-in that runs out while the link is made reads as signed out, not as an account that isn't allowed", async () => {
+  const { env, make } = setup();
+  let checks = 0;
+  const { whoami } = env.IDENTITY;
+  env.IDENTITY.whoami = (token, o) => (++checks === 1 ? whoami(token, o) : { ok: false, error: "signed_out" });
+  const { status, error } = await make();
+  assert.deepEqual([status, error, rows(env).length], [401, "sign_in_required", 0]);
 });

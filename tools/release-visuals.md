@@ -1,12 +1,14 @@
 # Release visuals shared by the changelog and email
 
 `public/release-visuals/VERSION.json` is the shared section/bullet content. Each
-section has `key`, `title`, `banner` (an image or null), and `bullets`. Each bullet
+section has `title` and `bullets` (and, through v0.1.34, a `key` nothing reads). Each bullet
 has plain `text` and `demo` (null, or an image with its demo `id`). Images have
 `src`, `alt`, `width`, and `height`; paths are rooted at `/release-visuals/APP_SHA/`.
-Images are captured at 2x resolution: demos as PNG, banners (drawings a full email column
-wide) as JPEG, about a tenth of the PNG's weight. Email displays stills linking to the
-release's visual changelog; the page can use each demo ID to show its live scene.
+Images are PNGs captured at 4x resolution (2x through v0.1.34). Email shows each one the full
+width of the column, above its bullet, linking to the release's visual changelog.
+
+Exports up to v0.1.34 also have a `banner` in some sections: a drawing for the section, which
+email no longer shows. Its files stay, because emails already sent load them from here.
 
 Export from a **clean, owned app checkout** at the commit whose scenes should be
 shared. Start that checkout's Vite dev mock on a free port. Supply the release's
@@ -22,18 +24,18 @@ CHROME=/path/to/headless-capable/chrome \
 node tools/export-release-visuals.mjs v0.1.11 /path/to/notes.md
 ```
 
-The exporter runs the app's `releaseNotes` (with the tag), `demo` and `sectionBanner`
+The exporter runs the app's `releaseNotes` (with the tag) and `demo`
 functions, uses `prefers-reduced-motion: reduce` (the scene's own `--still` frame), and
 writes one still per demo. A bullet whose release has its own capture
 (`releaseCaptures.ts` in the app, bundled only in that release's checkout) gets that
 capture as the app draws it, in place of the animated demo, so export from the app
-at the release's tag. It exports section banners only when the app actually supplies
-them. Missing banners remain null; missing exports retain the existing email
+at the release's tag. Missing exports retain the existing email
 entry cards after a one-hour grace period for the static export deployment. The initial v0.1.10 export uses that version's annotated
-`dev/whatsNewFixture.ts` notes and all 13 app scenes. Its source supplied no banners
-because the banner style had not been chosen then. v0.1.28 is exported from the app
-at its tag (`8e6bedd`), with section artwork for every section and the release's
-own captures for its eight marked bullets.
+`dev/whatsNewFixture.ts` notes and all 13 app scenes. v0.1.28 is exported from the app
+at its tag (`8e6bedd`), with the release's own captures for its eight marked bullets.
+
+The exporter checks its result with `showsEveryPicture`, next to the loader, and writes no JSON
+that email would turn down or leave a picture out of.
 
 `src/release-visuals.js` loads the shared JSON via the Worker ASSETS binding.
 `src/release-mail.js` consumes the sections for both HTML and plain text. The

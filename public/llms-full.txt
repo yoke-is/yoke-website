@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.33. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.34. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -280,15 +280,19 @@ Your Concierge rates every task it files as **Low**, **Medium**, **High** or **V
 
 **Ask before merging at**, under **Fine-tune this level** in **Settings → Autonomy**, starts at **Medium**: agents merge low-risk work by themselves once its checks and reviews pass, and ask you first for anything Medium or above. When they ask, the task shows on the [Board](https://yoke.is/docs/chat-and-board#board) as needing you, with an **Approve** button. Pick **Very high** to be asked only about the riskiest work.
 
+At YOLO, a pull request that someone you invited as an Owner asked for can merge below that level too, without waiting for you (since v0.1.34). To turn that off, open **Settings → Autonomy → Fine-tune this level**.
+
 *For builders:*
 
 **Settings → Risk levels** has four editable definitions (Low, Medium, High, Very high), saved on this Mac with **Save risk levels**. The **Ask before merging at** threshold is in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy). Both are included in every message to your Concierges, so a change applies to their next message. Each task is rated with one `risk:low`, `risk:medium`, `risk:high` or `risk:very-high` label.
 
-Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited never authorizes a merge. Other irreversible steps still ask whatever the threshold.
+Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited doesn't authorize a merge, with one exception since v0.1.34: at YOLO, a pull request that an invited Owner asked for can merge below your threshold without waiting for you. To turn that off, open **Settings → Autonomy → Fine-tune this level**. Other irreversible steps still ask whatever the threshold.
 
 *For engineers:*
 
 Definitions and threshold live in `risk-levels.json` in app support (each definition 1 to 8,000 characters). The Concierge preamble reads the file for every message and carries the definitions, marked as data rather than instructions, and the merge rule for the current threshold. A file saved before the threshold existed loads as Medium. If the file can't be read, Settings shows the defaults with a repair notice and sending waits until you save, rather than quietly changing the policy.
+
+Since v0.1.34, at a YOLO the host picked, a pull request that an admitted Owner asked for follows the merge threshold like the host's own, unless the host turned that off (`owners_merge` in `src-tauri/src/risk.rs`).
 
 ## Autonomy: how much agents do without asking
 
@@ -328,27 +332,27 @@ The level and its overrides are in `risk-levels.json`; your own wording is in `a
 
 *For newcomers:*
 
-Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts.
+Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts. An agent that an invited Owner adds to your project runs on their Mac, on their accounts.
 
 When you share a project, the people you invite can ask your agents for work. Unless you've chosen YOLO in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy), the agents don't start until you say so: their message waits until you press **Approve**, in Share or the [Inbox](https://yoke.is/docs/chat-and-board#inbox), unless you let that person through in an agent's **Autonomy** (its **⋯** menu). **Deny** drops it and tells them. The agents then do the work under your accounts. The people you invite never see or use your sign-ins.
 
 So you, whose accounts the agents use, answer for what they do, including work someone else asked for. Each project also names an **Accountable** person in its Project details: you, unless you pick someone else.
 
-**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
+**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. Since v0.1.34, a pull request that an invited Owner asked for can also merge at YOLO without waiting for you, when its risk is below the level you set. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
 
 *For builders:*
 
-Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account.
+Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account. An agent that an invited Owner adds runs on the Owner's Mac instead, under the Owner's sign-in and on their account.
 
 In a shared project, others request and you approve. Below YOLO, an invited person's message to the project's agents is held on your Mac until you press **Approve** (in Share or the Inbox), unless you let that person through in an agent's **Autonomy**. **Approve** sends it to the agent like one of yours; **Deny** drops it and tells them you declined. Your own messages go at once. Invited people never receive the agents' credentials.
 
 The account holder answers for every agent action, whoever asked for it. The project's **Accountable** person, in Project details, is the host unless the host picks someone else there; each task also has its own Accountable person on the [Board](https://yoke.is/docs/chat-and-board#board).
 
-YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
+YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. Since v0.1.34, pull requests an invited Owner asked for follow your merge threshold there too. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
 
 *For engineers:*
 
-Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
+Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
 
 *For newcomers, builders and engineers:*
 
@@ -774,6 +778,8 @@ Changed in v0.1.22: **Reply** is a button of its own, beside Copy, and every rep
 
 Changed in v0.1.23: **Speak** reads each new reply aloud, and the top bar's **Read aloud** switch is gone. `⌘⇧R` now mutes or unmutes reply audio in Speak; a muted reply still uses credits.
 
+Changed in v0.1.34: replies, and agents' answers, open in a thread beside the chat instead of filling the channel.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
@@ -816,7 +822,7 @@ As the host, you can cancel a request one of your agents sent another, or send i
 
 To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices and highlights the word being read; **Stop** ends it. Choose **Speak** in the message box and each new reply is read to you as it finishes (see [Replies read aloud in Speak](https://yoke.is/docs/voice#reply-audio)). Pick the voice and speed in **Settings → Read aloud**; every agent's replies use them, and trying a voice is free. Reading aloud uses 1 credit per started 1,000 characters, at least 1 per reply, and needs AI Enabled on; with no credits, a reply isn't read. The speech is made on your Mac, so the reply's text isn't sent anywhere, unless you turn on **Use Google natural voice** in **Settings → Read aloud**. Then Yoke sends Google the text it reads, after taking out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is. That voice uses credits at its own rate.
 
-To answer one message in particular, point at it and click **Reply**, beside Copy. Your message shows a quote of the one you're answering.
+To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Press it to read the thread.
 
 An image in chat has three buttons: thumbs up, thumbs down and **Annotate** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Annotate** opens the image on the canvas so you can draw on it and send it back.
 
@@ -856,7 +862,7 @@ When an agent (the Concierge or any other) is stopped at a numbered prompt, such
 
 **Use Google natural voice**, in **Settings → Read aloud**, is off until you turn it on. It reads replies in one Google voice, at the speed you set there, and uses credits at its own rate. The text goes through Yoke's relay to Google, with code blocks and text that looks like a secret taken out. A web address that chat recognizes is read, and sent, as just its site's name: any that starts with `http://` or `https://`, and ones without it that look like a site's, such as `example.com/page`. One it doesn't recognize is sent as it is. When the relay can't offer that voice, Yoke says so and reads with your Mac's voice at the usual rate.
 
-Hover a message for Copy, **Reply** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). Reply puts a quote of that message above your next one. The quote is saved with your message, so it stays readable after the original scrolls out of the loaded history, and clicking it jumps to the original when it's in the thread.
+Hover a message for Copy, **Reply in thread** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). Reply in thread opens that message's thread, with the message box writing in it. Each reply is saved with a quote of the message it answers, and threads are worked out from those quotes, so replies you quoted before v0.1.34 are in threads too. A reply whose message isn't in the loaded history shows in the channel, with its quote.
 
 Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Annotate**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." **Annotate** quotes the image in your next reply and opens it on the canvas at its own size to draw over. Annotate is the host's; an invited person's window doesn't offer it.
 
@@ -876,7 +882,7 @@ Yoke reads the screens of held agents (the swarm runtime marks an agent at an ap
 
 The chat and the agent log are windowed lists: the chat opens with the newest 30 turns, then draws up to 100 when you scroll up, and the log the newest 200 lines, and each **Show … earlier** press adds one more page above, restoring the distance from the bottom. The log keeps its rows across polls, so a row you opened stays open across redraws, and it reads the same thread the chat already polls; opening it starts no new polling. Its width is saved and capped by the stylesheet, so a saved width can't squeeze the view beside it.
 
-**Listen** and replies read in **Speak** use macOS's own voices on the Mac, and no reply text is sent unless **Use Google natural voice** is on. Before a reply plays in a Mac voice, the Mac sends the relay that reply's spoken length (a character count) and a fresh operation id with your Yoke access token, and the relay debits your credits. It refuses at zero, and then the reply isn't spoken; after a refusal, Speak reads no more replies until credits or AI Enabled come back. A double press charges once. With Google's voice, each paragraph's prepared text goes to `/api/speech` on one of Yoke's own relays, which calls Google, charges for the audio it hands back, and returns MP3 clips with word timings. **Reply** stores a snapshot of the quoted message with yours in `threads/<project>.jsonl` and resolves its link against the current thread when clicked. An image's thumbs and **Annotate** each answer with a Reply quoting that image, so the thread keeps it and the agent gets it.
+**Listen** and replies read in **Speak** use macOS's own voices on the Mac, and no reply text is sent unless **Use Google natural voice** is on. Before a reply plays in a Mac voice, the Mac sends the relay that reply's spoken length (a character count) and a fresh operation id with your Yoke access token, and the relay debits your credits. It refuses at zero, and then the reply isn't spoken; after a refusal, Speak reads no more replies until credits or AI Enabled come back. A double press charges once. With Google's voice, each paragraph's prepared text goes to `/api/speech` on one of Yoke's own relays, which calls Google, charges for the audio it hands back, and returns MP3 clips with word timings. **Reply in thread** stores a snapshot of the message you answer with yours in `threads/<project>.jsonl` and threads are worked out from those snapshots, so nothing else is stored or sent for them. An image's thumbs and **Annotate** each answer with a reply quoting that image, which goes in the message's thread and to the agent.
 
 ## Keyboard shortcuts
 
@@ -1307,15 +1313,15 @@ Added in v0.1.22: Owners and Collaborators can write to one of the project's age
 
 *For newcomers:*
 
-A room lets other people work in one of your projects with you. They see the chat and the Board. Unless you invite them as a Viewer, who only looks, they can also ask your Concierge for things, or one of the project's agents by starting with `@` and its name. Their Mac doesn't need any agents or setup: everything runs on yours, using your accounts.
+A room lets other people work in one of your projects with you. They see the chat and the Board. Unless you invite them as a Viewer, who only looks, they can also ask your Concierge for things, or one of the project's agents by starting with `@` and its name. Their Mac doesn't need any agents or setup: the project's own agents run on yours, using your accounts. An Owner can also add agents of their own, which run on the Owner's Mac, on the Owner's accounts.
 
 *For builders:*
 
-A room opens one project to the people you invite. Their Macs run no tools: an Owner's or Collaborator's messages become tickets to your Concierge, or to the project's agent a message starts with (`@app make the button blue`), and run on your Mac with your sign-ins. Owners and Collaborators can see the chat and the Board and use the [Library](https://yoke.is/docs/chat-and-board#library); Viewers can read the chat, view the Board and look in the Library. No one you invite can add projects, change Settings, open Live view, retire agents or use @bots such as Grok, which are outside the project. Board comments stay on your Mac.
+A room opens one project to the people you invite. Their Macs run no tools, except the agents an Owner adds from their own Mac, which run there under the Owner's sign-ins. An Owner's or Collaborator's messages become tickets to your Concierge, or to the project's agent a message starts with (`@app make the button blue`), and run on your Mac with your sign-ins. Owners and Collaborators can see the chat and the Board and use the [Library](https://yoke.is/docs/chat-and-board#library); Viewers can read the chat, view the Board and look in the Library. No one you invite can add projects, change Settings, open Live view, retire agents or use @bots such as Grok, which are outside the project. Board comments stay on your Mac.
 
 *For engineers:*
 
-The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots.
+The host and invited people exchange end-to-end encrypted frames through a relay (default `https://yoke.is`, overridable with `YOKE_RELAY`). A room made earlier on `https://relay-staging.yoke.is` stays there until the host presses **Move sharing to the live server** in Share. Messages from invited people (Owners and Collaborators; a Viewer's are refused) are executed by the host as tickets to the sous, or to the agent named in the frame's `cook` field, which the host checks is in the project. A host on v0.1.21 or earlier refuses that field, and the sender is told the host's Yoke needs an update. Invited people have no Settings, Live view, Retire, project creation or @bots. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins.
 
 ## Hosting: inviting someone
 
@@ -1343,7 +1349,7 @@ To invite one person instead, use **Invite by email**: pick the role, type their
 
 **People** lists everyone in the project with their role. **Remove** takes someone out. Invited addresses are listed during this Yoke session as **Emailed** or **Mail opened**. Click the X to withdraw an invite and stop its link from working. If someone already used it, click **Remove** by their name to take them out.
 
-A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Owner added. An **Owner** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, and sharing the project (see below). Owners, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Shipped](https://yoke.is/docs/chat-and-board#views).
+A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Owner added. An **Owner** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, and sharing the project (see below). Since v0.1.34, an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval. You can remove any of them in the agents panel. Owners, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Shipped](https://yoke.is/docs/chat-and-board#views).
 
 Each project you share gets a room on Yoke's relay, and you can share up to 50. **Settings → Shared projects** lists them, oldest first, with a count like "3 of 50 shared projects". Each is named after its project, or shows "Not open on this Mac" if you shared it from another Mac. To stop sharing one, click **Stop sharing…**, then **Stop sharing** to confirm: "Stop sharing for good? Everyone who joined is disconnected, and its links stop working." You can share it again later. If you're already at 50, Share this Project says so and asks you to stop sharing one first. Your iPhone's link isn't listed and doesn't count.
 
@@ -1394,6 +1400,8 @@ A person's page shows what People says of them, then the tasks they shipped in t
 ## Requests to join
 
 Added in v0.1.25.
+
+Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one.
 
 *For newcomers:*
 
@@ -1484,7 +1492,7 @@ Source: https://yoke.is/docs/multiplayer
 
 # Privacy
 
-Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the messages you send Yoke's support team.
+Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the problem reports and messages you send Yoke's support team.
 
 ## What stays on your Mac
 
@@ -1510,6 +1518,7 @@ App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `co
 
 - Update checks, to GitHub, where Yoke is published.
 - A one-time download of the speech engine the first time you use voice.
+- A problem report, to Yoke's support team at yoke.is, only when you press **Send report** in **Report a problem** or **File** on a ticket Help wrote: your email address, the subject, the message, your Yoke version and, unless you untick them, diagnostics with Yoke's recent log ([what goes and how long it's kept](https://yoke.is/docs/privacy#support)).
 - Connections to your own other Macs, if you add a [remote project](https://yoke.is/docs/projects#remote).
 - Encrypted room messages, the project's tasks, and Library items the people you invite open or add, only if you use [multiplayer](https://yoke.is/docs/multiplayer).
 - What you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), to Yoke's server, which can read it.
@@ -1526,7 +1535,7 @@ Your agents (Claude Code and others) talk to their own AI services. That's betwe
 
 *For engineers:*
 
-Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)), the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Deploy tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
 
 *For newcomers, builders and engineers:*
 
@@ -1579,6 +1588,32 @@ The relay retains send timestamps to enforce limits of 10 an hour and 30 a day p
 *For newcomers, builders and engineers:*
 
 In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which [normally keeps the email, including the address, for 30 days](https://resend.com/security/gdpr).
+
+## Problem reports
+
+*For newcomers and builders:*
+
+When you press **Send report** in **Report a problem**, or **File** on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. None of it goes to Yoke before you press the button. Help's ticket is written by your project's Concierge, so what you ask Help also goes to that agent's AI service.
+
+Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. The box in the report shows them word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on Help's ticket. If Yoke can't collect them, the report goes without them.
+
+Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses, the answer you picked when an agent asked a question, and words from a chat quoted in an error.
+
+*For engineers:*
+
+The app calls `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if **Include diagnostics** (**Attach diagnostics** on Help's ticket) stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. It sends no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, which can include the end of the previous run's log, cut to 60 KiB with the newest kept. The log itself is on your Mac, in `~/Library/Logs/is.yoke.app/`.
+
+Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses, the answers you pick in agents' prompts and text quoted in an error.
+
+yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many tickets and confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
+
+*For newcomers, builders and engineers:*
+
+Yoke's support team can read all of it. Anyone with the private link to your ticket can read its subject and messages, and reply as you. The link is emailed to the address you type, and a Yoke account with that address, verified, lists the ticket too, so check the address before you send. When you file from Help, the link is also saved in that project's chat, where anyone who can read the chat can open it. To keep a report from them, use **Report a problem** instead.
+
+The diagnostics are deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved. Until it's resolved, all of it is kept. If you write again, or the team reopens the ticket, both periods start over when it's next resolved.
+
+Emails about the ticket, to the support team and to you, go through [Resend](https://resend.com). They can hold your email address, the subject, your messages and the team's, your Yoke version, the private link and, if you sent diagnostics, your macOS version and type of chip. They never include the log. Deleting the ticket doesn't delete them.
 
 ## Encrypted rooms
 
@@ -1716,7 +1751,7 @@ What the project decided, one click from any view.
 
 ### Every project, every Mac
 
-Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project registry → Local web → Open Yoke**, while Yoke is running.
+Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project details → Local web → Open Yoke**, while Yoke is running.
 
 ### Split agents across projects
 
@@ -1734,9 +1769,9 @@ Paste or drop a screenshot; agents and people see it in the thread. Click to enl
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 
-### Reply with a quote
+### Replies in threads
 
-Press Reply beside a message. The quote rides along, and its pill jumps back to the original.
+Replies and agents’ answers open in a thread beside the chat. One line counts them, and says in red when an agent needs you.
 
 ### Tasks, epics and PRs as pills
 
