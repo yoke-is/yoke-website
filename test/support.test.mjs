@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { SHARE } from "../src/tickets.js";
+import { overSqlite } from "./d1.mjs";
 
 const LIVE = "https://clerk.yoke.is";
 const ADMIN = "a".repeat(48);
@@ -23,22 +24,7 @@ function d1() {
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
-  const exec = (sql, args) => (/RETURNING|^\s*SELECT/i.test(sql)
-    ? { results: db.prepare(sql).all(...args), meta: { changes: 0 } }
-    : { results: [], meta: { changes: Number(db.prepare(sql).run(...args).changes) } });
-  const stmt = (sql, args = []) => ({
-    sql, args, bind: (...a) => stmt(sql, a),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-    all: async () => exec(sql, args),
-    run: async () => exec(sql, args),
-  });
-  return {
-    db, prepare: (sql) => stmt(sql),
-    batch: async (stmts) => {
-      db.exec("BEGIN");
-      try { const out = stmts.map((s) => exec(s.sql, s.args)); db.exec("COMMIT"); return out; } catch (err) { db.exec("ROLLBACK"); throw err; }
-    },
-  };
+  return overSqlite(db);
 }
 
 function setup({ identity = true } = {}) {
