@@ -38,7 +38,7 @@ test("/ph/visitor answers the id and is never cached; without the secret or an a
 });
 
 // What the page sends: the distinct_id of each $pageview, unpacked as PostHog would.
-async function views(visitor, pages = 1) {
+async function views(visitor, pages = 1, dnt = false) {
   const got = [];
   let stored;
   await withBrowser(async (b) => {
@@ -47,6 +47,14 @@ async function views(visitor, pages = 1) {
     const version = "149.0.0.0";
     await b.send("Emulation.setUserAgentOverride", { userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version} Safari/537.36`,
       userAgentMetadata: { brands: [{ brand: "Chromium", version: "149" }], platform: "macOS", platformVersion: "15.0", architecture: "arm", model: "", mobile: false } });
+    if (dnt) {
+      await b.send("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' })" });
+      await b.send("Page.navigate", { url: `${b.origin}/signup` });
+      for (let i = 0; i < 300 && !(await b.evaluate("window.posthog?.__loaded === true").catch(() => false)); i++) await b.sleep(30);
+      assert.equal(await b.evaluate("window.posthog?.__loaded"), true, "PostHog started");
+      await b.sleep(1500);
+      return;
+    }
     for (let n = 1; n <= pages; n++) {
       await b.send("Page.navigate", { url: `${b.origin}/signup?n=${n}` });
       for (let i = 0; i < 300 && got.length < n; i++) await b.sleep(30);
@@ -74,6 +82,10 @@ test("the page's views carry the day's id, two pages the same one, with nothing 
   assert.deepEqual(got.map(idOf), [want, want]);
   assert.equal(got[0].properties.$process_person_profile, false, "still no person profile");
   assert.equal(stored, "|0|0");
+});
+
+test("a visitor who sends Do Not Track isn't counted", { skip: !chromePath, timeout: 60000 }, async () => {
+  assert.deepEqual((await views(() => worker.fetch(from("203.0.113.7"), env, {}), 1, true)).got, []);
 });
 
 test("a page that can't get an id still sends its view, under another one", { skip: !chromePath, timeout: 60000 }, async () => {
