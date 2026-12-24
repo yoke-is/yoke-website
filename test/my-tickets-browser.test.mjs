@@ -123,39 +123,54 @@ test("replace link: a second press meant for the button just pressed never answe
       focus: li.contains(document.activeElement) ? document.activeElement.textContent : null }; })()`);
     const asked = { at: "/support/mine", words: QUESTION, buttons: ["Cancel", "Replace link"], focus: "Cancel" };
     const resting = { at: "/support/mine", words: "", buttons: ["Replace link"], focus: "Replace link" };
-    // Where to press: across the row's first button, its edges included, as it stands now.
-    const points = async (row, block) => {
-      const r = await evaluate(`(() => { const b = document.querySelectorAll("#mine-list li")[${row}].querySelector("button"); ${block ? `b.scrollIntoView({ block: "${block}", behavior: "instant" });` : ""} const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
-      return [.03, .5, .97].flatMap((across) => [.05, .5, .95].map((down) => ({ x: r.x + r.w * across, y: r.y + r.h * down })));
+    const button = (row) => evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[${row}].querySelector("button").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
+    // Where to press on the row's first button, its corners included, as it stands now.
+    const POINTS = [[.03, .05], [.97, .05], [.5, .5], [.03, .95], [.97, .95]];
+    const at = async (row, [across, down]) => {
+      const r = await button(row);
+      return { x: r.x + r.w * across, y: r.y + r.h * down };
     };
 
-    for (const [width, height] of [[1280, 860], [700, 860], [390, 844]]) {
-      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 });
-      // In the middle of the window, and with the button at its bottom edge, where the question needs room.
-      for (const [row, block] of [[5, "center"], [5, "end"], [11, "end"]]) for (let i = 0; i < 9; i++) for (const second of [2, 1]) {
-        const what = `${width}px, ticket ${row} at the ${block}, point ${i}, ${second === 2 ? "double click" : "slower second press"}`;
+    // Each with the button so far above the window's bottom edge, where the question may need the page to
+    // scroll. Enlarged text (the root size, in px) leaves little room for two answers side by side.
+    for (const [width, height, text, ups] of [[1280, 860, 16, [430, 0]], [390, 844, 16, [420, 0]], [390, 844, 32, [240, 0]], [320, 568, 24, [200, 160]]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+      const start = async () => {
         await open();
-        const press = (await points(row, block))[i];
-        await mouse(press, 1);
-        assert.deepEqual(await read(row), asked, `${what}: asks`);
-        assert.ok(await evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[${row}].querySelector(".replace-link p").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`), `${what}: the question is in view`);
-        await mouse(press, second);
-        // A slower press can only be the safe answer, or land on the question, which takes the focus off the button.
-        const then = await read(row);
-        if (second === 2 || then?.words) assert.deepEqual({ ...then, focus: "Cancel" }, asked, what);
-        else assert.deepEqual(then, resting, what);
-        if (then.words === QUESTION) {
-          const cancel = (await points(row))[i];
-          await mouse(cancel, 1);
-          assert.deepEqual(await read(row), resting, `${what}: Cancel`);
-          await mouse(cancel, second);
-          assert.deepEqual(await read(row), second === 2 ? resting : asked, `${what}: a second press on Cancel`);
+        await evaluate(`void (document.documentElement.style.fontSize = "${text}px")`);
+      };
+      for (const point of POINTS) for (const second of [2, 1]) {
+        const how = `${width}px, text ${text}px, point ${point}, ${second === 2 ? "double click" : "slower second press"}`;
+        for (const up of ups) {
+          const what = `${how}, ${up}px up`;
+          await start();
+          const { y, h } = await button(5);
+          await evaluate(`scrollBy({ top: ${y + h + up - height}, behavior: "instant" })`);
+          const press = await at(5, point);
+          await mouse(press, 1);
+          assert.deepEqual(await read(5), asked, `${what}: asks`);
+          assert.ok(await evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[5].querySelector(".replace-link p").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`), `${what}: the question is in view`);
+          await mouse(press, second);
+          // A slower press can only be the safe answer, or land on the question, which takes the focus off the button.
+          const then = await read(5);
+          if (second === 2 || then?.words) assert.deepEqual({ ...then, focus: "Cancel" }, asked, what);
+          else assert.deepEqual(then, resting, what);
         }
+        // Cancel with the page at its end, where losing the question's height would move every row down.
+        await start();
+        await mouse(await evaluate(`(() => { const b = document.querySelectorAll("#mine-list li")[11].querySelector("button"); b.scrollIntoView({ block: "center", behavior: "instant" }); const r = b.getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 }; })()`), 1);
+        await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })`);
+        const cancel = await at(11, point);
+        await mouse(cancel, 1);
+        assert.deepEqual(await read(11), resting, `${how}: Cancel`);
+        await mouse(cancel, second);
+        assert.deepEqual(await read(11), second === 2 ? resting : asked, `${how}: a second press on Cancel`);
       }
     }
     // The answer that replaces the link ignores the second click of a double click too, wherever that began.
     await open();
-    await mouse((await points(5, "center"))[4], 1);
+    await evaluate(`document.querySelectorAll("#mine-list li")[5].querySelector("button").scrollIntoView({ block: "center", behavior: "instant" })`);
+    await mouse(await at(5, [.5, .5]), 1);
     const yes = await evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[5].querySelectorAll("button")[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     await mouse(yes, 2);
     await sleep(100);

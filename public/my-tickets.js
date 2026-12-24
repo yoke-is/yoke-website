@@ -22,13 +22,16 @@
     const words = document.createElement("p");
     words.id = `replace-words-${t.number}`;
     words.setAttribute("role", "status");
-    // The words come under the buttons and Cancel is as wide as this one, so a second press at the same place
-    // lands on Cancel. After Cancel it lands here again, where a double click's second click asks nothing.
+    // The words come under the buttons and Cancel is as wide as this one, in a column of its own (styles.css),
+    // so however the page scrolls, a second press at the same place can't reach the answer beside it. After
+    // Cancel it lands here again, where a double click's second click asks nothing.
     const ask = button("Replace link", (e) => {
       if (e.detail > 1) return;
       no.style.minWidth = `${ask.getBoundingClientRect().width}px`;
       words.textContent = "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.";
       ask.replaceWith(no, yes);
+      // Kept once the words go, or a page at its end moves down and another ticket comes under the pointer.
+      box.style.minHeight = `${box.getBoundingClientRect().height}px`;
       // Nobody should see the answers without the question.
       box.scrollIntoView({ block: "nearest", behavior: "instant" });
       no.focus();
