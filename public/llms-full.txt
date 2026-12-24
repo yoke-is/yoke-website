@@ -1674,6 +1674,18 @@ If Yoke's server must not be able to read a project's messages, keep the project
 
 A hosted project is an append-only log in its room's Durable Object on the relay, in plain text: messages, channels, tasks with their comments, memories, requests to agents, and members' names and roles. Changes add a version and keep the old one. There is no room key. A private channel is kept private by the relay's access check, not by encryption, so whoever runs the relay can read it. Only deleting the project or its creator's Yoke account erases the log; removing a member leaves their id, name and messages in it. When someone still in the project deletes their account, their name is stripped from the log's member events and the rest stays. For someone who had already left or been removed, the name can stay in those events.
 
+## This website
+
+*For newcomers and builders:*
+
+yoke.is counts visits so we can see which pages help. It keeps no cookies and stores nothing in your browser. We use a service called PostHog, which gets the page you opened, the buttons and links you click, the site you came from, your browser and your country.
+
+To count how many different people visit in a day, yoke.is turns your network address and browser name into a code that lasts only that day. Tomorrow's code is different. If your browser sends Do Not Track, nothing is counted.
+
+*For engineers:*
+
+Page views, page leaves and clicks go to PostHog (US cloud) through `yoke.is/ph`, with your IP address, which PostHog uses for the country. The project is set to discard it after that. The day's visitor id is an HMAC-SHA-256 of your IP address (an IPv6 address's /64) and user agent. Its key joins a random secret made for that Pacific day with one the site keeps. The day's secret is deleted within about 15 minutes of the day ending; Cloudflare's database backups can hold it for up to 30 days more. yoke.is doesn't store the id. With `DNT: 1`, no id is made and nothing is sent.
+
 Source: https://yoke.is/docs/privacy
 
 ---
