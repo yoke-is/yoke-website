@@ -2,7 +2,7 @@
 // a shadow root, playing a ~44 s story on a loop with Hooli's made-up Search team. A camera zooms into
 // each moment: teammates talk in the project's chat, Priya speaks her request and it sends when she
 // pauses, the Concierge hands work to a Claude and a Codex agent who work at the same time, Priya raises
-// a task's priority on the board, Memory keeps who decided what, and the Deploy tab shows how it ships.
+// a task's priority on the board, Memory keeps who decided what, and the Ship tab shows how it ships.
 // Under the window each chapter, when it plays, links to its feature on /features.
 //
 // Mount: the hero's <div class="hero-demo" id="app-demo"></div> plus this script (defer). Under
@@ -23,12 +23,14 @@
     const PRODUCT = {"Cl": "<svg aria-hidden=\"true\" fill=\"currentColor\" fill-rule=\"evenodd\" height=\"1em\" viewBox=\"0 0 24 24\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path clip-rule=\"evenodd\" d=\"M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z\"></path></svg>", "Cx": "<svg aria-hidden=\"true\" fill=\"currentColor\" fill-rule=\"evenodd\" height=\"1em\" viewBox=\"0 0 24 24\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path clip-rule=\"evenodd\" d=\"M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z\"></path></svg>", "Ge": "<svg aria-hidden=\"true\" fill=\"currentColor\" fill-rule=\"evenodd\" height=\"1em\" viewBox=\"0 0 24 24\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z\"></path></svg>", "Gr": "<svg aria-hidden=\"true\" fill=\"currentColor\" fill-rule=\"evenodd\" height=\"1em\" viewBox=\"0 0 24 24\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815\"></path></svg>"};
     const MEMORY = "<svg class=\"icon\" width=\"16\" height=\"16\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M19.5 4.7832V7.6709L22 9.11426V14.8867L19.499 16.3311L19.5 19.2178L14.5 22.1045L12 20.6611L9.5 22.1045L4.5 19.2178V16.3311L2 14.8877L2.00098 9.11328L4.5 7.66992V4.78418L9.5 1.89746L11.999 3.34082L14.501 1.89648L19.5 4.7832ZM13 5.07227L12.999 8.42285L15.9639 10.1338L14.9639 11.8662L11 9.57715V5.07324L9.5 4.20703L6.49902 5.93848V8.8252L4 10.2676V13.7334L6.5 15.1768V18.0635L9.5 19.7959L11 18.9287L11.001 15.5771L8.03613 13.8652L9.03613 12.1338L13.001 14.4229V18.9297L14.5 19.7959L17.5 18.0625V15.1768L20 13.7324V10.2695L17.499 8.8252L17.5 5.9375L14.501 4.20605L13 5.07227Z\"/></svg>";
     const ICON = {
+      discuss: '<path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
+      chat: '<path d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 0 1 1.037-.443 48.282 48.282 0 0 0 5.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>',
+      sketch: '<path d="M4 15c2 -4.97 7.356 -11 9 -11c4.25 0 -5.5 11.958 -3 13s5.65 -6.678 7.4 -5.902c1.75 .777 -1.05 7.589 -.3 8.63s3.15 -.897 3.9 -2.728"/>',
       build: '<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
       inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/>',
       people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
       library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
       down: '<path d="m6 9 6 6 6-6"/>',
-      chat: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
       board: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
       deploy: '<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>',
       shipped: '<path d="M12 22V12"/><path d="m16 17 2 2 4-4"/><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 8.997 5.148"/>',
@@ -59,7 +61,7 @@
       ["Agent swarm", "/features#agents", "Claude Code and Codex agents work at the same time. Green is working."],
       ["Set and track priorities", "/features#board", "Every task lands on a live board. Set a priority and the swarm works in that order."],
       ["Organizational memory", "/features#sparkle", "Your team’s decisions become standing answers the whole swarm uses."],
-      ["Deploy what you built", "/features#deploy", "The Deploy tab shows how each project ships and how to check what’s live."],
+      ["Deploy what you built", "/features#deploy", "The Ship tab shows how each project ships and how to check what’s live."],
     ];
     // The app's voice meter: 32 bars. hero-demo.css gives each its height while someone talks.
     const METER = "<i></i>".repeat(32);
@@ -82,18 +84,18 @@
         <div class="account"><span class="account-row"><span class="avatar" aria-hidden="true">P</span><span class="name">Priya Raman</span>${icon("down")}</span></div>
       </nav>
       <div class="app-bar">
-        <span class="concierge-mark mark-green"><span class="kind"></span></span>
-        <h1>Search</h1>
+        <div class="bar-side"><h1>Search</h1></div>
         <div class="modes view-toggle" role="group" aria-label="View">
-          <button type="button" tabindex="-1" data-build aria-pressed="true">${icon("build")}<span class="view-word">Build</span></button>
-          <button type="button" tabindex="-1" data-tab="deploy" aria-pressed="false">${icon("deploy")}<span class="view-word">Deploy</span></button>
-          <button type="button" tabindex="-1" aria-pressed="false">${icon("shipped")}<span class="view-word">Shipped</span></button>
+          <button type="button" tabindex="-1" data-tab="chat" aria-pressed="true">${icon("discuss")}<span class="view-word">Discuss</span></button>
+          <button type="button" tabindex="-1" data-tab="board" aria-pressed="false">${icon("build")}<span class="view-word">Build</span></button>
+          <button type="button" tabindex="-1" data-tab="deploy" aria-pressed="false">${icon("deploy")}<span class="view-word">Ship</span></button>
+          <button type="button" tabindex="-1" aria-pressed="false">${icon("shipped")}<span class="view-word">Use</span></button>
         </div>
-        <span class="meta">Concierge · search on this Mac</span>
+        <div class="bar-side bar-end"><span class="meta">Concierge · search on this Mac</span></div>
       </div>
       <main class="views">
         <section class="view view-chat">
-          <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" tabindex="-1" data-tab="chat" aria-pressed="true">Chat</button><button type="button" tabindex="-1" data-tab="board" aria-pressed="false">Board</button></div></div>
+          <div class="sub-bar build-bar"><div class="sub-seg discuss-views" role="group" aria-label="Discuss views"><button type="button" tabindex="-1" aria-pressed="true">${icon("chat")}Chat</button><button type="button" tabindex="-1" aria-pressed="false">${icon("sketch")}Sketch</button></div></div>
           <div class="thread"><div class="col" data-thread>
             <div class="msg"><div class="who"><b>Concierge</b><span>9:02</span></div><p>Morning. Overnight, crawler finished the news-site list and review approved two fixes. Nothing needs you.</p></div>
           </div></div>
@@ -117,7 +119,6 @@
           <section class="deploy-note" data-note><h3>Project deployment note</h3><p>.yoke/deploy.md · project guidance, not an executed deployment</p><pre>Merging to main ships the search service. Check what’s live on the status page, then turn fresh_first on for 5% of searches.</pre></section>
         </section>
         <section class="view view-board board-view">
-          <div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views"><button type="button" tabindex="-1" data-tab="chat" aria-pressed="false">Chat</button><button type="button" tabindex="-1" data-tab="board" aria-pressed="true">Board</button></div></div>
           <div class="board-main"><div class="lanes">
             ${lane("backlog", "Backlog", [card("srch-42", "Rank fresher pages first", "backlog", "", "M", 1), card("srch-43", "Tests for the fresh_first flag", "backlog"), card("srch-46", "Show “updated” dates on results", "backlog", "", "S", 3)])}
             ${lane("blocked", "Blocked", [])}
@@ -175,7 +176,7 @@
         <button type="button" class="pause" hidden>Pause</button>
       </div>
       <p class="learn" data-learn hidden><span data-learn-note></span> <a data-more href="/features">Learn more</a></p>
-      <p class="sr">Animation of the Yoke app with a made-up company, Hooli. Lena Ortiz and Marcus Webb talk with Priya Raman in the Search project’s chat. Priya switches the composer to Speak and says what she wants; it sends when she pauses. The Concierge hands the ranking change to a Claude agent and the tests to a Codex agent, who work at the same time. On the board Priya raises the tests to P1 and the cards move as the agents finish. Memory records the team’s decisions under the names of the people who made them, powered by Sparkle, and the Deploy tab shows how the project ships.</p>`;
+      <p class="sr">Animation of the Yoke app with a made-up company, Hooli. Lena Ortiz and Marcus Webb talk with Priya Raman in the Search project’s chat. Priya switches the composer to Speak and says what she wants; it sends when she pauses. The Concierge hands the ranking change to a Claude agent and the tests to a Codex agent, who work at the same time. On the board Priya raises the tests to P1 and the cards move as the agents finish. Memory records the team’s decisions under the names of the people who made them, powered by Sparkle, and the Ship tab shows how the project ships.</p>`;
     const stageBox = root.querySelector(".stage-box");
     const stage = root.querySelector(".stage");
     const cam = root.querySelector(".cam");
@@ -232,11 +233,10 @@
     };
     const wide = (instant = false) => aim(null, instant);
 
-    // The app's bar: Build, Deploy and Shipped; Chat and Board are in Build's own bar. Memory lives in the sidebar.
+    // The app's bar: Discuss, Build, Ship and Use; Chat and Sketch are in Discuss's own bar. Memory lives in the sidebar.
     const tab = (name) => {
       win.dataset.tab = name;
-      for (const b of win.querySelectorAll(".view-toggle [data-tab], .build-views [data-tab]")) b.setAttribute("aria-pressed", String(b.dataset.tab === name));
-      win.querySelector("[data-build]").setAttribute("aria-pressed", String(name === "chat" || name === "board"));
+      for (const b of win.querySelectorAll(".view-toggle [data-tab]")) b.setAttribute("aria-pressed", String(b.dataset.tab === name));
       const memory = win.querySelector('.side [data-tab="memory"]');
       if (name === "memory") memory.setAttribute("aria-current", "page");
       else memory.removeAttribute("aria-current");

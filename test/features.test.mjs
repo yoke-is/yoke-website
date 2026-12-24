@@ -470,22 +470,22 @@ test("features: the board demo keeps each epic in its status lane, as app-ui.css
   }
 });
 
-test("features: every demo's bar is Build | Deploy | Shipped, and the old invite dialog is gone", () => {
+test("features: every demo's bar is Discuss | Build | Ship | Use, and the old invite dialog is gone", () => {
   const bars = [...html.matchAll(/<div class="modes view-toggle"[\s\S]*?<\/div>/g)].map((m) => m[0]);
   assert.equal(bars.length, 4);
   for (const bar of bars) {
-    assert.deepEqual([...bar.matchAll(/class="view-word">(\w+)</g)].map((m) => m[1]), ["Build", "Deploy", "Shipped"]);
-    assert.equal((bar.match(/aria-pressed="true"/g) || []).length, 1, "Build");
+    assert.deepEqual([...bar.matchAll(/class="view-word">(\w+)</g)].map((m) => m[1]), ["Discuss", "Build", "Ship", "Use"]);
+    assert.equal((bar.match(/aria-pressed="true"/g) || []).length, 1, "one open tab");
   }
-  // Since v0.1.21, Chat and Board are in Build's own bar under the app bar.
-  const subs = [...html.matchAll(/<div class="sub-bar build-bar"><div class="sub-seg build-views" role="group" aria-label="Build views">([\s\S]*?)<\/div><\/div>/g)].map((m) => m[1]);
-  assert.equal(subs.length, 4);
+  // Since v0.1.35, Chat and Sketch are in Discuss's own bar under the app bar, and Build is the board.
+  const subs = [...html.matchAll(/<div class="sub-bar build-bar"><div class="sub-seg discuss-views" role="group" aria-label="Discuss views">([\s\S]*?)<\/div><\/div>/g)].map((m) => m[1]);
+  assert.equal(subs.length, 3);
   for (const sub of subs) {
-    assert.deepEqual([...sub.matchAll(/>(Chat|Board)</g)].map((m) => m[1]), ["Chat", "Board"]);
-    assert.equal((sub.match(/aria-pressed="true"/g) || []).length, 1, "one of Chat and Board");
+    assert.deepEqual([...sub.matchAll(/>(Chat|Sketch)</g)].map((m) => m[1]), ["Chat", "Sketch"]);
+    assert.equal((sub.match(/aria-pressed="true"/g) || []).length, 1, "one of Chat and Sketch");
   }
   assert.doesNotMatch(html, /build-seg|person-chip/, "the bar before v0.1.21");
-  assert.match(html, /<div class="yk yk-frame frame-board"[\s\S]*?aria-label="Board, 1 blocked" title="Board, 1 blocked" aria-pressed="true"/);
+  assert.match(html, /<div class="yk yk-frame frame-board"[\s\S]*?aria-label="Build, 1 blocked" aria-pressed="true"/);
   assert.match(html, /id="memory-sidebar"[\s\S]*?class="add" aria-current="page"[\s\S]*?Memory<\/button>/);
   assert.doesNotMatch(html, /Copy invite link|Check for guests|Close room|Hold guest messages/);
 });

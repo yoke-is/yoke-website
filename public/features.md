@@ -69,13 +69,13 @@ Green is working, red needs you, amber is waiting. Turn on automatic staffing to
 
 ## Deploy what you built
 
-The Deploy tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.
 
 ## More features
 
-### Build, Deploy, Shipped
+### Discuss, Build, Ship, Use
 
-Build has Chat and Board in a bar of its own. Deploy shows how a project ships. Shipped shows what has gone out.
+Talk or sketch in Discuss. Build is the board. Ship shows how a project ships, and Use shows what has gone out.
 
 ### Memory, in the sidebar
 
@@ -171,7 +171,7 @@ A new version waits until you say so, or restarts itself when agents are at a go
 
 ### Your account, one click away
 
-Your name at the bottom of the sidebar opens Settings, Help, What’s new and updates. You sign in with your yoke.is account.
+Your name at the bottom of the sidebar opens Settings, updates and Help, where you can write to the Yoke team.
 
 ### A secret link for each role
 
