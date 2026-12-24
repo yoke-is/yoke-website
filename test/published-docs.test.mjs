@@ -365,7 +365,7 @@ test("the docs follow what v0.1.35 changed", async () => {
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
   "docs/multiplayer.html": [/at the top of a thread in your own project shares the whole thread/],
  };
- const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar/;
+ const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
   const html = await read(page);
