@@ -157,7 +157,12 @@ test('changelog paging: hovering a title shows its link, which goes to that chan
   await b.sleep(1800);
   await evaluate(`${entry}.querySelector('.cl-link').click()`);
   await b.sleep(1300);
-  assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug);
+  const lit=`[...document.querySelectorAll('.cl-entry.lit')].map(e=>e.id)`;
+  assert.deepEqual(await evaluate(lit),[slug]);
+  // Another one pressed meanwhile takes the flash, and nothing stays lit.
+  await evaluate(`document.getElementById(${JSON.stringify(entries[0].slug)}).querySelector('.cl-link').click()`);
+  assert.deepEqual(await evaluate(lit),[entries[0].slug]);
+  await until(b,`!document.querySelector('.cl-entry.lit')`);
   await open(b,href);
   assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug,'opened from its link');
   // The keyboard reaches it right after its title.
