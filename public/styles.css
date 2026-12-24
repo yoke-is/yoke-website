@@ -248,8 +248,7 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-period-controls [data-stat-period] { min-width: 8em; }
 .cl-period-controls button:disabled { cursor: default; color: var(--muted); }
 /* yoke.is/contributors */
-.contributors-how { margin-top: 28px; max-width: 68ch; }
-.contributors-key { max-width: 68ch; font-size: .9375rem; color: var(--muted); }
+.contributors-intro { margin-top: 28px; max-width: 68ch; }
 .contributors { list-style: none; margin: 40px 0 48px; padding: 0; }
 .contributor { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 16px 24px; padding-block: 28px; border-top: 1px solid var(--rule); }
 .contributor-rank { font: 700 1.5rem/1.2 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
