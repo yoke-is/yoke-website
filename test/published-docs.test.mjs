@@ -529,3 +529,13 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
   assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the Owner presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the Owner presses \*\*Move sharing to the live server\*\*/, file);
  }
 });
+
+test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
+ const page = await read('docs/privacy.html');
+ const usage = page.split('<h2 id="usage">')[1]?.split('<h2 ')[0] ?? '';
+ const tier = level => usage.split(new RegExp(`<div class="doc-level" data-level="${level}">`))[1]?.split('<div class="doc-level"')[0] ?? '';
+ for (const words of [/Nothing is counted unless you choose <strong>Share<\/strong>/, /PostHog/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/]) assert.match(tier('novice builder'), words);
+ for (const words of [/Off until you choose/, /us\.i\.posthog\.com\/batch\//, /usage-sent\.jsonl/, /that file stays when you turn sharing off/]) assert.match(tier('engineer'), words);
+ assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /PostHog's batch endpoint \(<code>us\.i\.posthog\.com\/batch\/<\/code>\)/);
+ for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics/, file);
+});
