@@ -190,15 +190,15 @@ test("blog: every figure is one whole demo, a shadow root drawn by the app's CSS
   }
 });
 
-test("blog: every class in a figure's top bar still has a rule in the site's app CSS", () => {
+test("blog: every class in a figure still has a rule in the site's app CSS", () => {
   const css = read("app-ui.css") + read("features-demo.css");
+  // Each only says which one an element is; the class beside it (lane, status-col, q-dot) draws it.
+  const names = new Set(["demo-host", "lane-backlog", "lane-done", "col-backlog", "col-blocked", "col-in_progress", "col-done", "quiet"]);
   const dead = [];
   for (const [name, html] of Object.entries(loadFigures())) {
-    const bar = html.match(/<div class="app-bar">[\s\S]*?\n {10}<\/div>/)?.[0] ?? "";
-    if (name === "board") assert.ok(bar.includes("view-toggle"), "found the board figure's top bar");
-    for (const c of new Set([...bar.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))) {
-      if (!new RegExp(`\\.${c}(?![\\w-])`).test(css)) dead.push(`${name}: ${c}`);
-    }
+    const used = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    if (name === "board") for (const c of ["view-toggle", "epic-card", "lane"]) assert.ok(used.has(c), `found ${c} in the board figure`);
+    for (const c of used) if (!names.has(c) && !new RegExp(`\\.${c}(?![\\w-])`).test(css)) dead.push(`${name}: ${c}`);
   }
   assert.deepEqual(dead, []);
 });
