@@ -381,7 +381,7 @@ test("paging: filters apply before paging, so older matches are found, and the p
   assert.match(html, /data-matching="33" data-total="400"/);
   const many = view("type=feature,enhancement&area=chat&area=nonsense");
   assert.deepEqual([many.types, many.cats], [["feature", "enhancement"], ["chat"]], "unknown values are dropped");
-  assert.deepEqual(view("type=constructor&type=__proto__&area=toString&area=hasOwnProperty"), { types: [], cats: [], page: 1, item: null }, "so are an object's own names");
+  assert.deepEqual(view("type=constructor&type=__proto__&area=toString&area=hasOwnProperty"), { types: [], cats: [], contributor: null, page: 1, item: null }, "so are an object's own names");
   const wide = renderPage(entries, releases, Date.now(), view("area=chat"));
   assert.equal(idsIn(wide, "cl-entry").length, 50);
   assert.match(wide, /<a class="cl-older" href="\/changelog\?area=chat&amp;page=2">/);

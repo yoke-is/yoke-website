@@ -5,6 +5,7 @@
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
 import { handleContributors } from "./changelog-credits.js";
+import { handleContributorsPage } from "./contributors.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
@@ -21,7 +22,7 @@ import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
-import { handleAdminMessages, handleMessages } from "./support-dm.js";
+import { handleAdminMessages, handleMessages, warnStorage } from "./support-dm.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -286,6 +287,8 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
+    if (url.pathname === "/contributors/") return Response.redirect(`${url.origin}/contributors`, 301);
+    if (url.pathname === "/contributors") return handleContributorsPage(request, env);
     if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
     if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
@@ -322,6 +325,8 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
+    // Mails when support messages or log links are running out of room.
+    ctx.waitUntil(warnStorage(env).catch((err) => console.error("message storage warning failed:", err?.message ?? err)));
     ctx.waitUntil(warnLogs(env).catch((err) => console.error("log link warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
