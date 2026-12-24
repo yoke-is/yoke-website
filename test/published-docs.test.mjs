@@ -365,6 +365,7 @@ test("the docs follow what v0.1.35 changed", async () => {
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
   "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Owner you've let in, for your project/],
  };
+ assert.match(await read("docs/privacy.html"), /An Owner you let in can also see the project's People and what your Memory found/);
  const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|no Ship, Use, Inbox, People or Memory|invited people don't have it|>Shipped<\/a>|shares the whole thread|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {

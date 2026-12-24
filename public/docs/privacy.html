@@ -80,7 +80,7 @@
 
             <li><strong>Your chats and projects.</strong> They're saved as plain files on your Mac, except for a project <a href="#hosted">hosted on yoke.is</a>, which is kept on Yoke's server. In a project you share from your Mac in a <a href="/docs/multiplayer">room</a>, Yoke's relay also keeps the latest messages for up to a day, locked so only the room can read them (<a href="#rooms">how</a>). You need a Yoke sign-in for rooms and for credits, which Memory uses.</li>
 
-            <li><strong>Your Library.</strong> The files, text, links and recordings in a project's <a href="/docs/chat-and-board#library">Library</a> are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. When the host chooses <strong>Find memories</strong>, Yoke sends the item's text to Sparkle.</li>
+            <li><strong>Your Library.</strong> The files, text, links and recordings in a project's <a href="/docs/chat-and-board#library">Library</a> are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. An Owner you let in can also see the project's People and what your Memory found in its chat, locked the same way; your saved memories stay with you. When the host chooses <strong>Find memories</strong>, Yoke sends the item's text to Sparkle.</li>
 
             <li><strong>No tracking.</strong> The app has no analytics. It sends how many tokens you use only if you turn on the Builder Index (<a href="#network">what it sends</a>).</li>
 
@@ -226,7 +226,7 @@
           <p>The sealed tasks frame carries <code>changes</code>: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and <code>tell</code>, member id to <code>accountable</code> or <code>informed</code>. The host's app works these out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (<code>yoke.told.&lt;room&gt;.&lt;member&gt;</code>). Agents, and people who aren't in the project, are left out, and epics make no <code>changes</code>.</p>
         </div>
         <div class="doc-level" data-level="novice builder engineer">
-          <p>Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. It sees member and request IDs, the size of each part and when it passes.</p>
+          <p>Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. An admitted Owner's requests for what the host's Memory found travel the same way: the host's app checks their role with the relay first, sends no saved memory and no find the host dismissed, and their Yoke keeps the answer only until it quits. It sees member and request IDs, the size of each part and when it passes.</p>
         </div>
 
         <h2 id="hosted">Projects hosted on yoke.is</h2>

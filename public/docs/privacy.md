@@ -8,7 +8,7 @@ Yoke for Mac keeps your projects, chats and voice on your own Macs. When you sha
 
 - **Your voice.** Speech is turned into text on your Mac, and the audio isn't sent anywhere.
 - **Your chats and projects.** They're saved as plain files on your Mac, except for a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), which is kept on Yoke's server. In a project you share from your Mac in a [room](https://yoke.is/docs/multiplayer), Yoke's relay also keeps the latest messages for up to a day, locked so only the room can read them ([how](https://yoke.is/docs/privacy#rooms)). You need a Yoke sign-in for rooms and for credits, which Memory uses.
-- **Your Library.** The files, text, links and recordings in a project's [Library](https://yoke.is/docs/chat-and-board#library) are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. When the host chooses **Find memories**, Yoke sends the item's text to Sparkle.
+- **Your Library.** The files, text, links and recordings in a project's [Library](https://yoke.is/docs/chat-and-board#library) are kept on the Mac that hosts it. People you invite and let in can see them: the relay passes them along locked and keeps no copy. An Owner you let in can also see the project's People and what your Memory found in its chat, locked the same way; your saved memories stay with you. When the host chooses **Find memories**, Yoke sends the item's text to Sparkle.
 - **No tracking.** The app has no analytics. It sends how many tokens you use only if you turn on the Builder Index ([what it sends](https://yoke.is/docs/privacy#network)).
 - **Keys stay in your Mac's Keychain.** Your agents use their own sign-ins. If you sign in to more Claude accounts in Add agents, they're kept in your Mac's Keychain, never in Yoke's files. Memory's Sparkle key lasts two minutes and is held only in memory. If credits aren't available and you saved a Sparkle key in an earlier version, Memory uses that key from the Keychain instead, and says so; it never does while AI Enabled is off.
 
@@ -155,7 +155,7 @@ The sealed tasks frame carries `changes`: for each of up to 20 of the latest tas
 
 *For newcomers, builders and engineers:*
 
-Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. It sees member and request IDs, the size of each part and when it passes.
+Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. An admitted Owner's requests for what the host's Memory found travel the same way: the host's app checks their role with the relay first, sends no saved memory and no find the host dismissed, and their Yoke keeps the answer only until it quits. It sees member and request IDs, the size of each part and when it passes.
 
 ## Projects hosted on yoke.is
 
