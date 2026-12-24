@@ -117,15 +117,19 @@ Your Concierge rates every task it files as **Low**, **Medium**, **High** or **V
 
 **Ask before merging at**, under **Fine-tune this level** in **Settings → Autonomy**, starts at **Medium**: agents merge low-risk work by themselves once its checks and reviews pass, and ask you first for anything Medium or above. When they ask, the task shows on the [Board](https://yoke.is/docs/chat-and-board#board) as needing you, with an **Approve** button. Pick **Very high** to be asked only about the riskiest work.
 
+At YOLO, a pull request that someone you invited as an Owner asked for can merge below that level too, without waiting for you (since v0.1.34). To turn that off, open **Settings → Autonomy → Fine-tune this level**.
+
 *For builders:*
 
 **Settings → Risk levels** has four editable definitions (Low, Medium, High, Very high), saved on this Mac with **Save risk levels**. The **Ask before merging at** threshold is in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy). Both are included in every message to your Concierges, so a change applies to their next message. Each task is rated with one `risk:low`, `risk:medium`, `risk:high` or `risk:very-high` label.
 
-Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited never authorizes a merge. Other irreversible steps still ask whatever the threshold.
+Below the threshold (Medium unless you change it), agents merge after checks and reviews pass. At or above it, they label the task `needs-you`, post `Unblock: approve merging …` with the change and its consequences, and wait for your approval before merging; the Board's **Approve** answers it. A message from someone invited doesn't authorize a merge, with one exception since v0.1.34: at YOLO, a pull request that an invited Owner asked for can merge below your threshold without waiting for you. To turn that off, open **Settings → Autonomy → Fine-tune this level**. Other irreversible steps still ask whatever the threshold.
 
 *For engineers:*
 
 Definitions and threshold live in `risk-levels.json` in app support (each definition 1 to 8,000 characters). The Concierge preamble reads the file for every message and carries the definitions, marked as data rather than instructions, and the merge rule for the current threshold. A file saved before the threshold existed loads as Medium. If the file can't be read, Settings shows the defaults with a repair notice and sending waits until you save, rather than quietly changing the policy.
+
+Since v0.1.34, at a YOLO the host picked, a pull request that an admitted Owner asked for follows the merge threshold like the host's own, unless the host turned that off (`owners_merge` in `src-tauri/src/risk.rs`).
 
 ## Autonomy: how much agents do without asking
 
@@ -165,27 +169,27 @@ The level and its overrides are in `risk-levels.json`; your own wording is in `a
 
 *For newcomers:*
 
-Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts.
+Yoke is where people and agents work together. It doesn't run AI itself: your agents run on your Mac, signed in to your own AI accounts, and what they use is billed to those accounts. An agent that an invited Owner adds to your project runs on their Mac, on their accounts.
 
 When you share a project, the people you invite can ask your agents for work. Unless you've chosen YOLO in [Settings → Autonomy](https://yoke.is/docs/agents#autonomy), the agents don't start until you say so: their message waits until you press **Approve**, in Share or the [Inbox](https://yoke.is/docs/chat-and-board#inbox), unless you let that person through in an agent's **Autonomy** (its **⋯** menu). **Deny** drops it and tells them. The agents then do the work under your accounts. The people you invite never see or use your sign-ins.
 
 So you, whose accounts the agents use, answer for what they do, including work someone else asked for. Each project also names an **Accountable** person in its Project details: you, unless you pick someone else.
 
-**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
+**YOLO**, the top [Autonomy](https://yoke.is/docs/agents#autonomy) level, lets agents merge and deploy by themselves. It's off until you choose it: drag the slider to YOLO and click **Save autonomy**. To turn it off, pick another level and save again. Even at YOLO, agents ask before anything that can't be undone. Since v0.1.28, at YOLO, messages from people you invited go straight to your agents without your Approve, the Concierge included. Since v0.1.34, a pull request that an invited Owner asked for can also merge at YOLO without waiting for you, when its risk is below the level you set. An agent you gave its own level, with **Autonomy** in its **⋯** menu, keeps that level: at YOLO it takes their messages without Approve. Below YOLO they wait for you, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until you answer them.
 
 *For builders:*
 
-Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account.
+Yoke is a collaboration layer over the agent tools you already use. It never calls an AI model's API: each agent runs under its own command-line tool's sign-in on the Mac that hosts the project, and its usage goes to that account. An agent that an invited Owner adds runs on the Owner's Mac instead, under the Owner's sign-in and on their account.
 
 In a shared project, others request and you approve. Below YOLO, an invited person's message to the project's agents is held on your Mac until you press **Approve** (in Share or the Inbox), unless you let that person through in an agent's **Autonomy**. **Approve** sends it to the agent like one of yours; **Deny** drops it and tells them you declined. Your own messages go at once. Invited people never receive the agents' credentials.
 
 The account holder answers for every agent action, whoever asked for it. The project's **Accountable** person, in Project details, is the host unless the host picks someone else there; each task also has its own Accountable person on the [Board](https://yoke.is/docs/chat-and-board#board).
 
-YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
+YOLO is the one Autonomy level with **Automatic deploys** on, and it raises both thresholds to Very high. Yoke never picks it for you: a new install starts at Teammate, and only **Save autonomy** changes the level. Saving a lower level undoes it from each agent's next ticket. At YOLO, invited people's messages go to the agents without Approve, the Concierge included: since v0.1.28 an agent with no level of its own follows **Settings → Autonomy**. Since v0.1.34, pull requests an invited Owner asked for follow your merge threshold there too. A level set for one agent, with **Autonomy** in its **⋯** menu, still wins: at YOLO that agent takes their messages without Approve. Below YOLO they wait, unless you let that person through in that agent's **Autonomy**; the Concierge always waits. Requests already waiting stay in the Inbox until answered.
 
 *For engineers:*
 
-Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
+Yoke shells out to `kitchen`, `bd` and `ssh`; agents authenticate with their own CLIs, and no agent credential reaches the relay or another member. An agent that an admitted Owner adds runs on the Owner's own Mac and sign-ins. A held message stays in the room's file on the host's Mac until Approve tickets the agent as usual (`take_send` and `admitted_now` in `src-tauri/src/room.rs`). The project's Accountable pick is changed only from the host's window and logged in `accountable.jsonl`. The autonomy level is in `risk-levels.json`; a file with no level saved loads as Teammate, and automatic deploys stay off unless YOLO is saved or the override is set.
 
 *For newcomers, builders and engineers:*
 
@@ -355,13 +359,13 @@ The idle clock starts when Yoke first observes the agent idle with an empty queu
 
 *For newcomers:*
 
-If agents are doing something you don't want, stop them all at once. Press `⌃``⌥``⌘``.` (Control, Option, Command and the full stop) from anywhere on your Mac, even with Yoke behind other windows. Inside Yoke, `⌘``.` and **Stop Everything** in the Yoke menu do the same. The **Stop** button at the far right of the toolbar asks first: click the big red **Stop everything** to stop, or **Cancel** to leave work running.
+If agents are doing something you don't want, stop them all at once. Press `⌃``⌥``⌘``.` (Control, Option, Command and the full stop) from anywhere on your Mac, even with Yoke behind other windows. Inside Yoke, `⌘``.` and **Stop Everything** in the Yoke menu do the same. **Emergency Stop…** in the Yoke menu (`⌘``⇧``.`) asks first: click the big red **Stop everything** to stop, or **Cancel** to leave work running.
 
 Every agent pauses, and Yoke starts nothing new until you say so. A red bar across the top says what has stopped and names anything still running. Your own terminals keep running. Pressing Stop again changes nothing. When you're ready, click **Resume** on the red bar. Quitting and reopening Yoke keeps it stopped.
 
 *For builders:*
 
-`⌃⌥⌘.` stops everything system-wide; `⌘.` in Yoke's window and **Stop Everything** in the Yoke menu (under About) do the same. **Stop** at the far right of the toolbar opens an **Emergency stop** confirmation; only **Stop everything** stops, while Cancel, Escape, Close or a click outside leave work running. A stop from the keyboard or another device closes an open confirmation. If another app holds `⌃⌥⌘.`, **Settings → Stop everything** says it works only with Yoke in front. Every way only stops: a second press or a key repeat never resumes.
+`⌃⌥⌘.` stops everything system-wide; `⌘.` in Yoke's window and **Stop Everything** in the Yoke menu (under About) do the same. **Emergency Stop…** in the Yoke menu (`⌘⇧.`) opens an **Emergency stop** confirmation; only **Stop everything** stops, while Cancel, Escape, Close or a click outside leave work running. A stop from the keyboard or another device closes an open confirmation. If another app holds `⌃⌥⌘.`, **Settings → Stop everything** says it works only with Yoke in front. Every way only stops: a second press or a key repeat never resumes.
 
 A stop suspends the swarm behind every project, on this Mac and on other Macs, so its agents read "stopped" with a gray dot. It also disconnects rooms you host (the people you invited see you away) and a room you joined through an invite, closes the microphone, cancels update checks and downloads, and ends 1Password calls. While stopped, anything that would start work or open a connection is refused with "Everything is stopped. Resume to …"; reading, Settings and your own terminals still work. The red bar lists each swarm (suspended, already suspended, still running or couldn't be reached, with **Retry**), and says "Everything is stopped" only once every swarm is suspended. A suspended swarm's schedules stay silent; after Resume, a job that came due while stopped runs once and the normal cadence returns. **Resume** waits for every swarm to answer, then reopens only the swarms this stop suspended and reconnects rooms; a swarm that won't reopen stays on the bar with **Retry**.
 

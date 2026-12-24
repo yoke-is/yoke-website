@@ -14,9 +14,12 @@ async function fixture(source) {
   return {dir, executable};
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// How long a fixture may take to start on a loaded Mac: only a ceiling, since each wait ends as soon
+// as the fixture is up. A test's own timeout leaves room for it and the cleanup.
+const START_MS = 20000, TEST_MS = 30000;
 
 // Advance startup time independently of CI load; the endpoint becomes ready after the old cap.
-test('a cold browser page can become ready after ten seconds', {timeout: 5000}, async () => {
+test('a cold browser page can become ready after ten seconds', {timeout: TEST_MS}, async () => {
   let elapsed = 0, requests = 0, chrome;
   const server = createServer((req, res) => {
     requests++;
@@ -26,7 +29,7 @@ test('a cold browser page can become ready after ten seconds', {timeout: 5000}, 
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const f = await fixture(`const fs=require('node:fs');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')});setInterval(()=>{},100);`);
-  const watchdog = setTimeout(() => {elapsed = 21000;}, 2000);
+  const watchdog = setTimeout(() => {elapsed = 21000;}, START_MS);
   try {
     chrome = await launchChrome({executable: f.executable, now: () => elapsed});
     assert.equal(chrome.startupMs, 11000);
@@ -39,7 +42,7 @@ test('a cold browser page can become ready after ten seconds', {timeout: 5000}, 
   }
 });
 
-test('a Chrome crash reports its exit code and drained stderr', {timeout: 5000}, async () => {
+test('a Chrome crash reports its exit code and drained stderr', {timeout: TEST_MS}, async () => {
   const f = await fixture("process.stderr.write('fixture browser cannot start\\n');process.exit(23);");
   try {
     await assert.rejects(launchChrome({executable: f.executable}), error => {
@@ -50,14 +53,14 @@ test('a Chrome crash reports its exit code and drained stderr', {timeout: 5000},
   } finally { await rm(f.dir, {recursive: true, force: true}); }
 });
 
-test('a timed-out Chrome that ignores SIGTERM is killed and its profile removed', {timeout: 5000}, async () => {
+test('a timed-out Chrome that ignores SIGTERM is killed and its profile removed', {timeout: TEST_MS}, async () => {
   let elapsed = 0, child;
   const f = await fixture("const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(process.argv[1]+'.json',JSON.stringify({pid:process.pid,profile:process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16)}));process.stderr.write('stubborn fixture ready\\n');setInterval(()=>{},100);");
   const pending = launchChrome({executable: f.executable, timeoutMs: 500, now: () => elapsed});
   const rejected = assert.rejects(pending, /Chrome was not ready within 500ms/);
   try {
     // Install the fixture's signal handler before starting its timeout, regardless of machine speed.
-    const deadline = Date.now() + 2000;
+    const deadline = Date.now() + START_MS;
     while (!child && Date.now() < deadline) {
       try { child = JSON.parse(await readFile(f.executable + '.json', 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; await sleep(10); }

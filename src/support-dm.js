@@ -7,10 +7,12 @@
 //   POST   /api/support/messages/<id>             {message}: reply in a conversation the caller is in
 //   POST   /api/support/messages/<id>/block       the member stops that account's messages
 //   DELETE /api/support/messages/<id>/block       and takes that back
+//   GET, DELETE /api/admin/messages               who takes the most room, and deleting one account's (tools/message-room.mjs)
 //
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
-// count). Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
+// count). Two more are on what is stored, STORE: for one account's messages, and for everyone's together
+// (migrations/0023_message_storage.sql). Members can always answer. Retention: a conversation with no message for a year goes, with its messages (purgeMessages).
 // A member's blocks stay until they unblock or are removed, so after that year, while one stands, only the
 // messages go: the conversation's own row (the writer's account id and name, and its dates) stays, since it
 // is where the member finds the block and lifts it. Removing a member
@@ -18,13 +20,16 @@
 // (migrations/0016_cs_messages.sql).
 
 import { json, readBounded } from "./worker.js";
-import { signedIn } from "./identity.js";
+import { accountLimit, signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
+import { isAdmin } from "./tickets.js";
 
 export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
 export const SENT_PER_HOUR = 30;
 export const PAGE = 500;
+/** Past these many bytes stored, a person's message is refused: their own messages, and everyone's with members' answers. */
+export const STORE = { account: 1024 * 1024, all: 50 * 1024 * 1024 };
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const NAME_MAX = 80;
@@ -56,53 +61,89 @@ const blocked = async (env, member, signed) =>
   Boolean(await env.DB.prepare("SELECT 1 AS b FROM cs_blocks WHERE member = ?1 AND issuer = ?2 AND user_id = ?3")
     .bind(member, signed.issuer, signed.user).first());
 
-// One message from the account that wrote first, under the hourly limit. Returns its id, or null when
-// the limit stood in the way.
+// Every request to send, sent or not, counts on this for its account, members' replies too.
+const sendLimit = (env, signed) => accountLimit(env, signed, "POSTHOG_RL", "messages:");
+
+// What an account (?1, ?2) has stored: how many since ?3, and the bytes of all of them, counted as the
+// migration counts them. STORE.account bounds how many there are to read. STORED is everyone's.
+const SENT = "count(*) FILTER (WHERE m.created_at > ?3)";
+const SIZE = "total(2304 + octet_length(m.body))";
+const OWN = `FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
+     WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user'`;
+const STORED = "(SELECT bytes FROM message_storage)";
+// The limits on every message from a person, for the statement that writes it.
+const FITS = `${STORED} < ${STORE.all} AND (SELECT ${SENT} < ${SENT_PER_HOUR} AND ${SIZE} < ${STORE.account} ${OWN})`;
+
+// Refuses a blocked account in the statement that writes: `k` is the member's handle.
+const NOT_BLOCKED = (k, issuer, user) => `NOT EXISTS (SELECT 1 FROM cs_blocks b WHERE b.member = ${k} AND b.issuer = ${issuer} AND b.user_id = ${user})`;
+
+const tooMany = (seconds) => json(429, { ok: false, error: "rate_limited" }, { "retry-after": String(seconds) });
+
+// The answer when the account can't send now, or start a conversation (fresh), else null. Asked before the
+// profile is read; the write checks again, so requests at once can't pass together.
+async function refusal(env, signed, now, fresh = false) {
+  const { sent, size, stored, started } = await env.DB.prepare(
+    `SELECT ${SENT} AS sent, ${SIZE} AS size, ${STORED} AS stored,
+       (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?4) AS started ${OWN}`,
+  ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), new Date(now - DAY).toISOString()).first();
+  if (stored >= STORE.all) {
+    console.error("message storage is full: refused a message (tools/message-room.mjs makes room)");
+    return json(503, { ok: false, error: "messages_full", email: "hello@yoke.is" });
+  }
+  if (size >= STORE.account) return json(409, { ok: false, error: "account_messages_full", email: "hello@yoke.is" });
+  return sent >= SENT_PER_HOUR || (fresh && started >= NEW_PER_DAY) ? tooMany(fresh ? 3600 : 600) : null;
+}
+
+// One message from the account that wrote first, under the limits. Returns its id, or null when one stood
+// in the way, or since the caller looked the member blocked them or was removed.
 async function addUserMessage(env, conversation, signed, message, now) {
   const at = now.toISOString();
   const added = await env.DB.prepare(
     `INSERT INTO cs_messages (conversation, role, body, created_at)
-     SELECT ?1, 'user', ?2, ?3 WHERE
-       (SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
-        WHERE c.issuer = ?4 AND c.user_id = ?5 AND m.role = 'user' AND m.created_at > ?6) < ?7
-     RETURNING id`,
-  ).bind(conversation, message, at, signed.issuer, signed.user, new Date(now - HOUR).toISOString(), SENT_PER_HOUR).first();
+     SELECT t.id, 'user', ?5, ?6 FROM cs_conversations t
+     WHERE t.id = ?4 AND ${NOT_BLOCKED("t.member", "?1", "?2")} AND ${FITS} RETURNING id`,
+  ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), conversation, message, at).first();
   if (!added) return null;
   await env.DB.prepare("UPDATE cs_conversations SET updated_at = ?2, name = ?3 WHERE id = ?1").bind(conversation, at, name(signed)).run();
   return added.id;
 }
 
-// A new conversation and its first message, in one transaction, under both limits: a message the
-// hourly limit refuses leaves no conversation to count against the day's.
+// A new conversation and its first message, in one transaction, under the limits: a message one of them
+// refuses leaves no conversation to count against the day's.
 async function firstMessage(env, member, signed, message, now) {
   const at = now.toISOString();
   const hour = new Date(now - HOUR).toISOString();
-  const sentThisHour = `(SELECT count(*) FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
-     WHERE c.issuer = ?1 AND c.user_id = ?2 AND m.role = 'user' AND m.created_at > ?3) < ?4`;
-  const [made, added] = await env.DB.batch([
+  const [, added] = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO cs_conversations (issuer, user_id, member, name, created_at, updated_at)
-       SELECT ?1, ?2, ?5, ?6, ?7, ?7 WHERE ${sentThisHour} AND
-         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?8) < ?9
-       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
-       RETURNING id`,
-    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, name(signed), at, new Date(now - DAY).toISOString(), NEW_PER_DAY),
+       SELECT ?1, ?2, k.handle, ?5, ?6, ?6 FROM cs_members k WHERE k.handle = ?4 AND ${NOT_BLOCKED("k.handle", "?1", "?2")} AND ${FITS} AND
+         (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?7) < ${NEW_PER_DAY}
+       ON CONFLICT (issuer, user_id, member) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
+    ).bind(signed.issuer, signed.user, hour, member.handle, name(signed), at, new Date(now - DAY).toISOString()),
     env.DB.prepare(
       `INSERT INTO cs_messages (conversation, role, body, created_at)
-       SELECT id, 'user', ?6, ?7 FROM cs_conversations
-       WHERE issuer = ?1 AND user_id = ?2 AND member = ?5 AND updated_at = ?7 AND ${sentThisHour}
-       RETURNING id`,
-    ).bind(signed.issuer, signed.user, hour, SENT_PER_HOUR, member.handle, message, at),
+       SELECT t.id, 'user', ?5, ?6 FROM cs_conversations t
+       WHERE t.issuer = ?1 AND t.user_id = ?2 AND t.member = ?4 AND t.updated_at = ?6 AND ${NOT_BLOCKED("t.member", "?1", "?2")} AND ${FITS}
+       RETURNING id, conversation`,
+    ).bind(signed.issuer, signed.user, hour, member.handle, message, at),
   ]);
-  const conversation = made.results[0]?.id;
-  const id = added.results[0]?.id;
-  if (!conversation || !id) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "3600" });
-  return json(200, { ok: true, conversation, message: id });
+  const stored = added.results[0];
+  if (!stored) return refusedWrite(env, member.handle, signed, "no_member", now, true);
+  return json(200, { ok: true, conversation: stored.conversation, message: stored.id });
+}
+
+// Why a write stored nothing: the member is gone, or blocked the account, or a limit stood in the way.
+async function refusedWrite(env, member, signed, gone, now, fresh = false) {
+  if (!(await env.DB.prepare("SELECT 1 AS b FROM cs_members WHERE handle = ?1").bind(member).first())) return json(404, { ok: false, error: gone });
+  if (await blocked(env, member, signed)) return json(403, { ok: false, error: "blocked" });
+  return (await refusal(env, signed, now, fresh)) ?? tooMany(fresh ? 3600 : 600);
 }
 
 async function write(request, env) {
-  const { signed, error } = await signedIn(request, env, { profile: true });
+  const { signed, error } = await signedIn(request, env);
   if (error) return error;
+  const over = await sendLimit(env, signed);
+  if (over) return over;
   const { body, message, error: bad } = await readMessage(request);
   if (bad) return bad;
   const to = typeof body.to === "string" ? body.to : "";
@@ -114,9 +155,13 @@ async function write(request, env) {
   const now = new Date();
   const conv = await env.DB.prepare("SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND member = ?3")
     .bind(signed.issuer, signed.user, member.handle).first();
-  if (!conv) return firstMessage(env, member, signed, message, now);
-  const id = await addUserMessage(env, conv.id, signed, message, now);
-  if (id === null) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "600" });
+  const no = await refusal(env, signed, now, !conv);
+  if (no) return no;
+  const { signed: person, error: refused } = await signedIn(request, env, { profile: true });
+  if (refused) return refused;
+  if (!conv) return firstMessage(env, member, person, message, now);
+  const id = await addUserMessage(env, conv.id, person, message, now);
+  if (id === null) return refusedWrite(env, member.handle, signed, "no_member", now);
   return json(200, { ok: true, conversation: conv.id, message: id });
 }
 
@@ -130,8 +175,10 @@ async function side(env, id, signed) {
 }
 
 async function reply(request, env, id) {
-  const { signed, error } = await signedIn(request, env, { profile: true });
+  const { signed, error } = await signedIn(request, env);
   if (error) return error;
+  const over = await sendLimit(env, signed);
+  if (over) return over;
   const s = await side(env, id, signed);
   if (!s) return json(404, { ok: false, error: "not_found" });
   const { message, error: bad } = await readMessage(request);
@@ -139,19 +186,34 @@ async function reply(request, env, id) {
   const now = new Date();
   if (s.role === "user") {
     if (await blocked(env, s.c.member, signed)) return json(403, { ok: false, error: "blocked" });
-    const msg = await addUserMessage(env, s.c.id, signed, message, now);
-    if (msg === null) return json(429, { ok: false, error: "rate_limited" }, { "retry-after": "600" });
+    const no = await refusal(env, signed, now);
+    if (no) return no;
+    const { signed: person, error: refused } = await signedIn(request, env, { profile: true });
+    if (refused) return refused;
+    const msg = await addUserMessage(env, s.c.id, person, message, now);
+    if (msg === null) return refusedWrite(env, s.c.member, signed, "not_found", now);
     return json(200, { ok: true, conversation: s.c.id, message: msg });
   }
-  // The person who wrote first may be in the group too, and have blocked this member in turn.
-  const writer = await memberFor(env, { issuer: s.c.issuer, user: s.c.user_id });
-  if (writer && (await blocked(env, writer.handle, signed))) return json(403, { ok: false, error: "blocked" });
+  // The person who wrote first may be in the group too, and have blocked this member in turn. Asked again
+  // after the profile, since that takes a while.
+  const shut = async () => {
+    const writer = await memberFor(env, { issuer: s.c.issuer, user: s.c.user_id });
+    return writer && (await blocked(env, writer.handle, signed)) ? json(403, { ok: false, error: "blocked" }) : null;
+  };
+  const no = await shut();
+  if (no) return no;
+  const { error: refused } = await signedIn(request, env, { profile: true });
+  if (refused) return refused;
+  const since = await shut();
+  if (since) return since;
   const at = now.toISOString();
   const [added] = await env.DB.batch([
-    env.DB.prepare("INSERT INTO cs_messages (conversation, role, body, created_at) VALUES (?1, 'member', ?2, ?3) RETURNING id")
+    env.DB.prepare("INSERT INTO cs_messages (conversation, role, body, created_at) SELECT id, 'member', ?2, ?3 FROM cs_conversations WHERE id = ?1 RETURNING id")
       .bind(s.c.id, message, at),
     env.DB.prepare("UPDATE cs_conversations SET updated_at = ?2 WHERE id = ?1").bind(s.c.id, at),
   ]);
+  // Removing the member took the conversation with them.
+  if (!added.results.length) return json(404, { ok: false, error: "not_found" });
   return json(200, { ok: true, conversation: s.c.id, message: added.results[0].id });
 }
 
@@ -239,16 +301,65 @@ export async function handleMessages(request, env, url) {
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST, DELETE" });
 }
 
+/** The most accounts one admin list answers, the most stored first. */
+export const ACCOUNTS_MAX = 50;
+
+// /api/admin/messages: GET lists the accounts whose conversations take the most, members' answers included,
+// never what anyone wrote. DELETE {issuer, user} deletes the conversations one account started, answers
+// included, for good, and says what went. As in the purge, a conversation whose writer is blocked keeps its record, so the member can
+// still unblock them. The account can write again after.
+export async function handleAdminMessages(request, env) {
+  if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
+  if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
+  if (request.method === "GET") {
+    // `name` is the one on the conversation with the newest message, the row max() picks.
+    const [accounts, stored] = await env.DB.batch([
+      env.DB.prepare(
+        `SELECT c.issuer, c.user_id AS user, c.name, count(DISTINCT c.id) AS conversations, count(*) FILTER (WHERE m.role = 'user') AS messages,
+           count(*) FILTER (WHERE m.role = 'member') AS answers, ${SIZE} AS bytes, max(m.created_at) AS newest
+         FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
+         GROUP BY c.issuer, c.user_id ORDER BY bytes DESC, c.issuer, c.user_id LIMIT ?1`,
+      ).bind(ACCOUNTS_MAX + 1),
+      env.DB.prepare(`SELECT ${STORED} AS bytes`),
+    ]);
+    return json(200, {
+      ok: true, bytes: stored.results[0].bytes, limit: STORE.all,
+      accounts: accounts.results.slice(0, ACCOUNTS_MAX), more: accounts.results.length > ACCOUNTS_MAX,
+    });
+  }
+  if (request.method !== "DELETE") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, DELETE" });
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, { ok: false, error: "invalid_json" });
+  }
+  const { issuer, user } = body ?? {};
+  if (typeof issuer !== "string" || typeof user !== "string" || !issuer || !user) return json(400, { ok: false, error: "invalid_account" });
+  // One transaction, so what it says went is what went.
+  const [had, , gone] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT count(DISTINCT c.id) AS conversations, count(m.id) AS messages, ${SIZE} AS bytes
+       FROM cs_conversations c LEFT JOIN cs_messages m ON m.conversation = c.id WHERE c.issuer = ?1 AND c.user_id = ?2`,
+    ).bind(issuer, user),
+    env.DB.prepare("DELETE FROM cs_messages WHERE conversation IN (SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2)").bind(issuer, user),
+    env.DB.prepare(`DELETE FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND ${WRITER_NOT_BLOCKED} RETURNING id`).bind(issuer, user),
+  ]);
+  const { conversations, messages, bytes } = had.results[0];
+  if (!conversations) return json(404, { ok: false, error: "not_found" });
+  return json(200, { ok: true, messages, bytes, conversations: gone.results.length, kept: conversations - gone.results.length });
+}
+
+// For a DELETE of cs_conversations: only those whose writer the member hasn't blocked.
+const WRITER_NOT_BLOCKED = NOT_BLOCKED("cs_conversations.member", "cs_conversations.issuer", "cs_conversations.user_id");
+
 // Retention: a conversation with no message for a year goes, with its messages. While its writer is
 // blocked only the messages go.
 export async function purgeMessages(env, now = Date.now()) {
   const y1 = new Date(now - 365 * DAY).toISOString();
   const [, deleted] = await env.DB.batch([
     env.DB.prepare("DELETE FROM cs_messages WHERE conversation IN (SELECT id FROM cs_conversations WHERE updated_at < ?1)").bind(y1),
-    env.DB.prepare(
-      `DELETE FROM cs_conversations WHERE updated_at < ?1 AND NOT EXISTS
-         (SELECT 1 FROM cs_blocks b WHERE b.member = cs_conversations.member AND b.issuer = cs_conversations.issuer AND b.user_id = cs_conversations.user_id)`,
-    ).bind(y1),
+    env.DB.prepare(`DELETE FROM cs_conversations WHERE updated_at < ?1 AND ${WRITER_NOT_BLOCKED}`).bind(y1),
   ]);
   return { conversations: deleted.meta.changes };
 }

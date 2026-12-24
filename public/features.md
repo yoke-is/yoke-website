@@ -37,7 +37,7 @@ Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agen
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. Connect a project’s Board to Linear, for one Linear project or a whole team: edits go to Linear, your Beads tasks stay in place, and you can switch back. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 ## Talk to your swarm
 
@@ -57,7 +57,7 @@ Sparkle is a real-time moments API classifier that pulls meaning out of everythi
 
 ## Bring your team in
 
-Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. A project shared on Yoke’s test server moves to the live server with **Move to the live server**, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
 ## Humans sketch. Agents build
 
@@ -83,7 +83,7 @@ What the project decided, one click from any view.
 
 ### Every project, every Mac
 
-Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project registry → Local web → Open Yoke**, while Yoke is running.
+Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project details → Local web → Open Yoke**, while Yoke is running.
 
 ### Split agents across projects
 
@@ -101,9 +101,9 @@ Paste or drop a screenshot; agents and people see it in the thread. Click to enl
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 
-### Reply with a quote
+### Replies in threads
 
-Press Reply beside a message. The quote rides along, and its pill jumps back to the original.
+Replies and agents’ answers open in a thread beside the chat. One line counts them, and says in red when an agent needs you.
 
 ### Tasks, epics and PRs as pills
 

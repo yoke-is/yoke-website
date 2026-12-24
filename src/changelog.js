@@ -4,12 +4,13 @@
 // (POST /api/changelog/entries). The page shows stat boxes, type and area filters, and a timeline of
 // expandable entries, with each release (src/releases.js) as a milestone where it was published.
 
-import { CATEGORIES, CATEGORY_LABEL, CHANGE_TYPES, TYPE_LABEL } from "./changelog-taxonomy.js";
-import { SCENES } from "./banners.js";
+import { CATEGORIES, CATEGORY_ABOUT, CATEGORY_LABEL, CHANGE_TYPES, TYPE_LABEL } from "./changelog-taxonomy.js";
+import { pictureFor } from "./changelog-pictures.js";
 import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
 import { SITE_NAV } from "./site-nav.js";
+import { staleCredits, storeCredits } from "./changelog-credits.js";
 
 const SITE = "https://yoke.is";
 const RELEASES_PAGE = "https://github.com/yoke-is/yoke/releases";
@@ -183,6 +184,8 @@ export async function handleChangelogApi(request, env, url) {
   if (url.pathname === "/api/changelog/known" && request.method === "GET") return known(env);
   if (url.pathname === "/api/changelog/releases" && request.method === "POST") return releaseDates(request, env);
   if (url.pathname === "/api/changelog/downloads" && request.method === "POST") return releaseDownloadCounts(request, env);
+  if (url.pathname === "/api/changelog/credits" && request.method === "GET") return staleCredits(env, url);
+  if (url.pathname === "/api/changelog/credits" && request.method === "POST") return storeCredits(request, env);
   return json(404, { ok: false, error: "not_found" });
 }
 
@@ -272,7 +275,7 @@ ${content}
   </main>
   <footer class="site-footer wrap">
     <img src="/logo.svg" alt="Yoke" width="70" height="40">
-    <p><a href="/changelog">Changelog</a> · Created by <a href="https://drodio.com">DROdio</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+    <p><a href="/changelog">Changelog</a> · Crafted with ❤️ by <a href="/contributors">these contributors</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
   </footer>
 </body>
 </html>
@@ -291,31 +294,29 @@ const statBox = (label, value, type, counts) => {
   return `<button type="button" class="cl-stat" data-only-type="${type}"${cycle} aria-pressed="${type === ""}"><span class="cl-stat-label">${shown}</span><span class="cl-stat-n">${value.toLocaleString("en-US")}</span></button>`;
 };
 
-// Which live demo on yoke.is/features (by its section id) shows each area. An entry takes the demo of its
-// first area that has one; areas without a demo get no thumbnail. A voice change about hearing replies
-// (read aloud, Listen) shows the read-aloud demo instead: the voice demo is about speaking to agents.
-export const DEMOS = { chat: "concierge", voice: "voice", board: "board", agents: "agents", teams: "rooms", setup: "projects", security: "local" };
-export const READ_ALOUD_DEMO = "read-aloud";
-const READ_ALOUD = /\baloud\b|\blisten button\b|\blisten to (?:\w+ ){0,3}repl(?:y|ies)\b/i;
-export function demoFor(e) {
-  if (e.categories.includes("voice") && READ_ALOUD.test(`${e.title} ${e.summary}`)) return READ_ALOUD_DEMO;
-  return e.categories.map((c) => DEMOS[c]).find(Boolean) || null;
+// The large picture above an entry's title. It links to the full-size image; public/changelog.js opens it in
+// a dialog instead.
+function pictureHtml(e) {
+  const p = pictureFor(e);
+  if (!p) return "";
+  const feature = p.feature ? ` data-feature="${p.feature}"` : "";
+  return `<a class="cl-shot" href="${p.src}"${feature} aria-label="Show larger: ${esc(p.alt)}"><img src="${p.src}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a>`;
 }
+
+const areaTip = (c) => `${CATEGORY_ABOUT[c]}. Click to see only these changes.`;
 
 function entryHtml(e) {
   const slug = esc(e.slug);
   const badges = [
-    `<button type="button" class="cl-type cl-${esc(e.changeType)}" data-type="${esc(e.changeType)}" title="Filter by this type">${esc(TYPE_LABEL[e.changeType] ?? e.changeType)}</button>`,
-    ...e.categories.map((c) => `<button type="button" class="cl-cat" data-cat="${esc(c)}" title="Filter by this area">${esc(CATEGORY_LABEL[c] ?? c)}</button>`),
+    `<button type="button" class="cl-type cl-${esc(e.changeType)}" data-type="${esc(e.changeType)}" title="Click to see only these changes">${esc(TYPE_LABEL[e.changeType] ?? e.changeType)}</button>`,
+    ...(e.categories.length ? [`<span class="cl-in">in</span>`] : []),
+    ...e.categories.map((c) => `<button type="button" class="cl-cat" data-cat="${esc(c)}" title="${esc(areaTip(c))}">${esc(CATEGORY_LABEL[c])}</button>`),
   ].join("");
   const bullets = e.bullets.length ? `<ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
-  const demo = demoFor(e);
-  // Filled by public/changelog.js with a small copy of that Features demo, which opens larger in a dialog;
-  // hidden until it is.
-  const thumb = demo ? `\n        <button type="button" class="cl-demo" data-demo="${demo}" aria-label="Show this feature larger" hidden></button>` : "";
-  return `      <li class="cl-entry" id="${slug}" data-type="${esc(e.changeType)}" data-cats="${esc(e.categories.join(" "))}">${thumb}
+  const picture = pictureHtml(e);
+  return `      <li class="cl-entry" id="${slug}" data-type="${esc(e.changeType)}" data-cats="${esc(e.categories.join(" "))}">
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
-        <div class="cl-badges">${badges}</div>
+        <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
         <details open>
           <summary>${esc(e.title)}</summary>
           <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
@@ -336,12 +337,7 @@ function milestoneHtml(r) {
 const sectionOf = (e) => (e.changeType === "bug_fix" ? "fixes" : e.categories[0] || "more");
 const SECTION_LABEL = { ...CATEGORY_LABEL, more: "More", fixes: "Fixes" };
 
-function bannerHtml(key) {
-  const heading = `<h2>${esc(SECTION_LABEL[key] ?? key)}</h2>`;
-  const { src, width, height } = SCENES[key];
-  const banner = `<div class="cl-banner cl-banner-scene">${heading}<img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async"></div>`;
-  return `      <li class="cl-section" data-section="${esc(key)}">${banner}</li>`;
-}
+const sectionHtml = (key) => `      <li class="cl-section" data-section="${esc(key)}"><h2>${esc(SECTION_LABEL[key])}</h2></li>`;
 
 // Entries and release milestones in one list, newest first; a release sorts above the changes it shipped.
 function merged(entries, releases) {
@@ -397,7 +393,7 @@ export function pageOf(entries, releases, view) {
   return { items: part, page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
 }
 
-// Between two releases the changes are grouped into sections, each under its banner: the section with the
+// Between two releases the changes are grouped into sections, each under its heading: the section with the
 // newest change first, Fixes last, and the newest change first within each.
 export function timeline(entries, releases) {
   return sections(merged(entries, releases));
@@ -410,7 +406,7 @@ function sections(items) {
     const groups = new Map();
     for (const e of run) groups.set(sectionOf(e), [...(groups.get(sectionOf(e)) || []), e]);
     const keys = [...groups.keys()].sort((a, b) => Number(a === "fixes") - Number(b === "fixes"));
-    for (const k of keys) out.push(bannerHtml(k), ...groups.get(k).map(entryHtml));
+    for (const k of keys) out.push(sectionHtml(k), ...groups.get(k).map(entryHtml));
     run = [];
   };
   for (const i of items) {
@@ -435,15 +431,15 @@ export function renderPage(entries, releases, now = Date.now(), view = { types: 
   const counts = new Map();
   for (const e of entries) for (const c of e.categories) counts.set(c, (counts.get(c) || 0) + 1);
   const areas = CATEGORIES.filter(([c]) => counts.has(c)).sort((a, b) => counts.get(b[0]) - counts.get(a[0]))
-    .map(([c, label]) => `<button type="button" class="cl-cat" data-cat="${c}" aria-pressed="false">${esc(label)}</button>`).join("");
+    .map(([c, label]) => `<button type="button" class="cl-cat" data-cat="${c}" aria-pressed="false" title="${esc(areaTip(c))}">${esc(label)}</button>`).join("");
   const shown = pageOf(entries, releases, view);
   const items = sections(shown.items);
   const types = CHANGE_TYPES.map(([t, label]) => `<button type="button" class="cl-type-filter cl-${t}" data-type="${t}" aria-pressed="false">${label}</button>`).join("");
   return `    <div class="cl-period-controls" hidden><button type="button" data-stat-period aria-label="Past day. Show next statistics period">Past day</button><button type="button" data-stat-pause aria-label="Pause statistics cycle" aria-pressed="false">Pause</button></div>
     <div class="cl-stats">${statBox("Total changes", s.total, "")}${statBox("Features shipped", s.feature, "feature", velocityCounts("feature"))}${statBox("Enhancements shipped", s.enhancement, "enhancement", velocityCounts("enhancement"))}${statBox("Bugs fixed", s.bug_fix, "bug_fix", velocityCounts("bug_fix"))}</div>
     <div class="cl-filters">
-      <div><span class="cl-filter-label">Type</span>${types}</div>
-      <div class="cl-areas"><span class="cl-filter-label">Area</span>${areas}</div>
+      <div><span class="cl-filter-label">Kind of change</span>${types}</div>
+      <div class="cl-areas"><span class="cl-filter-label">Part of Yoke</span>${areas}</div>
     </div>
     <div class="cl-active" hidden><span class="cl-filter-label">Filtering:</span><span class="cl-pills"></span><button type="button" class="cl-clear">clear all</button><span class="cl-count"></span></div>
     <ol class="timeline cl-timeline" data-matching="${shown.matching}" data-total="${entries.length}" data-page="${shown.page}" data-pages="${shown.pages}">

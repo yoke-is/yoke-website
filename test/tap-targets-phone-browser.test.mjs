@@ -31,18 +31,54 @@ const measure = (selectors) => `(() => ${JSON.stringify(selectors)}.map(sel => {
   }) };
 }))()`;
 
+// Waits until the page at `url` has loaded with `controls` and every stylesheet, or fails after `limit` ms,
+// naming what is missing. A page's 'complete' isn't enough: /features imports its copy buttons and their
+// stylesheet from a script, which it doesn't wait for, and an unstyled button measures 16x6.
+async function loaded({ evaluate, sleep }, url, controls, limit = 20000) {
+  const end = Date.now() + limit;
+  for (;;) {
+    // A stylesheet still on its way has no sheet; one that failed has a sheet whose rules can't be read.
+    const missing = await evaluate(`location.href !== ${JSON.stringify(url)} || document.readyState !== 'complete' ? ['the page'] : [
+      ...${JSON.stringify(controls)}.filter(sel => !document.querySelector(sel)),
+      ...[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l => { try { return !l.sheet.cssRules; } catch { return true; } }).map(l => l.getAttribute('href'))]`);
+    if (!missing.length) return;
+    if (Date.now() > end) assert.fail(`${url} still lacks ${missing.join(', ')} after ${limit} ms`);
+    await sleep(50);
+  }
+}
+
+test('a page is measured only once its controls and stylesheets are there', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (browser) => {
+    const { origin, send } = browser;
+    const url = `${origin}/features`;
+    const lacks = (what) => assert.rejects(loaded(browser, url, ['.section-copy'], 1500), { message: `${url} still lacks ${what} after 1500 ms` });
+    for (const [file, what] of [['feature-links.css', '/feature-links.css'], ['feature-links.mjs', '.section-copy']]) {
+      await send('Fetch.enable', { patterns: [{ urlPattern: `*/${file}` }] });
+      await send('Page.navigate', { url });
+      await lacks(what);
+      // Let the held request go: what was late is waited for.
+      await send('Fetch.disable');
+      await loaded(browser, url, ['.section-copy']);
+    }
+    await send('Network.enable');
+    await send('Network.setBlockedURLs', { urls: ['*/feature-links.css'] });
+    await send('Page.navigate', { url: 'about:blank' });
+    await loaded(browser, 'about:blank', []);
+    await send('Page.navigate', { url });
+    await lacks('/feature-links.css');
+  });
+});
+
 test('every control the phone audit flagged is a 44px target on a phone, and leaves its neighbours their taps', { skip: !chromePath, timeout: 120000 }, async () => {
-  await withBrowser(async ({ origin, send, evaluate, sleep }) => {
+  await withBrowser(async (browser) => {
+    const { origin, send, evaluate, sleep } = browser;
     const wrong = [];
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     for (const page of PAGES) {
       await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
       const url = page.html ? 'about:blank' : origin + page.path;
       await send('Page.navigate', { url });
-      for (let i = 0; i < 100; i++) {
-        if (await evaluate(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)) break;
-        await sleep(50);
-      }
+      await loaded(browser, url, page.html ? [] : page.controls);
       if (page.html) {
         await evaluate(`(() => { document.open(); document.write(${JSON.stringify(page.html.replace(/<script[\s\S]*?<\/script>/g, ''))}); document.close();
           for (const id of ${JSON.stringify(page.show)}) document.getElementById(id).hidden = false; return true; })()`);
