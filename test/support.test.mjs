@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
+import { SHARE } from "../src/tickets.js";
 
 const LIVE = "https://clerk.yoke.is";
 const ADMIN = "a".repeat(48);
@@ -165,6 +166,28 @@ test("a ticket made signed in has a number, belongs to the account and mails its
   await req("/api/tickets", { method: "POST", token: "tok-bob", body: ticket });
   assert.deepEqual({ ...env.DB.db.prepare("SELECT email, user_id, issuer FROM tickets WHERE id = 3").get() },
     { email: "typed@example.net", user_id: "user_bob", issuer: LIVE });
+});
+
+test("an account's tickets take their own share, apart from its address and from other accounts", async () => {
+  const { env, req } = setup();
+  env.TRUSTED_ISSUERS = `${LIVE},${ACCOUNTS["tok-dev"].issuer}`;
+  const [db, real] = [env.DB.db, console.error];
+  const post = async (token) => (await req("/api/tickets", { method: "POST", token, body: { email: "a@b.co", subject: "s", message: "m" } })).status;
+  const use = (id, bytes) => db.prepare("UPDATE tickets SET diagnostics = zeroblob(?1) WHERE id = ?2").run(bytes, id);
+  console.error = () => {};
+  try {
+    assert.equal(await post("tok-ada"), 200);
+    use(1, SHARE.all);
+    // All from one address: only the account that used its share is refused, not the same user id elsewhere.
+    assert.deepEqual([await post("tok-ada"), await post("tok-bob"), await post("tok-dev"), await post()], [503, 200, 200, 200]);
+    const ada = db.prepare("SELECT token FROM tickets WHERE id = 1").get().token;
+    const reply = (token) => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } });
+    assert.equal((await reply(ada)).status, 503);
+    // The address's own share, made signed out, doesn't hold back an account on it.
+    use(1, 0);
+    use(db.prepare("SELECT id FROM tickets WHERE user_id IS NULL").get().id, SHARE.all);
+    assert.deepEqual([await post(), await post("tok-ada"), (await reply(ada)).status], [503, 200, 200]);
+  } finally { console.error = real; }
 });
 
 test("a sign-in that fails makes no ticket", async () => {

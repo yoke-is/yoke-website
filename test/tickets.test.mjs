@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, SHARE, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -424,6 +424,55 @@ test("the storage limit counts messages, and is checked in the same statement as
   assert.deepEqual([last.status, last.body.status], [200, "awaiting_support"]);
   assert.equal(other.env.DB.db.prepare("SELECT status FROM tickets").get().status, "awaiting_support", "the reply that reaches the limit still reopens its ticket");
   assert.equal((await reply()).status, 503);
+});
+
+// Pads ticket `id`'s diagnostics until its sender's tickets take `bytes`, given that they take `now` already.
+const pad = (env, id, bytes, now) => env.DB.db.prepare(
+  "UPDATE tickets SET diagnostics = zeroblob(?1 + coalesce(octet_length(diagnostics), 0)) WHERE id = ?2").run(bytes - now, id);
+// What a ticket() takes: its row, its message's row and "It crashed.".
+const ONE = 8192 + 2304 + 11;
+
+test("one sender's tickets take only their share; everyone else's are kept", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const post = (ip, over) => quietly(() => req("/api/tickets", { method: "POST", headers: { "cf-connecting-ip": ip }, body: ticket(over) }));
+  const [mine, others] = ["2001:db8:0:7::1", "2001:db8:0:8::1"];
+  const { token, number } = (await post(mine)).body;
+  const theirs = (await post(others)).body;
+  const reply = (t, ip) => quietly(() => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t, "cf-connecting-ip": ip }, body: { message: "More." } }));
+
+  pad(env, number, SHARE.diagnostics - 1, ONE);
+  assert.equal((await post(mine, { diagnostics: "log" })).body.diagnostics_dropped, undefined, "one byte below the first step");
+  env.DB.db.prepare("DELETE FROM tickets WHERE id > ?1").run(theirs.number);
+  pad(env, number, SHARE.diagnostics, SHARE.diagnostics - 1);
+  const bare = await post(mine, { diagnostics: "log" });
+  assert.deepEqual([bare.status, bare.body.diagnostics_dropped, bare.lines.length], [200, true, 1]);
+  assert.match(sent.at(-1).text, /no room/i);
+  assert.equal((await post(others, { diagnostics: "log" })).body.diagnostics_dropped, undefined);
+
+  // Support's answers don't use up the sender's share.
+  env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'admin', zeroblob(?2), '2026-01-01')").run(number, SHARE.all);
+  pad(env, number, SHARE.all - 1, SHARE.diagnostics + ONE);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  sent.length = 0;
+  const last = await Promise.all(Array.from({ length: 4 }, () => reply(token, mine)));
+  assert.deepEqual(last.map((r) => r.status).sort(), [200, 503, 503, 503], "the last one that fits, even at the same moment");
+  assert.equal(sent.length, 1);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  const [tickets, messages] = [count(env, "tickets"), count(env, "ticket_messages")];
+  const refused = [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }];
+  // The /64 counts, and a reply counts for whoever made the ticket, wherever it comes from.
+  for (const r of [await post(mine), await post("2001:db8:0:7:ffff::2"), await reply(token, mine), await reply(token, others)]) {
+    assert.deepEqual([r.status, r.body, r.lines.length], [...refused, 1]);
+  }
+  assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 1]);
+  assert.equal(env.DB.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(number).status, "resolved", "a refused reply doesn't reopen the ticket");
+  assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).status, 200, "support still answers");
+  assert.equal((await post(others)).status, 200);
+  assert.equal((await reply(theirs.token, others)).status, 200);
+
+  // Room comes back as their tickets go.
+  await adminReq(`/api/admin/tickets/${number}`, { method: "DELETE" });
+  assert.equal((await post(mine)).status, 200);
 });
 
 // Adds `n` messages to a ticket, straight into the database.
