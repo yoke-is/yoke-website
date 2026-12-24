@@ -17,7 +17,6 @@
   // The filters the server applied: none for an ?item= page, and only values it has a button for.
   const from = (k, sel) => (item ? [] : params.getAll(k).flatMap((v) => v.split(",")).filter((v) => /^[\w-]+$/.test(v) && label(sel(v))));
   const types = new Set(from("type", (t) => `.cl-type-filter[data-type="${t}"]`)), cats = new Set(from("area", (c) => `.cl-areas [data-cat="${c}"]`));
-  const added = (root) => root.dispatchEvent(new CustomEvent("cl:added", { bubbles: true }));
 
   const show = () => {
     const only = types.size === 1 ? [...types][0] : types.size === 0 ? "" : null;
@@ -73,7 +72,6 @@
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
       history.replaceState(null, "", url);
       show();
-      added(list);
     } catch {
       // The server can always serve the filtered page itself.
       if (n === asked) location.assign(url);
@@ -119,7 +117,6 @@
       if (next) link.replaceWith(document.importNode(next, true)); else link.remove();
       const nav = document.querySelector(".cl-pages");
       nav.hidden = !nav.querySelector("a");
-      added(list);
       items.find((li) => li.classList.contains("cl-entry"))?.querySelector("summary")?.focus({ preventScroll: true });
     } catch {
       if (target === list && n === asked) location.assign(link.href);
@@ -147,99 +144,47 @@
   }
 })();
 
-// Each change's demo thumbnail: a small, still copy of the live demo for its area on /features, drawn by
-// the app's own CSS in a shadow root. /features is fetched once, when the first thumbnail nears the screen.
-// Clicking a thumbnail opens a larger copy in a dialog, with a link to that feature on /features; Esc, the
-// close button and a click on the backdrop close it. Without this script (or if /features doesn't load)
-// the thumbnails stay hidden.
+// Each change's picture opens larger in a dialog; Esc, the close button and a click on the backdrop close
+// it. One that stands for its whole area also links to that area on /features. Without this script a
+// picture opens as an ordinary link to its image.
 (() => {
-  if (!document.querySelector(".cl-timeline") || !globalThis.IntersectionObserver || !globalThis.Element?.prototype.attachShadow) return;
-  let features;
-  const load = () => (features ??= fetch("/features")
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-    .then((html) => new DOMParser().parseFromString(html, "text/html"))
-    .catch(() => null));
-  const stage = (template, cls) => {
-    const el = document.createElement("span");
-    el.className = cls;
-    el.inert = true;
-    el.attachShadow({ mode: "open" }).append(document.importNode(template.content, true));
-    return el;
+  if (!document.querySelector(".cl-timeline") || !globalThis.HTMLDialogElement) return;
+  let dialog;
+  const make = () => {
+    dialog = document.createElement("dialog");
+    dialog.className = "cl-modal";
+    dialog.innerHTML = '<button type="button" class="cl-modal-close" aria-label="Close">×</button><div class="cl-modal-body"></div><p class="cl-modal-foot"></p>';
+    dialog.querySelector(".cl-modal-close").addEventListener("click", () => dialog.close());
+    // A backdrop click targets the dialog itself, outside its box; a click on its own padding is inside.
+    dialog.addEventListener("click", (event) => {
+      const r = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
+    });
+    document.body.append(dialog);
   };
-  const demo = (doc, id) => {
-    const section = doc?.getElementById(id);
-    const template = section?.querySelector(".demo-host > template");
-    if (!template) return null;
-    const title = section.querySelector("h2, h3")?.textContent.trim() || "this feature";
-    return { template, title, label: template.content.querySelector("[aria-label]")?.getAttribute("aria-label") || title };
-  };
-
-  let dialog, opener;
-  // The demo is drawn 880px wide, as on /features; on a narrower screen it is zoomed to the dialog's width.
-  const fit = () => {
-    const s = dialog?.open && dialog.querySelector(".cl-modal-stage");
-    if (s) s.style.zoom = String(Math.min(1, dialog.querySelector(".cl-modal-body").clientWidth / 880));
-  };
-  addEventListener("resize", fit);
-  let opening = false;
-  const showLarge = async (slot) => {
-    if (opening || dialog?.open) return;
-    opening = true;
-    let d;
-    try { d = demo(await load(), slot.dataset.demo); } finally { opening = false; }
-    if (!d) return;
-    if (!dialog) {
-      dialog = document.createElement("dialog");
-      dialog.className = "cl-modal";
-      dialog.innerHTML = '<button type="button" class="cl-modal-close" aria-label="Close">×</button><div class="cl-modal-body" role="img"></div><p class="cl-modal-foot"><a></a></p>';
-      dialog.querySelector(".cl-modal-close").addEventListener("click", () => dialog.close());
-      // A backdrop click targets the dialog itself, outside its box; a click on its own padding is inside.
-      dialog.addEventListener("click", (event) => {
-        const r = dialog.getBoundingClientRect();
-        if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
-      });
-      dialog.addEventListener("close", () => opener?.focus());
-      document.body.append(dialog);
+  document.addEventListener("click", (ev) => {
+    const shot = ev.target.closest("a.cl-shot");
+    // A click to open the picture elsewhere (a new tab or window) is left to the browser.
+    if (!shot || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (!dialog) make();
+    const small = shot.querySelector("img");
+    const large = new Image(small.getAttribute("width"), small.getAttribute("height"));
+    large.src = small.src;
+    large.alt = "";
+    dialog.setAttribute("aria-label", small.alt);
+    dialog.querySelector(".cl-modal-body").replaceChildren(large);
+    const foot = dialog.querySelector(".cl-modal-foot");
+    foot.textContent = small.alt;
+    if (shot.dataset.feature) {
+      const link = document.createElement("a");
+      link.href = `/features#${shot.dataset.feature}`;
+      link.textContent = "See it on the Features page →";
+      foot.append(". ", link);
     }
-    dialog.setAttribute("aria-label", d.label);
-    const body = dialog.querySelector(".cl-modal-body");
-    body.setAttribute("aria-label", d.label);
-    body.replaceChildren(stage(d.template, "cl-modal-stage"));
-    const link = dialog.querySelector(".cl-modal-foot a");
-    link.href = `/features#${slot.dataset.demo}`;
-    link.textContent = `See “${d.title}” on the Features page →`;
-    opener = slot;
     dialog.showModal();
-    fit();
     dialog.querySelector(".cl-modal-close").focus();
-  };
-  const mount = async (slot) => {
-    const d = demo(await load(), slot.dataset.demo);
-    if (!d) return;
-    const thumb = stage(d.template, "cl-demo-stage");
-    thumb.setAttribute("aria-hidden", "true");
-    slot.append(thumb);
-    slot.setAttribute("aria-label", `Show “${d.title}” larger`);
-    slot.addEventListener("click", () => showLarge(slot));
-    slot.hidden = false;
-  };
-  // A hidden slot never intersects, so watch its entry. Changes a filter or Show older adds are watched too.
-  const bySlot = new Map();
-  const watch = new IntersectionObserver((hits) => {
-    for (const h of hits) if (h.isIntersecting) { watch.unobserve(h.target); mount(bySlot.get(h.target)); }
-  }, { rootMargin: "600px 0px" });
-  const observe = (root) => {
-    // A filter replaces the timeline: let go of the changes it removed.
-    for (const li of bySlot.keys()) if (!li.isConnected) { watch.unobserve(li); bySlot.delete(li); }
-    for (const s of root.querySelectorAll(".cl-demo[data-demo]")) {
-      const li = s.closest(".cl-entry");
-      if (!li || bySlot.has(li)) continue;
-      bySlot.set(li, s);
-      watch.observe(li);
-    }
-  };
-  observe(document);
-  document.addEventListener("cl:added", (ev) => observe(ev.target));
+  });
 })();
 
 // Some browsers ring a clicked <summary> or button in the site's black focus outline. On the changelog a

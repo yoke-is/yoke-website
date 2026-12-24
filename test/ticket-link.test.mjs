@@ -128,3 +128,26 @@ test("support's reply is kept, and mailed with the new link, when the link is re
   assert.equal(s.sent.length, 1);
   assert.ok(s.sent[0].text.includes(r.url), "the link in the mail works");
 });
+
+test("a reply through a replaced link says the link is gone, even when the ticket or the storage has no room", async () => {
+  for (const fill of [
+    (s, id) => { for (let i = 0; i < 1000; i++) s.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'user', 'x', '2026-01-01')").run(id); },
+    (s) => s.db.prepare("UPDATE ticket_storage SET bytes = 1e12").run(),
+  ]) {
+    const s = setup();
+    const t = await file(s, "mark@example.com");
+    fill(s, t.number);
+    assert.ok([409, 503].includes((await open(s, t.url, "no room")).status), "the ticket really is full");
+    const r = await sendWhileReplaced(s, t.number, "/api/tickets/thread", { "x-ticket-token": t.token }, "as Mark");
+    assert.equal(r.status, 404);
+  }
+});
+
+test("a deleted ticket's link can't be replaced", async () => {
+  const s = setup();
+  for (const [email, account] of [["mark@example.com", undefined], ["mark@example.com", "tok-mark"]]) {
+    const t = await file(s, email, account);
+    assert.equal((await s.req(`/api/admin/tickets/${t.number}`, { method: "DELETE", token: ADMIN })).status, 200);
+    assert.equal((await replace(s, t.number, "tok-mark")).status, 404);
+  }
+});

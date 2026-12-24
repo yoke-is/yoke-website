@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { ADMIN, LIVE, setup } from "./support-env.mjs";
 import { QUEUE_PAGE } from "../src/support-queue.js";
-import { addMessage } from "../src/tickets.js";
+import { THREAD_MAX, addMessage } from "../src/tickets.js";
 import { publishableKey } from "../src/admin-page.js";
 
 const ROUTES = (id) => [
@@ -275,6 +275,67 @@ test("support queue: a member opens a ticket, replies as Yoke with their name ke
   assert.deepEqual((await s.req("/api/support/tickets/999", { token: "tok-mark" })).body, { ok: false, error: "not_found" });
   for (const bad of ["0", "01", "-1", "1x", "abc", "99999999999999999"]) {
     assert.equal((await s.req(`/api/support/tickets/${bad}`, { token: "tok-mark" })).status, 404, bad);
+  }
+});
+
+test("support queue: a long ticket opens at its newest messages and says older ones are left out", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Long one");
+  const open = async () => (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket;
+  for (let i = 1; i < THREAD_MAX; i++) s.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'user', ?2, '2026-12-01')").run(id, `more ${i}`);
+  let t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.older], [THREAD_MAX, "About Long one", false]);
+  await s.req(`/api/support/tickets/${id}/messages`, { method: "POST", token: "tok-mark", body: { message: "Hello." } });
+  t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.messages.at(-1).author_name, t.older], [THREAD_MAX, "more 1", "Hello.", "Mark", true]);
+});
+
+test("support queue: a ticket deleted by the admin is gone from every view and route, and from its maker's lists", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const made = await s.req("/api/tickets", { method: "POST", token: "tok-dro", body: { email: "typed@example.com", subject: "Mine", message: "Hi" } });
+  const id = made.body.number;
+  await s.req(`/api/support/tickets/${id}/messages`, { method: "POST", token: "tok-mark", body: { message: "Hello." } });
+  assert.equal((await s.req("/api/support/ticket-updates", { token: "tok-dro" })).body.tickets.length, 1);
+  assert.equal((await s.req("/api/support/my-tickets", { token: "tok-dro" })).body.tickets.length, 1);
+  assert.equal((await s.req(`/api/admin/tickets/${id}`, { method: "DELETE", token: ADMIN })).status, 200);
+  s.sent.length = 0;
+  for (const [method, path, body] of ROUTES(id).filter(([, path]) => path.includes(`/tickets/${id}`))) {
+    assert.deepEqual((await s.req(path, { method, body, token: "tok-mark" })).body, { ok: false, error: "not_found" }, `${method} ${path}`);
+  }
+  assert.equal(s.sent.length, 0);
+  for (const view of ["open", "awaiting_support", "awaiting_user", "resolved"]) {
+    assert.deepEqual((await s.req(`/api/support/queue?status=${view}`, { token: "tok-mark" })).body.tickets, [], view);
+  }
+  assert.equal((await s.req("/api/support/queue?status=deleted", { token: "tok-mark" })).status, 400);
+  for (const token of ["tok-dro", "tok-mark"]) {
+    assert.deepEqual((await s.req("/api/support/ticket-updates", { token })).body.tickets, []);
+    assert.deepEqual((await s.req("/api/support/my-tickets", { token })).body.tickets, []);
+  }
+});
+
+test("support queue: a ticket deleted while a member answers it takes nothing, and nobody is mailed", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const { prepare } = s.env.DB;
+  for (const [method, path, body] of [["POST", "/messages", { message: "Hello." }], ["PATCH", "", { status: "resolved" }]]) {
+    const id = await s.ticket("Going");
+    s.sent.length = 0;
+    // The request has found the ticket; the delete lands before its first write.
+    s.env.DB.prepare = (sql) => {
+      if (/^UPDATE tickets SET status/.test(sql)) {
+        s.db.exec(`DELETE FROM ticket_messages WHERE ticket_id = ${id}; DELETE FROM tickets WHERE id = ${id};
+          INSERT INTO tickets (id, token, email, subject, status, ip_hash, created_at, updated_at) VALUES (${id}, 'gone${id}', '', '', 'deleted', '', 'x', 'x')`);
+      }
+      return prepare(sql);
+    };
+    const r = await s.req(`/api/support/tickets/${id}${path}`, { method, body, token: "tok-mark" });
+    s.env.DB.prepare = prepare;
+    assert.deepEqual([r.status, r.body.error], [404, "not_found"], method);
+    assert.equal(s.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(id).status, "deleted");
+    assert.equal(s.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?1").get(id).n, 0);
+    assert.equal(s.sent.length, 0);
   }
 });
 
