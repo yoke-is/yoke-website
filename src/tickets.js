@@ -213,24 +213,28 @@ async function byToken(request, env) {
 export const ticketById = (env, id) =>
   env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
 
-// Adds a message: { status }, the ticket's new one, or { error }, the answer to give instead. A person's
-// message is refused once the ticket has PERSON_MESSAGES of theirs, and while ticket storage is full; support's
-// never is. Nobody's is kept on a ticket that was deleted since the caller read it.
+// Adds a message: { status, token }, the ticket's new status and its secret link's token as it was saved, or
+// { error }, the answer to give instead. A person's message is refused once the ticket has PERSON_MESSAGES of
+// theirs, and while ticket storage is full; support's never is. Nobody's is kept on a ticket that was deleted
+// since the caller read it.
+// link: the token of the secret link the message came through, which must still be the ticket's as it is
+// saved, since the person can replace it (src/support.js replaceLink).
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
-export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
+export async function addMessage(env, ticket, role, body, now = new Date(), author = null, link = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
   // The inner LIMIT keeps the count short on a ticket that already has more.
   const fits = `(SELECT count(*) FROM (SELECT 1 FROM ticket_messages WHERE ticket_id = ?1 AND role = 'user' LIMIT ${PERSON_MESSAGES})) < ${PERSON_MESSAGES}`;
-  const open = `id = ?1 AND status <> 'deleted'${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${fits}`}`;
+  const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${fits}`}`;
   // The status first: it takes no space, so both statements see the same total.
-  const [, added] = await env.DB.batch([
-    env.DB.prepare(`UPDATE tickets SET status = ?2, updated_at = ?3, resolved_at = NULL WHERE ${open}`)
-      .bind(ticket.id, status, now.toISOString()),
-    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?2, ?3, ?4, ?5 FROM tickets WHERE ${open}`)
-      .bind(ticket.id, role, body, now.toISOString(), author),
+  const [updated, added] = await env.DB.batch([
+    env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open} RETURNING token`)
+      .bind(ticket.id, link, status, now.toISOString()),
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?3, ?4, ?5, ?6 FROM tickets WHERE ${open}`)
+      .bind(ticket.id, link, role, body, now.toISOString(), author),
   ]);
-  if (added.meta.changes) return { status };
-  if (!(await ticketById(env, ticket.id))) return { error: notFound() };
+  if (added.meta.changes) return { status, token: updated.results[0].token };
+  const kept = await ticketById(env, ticket.id);
+  if (!kept || (link !== null && kept.token !== link)) return { error: notFound() };
   const { room } = await env.DB.prepare(`SELECT ${fits} AS room`).bind(ticket.id).first();
   return { error: room ? full() : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
 }
@@ -265,7 +269,7 @@ async function handleThread(request, env, ctx) {
   if (!t) return json(404, { ok: false, error: "not_found" });
   const { message, error } = await readMessage(request);
   if (error) return error;
-  const { status, error: refused } = await addMessage(env, t, "user", message);
+  const { status, error: refused } = await addMessage(env, t, "user", message, new Date(), null, t.token);
   if (refused) return refused;
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
@@ -362,9 +366,9 @@ async function handleAdmin(request, env, ctx, path) {
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const { status, error: refused } = await addMessage(env, t, "admin", message);
+    const { status, token, error: refused } = await addMessage(env, t, "admin", message);
     if (refused) return refused;
-    mailReply(env, ctx, t, message);
+    mailReply(env, ctx, { ...t, token }, message);
     return json(200, { ok: true, status });
   }
   return json(405, { ok: false, error: "method_not_allowed" });

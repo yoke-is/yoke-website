@@ -42,6 +42,15 @@ test("ticket pages: older messages left out are said to be, and a full ticket sa
     assert.equal(await evaluate(`document.querySelector("#reply-form textarea").value`), "One more", "what they wrote is kept");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
+
+    // Pasted over the old link in the same tab, a ticket's new link opens the ticket.
+    const fresh = "f".repeat(48);
+    s.db.prepare("UPDATE tickets SET token = ?1 WHERE id = ?2").run(fresh, id);
+    assert.deepEqual((await shown(pages[0])).messages, 0);
+    assert.match(await evaluate(`document.getElementById("ticket-meta").textContent`), /If it was replaced, use the new one/);
+    await evaluate(`void (location.hash = "${fresh}")`);
+    for (let n = 0; n < 250 && !(await evaluate(`document.querySelectorAll("#ticket-thread li").length`)); n++) await sleep(20);
+    assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), THREAD_MAX);
     assert.deepEqual(errors, []);
   }, page);
 });
