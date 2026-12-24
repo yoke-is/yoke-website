@@ -78,7 +78,7 @@ test("the page's views carry the day's id, two pages the same one, with nothing 
 
 test("a page that can't get an id still sends its view, under another one", { skip: !chromePath, timeout: 60000 }, async () => {
   for (const answer of [() => new Response("no", { status: 503 }), () => Response.json({ id: null }),
-    async () => { await new Promise((r) => setTimeout(r, 3000)); return Response.json({ id: "day_late" }); }]) {
+    async () => { await new Promise((r) => setTimeout(r, 2000)); return Response.json({ id: "day_late" }); }]) {
     const { got } = await views(answer);
     assert.ok(idOf(got[0]));
     assert.doesNotMatch(idOf(got[0]), /^day_/);
