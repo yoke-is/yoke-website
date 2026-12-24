@@ -106,11 +106,15 @@
   };
 
   // Opens an entry's words, brings it on screen and flashes it.
+  let landed, unlit;
   const land = (entry) => {
+    clearTimeout(unlit);
+    landed?.classList.remove("lit");
+    landed = entry;
     entry.querySelector("details").open = true;
     entry.classList.add("lit");
     entry.scrollIntoView({ block: "center" });
-    setTimeout(() => entry.classList.remove("lit"), 2600);
+    unlit = setTimeout(() => entry.classList.remove("lit"), 2600);
   };
 
   const toggle = (set, v) => (set.has(v) ? set.delete(v) : set.add(v));

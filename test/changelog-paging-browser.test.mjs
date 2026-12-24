@@ -144,11 +144,20 @@ test('changelog paging: hovering a title shows its link, which goes to that chan
   assert.deepEqual(await shown(),[slug],'it stays on the way to it');
   assert.equal(await evaluate(`${entry}.querySelector('.cl-link').getAttribute('href')`),href);
   await evaluate(`${entry}.querySelector('details').open=false`);
+  // A click to open it in a new tab is left to the browser: this page stays as it was.
+  const left=await evaluate(`(()=>{let left;addEventListener('click',ev=>{left=!ev.defaultPrevented;ev.preventDefault();},{once:true});
+   ${entry}.querySelector('.cl-link').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,metaKey:true}));return{left,url:location.search,lit:!!document.querySelector('.cl-entry.lit')};})()`);
+  assert.deepEqual(left,{left:true,url:'?area=board',lit:false});
   for(const type of ['mousePressed','mouseReleased'])await mouse(type,link,{button:'left',clickCount:1});
   assert.deepEqual(await evaluate(`({url:location.pathname+location.search,lit:${entry}.classList.contains('lit'),open:${entry}.querySelector('details').open,n:document.querySelectorAll('.cl-entry').length})`),
    {url:href,lit:true,open:true,n:30});
   await until(b,`(()=>{const r=${entry}.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)<40;})()`);
   assert.deepEqual(asked,['?area=board'],'without loading the page again');
+  // Pressed again while it still flashes, it flashes its whole time again.
+  await b.sleep(1800);
+  await evaluate(`${entry}.querySelector('.cl-link').click()`);
+  await b.sleep(1300);
+  assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug);
   await open(b,href);
   assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug,'opened from its link');
   // The keyboard reaches it right after its title.
@@ -156,6 +165,15 @@ test('changelog paging: hovering a title shows its link, which goes to that chan
   await b.tab(1);
   assert.deepEqual(await evaluate(`({name:document.activeElement.getAttribute('aria-label'),opacity:getComputedStyle(document.activeElement).opacity})`),{name:'Link to: Change 8',opacity:'1'});
   assert.deepEqual(errors,[]);
+ },serve);
+});
+
+test('changelog paging: where nothing hovers, every title shows its link',{skip:!chromePath,timeout:30000},async()=>{
+ await withBrowser(async(b)=>{
+  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await open(b);
+  assert.deepEqual(await b.evaluate(`({touch:matchMedia('(hover: none)').matches,shown:[...document.querySelectorAll('.cl-link')].filter(a=>getComputedStyle(a).opacity==='1').length,over:document.documentElement.scrollWidth-innerWidth})`),
+   {touch:true,shown:50,over:0});
  },serve);
 });
 
