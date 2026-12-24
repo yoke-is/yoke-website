@@ -364,7 +364,7 @@ test("the Features page gains v0.1.27's main features", async () => {
 test("the Features page gains v0.1.28's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/People you invite see the channels they can read; Owners and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
   assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
  }
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
@@ -380,11 +380,11 @@ test("the Features page gains v0.1.28's main features", async () => {
 test("the docs follow what v0.1.35 changed", async () => {
  const says = {
   "features.html": [/Discuss, Build, Ship, Use/, /Help, where you can write to the Yoke team/],
-  "docs/chat-and-board.html": [/Ship was called Deploy, and Use was called Shipped/, /asks the agent again by itself for about a day/, /13 times over about a day/, /a reply shows as soon as Yoke reads it, exactly as the agent wrote it/, /An Owner you've let in also gets its People, and Memory shows them what yours found/, /those only say that the details are on your Mac/],
+  "docs/chat-and-board.html": [/Ship was called Deploy, and Use was called Shipped/, /asks the agent again by itself for about a day/, /13 times over about a day/, /a reply shows as soon as Yoke reads it, exactly as the agent wrote it/, /An Admin you've let in also gets its People, and Memory shows them what yours found/, /those only say that the details are on your Mac/],
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
-  "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Owner you've let in, for your project/],
+  "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Admin you've let in, for your project/],
  };
- assert.match(await read("docs/privacy.html"), /An Owner you let in can also see the project's People and what your Memory found/);
+ assert.match(await read("docs/privacy.html"), /An Admin you let in can also see the project's People and what your Memory found/);
  const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|no Ship, Use, Inbox, People or Memory|invited people don't have it|>Shipped<\/a>|shares the whole thread|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
@@ -399,8 +399,8 @@ test("the docs follow what v0.1.34 changed", async () => {
  const says = {
     "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
-  "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/, /a pull request that an invited Owner asked for can also merge at YOLO/, /An agent that an invited Owner adds runs on the Owner's Mac instead/],
-  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Owner's Mac, on the Owner's accounts/],
+  "docs/agents.html": [/at YOLO, a pull request that an invited Admin asked for can merge below your threshold/, /a pull request that an invited Admin asked for can also merge at YOLO/, /An agent that an invited Admin adds runs on the Admin's Mac instead/],
+  "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Admin's Mac, on the Admin's accounts/],
  };
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
@@ -410,7 +410,7 @@ test("the docs follow what v0.1.34 changed", async () => {
  }
  for (const file of ["docs/multiplayer.html", "docs/agents.html"]) {
   const engineer = (await read(file)).split('<div class="doc-level" data-level="engineer">').slice(1).map((s) => s.split("</div>")[0]).join("\n");
-  assert.match(engineer, /An agent that an admitted Owner adds runs on the Owner's own Mac/, file);
+  assert.match(engineer, /An agent that an admitted Admin adds runs on the Admin's own Mac/, file);
  }
  // Outside the level blocks, so every reader sees who can open a new link.
  assert.match(await read("docs/multiplayer.html"), /<\/div>\s*<p>Since v0\.1\.34, a new secret link/);
@@ -420,7 +420,7 @@ test("the docs follow what v0.1.33 changed", async () => {
  const says = {
   agents: [/Emergency Stop….{0,30} in the Yoke menu/],
   "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
-  multiplayer: [/how long under .{0,20}New links last/, /until it expires or the host revokes it/, /keeps working until it expires or you click/],
+  multiplayer: [/how long under .{0,20}New links last/, /until it expires or the Owner revokes it/, /keeps working until it expires or you click/],
   privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
   projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/, /badge beside each one in the project menu/],
  };
@@ -442,7 +442,7 @@ test("the Chat docs follow what v0.1.31 changed", async () => {
 test("the Features page and docs follow what v0.1.30 changed", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/A task’s or epic’s .{0,10}Discussion.{0,10} gathers every chat message about it/, /After your Mac restarts, opening Yoke starts each project’s agents again/, /Owner, Team lead, Collaborator or Viewer/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/A task’s or epic’s .{0,10}Discussion.{0,10} gathers every chat message about it/, /After your Mac restarts, opening Yoke starts each project’s agents again/, /Admin, Team lead, Collaborator or Viewer/]) assert.match(page, words, `${file}: ${words}`);
  }
  const board = (await read('docs/chat-and-board.html')).split('<h2 id="board">')[1].split('<h2 ')[0];
  assert.match(board, /Changed in v0\.1\.30:/);
@@ -526,6 +526,6 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
   const text = await read(file);
   assert.doesNotMatch(text, /default <code>https:\/\/relay-staging\.yoke\.is|default `https:\/\/relay-staging\.yoke\.is/, file);
   assert.match(text, /through a relay \(default (<code>|`)https:\/\/yoke\.is(<\/code>|`)/, file);
-  assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the host presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the host presses \*\*Move sharing to the live server\*\*/, file);
+  assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the Owner presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the Owner presses \*\*Move sharing to the live server\*\*/, file);
  }
 });
