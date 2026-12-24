@@ -101,8 +101,12 @@ const rateLimited = () => json(429, { ok: false, error: "rate_limited" }, { "ret
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
 
-const full = () => {
-  console.error("ticket storage, or a sender's share of it, is full: refused a ticket or reply");
+// For the log: which limit was reached, since only the first needs someone to make room.
+const reached = (env, limit) => env.DB.prepare(`SELECT ${STORED} >= ?1 AS everyone`).bind(limit).first()
+  .then((r) => (r.everyone ? "ticket storage" : "one sender's share of ticket storage"), () => "ticket storage or a sender's share");
+
+const full = async (env) => {
+  console.error(`${await reached(env, STORE.all)} is full: refused a ticket or reply`);
   return json(503, { ok: false, error: "tickets_full", email: "hello@yoke.is" });
 };
 
@@ -158,10 +162,10 @@ async function createTicket(request, env, ctx) {
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
     ]);
-    if (!created.results.length) return full();
+    if (!created.results.length) return full(env);
     id = created.results[0].id;
     dropped = Boolean(diagnostics && created.results[0].bare);
-    if (dropped) console.error("ticket storage, or a sender's share of it, is nearly full: kept a ticket without its diagnostics");
+    if (dropped) console.error(`${await reached(env, STORE.diagnostics)} is nearly full: kept a ticket without its diagnostics`);
   } catch (err) {
     console.error("ticket insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });
@@ -247,7 +251,7 @@ export async function addMessage(env, ticket, role, body, now = new Date(), auth
   const kept = await ticketById(env, ticket.id);
   if (!kept || (link !== null && kept.token !== link)) return { error: notFound() };
   const { room } = await env.DB.prepare(`SELECT ${fits} AS room`).bind(ticket.id).first();
-  return { error: room ? full() : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
+  return { error: room ? await full(env) : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
 }
 
 export const readMessage = async (request) => {

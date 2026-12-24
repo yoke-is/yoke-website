@@ -373,7 +373,7 @@ test("past the first storage limit a ticket keeps its message, loses its diagnos
   const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
   assert.equal(r.status, 200);
   assert.equal(r.body.diagnostics_dropped, true);
-  assert.equal(r.lines.length, 1);
+  assert.deepEqual(r.lines, ["ticket storage is nearly full: kept a ticket without its diagnostics"]);
   const { ticket: kept } = (await adminReq(`/api/admin/tickets/${r.body.number}`)).body;
   assert.equal(kept.diagnostics, null);
   assert.deepEqual(kept.messages.map((m) => m.body), ["It crashed."]);
@@ -403,7 +403,7 @@ test("past the last storage limit new tickets and replies are refused with an ad
   for (const [path, init] of [["/api/tickets", { body: ticket() }], ["/api/tickets/thread", { headers, body: { message: "Still broken." } }]]) {
     const r = await quietly(() => req(path, { method: "POST", ...init }));
     assert.deepEqual([r.status, r.body], [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }], path);
-    assert.equal(r.lines.length, 1, path);
+    assert.deepEqual(r.lines, ["ticket storage is full: refused a ticket or reply"], path);
   }
   assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 0]);
   assert.equal((await req("/api/tickets/thread", { headers })).body.ticket.status, "resolved", "a refused reply doesn't reopen the ticket");
@@ -445,7 +445,7 @@ test("one sender's tickets take only their share; everyone else's are kept", asy
   env.DB.db.prepare("DELETE FROM tickets WHERE id > ?1").run(theirs.number);
   pad(env, number, SHARE.diagnostics, SHARE.diagnostics - 1);
   const bare = await post(mine, { diagnostics: "log" });
-  assert.deepEqual([bare.status, bare.body.diagnostics_dropped, bare.lines.length], [200, true, 1]);
+  assert.deepEqual([bare.status, bare.body.diagnostics_dropped, bare.lines], [200, true, ["one sender's share of ticket storage is nearly full: kept a ticket without its diagnostics"]]);
   assert.match(sent.at(-1).text, /no room/i);
   assert.equal((await post(others, { diagnostics: "log" })).body.diagnostics_dropped, undefined);
 
@@ -462,7 +462,7 @@ test("one sender's tickets take only their share; everyone else's are kept", asy
   const refused = [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }];
   // The /64 counts, and a reply counts for whoever made the ticket, wherever it comes from.
   for (const r of [await post(mine), await post("2001:db8:0:7:ffff::2"), await reply(token, mine), await reply(token, others)]) {
-    assert.deepEqual([r.status, r.body, r.lines.length], [...refused, 1]);
+    assert.deepEqual([r.status, r.body, r.lines], [...refused, ["one sender's share of ticket storage is full: refused a ticket or reply"]]);
   }
   assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 1]);
   assert.equal(env.DB.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(number).status, "resolved", "a refused reply doesn't reopen the ticket");
