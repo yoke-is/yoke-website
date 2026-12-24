@@ -75,8 +75,8 @@ test('privacy says, at every reading level, what a secret link to your logs send
  for (const body of [plain, engineer]) {
   for (const fact of [/<strong>Make a secret link<\/strong>/, /Copying sends nothing/, /<code>\[hidden\]<\/code>/, /Anyone with the link can read it for 7 days/, /<strong>Delete link<\/strong>/, /Signing out or deleting your Yoke account doesn't delete/, /keeps which (Yoke )?account made the link/]) assert.match(body, fact);
  }
- for (const fact of [/your Yoke version, your macOS version, your Mac's type of chip and the log/, /You need to be signed in/, /doesn't show that to people who open the link/, /deleted when the link is deleted, or about 15 minutes after it expires/, /keeps its history for up to 30 days/, /the record of your account wouldn't/, /its server handles the readable text/, /Whoever runs yoke\.is can remove a link/]) assert.match(plain, fact);
- for (const fact of [/with your access token/, /handle the plain text when the link is made and each time it's opened/, /10 live links and so an admin can remove links, and stores no IP address/, /keeps its history for up to 30 days/, /issuer and user id aren't encrypted/, /<code>yoke\.is\/api\/logs<\/code>/, /Clerk sign-in if you use rooms or credits or make a secret link to your logs/]) assert.match(engineer, fact);
+ for (const fact of [/your Yoke version, your macOS version, your Mac's type of chip and the log/, /You need to be signed in/, /doesn't show that to people who open the link/, /deleted when the link is deleted, or about 15 minutes after it expires/, /keeps its history for up to 30 days/, /the record of your account wouldn't/, /its server handles the readable text/, /exactly the text the dialog shows/, /stores the text encrypted/, /on the Mac that made it/, /The log would still need the link to open/, /That copy is cleaned less/, /Whoever runs yoke\.is can remove a link/]) assert.match(plain, fact);
+ for (const fact of [/which starts with your Yoke version, macOS version and chip architecture, with your access token/, /at most 64 KiB/, /stores neither the token nor the key/, /An expired link stops working at once, and a job that runs every 15 minutes deletes its row/, /deletes the row at once/, /its Clerk issuer and user id/, /handle the plain text when the link is made and each time it's opened/, /10 live links and so an admin can remove links, and stores no IP address/, /keeps its history for up to 30 days/, /issuer and user id aren't encrypted/, /<code>yoke\.is\/api\/logs<\/code>/, /Clerk sign-in if you use rooms or credits or make a secret link to your logs/]) assert.match(engineer, fact);
  // The page opens with what the server can read, so it names these logs too.
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.match(await read(page), /handles the text of a log you share with a secret link, when you make the link and each time it's opened/, page);
  // Both forms that send a ticket send the recent log as well, so a link is never called the only way it leaves.
@@ -87,11 +87,11 @@ test('privacy says, at every reading level, what a secret link to your logs send
  // Making a link takes a sign-in and sends the access token to the site, so no level can say otherwise.
  assert.match(section('local', 'novice'), /for credits, which Memory uses, and to make a secret link to your logs/);
  assert.match(section('local', 'builder'), /for rooms, and to make a secret link to your logs/);
- assert.match(section('local', 'engineer'), /<code>log-links\.json<\/code>/);
+ assert.match(section('local', 'engineer'), /<code>log-links\.json<\/code>.*<code>log-links\.jsonl<\/code> \(each one made or deleted, never the link or its token\)/);
  assert.match(plain, /when you use rooms or credits, or make a secret link to your logs/);
  assert.match(section('sign-in', 'builder'), /and to make a secret link to your logs/);
  assert.match(section('sign-in', 'novice'), /and to make a secret link to your logs/);
- assert.match(section('sign-in', 'engineer'), /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is for what you do there signed in, such as making a secret link/);
+ assert.match(section('sign-in', 'engineer'), /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example to make a secret link to your logs, or to check for messages from Yoke's support team/);
 });
 
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
