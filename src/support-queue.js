@@ -87,9 +87,9 @@ export async function handleSupportQueue(request, env, ctx, path) {
     if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const { status, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    const { status, token, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
     if (refused) return refused;
-    mailReply(env, ctx, t, message);
+    mailReply(env, ctx, { ...t, token }, message);
     return json(200, { ok: true, status });
   }
   if (request.method === "GET") return json(200, { ok: true, ticket: await ticketWithThread(env, t) });

@@ -9,7 +9,7 @@
     rate_limited: "Too many requests from here just now. Wait a minute and try again.",
     tickets_full: "We can't take messages here right now. Email hello@yoke.is instead.",
     ticket_full: "This ticket can't take more replies. Email hello@yoke.is instead.",
-    not_found: "This ticket link doesn't work. Check that you copied the whole link.",
+    not_found: "This ticket link doesn't work. Check that you copied the whole link. If it was replaced, use the new one.",
   };
   const say = (el, kind, text) => {
     el.className = "status " + (kind === "ok" ? "is-ok" : kind === "error" ? "is-error" : "");
@@ -92,5 +92,7 @@
     load();
   });
   load();
+  // Another link in the same tab, such as the new one after a replacement, changes only the hash.
+  addEventListener("hashchange", () => location.reload());
   setInterval(() => { if (!document.hidden) load(); }, 30000);
 })();
