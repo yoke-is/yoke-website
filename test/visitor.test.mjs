@@ -71,17 +71,17 @@ test("the Worker serves the id itself, and its cron deletes past days", async ()
 });
 
 // Loads the page twice and returns each page view's distinct_id, as PostHog would receive it.
-async function pageViews(visitor, { dnt = false } = {}) {
+async function pageViews(visitor, { asks = "" } = {}) {
   const seen = [];
   let asked = 0;
   await withBrowser(async ({ origin, send, sleep }) => {
     // PostHog sends nothing from a browser that says it is headless or automated, as a bot.
     await send("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator, 'webdriver', { get: () => false })" });
     await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" });
-    if (dnt) await send("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' })" });
+    if (asks) await send("Page.addScriptToEvaluateOnNewDocument", { source: asks });
     for (let load = 1; load <= 2; load++) {
       await send("Page.navigate", { url: `${origin}/terms` });
-      for (let i = 0; i < (dnt ? 20 : 80) && seen.length < load; i++) await sleep(100);
+      for (let i = 0; i < (asks ? 20 : 80) && seen.length < load; i++) await sleep(100);
     }
   }, async (request) => {
     const path = new URL(request.url).pathname;
@@ -110,6 +110,9 @@ test("in a browser, a page without an id still sends its view, under a random on
   for (const id of seen) assert.doesNotMatch(id, /^day-/);
 });
 
-test("in a browser, Do Not Track asks for no id and sends nothing", { skip: !chromePath, timeout: 60000 }, async () => {
-  assert.deepEqual(await pageViews(() => Response.json({ id: "day-abc" }), { dnt: true }), { seen: [], asked: 0 });
-});
+for (const [name, signal] of [["doNotTrack", "'1'"], ["globalPrivacyControl", "true"]]) {
+  test(`in a browser, ${name} asks for no id and sends nothing`, { skip: !chromePath, timeout: 60000 }, async () => {
+    const asks = `Object.defineProperty(navigator, '${name}', { get: () => ${signal} })`;
+    assert.deepEqual(await pageViews(() => Response.json({ id: "day-abc" }), { asks }), { seen: [], asked: 0 });
+  });
+}

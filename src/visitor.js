@@ -1,6 +1,6 @@
 // A visitor's id for one Pacific day, so PostHog can count unique visitors with nothing kept in the
 // browser: a keyed hash of the address and browser name. The key is that day's random secret with
-// IP_SALT, so once the day's secret is deleted an id can't be traced to an address or to another day.
+// IP_SALT, so once the day's secret is deleted the id can't be linked to an address or to another day's id.
 
 import { json } from "./worker.js";
 import { laDate } from "./digest.js";

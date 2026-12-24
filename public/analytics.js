@@ -3,7 +3,7 @@
 //  - unique visitors are counted by an id the Worker makes for one day (src/visitor.js); a page that
 //    can't get it within 2 seconds goes on with PostHog's random one, which counts as no visitor;
 //  - no person profiles for anonymous visitors, no session recording, surveys, heatmaps or feature flags;
-//  - Do Not Track is respected;
+//  - Do Not Track and Global Privacy Control are respected;
 //  - events go to /ph on this origin, which the Worker forwards to PostHog, so the CSP stays 'self'.
 // The library loads after the page has, so it never competes with the page itself.
 (() => {
@@ -26,7 +26,7 @@
     ...(distinctID ? { bootstrap: { distinctID } } : {}),
   });
   const visitor = async () => {
-    if ([navigator.doNotTrack, window.doNotTrack].some((v) => v === "1" || v === "yes")) return undefined;
+    if ([navigator.doNotTrack, window.doNotTrack].some((v) => v === "1" || v === "yes") || navigator.globalPrivacyControl) return undefined;
     try {
       const res = await fetch("/ph/visitor", { signal: AbortSignal.timeout(2000) });
       return res.status === 200 ? (await res.json()).id : undefined;
