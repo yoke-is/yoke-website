@@ -317,10 +317,10 @@ function entryHtml(e) {
   return `      <li class="cl-entry" id="${slug}" data-type="${esc(e.changeType)}" data-cats="${esc(e.categories.join(" "))}">
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
         <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
-        <details open>
+        <div class="cl-titled"><details open>
           <summary>${esc(e.title)}</summary>
           <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
-        </details>
+        </details><a class="cl-link" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Link to this change" aria-label="Link to: ${esc(e.title)}">#</a></div>
       </li>`;
 }
 

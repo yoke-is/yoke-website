@@ -126,6 +126,39 @@ test('changelog paging: an ?item= page shows no filter the server didn\'t apply,
  },serve);
 });
 
+test('changelog paging: hovering a title shows its link, which goes to that change and keeps the filter on screen',{skip:!chromePath,timeout:60000},async()=>{
+ await withBrowser(async(b)=>{
+  const {evaluate,send,errors}=b;
+  await open(b,'/changelog?area=board');
+  await send('Emulation.setDeviceMetricsOverride',{width:1100,height:700,deviceScaleFactor:1,mobile:false});
+  const slug=entries[8].slug,entry=`document.getElementById(${JSON.stringify(slug)})`,href=`/changelog?item=${slug}`;
+  const at=(sel)=>evaluate(`(()=>{const r=${entry}.querySelector('${sel}').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+  const mouse=(type,p,more={})=>send('Input.dispatchMouseEvent',{type,...p,...more});
+  const shown=()=>evaluate(`[...document.querySelectorAll('.cl-link')].filter(a=>getComputedStyle(a).opacity==='1').map(a=>a.closest('.cl-entry').id)`);
+  await evaluate(`${entry}.scrollIntoView({block:'start',behavior:'instant'})`);
+  assert.deepEqual(await shown(),[],'no link shows until a title is pointed at');
+  await mouse('mouseMoved',await at('summary'));
+  assert.deepEqual(await shown(),[slug]);
+  const link=await at('.cl-link');
+  await mouse('mouseMoved',link);
+  assert.deepEqual(await shown(),[slug],'it stays on the way to it');
+  assert.equal(await evaluate(`${entry}.querySelector('.cl-link').getAttribute('href')`),href);
+  await evaluate(`${entry}.querySelector('details').open=false`);
+  for(const type of ['mousePressed','mouseReleased'])await mouse(type,link,{button:'left',clickCount:1});
+  assert.deepEqual(await evaluate(`({url:location.pathname+location.search,lit:${entry}.classList.contains('lit'),open:${entry}.querySelector('details').open,n:document.querySelectorAll('.cl-entry').length})`),
+   {url:href,lit:true,open:true,n:30});
+  await until(b,`(()=>{const r=${entry}.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)<40;})()`);
+  assert.deepEqual(asked,['?area=board'],'without loading the page again');
+  await open(b,href);
+  assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug,'opened from its link');
+  // The keyboard reaches it right after its title.
+  await evaluate(`document.querySelector('.cl-entry.lit summary').focus()`);
+  await b.tab(1);
+  assert.deepEqual(await evaluate(`({name:document.activeElement.getAttribute('aria-label'),opacity:getComputedStyle(document.activeElement).opacity})`),{name:'Link to: Change 8',opacity:'1'});
+  assert.deepEqual(errors,[]);
+ },serve);
+});
+
 const seen=`({n:document.querySelectorAll('.cl-entry').length,total:document.querySelector('.cl-stat[data-only-type=""] .cl-stat-n').textContent,
  features:document.querySelector('.cl-stat[data-only-type="feature"] .cl-stat-n').textContent,period:document.querySelector('[data-stat-period]').textContent,
  chosen:document.querySelector('.cl-contributor select').selectedOptions[0].textContent,pills:[...document.querySelectorAll('.cl-pill')].map(p=>p.firstChild.textContent),
