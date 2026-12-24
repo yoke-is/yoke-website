@@ -26,7 +26,7 @@ export function overSqlite(db, { wait = () => {}, check = () => {} } = {}) {
       if (a.length > 100) throw new Error(`D1 binds at most 100 parameters; got ${a.length}`);
       return stmt(sql, a);
     },
-    first: async () => { await wait(); return db.prepare(sql).get(...args) ?? null; },
+    first: async () => { await wait(); check(sql); return db.prepare(sql).get(...args) ?? null; },
     all: async () => { await wait(); return exec(sql, args); },
     run: async () => { await wait(); return exec(sql, args); },
   });

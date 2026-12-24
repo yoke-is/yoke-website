@@ -41,3 +41,12 @@ test("a batch counts each statement by itself, and undoes all of them when one f
   await assert.rejects(d.batch([d.prepare("DELETE FROM noted"), d.prepare("INSERT INTO child (id, parent) VALUES (9, 99)")]), /FOREIGN KEY/);
   assert.equal((await d.prepare("SELECT count(*) AS n FROM noted").first()).n, 2);
 });
+
+test("check sees every call's statement first, and can fail it", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("CREATE TABLE t (id INTEGER)");
+  const d = overSqlite(sqlite, { check: (sql) => { if (sql.includes("INSERT")) throw new Error("D1 down"); } });
+  const add = d.prepare("INSERT INTO t (id) VALUES (1) RETURNING id");
+  for (const call of [() => add.first(), () => add.all(), () => add.run(), () => d.batch([add])]) await assert.rejects(call(), /D1 down/);
+  assert.equal((await d.prepare("SELECT count(*) AS n FROM t").first()).n, 0);
+});
