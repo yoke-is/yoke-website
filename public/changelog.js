@@ -262,7 +262,6 @@
         show("ok", body.message || "Subscribed.", false);
         button.textContent = "Subscribed";
         form.reset();
-        window.posthog?.capture?.("changelog_subscribe");
       } else {
         show("error", MESSAGES[res.status] || "Not subscribed: email updates aren’t available right now. Please try again later.");
       }
