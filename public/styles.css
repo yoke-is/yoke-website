@@ -260,7 +260,7 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 @media (max-width: 1200px) {
   .contributor { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 12px; }
   .heatmap { grid-column: 1 / -1; grid-row: auto; }
-  .contributor-who > a, .contributor-counts a { display: inline-block; padding-block: 8px; }
+  .contributor-who > a, .contributor-counts li > * { display: inline-block; padding-block: 8px; }
 }
 .heat-defs { position: absolute; width: 0; height: 0; }
 .heat-0 { fill: #EFEDE7; } .heat-1 { fill: #FFCB52; } .heat-2 { fill: #E8A000; } .heat-3 { fill: #AD7300; } .heat-4 { fill: #6B4700; }

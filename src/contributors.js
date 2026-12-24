@@ -47,7 +47,7 @@ export function span(entries, now) {
 const SQUARE = `<svg class="heat-defs" aria-hidden="true"><pattern id="heat-days" width="14" height="14" patternUnits="userSpaceOnUse"><rect class="heat-0" width="11" height="11" rx="2"/></pattern></svg>`;
 
 function heatmap(p, { from, to, weeks }) {
-  const days = [...p.days].map(([day, n]) => [midnight(day), n]).filter(([ms]) => ms >= from && ms <= to).sort(([a], [b]) => a - b);
+  const days = [...p.days].map(([day, n]) => [midnight(day), n]).filter(([ms]) => ms >= from && ms <= to);
   const most = Math.max(0, ...days.map(([, n]) => n)), whole = (weeks - 1) * 14, width = whole + 11;
   const back = [[0, whole, 98], [whole, 14, (new Date(to).getUTCDay() + 1) * 14]]
     .map(([x, w, h]) => `<rect x="${x}" width="${w}" height="${h}" fill="url(#heat-days)"/>`).join("");
