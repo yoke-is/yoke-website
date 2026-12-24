@@ -1,17 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromePath } from './browser.mjs';
-import { shootSection, nothingToCompare } from '../tools/shoot-section.mjs';
+import { shootSection as shoot, nothingToCompare } from '../tools/shoot-section.mjs';
 
 // A PNG's width and height sit in its IHDR chunk, bytes 16-23.
 const size = async (file) => { const b = await readFile(file); return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) }; };
 const names = (out, files) => files.map((f) => f.slice(out.length + 1));
 
-// A page of known sizes, written into public/ for the test only, so no git ref has it.
-const FIXTURE = `shoot-section-fixture-${process.pid}`;
+// A page of known sizes that no git ref has. It is served from here, never written into public/:
+// other tests list that folder while this one runs.
+const FIXTURE = 'shoot-section-fixture';
 const LEVELLED = `<!doctype html><style>
   body { margin: 0; } h2 { margin: 0; height: 40px; } p { margin: 0; height: 200px; }
   .doc-level { display: none; }
@@ -21,18 +22,16 @@ const LEVELLED = `<!doctype html><style>
   <h2 id="two">Two</h2><div class="doc-level" data-level="engineer" id="deep"><p></p></div><p></p>
 </article><footer style="height: 500px"></footer>`;
 
-async function withFixture(run) {
-  const file = new URL(`../public/${FIXTURE}.html`, import.meta.url);
+const shootSection = (options) => shoot({ ...options, handler: (req) => new URL(req.url).pathname === `/${FIXTURE}`
+  ? new Response(LEVELLED, { headers: { 'Content-Type': 'text/html' } }) : new Response(null, { status: 404 }) });
+
+async function withOut(run) {
   const out = await mkdtemp(join(tmpdir(), 'shoot-section-'));
-  await writeFile(file, LEVELLED);
-  try { await run(out); } finally {
-    await rm(file, { force: true });
-    await rm(out, { recursive: true, force: true });
-  }
+  try { await run(out); } finally { await rm(out, { recursive: true, force: true }); }
 }
 
 test('shoot-section clips a heading to the next one of its rank, per reader level', { skip: !chromePath, timeout: 120000 }, async () => {
-  await withFixture(async (out) => {
+  await withOut(async (out) => {
     const files = await shootSection({ page: FIXTURE, selector: '#one', out, width: 600 });
     assert.deepEqual(names(out, files), ['novice.png', 'builder.png', 'engineer.png']);
     // Heading 40 + paragraph 200, plus the novice-only paragraph at that level.
@@ -44,7 +43,7 @@ test('shoot-section clips a heading to the next one of its rank, per reader leve
 });
 
 test('shoot-section skips levels where the section is hidden, and keeps its shots when the base lacks the page', { skip: !chromePath, timeout: 120000 }, async () => {
-  await withFixture(async (out) => {
+  await withOut(async (out) => {
     assert.deepEqual(names(out, await shootSection({ page: FIXTURE, selector: '#deep', out, width: 600 })), ['engineer.png']);
     assert.deepEqual(names(out, await shootSection({ page: FIXTURE, selector: '#one', out, width: 600, base: 'HEAD' })), ['novice.png', 'builder.png', 'engineer.png']);
   });
@@ -60,7 +59,7 @@ test('shoot-section shoots a base ref, and a page with no levels once', { skip: 
 });
 
 test('shoot-section says what went wrong: no such section, page or ref, or a bad width', { skip: !chromePath, timeout: 120000 }, async () => {
-  await withFixture(async (out) => {
+  await withOut(async (out) => {
     await assert.rejects(shootSection({ page: FIXTURE, selector: '#no-such-section', out }), /#no-such-section \(novice\): no element matches it/);
     await assert.rejects(shootSection({ page: 'no-such-page', selector: 'h1', out }), /no-such-page: the page answered 404/);
     await assert.rejects(shootSection({ page: FIXTURE, selector: 'h2', out, base: 'no-such-ref' }), /--base no-such-ref: /);

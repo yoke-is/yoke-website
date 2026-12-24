@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, SHARE, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
+import { overSqlite } from "./d1.mjs";
 
 const tick = () => new Promise((r) => setImmediate(r));
 
@@ -15,38 +16,10 @@ function d1() {
   db.exec("PRAGMA foreign_keys = ON");
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
-  const exec = (sql, args) => {
-    if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
-    if (/RETURNING|^\s*SELECT/i.test(sql)) return { results: db.prepare(sql).all(...args), meta: { changes: 0 } };
-    // Like D1's, the count takes in the rows that triggers changed.
-    const total = () => db.prepare("SELECT total_changes() AS n").get().n;
-    const before = total();
-    db.prepare(sql).run(...args);
-    return { results: [], meta: { changes: total() - before } };
-  };
-  const stmt = (sql, args = []) => ({
-    sql, args,
-    bind: (...a) => stmt(sql, a),
-    // Each statement waits a macrotask first, like a network round trip, so concurrent requests interleave.
-    first: async () => (await tick(), db.prepare(sql).get(...args) ?? null),
-    all: async () => (await tick(), exec(sql, args)),
-    run: async () => (await tick(), exec(sql, args)),
-  });
-  // Like D1, a batch is one transaction.
-  shim.prepare = (sql) => stmt(sql);
-  shim.batch = async (stmts) => {
-    await tick();
-    db.exec("BEGIN");
-    try {
-      const out = stmts.map((s) => exec(s.sql, s.args));
-      db.exec("COMMIT");
-      return out;
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
-  };
-  return shim;
+  return Object.assign(shim, overSqlite(db, {
+    wait: tick, // a macrotask, so concurrent requests interleave
+    check: (sql) => { if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down"); },
+  }));
 }
 
 function setup({ limit = Infinity, resendKey = "re_test", admin = "a".repeat(48) } = {}) {
@@ -373,7 +346,7 @@ test("past the first storage limit a ticket keeps its message, loses its diagnos
   const r = await quietly(() => req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) }));
   assert.equal(r.status, 200);
   assert.equal(r.body.diagnostics_dropped, true);
-  assert.equal(r.lines.length, 1);
+  assert.deepEqual(r.lines, ["ticket storage is nearly full: kept a ticket without its diagnostics"]);
   const { ticket: kept } = (await adminReq(`/api/admin/tickets/${r.body.number}`)).body;
   assert.equal(kept.diagnostics, null);
   assert.deepEqual(kept.messages.map((m) => m.body), ["It crashed."]);
@@ -403,7 +376,7 @@ test("past the last storage limit new tickets and replies are refused with an ad
   for (const [path, init] of [["/api/tickets", { body: ticket() }], ["/api/tickets/thread", { headers, body: { message: "Still broken." } }]]) {
     const r = await quietly(() => req(path, { method: "POST", ...init }));
     assert.deepEqual([r.status, r.body], [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }], path);
-    assert.equal(r.lines.length, 1, path);
+    assert.deepEqual(r.lines, ["ticket storage is full: refused a ticket or reply"], path);
   }
   assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 0]);
   assert.equal((await req("/api/tickets/thread", { headers })).body.ticket.status, "resolved", "a refused reply doesn't reopen the ticket");
@@ -424,6 +397,55 @@ test("the storage limit counts messages, and is checked in the same statement as
   assert.deepEqual([last.status, last.body.status], [200, "awaiting_support"]);
   assert.equal(other.env.DB.db.prepare("SELECT status FROM tickets").get().status, "awaiting_support", "the reply that reaches the limit still reopens its ticket");
   assert.equal((await reply()).status, 503);
+});
+
+// Pads ticket `id`'s diagnostics until its sender's tickets take `bytes`, given that they take `now` already.
+const pad = (env, id, bytes, now) => env.DB.db.prepare(
+  "UPDATE tickets SET diagnostics = zeroblob(?1 + coalesce(octet_length(diagnostics), 0)) WHERE id = ?2").run(bytes - now, id);
+// What a ticket() takes: its row, its message's row and "It crashed.".
+const ONE = 8192 + 2304 + 11;
+
+test("one sender's tickets take only their share; everyone else's are kept", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const post = (ip, over) => quietly(() => req("/api/tickets", { method: "POST", headers: { "cf-connecting-ip": ip }, body: ticket(over) }));
+  const [mine, others] = ["2001:db8:0:7::1", "2001:db8:0:8::1"];
+  const { token, number } = (await post(mine)).body;
+  const theirs = (await post(others)).body;
+  const reply = (t, ip) => quietly(() => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": t, "cf-connecting-ip": ip }, body: { message: "More." } }));
+
+  pad(env, number, SHARE.diagnostics - 1, ONE);
+  assert.equal((await post(mine, { diagnostics: "log" })).body.diagnostics_dropped, undefined, "one byte below the first step");
+  env.DB.db.prepare("DELETE FROM tickets WHERE id > ?1").run(theirs.number);
+  pad(env, number, SHARE.diagnostics, SHARE.diagnostics - 1);
+  const bare = await post(mine, { diagnostics: "log" });
+  assert.deepEqual([bare.status, bare.body.diagnostics_dropped, bare.lines], [200, true, ["one sender's share of ticket storage is nearly full: kept a ticket without its diagnostics"]]);
+  assert.match(sent.at(-1).text, /no room/i);
+  assert.equal((await post(others, { diagnostics: "log" })).body.diagnostics_dropped, undefined);
+
+  // Support's answers don't use up the sender's share.
+  env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'admin', zeroblob(?2), '2026-01-01')").run(number, SHARE.all);
+  pad(env, number, SHARE.all - 1, SHARE.diagnostics + ONE);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  sent.length = 0;
+  const last = await Promise.all(Array.from({ length: 4 }, () => reply(token, mine)));
+  assert.deepEqual(last.map((r) => r.status).sort(), [200, 503, 503, 503], "the last one that fits, even at the same moment");
+  assert.equal(sent.length, 1);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  const [tickets, messages] = [count(env, "tickets"), count(env, "ticket_messages")];
+  const refused = [503, { ok: false, error: "tickets_full", email: "hello@yoke.is" }];
+  // The /64 counts, and a reply counts for whoever made the ticket, wherever it comes from.
+  for (const r of [await post(mine), await post("2001:db8:0:7:ffff::2"), await reply(token, mine), await reply(token, others)]) {
+    assert.deepEqual([r.status, r.body, r.lines], [...refused, ["one sender's share of ticket storage is full: refused a ticket or reply"]]);
+  }
+  assert.deepEqual([count(env, "tickets"), count(env, "ticket_messages"), sent.length], [tickets, messages, 1]);
+  assert.equal(env.DB.db.prepare("SELECT status FROM tickets WHERE id = ?1").get(number).status, "resolved", "a refused reply doesn't reopen the ticket");
+  assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).status, 200, "support still answers");
+  assert.equal((await post(others)).status, 200);
+  assert.equal((await reply(theirs.token, others)).status, 200);
+
+  // Room comes back as their tickets go.
+  await adminReq(`/api/admin/tickets/${number}`, { method: "DELETE" });
+  assert.equal((await post(mine)).status, 200);
 });
 
 // Adds `n` messages to a ticket, straight into the database.

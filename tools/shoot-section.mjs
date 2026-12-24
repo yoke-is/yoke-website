@@ -35,8 +35,9 @@ export const SECTION_BOX = (selector) => `(() => {
 })()`;
 
 /** Shoots `selector` on `page` with the withBrowser of `browserModule`, writing PNGs named `prefix`LEVEL.png.
- *  A level where the section is hidden is skipped; it fails only when no level could be shot. */
-async function shoot(browserModule, { page, selector, out, width, prefix }) {
+ *  A level where the section is hidden is skipped; it fails only when no level could be shot.
+ *  `handler` answers paths that aren't files in public/, as withBrowser's does. */
+async function shoot(browserModule, { page, selector, out, width, prefix, handler }) {
   const { withBrowser } = await import(browserModule);
   const written = [];
   const problems = [];
@@ -87,7 +88,7 @@ async function shoot(browserModule, { page, selector, out, width, prefix }) {
       written.push(file);
       console.log(`${file} ${width}x${box.height}`);
     }
-  });
+  }, handler);
   if (!written.length) throw new Error(problems.join('\n'));
   return written;
 }
@@ -103,8 +104,9 @@ function unpack(repo, ref, dir) {
   execFileSync('tar', ['-x', '-C', dir], { input: tar });
 }
 
-/** Writes the shots and returns their paths; with `base`, REF's public/ is shot too, from a scratch copy. */
-export async function shootSection({ page, selector, out, width = 1440, base }) {
+/** Writes the shots and returns their paths; with `base`, REF's public/ is shot too, from a scratch copy.
+ *  `handler` serves a page that isn't in this checkout's public/; the base never has it. */
+export async function shootSection({ page, selector, out, width = 1440, base, handler }) {
   if (!Number.isInteger(width) || width <= 0) throw new Error(`--width must be a whole number of pixels, not ${width}`);
   await mkdir(out, { recursive: true });
   const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -113,7 +115,7 @@ export async function shootSection({ page, selector, out, width = 1440, base }) 
     if (base) {
       try { unpack(repo, base, copy); } catch (e) { throw new Error(`--base ${base}: ${String(e.stderr || e.message).trim()}`); }
     }
-    const written = await shoot(new URL('../test/browser.mjs', import.meta.url).href, { page, selector, out, width, prefix: '' });
+    const written = await shoot(new URL('../test/browser.mjs', import.meta.url).href, { page, selector, out, width, prefix: '', handler });
     if (!base) return written;
     // A section new on this branch has nothing to compare with at the base: keep this side's shots.
     try {

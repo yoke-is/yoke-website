@@ -22,7 +22,7 @@
 import { json, readBounded, sendMail } from "./worker.js";
 import { accountLimit, signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { isAdmin } from "./tickets.js";
+import { STORE as TICKETS, isAdmin } from "./tickets.js";
 
 export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
@@ -301,20 +301,26 @@ export async function handleMessages(request, env, url) {
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST, DELETE" });
 }
 
-/** From this many bytes stored, whoever gets the support notices is mailed. */
-export const WARN_AT = 0.8 * STORE.all;
+/** From this share of a storage limit, whoever gets the support notices is mailed. */
+const WARN_FROM = 0.8;
 
 /**
- * Mails the support notices' address while messages take most of their room, and again once it is full, so
- * someone can make room first. The 15-minute cron asks. Resend drops a repeat of the same mail under the
- * same key for a day, so each goes once a day (UTC), one that failed is tried again, and nothing is kept
- * here. For that the words must stay the same all day: no numbers from the count.
+ * Mails the support notices' address while `what` (message or ticket) takes most of its room, and again once
+ * it is full, so someone can make room first. The 15-minute cron asks. Resend drops a repeat of the same mail
+ * under the same key for a day, so each goes once a day (UTC), one that failed is tried again, and nothing is
+ * kept here. For that the words must stay the same all day: no numbers from the count.
  */
-export async function warnStorage(env, now = new Date()) {
-  const { bytes } = await env.DB.prepare(`SELECT ${STORED} AS bytes`).first();
-  if (bytes < WARN_AT) return null;
-  const full = bytes >= STORE.all;
-  const text = `${full
+async function warn(env, now, what, limit, words) {
+  const { bytes } = await env.DB.prepare(`SELECT bytes FROM ${what}_storage`).first();
+  if (bytes < WARN_FROM * limit) return null;
+  const full = bytes >= limit;
+  return sendMail(env, {
+    kind: `${what}_storage`, to: env.SUPPORT_NOTIFY || "hello@yoke.is", subject: `Support ${what}s: storage is ${full ? "full" : "over 80% full"}`, text: words(full),
+    idempotencyKey: `${what}-storage-${full ? "full" : "high"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
+  });
+}
+
+export const warnStorage = (env, now = new Date()) => warn(env, now, "message", STORE.all, (full) => `${full
     ? "Messages to the support group have filled their room in the site's database. New ones from people are refused until some is freed; members can still answer."
     : "Messages to the support group take more than 80% of their room in the site's database. Once it is full, new ones from people are refused."}
 
@@ -325,12 +331,20 @@ To see which accounts take the most, and to make room (needs ADMIN_TOKEN):
 remove deletes the conversations an account started, for good. To stop an account from writing again, ban it in Clerk first.
 
 This comes once a day until there is room.
-`;
-  return sendMail(env, {
-    kind: "message_storage", to: env.SUPPORT_NOTIFY || "hello@yoke.is", subject: full ? "Support messages: storage is full" : "Support messages: storage is over 80% full", text,
-    idempotencyKey: `message-storage-${full ? "full" : "high"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
-  });
-}
+`);
+
+export const warnTicketStorage = (env, now = new Date()) => warn(env, now, "ticket", TICKETS.all, (full) => `${full
+    ? "Support tickets have filled their room in the site's database. New tickets and replies from people are refused until some is freed; support can still answer. Even once there is room, new tickets are"
+    : "Support tickets take more than 80% of their room in the site's database. Once it is full, new ones and replies from people are refused. Already, new tickets are"} kept without their diagnostics, until all tickets together take less than ${TICKETS.diagnostics / (1024 * 1024)} MB.
+
+To list tickets, oldest first and 200 at a time (add ?after=NUMBER for those after one), and to delete one (both need ADMIN_TOKEN):
+  curl -H "authorization: Bearer $ADMIN_TOKEN" "https://yoke.is/api/admin/tickets"
+  curl -X DELETE -H "authorization: Bearer $ADMIN_TOKEN" "https://yoke.is/api/admin/tickets/NUMBER"
+
+Deleting a ticket takes its messages and diagnostics with it, for good.
+
+This comes once a day until there is room.
+`);
 
 /** The most accounts one admin list answers, the most stored first. */
 export const ACCOUNTS_MAX = 50;

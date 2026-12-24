@@ -60,7 +60,13 @@
 /* Figures: a demo of Yoke's interface as a thumbnail beside the text; it opens larger in a dialog. */
 .blog-figure { position: relative; float: right; width: 300px; margin: 6px 0 20px 28px; }
 .blog-figure-thumb { overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
-.blog-figure-thumb .demo-host { width: 940px; zoom: calc(300 / 940); }
+/* A demo is laid out 940px wide and drawn smaller with a transform. Not with zoom: WebKit keeps zoomed
+   text at 9px or more, so it no longer fits. A transform leaves the full-size box behind, so negative
+   margins take off what the scale doesn't use, which needs each demo's full height (--fig-tall). */
+[data-figure="figure-board"] + .blog-figure-thumb, #figure-board { --fig-tall: 574px; }
+[data-figure="figure-attention"] + .blog-figure-thumb, #figure-attention { --fig-tall: 302px; }
+.blog-figure-thumb .demo-host, .blog-modal-body .demo-host { transform-origin: 0 0; }
+.blog-figure-thumb .demo-host { --fig-scale: calc(300 / 940); width: 940px; margin: 0 calc(940px * (var(--fig-scale) - 1)) calc(var(--fig-tall) * (var(--fig-scale) - 1)) 0; transform: scale(var(--fig-scale)); }
 .blog-figure-open { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in; }
 .blog-figure-open::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgb(255 255 255 / .92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
 .blog-figure-open:hover + .blog-figure-thumb { border-color: var(--amber); }
@@ -84,8 +90,10 @@
 @media (max-width: 720px) {
   .blog-modal { padding-inline: 8px; }
   .blog-modal-body { overflow-x: auto; }
-  .blog-modal-body .demo-host { width: 940px; zoom: .5; }
+  /* Holds the demo's negative margin, or the dialog would scroll into the full-size box's blank rest. */
+  .blog-modal-body > div { display: flow-root; }
+  .blog-modal-body .demo-host { --fig-scale: .5; width: 940px; margin: 0 calc(940px * (var(--fig-scale) - 1)) calc(var(--fig-tall) * (var(--fig-scale) - 1)) 0; transform: scale(var(--fig-scale)); }
 }
 @media (max-width: 480px) {
-  .blog-modal-body .demo-host { zoom: .37; }
+  .blog-modal-body .demo-host { --fig-scale: .37; }
 }

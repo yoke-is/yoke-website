@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
+import { SHARE } from "../src/tickets.js";
+import { overSqlite } from "./d1.mjs";
 
 const LIVE = "https://clerk.yoke.is";
 const ADMIN = "a".repeat(48);
@@ -22,22 +24,7 @@ function d1() {
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
-  const exec = (sql, args) => (/RETURNING|^\s*SELECT/i.test(sql)
-    ? { results: db.prepare(sql).all(...args), meta: { changes: 0 } }
-    : { results: [], meta: { changes: Number(db.prepare(sql).run(...args).changes) } });
-  const stmt = (sql, args = []) => ({
-    sql, args, bind: (...a) => stmt(sql, a),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-    all: async () => exec(sql, args),
-    run: async () => exec(sql, args),
-  });
-  return {
-    db, prepare: (sql) => stmt(sql),
-    batch: async (stmts) => {
-      db.exec("BEGIN");
-      try { const out = stmts.map((s) => exec(s.sql, s.args)); db.exec("COMMIT"); return out; } catch (err) { db.exec("ROLLBACK"); throw err; }
-    },
-  };
+  return overSqlite(db);
 }
 
 function setup({ identity = true } = {}) {
@@ -165,6 +152,28 @@ test("a ticket made signed in has a number, belongs to the account and mails its
   await req("/api/tickets", { method: "POST", token: "tok-bob", body: ticket });
   assert.deepEqual({ ...env.DB.db.prepare("SELECT email, user_id, issuer FROM tickets WHERE id = 3").get() },
     { email: "typed@example.net", user_id: "user_bob", issuer: LIVE });
+});
+
+test("an account's tickets take their own share, apart from its address and from other accounts", async () => {
+  const { env, req } = setup();
+  env.TRUSTED_ISSUERS = `${LIVE},${ACCOUNTS["tok-dev"].issuer}`;
+  const [db, real] = [env.DB.db, console.error];
+  const post = async (token) => (await req("/api/tickets", { method: "POST", token, body: { email: "a@b.co", subject: "s", message: "m" } })).status;
+  const use = (id, bytes) => db.prepare("UPDATE tickets SET diagnostics = zeroblob(?1) WHERE id = ?2").run(bytes, id);
+  console.error = () => {};
+  try {
+    assert.equal(await post("tok-ada"), 200);
+    use(1, SHARE.all);
+    // All from one address: only the account that used its share is refused, not the same user id elsewhere.
+    assert.deepEqual([await post("tok-ada"), await post("tok-bob"), await post("tok-dev"), await post()], [503, 200, 200, 200]);
+    const ada = db.prepare("SELECT token FROM tickets WHERE id = 1").get().token;
+    const reply = (token) => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "x" } });
+    assert.equal((await reply(ada)).status, 503);
+    // The address's own share, made signed out, doesn't hold back an account on it.
+    use(1, 0);
+    use(db.prepare("SELECT id FROM tickets WHERE user_id IS NULL").get().id, SHARE.all);
+    assert.deepEqual([await post(), await post("tok-ada"), (await reply(ada)).status], [503, 200, 200]);
+  } finally { console.error = real; }
 });
 
 test("a sign-in that fails makes no ticket", async () => {
