@@ -189,3 +189,16 @@ test("blog: every figure is one whole demo, a shadow root drawn by the app's CSS
     assert.equal(html.match(/<template/g).length, 1, name);
   }
 });
+
+test("blog: every class in a figure's top bar still has a rule in the site's app CSS", () => {
+  const css = read("app-ui.css") + read("features-demo.css");
+  const dead = [];
+  for (const [name, html] of Object.entries(loadFigures())) {
+    const bar = html.match(/<div class="app-bar">[\s\S]*?\n {10}<\/div>/)?.[0] ?? "";
+    if (name === "board") assert.ok(bar.includes("view-toggle"), "found the board figure's top bar");
+    for (const c of new Set([...bar.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))) {
+      if (!new RegExp(`\\.${c}(?![\\w-])`).test(css)) dead.push(`${name}: ${c}`);
+    }
+  }
+  assert.deepEqual(dead, []);
+});
