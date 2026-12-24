@@ -68,6 +68,22 @@ test('0.1.13 docs describe Memory credits and the shared task pill as shipped', 
  }
 });
 
+test("privacy says, at every reading level, that Help's Create ticket sends your sign-in", async () => {
+ const privacy = await read('docs/privacy.html');
+ const section = (id, level) => privacy.split(`<h2 id="${id}">`)[1].split('<h2 ')[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
+ const has = (id, level, ...facts) => { for (const fact of facts) assert.match(section(id, level), fact, `${id}, ${level}`); };
+ const named = /(make|makes) a (secret link to your logs or a )?ticket with <strong>Create ticket<\/strong> in Help/;
+ for (const [id, level] of [['local', 'novice'], ['local', 'builder'], ['sign-in', 'novice'], ['sign-in', 'builder'], ['sign-in', 'engineer'], ['network', 'novice builder'], ['network', 'engineer']]) has(id, level, named);
+ has('local', 'engineer', /<code>support-tickets\.json<\/code>/);
+ has('network', 'novice builder', /in Help, to Yoke's support team at yoke\.is: your Yoke sign-in, your message and your Yoke version, and later your answers/);
+ has('network', 'engineer', /with your access token, when you press <strong>Create ticket<\/strong> there, <code>yoke\.is\/api\/tickets\/thread<\/code>/);
+ has('support', 'novice builder', /it needs your Yoke sign-in and sends it to yoke\.is/, /It sends no diagnostics/, /takes your email address from your Yoke account, and keeps the address and your account ID/, /use the ticket's private link and not your sign-in/);
+ has('support', 'engineer', /<strong>Send report<\/strong> and <strong>File<\/strong> call/, /These two send no sign-in/, /calls the same address with your access token/, /stores that address and your Clerk issuer and user id/);
+ has('support', 'novice builder engineer', /the link goes to your Yoke account's email address, and your account lists the ticket/);
+ has('sign-in', 'engineer', /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is/);
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\./, page);
+});
+
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
  const privacy = await read('docs/privacy.html');
  assert.match(privacy, /data-level="novice builder engineer">\s*<p>You also sign in to open a private product[^<]* keeps your account id and when you used the link until that person removes the link or takes the product down/);
