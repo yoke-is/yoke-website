@@ -37,7 +37,7 @@ const unesc = (s) => s.replace(/&amp;/g, "&");
 test("contributors: everyone credited, most changes first, and the page says what the order is", async () => {
   const page = await html(await site(), "/contributors");
   assert.deepEqual([...page.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]), ["ada", "bo", "cy"].map((n) => `<a href="https://github.com/${n}">${n}</a>`));
-  assert.deepEqual([...page.matchAll(/contributor-who"><h2>.*?<\/h2>(.*?)<\/div>/g)].map((m) => text(m[1])), ["60 changes shipped", "9 changes shipped", "2 changes shipped"]);
+  assert.deepEqual([...page.matchAll(/contributor-who"><h2>.*?<\/h2>(.*?)<\/div>/g)].map((m) => text(m[1])), ["60 changes shipped by ada", "9 changes shipped by bo", "2 changes shipped by cy"]);
   assert.match(page, /<strong>Ordered by changes shipped, all time\.<\/strong>/);
   assert.match(text(page), /4 changes can’t be tied to anyone and count for nobody\./);
   assert.match(page, /<link rel="canonical" href="https:\/\/yoke\.is\/contributors">/);
@@ -66,6 +66,7 @@ test("contributors: every count equals the number of entries the link on it show
 test("contributors: a kind someone has none of is said, not linked", async () => {
   const cyHtml = (await html(await site(), "/contributors")).split('id="gh-13"')[1];
   assert.match(cyHtml, /<li><span><span class="contributor-n">0<\/span> features shipped<\/span><\/li>/);
+  assert.match(cyHtml, />2<\/span> bugs fixed</);
 });
 
 const entry = (shippedAt, ...ids) => ({ shippedAt, changeType: "feature", contributors: ids });
@@ -82,8 +83,10 @@ test("contributors: the heatmap goes by the changelog's Pacific days, and says t
   const credits = { people: [ann], entries: [entry("2026-12-02T07:59:00Z", "gh-1"), entry("2026-12-02T08:01:00Z", "gh-1"), entry("2026-12-02T21:00:00Z", "gh-1"), entry("2026-12-05T21:00:00Z", "gh-1")] };
   const out = renderContributors(credits, Date.parse("2026-12-08T20:00:00Z"));
   const day = (d) => out.match(new RegExp(`<rect class="heat-(\\d)"[^>]*><title>${d}, 2026: ([^<]*)</title>`))?.slice(1);
-  assert.deepEqual(["Nov 30", "Dec 1", "Dec 2", "Dec 5", "Dec 8", "Dec 9"].map(day), [["0", "no changes"], ["2", "1 change"], ["4", "2 changes"], ["2", "1 change"], ["0", "no changes"], undefined]);
-  assert.match(out, /aria-label="Changes by ann each day, Sep 20, 2026 to Dec 8, 2026: some on 3 days, most on Dec 2, 2026 \(2\)\."/);
+  assert.deepEqual(["Nov 30", "Dec 1", "Dec 2", "Dec 5", "Dec 8", "Dec 9"].map(day), [undefined, ["2", "1 change"], ["4", "2 changes"], ["2", "1 change"], undefined, undefined]);
+  assert.match(out, /aria-label="Changes by ann each day, Sep 20, 2026 to Dec 8, 2026: some on 3 days, at most 2 in one day\."/);
+  // The squares behind them: 11 whole weeks, then this week's Sunday to Tuesday.
+  assert.deepEqual([...out.matchAll(/<rect x="(\d+)" width="(\d+)" height="(\d+)" fill="url\(#heat-days\)"/g)].map((m) => m.slice(1).map(Number)), [[0, 154, 98], [154, 14, 42]]);
 });
 
 test("contributors: the heatmap covers whole weeks since the first change, 12 at least and 53 at most", () => {
@@ -92,6 +95,25 @@ test("contributors: the heatmap covers whole weeks since the first change, 12 at
   assert.deepEqual(from("2026-08-05T20:00:00Z"), ["2026-08-02", 21]);
   assert.deepEqual(from("2024-01-01T20:00:00Z"), ["2025-12-21", 53]);
   assert.deepEqual(from(null), ["2026-10-04", 12]);
+});
+
+test("contributors: the shades go by quarters of the person's busiest day, a light day counting as some", () => {
+  const on = (day, n) => Array.from({ length: n }, () => entry(`2026-12-0${day}T20:00:00Z`, "gh-1"));
+  const out = renderContributors({ people: [ann], entries: [...on(1, 1), ...on(2, 3), ...on(3, 5), ...on(4, 8)] }, Date.parse("2026-12-08T20:00:00Z"));
+  assert.deepEqual([...out.matchAll(/class="heat-([1-4])"/g)].map((m) => m[1]), ["1", "2", "3", "4"]);
+});
+
+test("contributors: a change dated after today counts, and isn't drawn", () => {
+  const out = renderContributors({ people: [ann], entries: [entry("2026-12-12T20:00:00Z", "gh-1"), entry("2026-12-07T20:00:00Z", "gh-1")] }, Date.parse("2026-12-08T20:00:00Z"));
+  assert.match(out, /2 changes shipped/);
+  assert.equal([...out.matchAll(/class="heat-[1-4]"/g)].length, 1);
+  assert.match(out, /some on 1 day, at most 1 in one day/);
+});
+
+test("contributors: one of a kind is singular, and a name is escaped wherever it is shown", () => {
+  const out = renderContributors({ people: [{ id: "gh-1", login: '"><b>x' }], entries: [entry("2026-12-01T20:00:00Z", "gh-1")] }, Date.parse("2026-12-08T20:00:00Z"));
+  assert.match(out, />1<\/span> feature shipped</);
+  assert.doesNotMatch(out, /<b>x/);
 });
 
 test("contributors: a day older than the heatmap still counts, and isn't drawn", () => {
@@ -123,15 +145,18 @@ test("contributors in a browser: nothing is wider than a phone, and the heatmaps
   // A year of changes makes the widest heatmap, and a name GitHub allows can be 39 characters.
   env.DB.db.exec("UPDATE changelog_entries SET shipped_at = '2025-01-01T20:00:00.000Z' WHERE sha = '" + sha(0) + "'; UPDATE changelog_contributors SET login = 'a-login-of-thirty-nine-characters-abcdef' WHERE id = 'gh-12'");
   await withBrowser(async (b) => {
-    for (const width of [320, 390, 700, 1280]) {
+    for (const width of [320, 390, 700, 901, 1024, 1200, 1201, 1280]) {
       await b.send("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width < 500 });
       await b.send("Page.navigate", { url: `${b.origin}/contributors` });
       await until(b, `document.readyState === 'complete' && document.querySelectorAll('.contributor').length === 3`);
       const r = await b.evaluate(`({ over: [...document.querySelectorAll('main *')].filter((e) => !e.closest('.visually-hidden') && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5)).map((e) => e.className?.baseVal ?? e.className),
+        name: Math.min(...[...document.querySelectorAll('.contributor-who')].map((e) => e.getBoundingClientRect().width)), gap: getComputedStyle(document.querySelector('.contributor-who h2')).paddingBottom,
         maps: [...document.querySelectorAll('.heatmap')].map((s) => Math.round(s.getBoundingClientRect().width)), fill: getComputedStyle(document.querySelector('.heat-4')).fill })`);
       assert.deepEqual(r.over, [], `${width}px`);
       assert.ok(r.maps.every((w) => w > 200), `${width}px: ${r.maps}`);
-      assert.equal(r.fill, "rgb(143, 95, 0)");
+      assert.ok(r.name >= 220, `${width}px: the names have ${r.name}px`);
+      assert.equal(r.gap, "0px");
+      assert.equal(r.fill, "rgb(107, 71, 0)");
     }
   }, serve(env));
 });

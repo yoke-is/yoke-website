@@ -6,7 +6,7 @@ import { CSP, esc, fmtDate, loadEntries, queryOf } from "./changelog.js";
 import { withContributors } from "./changelog-credits.js";
 import { SITE_NAV } from "./site-nav.js";
 
-const KINDS = [["feature", "features shipped"], ["enhancement", "enhancements shipped"], ["bug_fix", "bugs fixed"]];
+const KINDS = [["feature", "feature shipped", "features shipped"], ["enhancement", "enhancement shipped", "enhancements shipped"], ["bug_fix", "bug fixed", "bugs fixed"]];
 const DAY = 86_400_000;
 const MIN_WEEKS = 12, MAX_WEEKS = 53;
 
@@ -43,30 +43,34 @@ export function span(entries, now) {
   return { from: sunday(today) - (weeks - 1) * 7 * DAY, to: today, weeks };
 }
 
+// One square, repeated behind every heatmap for its days; a day with changes is drawn over it.
+const SQUARE = `<svg class="heat-defs" aria-hidden="true"><pattern id="heat-days" width="14" height="14" patternUnits="userSpaceOnUse"><rect class="heat-0" width="11" height="11" rx="2"/></pattern></svg>`;
+
 function heatmap(p, { from, to, weeks }) {
-  const days = [...p.days].filter(([day]) => midnight(day) >= from && midnight(day) <= to);
-  const most = Math.max(0, ...days.map(([, n]) => n));
-  const squares = [];
-  for (let ms = from; ms <= to; ms += DAY) {
-    const day = keyOf(ms), n = p.days.get(day) ?? 0, i = (ms - from) / DAY;
-    squares.push(`<rect class="heat-${n && Math.ceil((4 * n) / most)}" x="${Math.floor(i / 7) * 14}" y="${(i % 7) * 14}" width="11" height="11" rx="2"><title>${shownDay(day)}: ${n ? changes(n) : "no changes"}</title></rect>`);
-  }
-  const busiest = days.find(([, n]) => n === most);
+  const days = [...p.days].map(([day, n]) => [midnight(day), n]).filter(([ms]) => ms >= from && ms <= to).sort(([a], [b]) => a - b);
+  const most = Math.max(0, ...days.map(([, n]) => n)), whole = (weeks - 1) * 14, width = whole + 11;
+  const back = [[0, whole, 98], [whole, 14, (new Date(to).getUTCDay() + 1) * 14]]
+    .map(([x, w, h]) => `<rect x="${x}" width="${w}" height="${h}" fill="url(#heat-days)"/>`).join("");
+  const squares = days.map(([ms, n]) => {
+    const i = (ms - from) / DAY;
+    return `<rect class="heat-${Math.ceil((4 * n) / most)}" x="${Math.floor(i / 7) * 14}" y="${(i % 7) * 14}" width="11" height="11" rx="2"><title>${shownDay(keyOf(ms))}: ${changes(n)}</title></rect>`;
+  }).join("");
   const said = `Changes by ${p.login} each day, ${shownDay(keyOf(from))} to ${shownDay(keyOf(to))}: ` +
-    (busiest ? `some on ${days.length} ${days.length === 1 ? "day" : "days"}, most on ${shownDay(busiest[0])} (${most.toLocaleString("en-US")}).` : "none.");
-  return `<svg class="heatmap" role="img" aria-label="${esc(said)}" viewBox="0 0 ${weeks * 14 - 3} 95" width="${weeks * 14 - 3}" height="95">${squares.join("")}</svg>`;
+    (days.length ? `some on ${days.length} ${days.length === 1 ? "day" : "days"}, at most ${most.toLocaleString("en-US")} in one day.` : "none.");
+  return `<svg class="heatmap" role="img" aria-label="${esc(said)}" viewBox="0 0 ${width} 95" width="${width}" height="95">${back}${squares}</svg>`;
 }
 
 const link = (p, types = []) => `/changelog${esc(queryOf({ types, contributor: p.id }))}`;
 
 function personHtml(p, days) {
-  const counts = KINDS.map(([kind, label]) => {
-    const n = p.kinds[kind] ?? 0, body = `<span class="contributor-n">${n.toLocaleString("en-US")}</span> ${label}`;
-    return `<li>${n ? `<a href="${link(p, [kind])}">${body}</a>` : `<span>${body}</span>`}</li>`;
+  const by = `<span class="visually-hidden"> by ${esc(p.login)}</span>`;   // so a link says whose, read on its own
+  const counts = KINDS.map(([kind, one, many]) => {
+    const n = p.kinds[kind] ?? 0, body = `<span class="contributor-n">${n.toLocaleString("en-US")}</span> ${n === 1 ? one : many}`;
+    return `<li>${n ? `<a href="${link(p, [kind])}">${body}${by}</a>` : `<span>${body}</span>`}</li>`;
   }).join("");
   return `      <li class="contributor" id="${esc(p.id)}">
         <span class="contributor-rank"><span class="visually-hidden">Number </span>${p.rank}</span>
-        <div class="contributor-who"><h2><a href="https://github.com/${esc(p.login)}">${esc(p.login)}</a></h2><a href="${link(p)}">${changes(p.total)} shipped</a></div>
+        <div class="contributor-who"><h2><a href="https://github.com/${esc(p.login)}">${esc(p.login)}</a></h2><a href="${link(p)}">${changes(p.total)} shipped${by}</a></div>
         <ul class="contributor-counts">${counts}</ul>
         ${heatmap(p, days)}
       </li>`;
@@ -77,8 +81,9 @@ export function renderContributors(credits, now = Date.now()) {
   if (!list.length) return `    <p>Nobody is credited in the changelog yet.</p>`;
   const unknown = credits.entries.filter((e) => !e.contributors.length).length;
   const nobody = unknown ? ` ${changes(unknown)} can’t be tied to anyone and ${unknown === 1 ? "counts" : "count"} for nobody.` : "";
-  return `    <p class="contributors-how"><strong>Ordered by changes shipped, all time.</strong> A change in the <a href="/changelog">changelog</a> counts for each person whose GitHub account wrote it, agents working from that account included.${nobody} Each count opens those changes.</p>
-    <p class="contributors-key">Each square is a day, ${shownDay(keyOf(days.from))} to ${shownDay(keyOf(days.to))}. The darker it is, the closer that day comes to the person’s own busiest.</p>
+  return `    <p class="contributors-how"><strong>Ordered by changes shipped, all time.</strong> A change in the <a href="/changelog">changelog</a> counts for each person whose GitHub account wrote it, agents working from that account included, whoever asked for the work.${nobody} Each count opens those changes.</p>
+    <p class="contributors-key">Each square is a day, ${shownDay(keyOf(days.from))} to ${shownDay(keyOf(days.to))}. The darker it is, the closer it comes to that person’s busiest day shown.</p>
+    ${SQUARE}
     <ol class="contributors">
 ${list.map((p) => personHtml(p, days)).join("\n")}
     </ol>`;
@@ -117,14 +122,14 @@ ${content}
 
 export async function handleContributorsPage(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
-  let credits;
+  let content;
   try {
-    credits = await withContributors(env, await loadEntries(env));
+    content = renderContributors(await withContributors(env, await loadEntries(env)));
   } catch (err) {
     console.error("contributors page:", err.message);
     return new Response("The contributors couldn't load just now.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
-  return new Response(page(renderContributors(credits)), {
+  return new Response(page(content), {
     headers: {
       "content-type": "text/html; charset=utf-8", "content-security-policy": CSP, "x-content-type-options": "nosniff",
       "referrer-policy": "strict-origin-when-cross-origin", "cache-control": "public, max-age=60, no-transform",
