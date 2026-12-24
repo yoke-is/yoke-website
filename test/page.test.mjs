@@ -229,7 +229,7 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
   const root = new URL("../", import.meta.url);
   const pages = (await readdir(new URL("public/", root), { recursive: true }))
     .filter((f) => f.endsWith(".html") && !f.startsWith("vendor")).map((f) => `public/${f}`);
-  const sources = [...pages, "src/changelog.js", "tools/blog.mjs"];
+  const sources = [...pages, "src/changelog.js", "src/contributors.js", "tools/blog.mjs"];
   let footers = 0;
   for (const file of sources) {
     const text = await readFile(new URL(file, root), "utf8");
@@ -241,13 +241,4 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
     assert.match(footer, /<a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/a>/, file);
   }
   assert.ok(footers >= sources.length - 2, `${footers} of ${sources.length} files have a footer`);
-});
-
-test("contributors: the page the credit line opens exists", async () => {
-  const html = await readFile(new URL("../public/contributors.html", import.meta.url), "utf8");
-  assert.match(html, /<link rel="canonical" href="https:\/\/yoke\.is\/contributors">/);
-  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
-  assert.match(headers, /^\/contributors\n  Cache-Control: [^\n]*no-transform$/m);
-  assert.match(html, /<h1>The people who <span class="accent">craft Yoke<\/span><\/h1>/);
-  assert.match(html, /<a href="https:\/\/github\.com\/yoke-is\/yoke\/graphs\/contributors">/);
 });

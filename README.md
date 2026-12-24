@@ -6,7 +6,7 @@ This is the public copy of the site's code. The live site at https://yoke.is is 
 
 ## What's here
 
-Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/join/*` invite links and the `/app-images/*` screenshots.
+Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/contributors`, `/join/*` invite links and the `/app-images/*` screenshots.
 
 ```
 public/         the pages, styles, scripts and images (index.html, features.html, docs/, blog/, ...)

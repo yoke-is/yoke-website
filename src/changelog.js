@@ -21,14 +21,14 @@ const RSS_ITEMS = 100;
 export const PAGE_SIZE = 50;
 const LOOKUP_CHUNK = 50;  // D1 binds at most 100 parameters to one statement
 // Worker responses don't get public/_headers, so these pages send the site's policy themselves.
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
   "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 const fmt = (iso, opts) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", ...opts });
-const fmtDate = (iso) => fmt(iso, { month: "short", day: "numeric", year: "numeric" });
+export const fmtDate = (iso) => fmt(iso, { month: "short", day: "numeric", year: "numeric" });
 const fmtTime = (iso) => fmt(iso, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 
 // FF's slug: the short sha, then the title. `shaLength` grows only when two commits would share a slug.
