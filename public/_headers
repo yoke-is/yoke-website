@@ -18,8 +18,6 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /signup
   Cache-Control: public, max-age=0, must-revalidate, no-transform
-/contributors
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /terms
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /blog

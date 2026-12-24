@@ -5,6 +5,7 @@
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
 import { handleContributors } from "./changelog-credits.js";
+import { handleContributorsPage } from "./contributors.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
@@ -286,6 +287,8 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
+    if (url.pathname === "/contributors/") return Response.redirect(`${url.origin}/contributors`, 301);
+    if (url.pathname === "/contributors") return handleContributorsPage(request, env);
     if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
     if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
