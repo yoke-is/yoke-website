@@ -75,7 +75,7 @@ OAuth 2.0 with PKCE against Clerk (scopes `openid profile email offline_access u
 
 You also sign in to open a private product when the person who deployed it gives you a one-time link. Yoke's relay keeps your account id and when you used the link until that person removes the link or takes the product down, even if you delete your Yoke account first. They see that the link was used, and when, but not by whom.
 
-Yoke stores your conversations with its support team in the app and can read them. Each one is deleted after a year with no new message from either of you; if the team member has blocked you, your name, account ID and the conversation's dates are kept until they unblock you.
+Yoke stores your conversations with its support team in the app and can read them. Each one is deleted after a year with no new message from either of you; if the team member has blocked you, your name, account ID and the conversation's dates are kept until the next daily cleanup after they unblock you, unless a new message restarts the year.
 
 ## Email invites
 
