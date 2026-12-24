@@ -40,6 +40,12 @@ name = "TICKETS_RL"
 namespace_id = "1011"
 simple = { limit = 5, period = 60 }
 
+# Limit on reading a ticket by its secret link, per IP hash and per ticket: its page asks twice a minute.
+[[ratelimits]]
+name = "THREAD_RL"
+namespace_id = "1006"
+simple = { limit = 60, period = 60 }
+
 # Per-IP-hash limit on the /ph analytics proxy: well above what one visitor's pages send.
 [[ratelimits]]
 name = "POSTHOG_RL"
