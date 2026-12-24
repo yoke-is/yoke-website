@@ -22,9 +22,15 @@
     const words = document.createElement("p");
     words.id = `replace-words-${t.number}`;
     words.setAttribute("role", "status");
-    const ask = button("Replace link", () => {
+    // The words come under the buttons and Cancel is as wide as this one, so a second press at the same place
+    // lands on Cancel. After Cancel it lands here again, where a double click's second click asks nothing.
+    const ask = button("Replace link", (e) => {
+      if (e.detail > 1) return;
+      no.style.minWidth = `${ask.getBoundingClientRect().width}px`;
       words.textContent = "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.";
       ask.replaceWith(no, yes);
+      // Nobody should see the answers without the question.
+      box.scrollIntoView({ block: "nearest", behavior: "instant" });
       no.focus();
     });
     ask.setAttribute("aria-label", `Replace link of ticket #${t.number}`);
@@ -34,8 +40,7 @@
       yes.replaceWith(ask);
       ask.focus();
     };
-    // The buttons take the place of the one just pressed: a double click's second click answers nothing, and
-    // Cancel is the one under it.
+    // A double click's second click answers nothing.
     const no = button("Cancel", (e) => { if (e.detail < 2) done(""); });
     const yes = button("Replace link", async (e) => {
       if (e.detail > 1) return;
@@ -64,7 +69,7 @@
         : "We couldn't tell whether the link was replaced. Reload this page: the ticket's link here is always the one that works.");
     });
     for (const b of [yes, no]) b.setAttribute("aria-describedby", words.id);
-    box.append(words, ask);
+    box.append(ask, words);
     return box;
   }
 

@@ -408,9 +408,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .queue-list a { font-weight: 600; }
 .queue-list .who { display: block; font-size: .875rem; color: var(--muted); margin-top: 4px; }
 .replace-link { display: flex; flex-wrap: wrap; column-gap: 20px; }
-.replace-link p { flex-basis: 100%; margin: 8px 0 0; font-size: .9375rem; }
+.replace-link p { flex-basis: 100%; margin: 0 0 4px; font-size: .9375rem; }
 .replace-link p:empty { display: none; }
-.replace-link button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.replace-link button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9375rem; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .replace-link button[disabled] { cursor: progress; opacity: .7; }
 .queue-more { margin-top: 20px; }
 .queue-more[hidden] { display: none; }

@@ -77,16 +77,6 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.equal(after.words, "Done. The old link no longer works; this ticket now opens with its new one.");
     assert.notEqual(after.href, old.url);
     assert.deepEqual([await opens(old.url), await opens(after.href)], [404, 200]);
-    // A double click, anywhere on the button, only asks: its second click never answers.
-    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false });
-    for (const down of [4, 14, 24, 32, 36, 41]) {
-      await open("tok-mark");
-      const { x, y } = await evaluate(`(() => { const b = ${row}.querySelector("button"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.left + 20, y: r.top + ${down} }; })()`);
-      for (const clickCount of [1, 2]) for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount });
-      await sleep(100);
-      assert.deepEqual(await read(), { href: after.href, words: "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.", buttons: ["Cancel", "Replace link"] }, `${down}px down`);
-    }
-    assert.equal(await opens(after.href), 200);
     // A lost answer doesn't claim the old link still works.
     await open("tok-mark");
     await evaluate(`window.fetch = async () => { throw new Error("network"); }`);
@@ -98,6 +88,84 @@ test("your tickets page: each person sees only their own tickets and each one's 
     await open("tok-mark");
     await press("Replace link");
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
+    assert.deepEqual(errors, []);
+  }, page);
+});
+
+test("replace link: a second press meant for the button just pressed never answers the question or opens a ticket", { skip: !chromePath, timeout: 180000 }, async () => {
+  const s = setup();
+  const pageEnv = { ...s.env, TRUSTED_ISSUERS: "" };
+  const page = (req) => worker.fetch(req, new URL(req.url).pathname.startsWith("/support/mine") ? pageEnv : s.env, s.ctx);
+  for (let n = 1; n <= 12; n++) {
+    await s.req("/api/tickets", { method: "POST", token: "tok-mark", body: { email: "mark@example.com", subject: `Ticket ${n}`, message: "Hi" } });
+    s.db.prepare("UPDATE tickets SET ip_hash = ?1").run(`h${n}`);
+  }
+  const tokens = () => s.db.prepare("SELECT token FROM tickets ORDER BY id").all().map((t) => t.token);
+  const before = tokens();
+  assert.equal(before.length, 12);
+  const QUESTION = "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.";
+
+  await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    const open = async () => {
+      await send("Page.navigate", { url: `${origin}/support/mine?as=tok-mark` });
+      for (let n = 0; n < 250; n++) {
+        if (await evaluate(`document.readyState === "complete" && document.querySelectorAll("#mine-list li").length === 12`)) return;
+        await sleep(20);
+      }
+      assert.fail("the tickets never showed");
+    };
+    const mouse = async ({ x, y }, clickCount) => {
+      for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount });
+    };
+    const read = (row) => evaluate(`(() => { const li = document.querySelectorAll("#mine-list li")[${row}]; return li && {
+      at: location.pathname, words: li.querySelector(".replace-link p").textContent, buttons: [...li.querySelectorAll("button")].map((b) => b.textContent),
+      focus: li.contains(document.activeElement) ? document.activeElement.textContent : null }; })()`);
+    const asked = { at: "/support/mine", words: QUESTION, buttons: ["Cancel", "Replace link"], focus: "Cancel" };
+    const resting = { at: "/support/mine", words: "", buttons: ["Replace link"], focus: "Replace link" };
+    // Where to press: across the row's first button, its edges included, as it stands now.
+    const points = async (row, block) => {
+      const r = await evaluate(`(() => { const b = document.querySelectorAll("#mine-list li")[${row}].querySelector("button"); ${block ? `b.scrollIntoView({ block: "${block}", behavior: "instant" });` : ""} const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
+      return [.03, .5, .97].flatMap((across) => [.05, .5, .95].map((down) => ({ x: r.x + r.w * across, y: r.y + r.h * down })));
+    };
+
+    for (const [width, height] of [[1280, 860], [700, 860], [390, 844]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 });
+      // In the middle of the window, and with the button at its bottom edge, where the question needs room.
+      for (const [row, block] of [[5, "center"], [5, "end"], [11, "end"]]) for (let i = 0; i < 9; i++) for (const second of [2, 1]) {
+        const what = `${width}px, ticket ${row} at the ${block}, point ${i}, ${second === 2 ? "double click" : "slower second press"}`;
+        await open();
+        const press = (await points(row, block))[i];
+        await mouse(press, 1);
+        assert.deepEqual(await read(row), asked, `${what}: asks`);
+        assert.ok(await evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[${row}].querySelector(".replace-link p").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`), `${what}: the question is in view`);
+        await mouse(press, second);
+        // A slower press can only be the safe answer, or land on the question, which takes the focus off the button.
+        const then = await read(row);
+        if (second === 2 || then?.words) assert.deepEqual({ ...then, focus: "Cancel" }, asked, what);
+        else assert.deepEqual(then, resting, what);
+        if (then.words === QUESTION) {
+          const cancel = (await points(row))[i];
+          await mouse(cancel, 1);
+          assert.deepEqual(await read(row), resting, `${what}: Cancel`);
+          await mouse(cancel, second);
+          assert.deepEqual(await read(row), second === 2 ? resting : asked, `${what}: a second press on Cancel`);
+        }
+      }
+    }
+    // The answer that replaces the link ignores the second click of a double click too, wherever that began.
+    await open();
+    await mouse((await points(5, "center"))[4], 1);
+    const yes = await evaluate(`(() => { const r = document.querySelectorAll("#mine-list li")[5].querySelectorAll("button")[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await mouse(yes, 2);
+    await sleep(100);
+    assert.deepEqual(await read(5), { ...asked, focus: "Replace link" });
+    assert.deepEqual(tokens(), before, "no link was replaced");
+    // A single press on it does replace that ticket's link, once, and the focus goes back to the button.
+    await mouse(yes, 1);
+    for (let n = 0; n < 250 && !/^Done/.test((await read(5)).words); n++) await sleep(20);
+    assert.deepEqual(await read(5), { ...resting, words: "Done. The old link no longer works; this ticket now opens with its new one." });
+    assert.equal(tokens().filter((t, i) => t !== before[i]).length, 1);
     assert.deepEqual(errors, []);
   }, page);
 });

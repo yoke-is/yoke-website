@@ -129,6 +129,17 @@ test("support's reply is kept, and mailed with the new link, when the link is re
   assert.ok(s.sent[0].text.includes(r.url), "the link in the mail works");
 });
 
+test("a group member's reply from the queue is kept, and mailed with the new link, when the link is replaced meanwhile", async () => {
+  const s = setup();
+  assert.equal((await s.req("/api/admin/cs-members", { method: "POST", token: ADMIN, body: { issuer: "https://clerk.yoke.is", user: "user_dro", name: "Dro" } })).status, 200);
+  const t = await file(s, "mark@example.com");
+  s.sent.length = 0;
+  const r = await sendWhileReplaced(s, t.number, `/api/support/tickets/${t.number}/messages`, { authorization: "Bearer tok-dro" }, "Try again");
+  assert.equal(r.status, 200);
+  assert.equal(s.sent.length, 1);
+  assert.ok(s.sent[0].text.includes(r.url), "the link in the mail works");
+});
+
 test("a reply support saved is mailed even when the database fails right after", async () => {
   const s = setup();
   const t = await file(s, "mark@example.com");
