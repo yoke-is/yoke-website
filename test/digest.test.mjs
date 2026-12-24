@@ -97,6 +97,21 @@ test("dry run returns the email without sending it or storing a snapshot", async
   assert.equal(e.DB.writes.length, 0);
 });
 
+test("the email's Visitors line comes from PostHog, counting only the ids the Worker made", async () => {
+  const asked = [];
+  const days = reportDays(new Date());
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).includes("posthog.com")) return fakeFetch([])(url, init);
+    const q = JSON.parse(init.body).query.query;
+    asked.push(q);
+    return Response.json({ results: q.includes("countIf") ? [[days.report, 40, 4, 13]] : [] });
+  };
+  const { text } = await (await worker.fetch(post("/api/admin/digest?dry=1"), env(), {})).json();
+  assert.match(text, /^  Visitors +13 /m);
+  assert.match(text, /^  Page views +40 /m);
+  assert.ok(asked.some((q) => q.includes("uniqIf(distinct_id, event = '$pageview' AND startsWith(distinct_id, 'day_')) AS visitors")));
+});
+
 test("a send goes to DIGEST_TO, returns the Resend id and stores the download snapshot", async () => {
   const log = [];
   globalThis.fetch = fakeFetch(log);

@@ -1,7 +1,7 @@
 // Visitor stats with PostHog, set up so nothing is stored in the visitor's browser:
 //  - persistence "memory": no cookies, no localStorage (so no consent banner); each page view is anonymous;
 //  - unique visitors are counted by an id the Worker makes, new every day (/ph/visitor, src/visitor.js); a page
-//    that can't get it still counts as a view, under an id PostHog makes up;
+//    that can't get it within a second still counts as a view, under an id PostHog makes up;
 //  - no person profiles for anonymous visitors, no session recording, surveys, heatmaps or feature flags;
 //  - Do Not Track is respected;
 //  - events go to /ph on this origin, which the Worker forwards to PostHog, so the CSP stays 'self'.
@@ -27,7 +27,7 @@
   });
   const visitor = async () => {
     try {
-      const res = await fetch("/ph/visitor", { signal: AbortSignal.timeout(3000) });
+      const res = await fetch("/ph/visitor", { signal: AbortSignal.timeout(1000) });
       return res.ok ? (await res.json()).id : null;
     } catch { return null; }
   };
