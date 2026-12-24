@@ -120,7 +120,7 @@ test("copy: current wording", () => {
   // "Agents multiply. Attention doesn't." is two full sentences, so it keeps its period; other headings don't.
   for (const [, , id, inner] of headings.filter(([, , id]) => id !== "problem-title")) assert.doesNotMatch(inner.replace(/<[^>]+>/g, "").trim(), /\.$/, `${id} has no trailing period`);
   assert.match(html, /<li class="roster-any">and anything that runs in a terminal<\/li>/);
-  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · Created by <a href="https:\/\/drodio\.com">DROdio<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
+  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a> · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
   assert.doesNotMatch(html, /Open source under the MIT License/);
   assert.match(html, /<title>Yoke: the multiplayer software factory<\/title>/);
   assert.doesNotMatch(html, /harness/i);
@@ -236,7 +236,18 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
     const footer = text.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0];
     if (!footer) continue;
     footers++;
+    assert.match(footer, / · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · /, file);
+    assert.doesNotMatch(footer, /Created by/, file);
     assert.match(footer, /<a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/a>/, file);
   }
   assert.ok(footers >= sources.length - 2, `${footers} of ${sources.length} files have a footer`);
+});
+
+test("contributors: the page the credit line opens exists", async () => {
+  const html = await readFile(new URL("../public/contributors.html", import.meta.url), "utf8");
+  assert.match(html, /<link rel="canonical" href="https:\/\/yoke\.is\/contributors">/);
+  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
+  assert.match(headers, /^\/contributors\n  Cache-Control: [^\n]*no-transform$/m);
+  assert.match(html, /<h1>The people who <span class="accent">craft Yoke<\/span><\/h1>/);
+  assert.match(html, /<a href="https:\/\/github\.com\/yoke-is\/yoke\/graphs\/contributors">/);
 });

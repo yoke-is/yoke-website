@@ -8,16 +8,16 @@
 
   const signInNote = () => {
     const a = document.createElement("a");
-    a.href = "/sign-in";
+    a.href = "/sign-in#log-in";
     a.textContent = "Sign in";
     note.replaceChildren(a, " with your Yoke account to see your tickets. A ticket's own link opens it without signing in.");
   };
 
   async function show(clerk) {
-    const token = await clerk.session.getToken().catch(() => null);
-    if (!token) return signInNote();
     let r;
     try {
+      const token = await clerk.session.getToken();
+      if (!token) return signInNote();
       const res = await fetch("/api/support/my-tickets", { headers: { authorization: `Bearer ${token}` } });
       r = { status: res.status, ...(await res.json().catch(() => ({}))) };
     } catch {

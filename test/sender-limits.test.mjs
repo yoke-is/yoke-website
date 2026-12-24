@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import worker from "../src/worker.js";
+import { handleMakeLog } from "../src/logs.js";
 
 const json = (body) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const ENDPOINTS = [
@@ -21,11 +22,14 @@ for (const [path, scope, init] of ENDPOINTS) {
     // The limiter refuses every call, so nothing gets past it to the database, mail or PostHog.
     const keys = [];
     const limiter = { limit: async ({ key }) => (keys.push(key), { success: false }) };
-    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter, THREAD_RL: limiter };
+    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", LOG_LINKS: "on", WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter, THREAD_RL: limiter };
     const from = async (ip) => {
-      const res = await worker.fetch(new Request(`https://yoke.is${path}`, {
+      const request = new Request(`https://yoke.is${path}`, {
         method: "POST", ...init, headers: { ...init.headers, ...(ip && { "cf-connecting-ip": ip }) },
-      }), env, { waitUntil() {} });
+      });
+      // New log links are off on the site, which answers before it counts: `true` turns them on. Nothing reads
+      // LOG_LINKS yet; it is set for when that secret decides instead (#51).
+      const res = await (path === "/api/logs" ? handleMakeLog(request, env, true) : worker.fetch(request, env, { waitUntil() {} }));
       assert.equal(res.status, 429, ip);
       return keys.at(-1);
     };
