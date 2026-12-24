@@ -15,22 +15,26 @@ const addressesOf = (signed) =>
   [...new Set([signed.email, ...(signed.emails ?? [])].map(normalizeEmail).filter(Boolean))].slice(0, ADDRESSES_MAX);
 
 /**
- * The signed-in account's tickets: those made from it, and those made signed out (before tickets
- * kept an account) to an address Clerk verified as theirs. A ticket made from another account is
- * never theirs, even at an address they share. Each comes with its secret link, which its address
- * was already mailed. The account and each address are read apart, each from an index in the order
- * shown, so none reads more tickets than the list may show.
+ * Whose a ticket is: the signed-in account's are those made from it, and those made signed out (before
+ * tickets kept an account) to an address Clerk verified as theirs. A ticket made from another account is
+ * never theirs, even at an address they share. One [condition, ...values] for the account and one for
+ * each address: a ticket that meets any of them is theirs, and none meets two.
+ */
+const ownedBy = (signed) => [
+  ["issuer = ? AND user_id = ?", signed.issuer, signed.user],
+  ...addressesOf(signed).map((a) => ["user_id IS NULL AND email = ?", a]),
+];
+
+/**
+ * The signed-in account's tickets (ownedBy). Each comes with its secret link, which its address was
+ * already mailed. The account and each address are read apart, each from an index in the order shown,
+ * so none reads more tickets than the list may show.
  */
 export async function myTickets(env, signed) {
-  const addresses = addressesOf(signed);
-  const newest = (where, ...args) => env.DB.prepare(
+  const lists = await env.DB.batch(ownedBy(signed).map(([where, ...args]) => env.DB.prepare(
     `SELECT id, token, subject, status, created_at, updated_at, user_id FROM tickets
      WHERE ${where} ORDER BY updated_at DESC, id DESC LIMIT ${MY_TICKETS_MAX + 1}`,
-  ).bind(...args);
-  const lists = await env.DB.batch([
-    newest("issuer = ?1 AND user_id = ?2", signed.issuer, signed.user),
-    ...addresses.map((a) => newest("user_id IS NULL AND email = ?1", a)),
-  ]);
+  ).bind(...args)));
   const rows = lists.flatMap((l) => l.results)
     .sort((a, b) => (a.updated_at === b.updated_at ? b.id - a.id : a.updated_at < b.updated_at ? 1 : -1));
   return {
@@ -41,7 +45,7 @@ export async function myTickets(env, signed) {
 }
 
 /**
- * POST /api/support/replace-link {number}: gives one of the caller's tickets (as myTickets decides) a new
+ * POST /api/support/replace-link {number}: gives one of the caller's tickets (ownedBy) a new
  * secret link and answers it; the old one finds nothing from then on. The old link isn't proof enough to
  * ask: whoever it was shared with could take the ticket from the person who filed it.
  */
@@ -56,11 +60,10 @@ async function replaceLink(request, env) {
   if (!Number.isSafeInteger(body.number) || body.number < 1) return json(400, { ok: false, error: "invalid_number" });
   const { signed, error: refused } = await signedIn(request, env, { profile: true });
   if (refused) return refused;
-  const addresses = addressesOf(signed);
-  const byAddress = addresses.length ? ` OR (user_id IS NULL AND email IN (${addresses.map((_, i) => `?${i + 5}`).join(", ")}))` : "";
+  const owned = ownedBy(signed);
   const ticket = await env.DB.prepare(
-    `UPDATE tickets SET token = ?1 WHERE id = ?2 AND ((issuer = ?3 AND user_id = ?4)${byAddress}) RETURNING token`,
-  ).bind(newToken(), body.number, signed.issuer, signed.user, ...addresses).first();
+    `UPDATE tickets SET token = ? WHERE id = ? AND (${owned.map(([where]) => `(${where})`).join(" OR ")}) RETURNING token`,
+  ).bind(newToken(), body.number, ...owned.flatMap(([, ...args]) => args)).first();
   return ticket ? json(200, { ok: true, url: ticketUrl(ticket.token) }) : json(404, { ok: false, error: "not_found" });
 }
 
