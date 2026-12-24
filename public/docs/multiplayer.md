@@ -96,7 +96,7 @@ A person's page shows what People says of them, then the tasks they shipped in t
 
 Added in v0.1.25.
 
-Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one.
+Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one. Since v0.1.35, **Secret link** at the top of a thread in your own project shares the whole thread, as it is at that moment.
 
 *For newcomers:*
 
@@ -169,7 +169,7 @@ An Owner's or Collaborator's Send is a `send` frame naming `{bead, canvas}`. The
 
 *For newcomers:*
 
-Your account is the row at the bottom of the sidebar: your name once you're signed in, or **Sign up / Sign in**. Click your name for a menu with **Settings**, **Help**, **Sign out**, which signs this Mac out of Yoke, and Yoke's [version and updates](https://yoke.is/docs/install#updates). Signed out, the arrow beside the button opens the same menu.
+Your account is the row at the bottom of the sidebar: your name once you're signed in, or **Sign up / Sign in**. Click your name for a menu with **Settings**, **Help** (where you can also create a support ticket or message the Yoke team), **Sign out**, which signs this Mac out of Yoke, and Yoke's [version and updates](https://yoke.is/docs/install#updates). Signed out, the arrow beside the button opens the same menu.
 
 Click your name again at the top of that menu and two more appear, **Remove this Mac** and **Delete account**. **Remove this Mac** deletes what Memory kept for you on this Mac and signs you out here; your account, your credits and your other Macs stay as they are. **Delete account** deletes your Yoke sign-in and your team memberships for good, asks Sparkle to delete everything it keeps for your Memory, and can't be undone: credits left on the account can't be used afterwards. Before it does anything, it asks you to tick "I understand this deletes my account for good and can't be undone." Projects and chats on your Mac stay there either way. Deleting your account also deletes the projects you made that are [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), for everyone in them. What you wrote in hosted projects other people made stays there, as does any mention of your name in what anyone wrote. Your name is removed only from the record of members, including past changes to it, and only in projects you're still in.
 

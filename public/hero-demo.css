@@ -22,12 +22,11 @@
 .hero-window.phone .views { grid-column: 1; }
 .hero-window.phone .panel { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid var(--rule); padding: 12px 14px; }
 /* As in the app: the bar runs across the agents panel, whose title band is as tall as Build's bar. */
-.yk.hero-window { --sub-bar-h: 37px; }
+.yk.hero-window { --sub-bar-h: 37px; --channel-inset: 20px; }
 .hero-window .app-bar { grid-column: 2 / -1; }
-.hero-window .app-bar .meta { margin-left: auto; }
 .hero-window .view-toggle button { gap: 6px; align-items: center; transition: background-color .3s, color .3s, box-shadow .3s; }
 /* The hero's window is narrower than the app's 720px bar breakpoint, where the bar drops its words.
-   The demo keeps them, as the app shows them in a wider window, so Build, Deploy and Shipped read. */
+   The demo keeps them, as the app shows them in a wider window, so Discuss, Build, Ship and Use read. */
 .hero-window .app-bar .view-toggle .view-word { display: inline; }
 .hero-window .views { grid-column: 2; grid-row: 2; position: relative; min-height: 0; overflow: hidden; }
 .hero-window .panel { grid-column: 3; grid-row: 2; overflow: hidden; border-left: 1px solid var(--rule); }

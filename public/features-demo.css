@@ -4,8 +4,8 @@
 /* A cropped Yoke window. The app fills the viewport; here each frame has its own size. */
 .yk.yk-frame { position: relative; height: auto; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 1px 2px rgba(21, 20, 15, .04), 0 12px 40px rgba(21, 20, 15, .08); }
 .yk-frame .app-bar { flex: none; height: 52px; }
-/* The app works its chat's spacing out from values it sets on main.chat, which a frame doesn't have. */
-.yk-frame { --chat-left: 0px; --chat-right: 0px; --chat-inset: 0px; }
+/* The app works its spacing out from values it sets on .window and main.chat, which a frame doesn't have. */
+.yk-frame { --channel-inset: 20px; --chat-left: 0px; --chat-right: 0px; --chat-inset: 0px; }
 .yk-frame .thread { overflow: hidden; padding: 28px 16px 8px 0; }
 .yk-frame .col { width: min(680px, 100% - 64px); }
 /* The app sets an epic's dot in a style attribute, which this site's CSP blocks. */

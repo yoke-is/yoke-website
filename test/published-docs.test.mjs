@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.34\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.35\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -172,7 +172,7 @@ test('multiplayer docs describe Share this Project, not the old invite dialog', 
  assert.doesNotMatch(await read('docs/chat-and-board.html'), /opens Invite people for this card/);
 });
 
-test('Chat and Board docs describe the Build | Deploy | Shipped bar and Memory in the sidebar', async () => {
+test('Chat and Board docs describe the Discuss | Build | Ship | Use bar and Memory in the sidebar', async () => {
  const page = await read('docs/chat-and-board.html');
  for (const old of [/Switch between Chat, Board and Memory/, /Memory is the third view/, /brain icon in the view switch/, /Chat, Board, Memory, Deploy</]) assert.doesNotMatch(page, old);
  const i = page.indexOf('<h2 id="views">');
@@ -183,7 +183,7 @@ test('Chat and Board docs describe the Build | Deploy | Shipped bar and Memory i
   const marker = `<div class="doc-level" data-level="${level}">`;
   assert.ok(views.includes(marker), `views section lacks the ${level} tier`);
   const body = views.split(marker)[1].split('<div class="doc-level"')[0];
-  for (const word of ['Build', 'Deploy', 'Shipped']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
+  for (const word of ['Discuss', 'Build', 'Ship', 'Use']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
   assert.match(body, /sidebar/, `${level} tier doesn't place Memory in the sidebar`);
  }
 });
@@ -266,10 +266,10 @@ test('every page that says who can open a private product names the one-time lin
  const views = chat.split('<h2 id="views">')[1].split('<h2 ')[0];
  const [novice, builder] = ['novice', 'builder engineer'].map(level => views.split(`data-level="${level}">`)[1].split('</div>')[0]);
  assert.match(novice, /press <strong>Add people<\/strong>, say who it's for, then <strong>Copy link<\/strong>[^.]*\. They sign in to Yoke to open it\. The link works once, for 7 days, and the product stays private\./);
- assert.match(novice, /Only signed-in people in the project, and anyone you give a one-time link from Shipped, can open the address/);
+ assert.match(novice, /Only signed-in people in the project, and anyone you give a one-time link from Use, can open the address/);
  assert.match(builder, /press <strong>Add people<\/strong>: say who it's for, then <strong>Copy link<\/strong> makes the link and copies it\. It works once, for 7 days/);
  assert.match(builder, /until you <strong>Remove<\/strong> the link or take the product down/);
- assert.match(builder, /once they sign in to Yoke, and anyone you give a one-time link with <strong>Add people<\/strong> in Shipped/);
+ assert.match(builder, /once they sign in to Yoke, and anyone you give a one-time link with <strong>Add people<\/strong> in Use/);
  assert.match(views, /Added in v0\.1\.23: <strong>Add people<\/strong>/);
  assert.match(await read('docs/multiplayer.html'), /give them a one-time link to the product instead, with <strong>Add people<\/strong>/);
  for (const md of ['docs/chat-and-board.md', 'docs/multiplayer.md']) assert.match(await read(md), /one-time link/);
@@ -358,10 +358,26 @@ test("the Features page gains v0.1.28's main features", async () => {
  }
 });
 
+test("the docs follow what v0.1.35 changed", async () => {
+ const says = {
+  "features.html": [/Discuss, Build, Ship, Use/, /Help, where you can write to the Yoke team/],
+  "docs/chat-and-board.html": [/Ship was called Deploy, and Use was called Shipped/, /asks the agent again by itself for about a day/, /13 times over about a day/, /a reply shows as soon as Yoke reads it, exactly as the agent wrote it/],
+  "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
+  "docs/multiplayer.html": [/at the top of a thread in your own project shares the whole thread/],
+ };
+ const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar/;
+ const all = await read("llms-full.txt");
+ for (const [page, words] of Object.entries(says)) {
+  const html = await read(page);
+  for (const w of words) { assert.match(html, w, `${page}: ${w}`); assert.match(all, w, `llms-full: ${w}`); }
+  assert.doesNotMatch(html.replace(/<div class="callout">[\s\S]*?<\/div>/g, ""), gone, page);
+ }
+ assert.doesNotMatch(await read("docs/privacy.html"), gone);
+});
+
 test("the docs follow what v0.1.34 changed", async () => {
  const says = {
-  "docs.html": [/current release, v0\.1\.34\./],
-  "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
+    "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
   "docs/agents.html": [/at YOLO, a pull request that an invited Owner asked for can merge below your threshold/, /a pull request that an invited Owner asked for can also merge at YOLO/, /An agent that an invited Owner adds runs on the Owner's Mac instead/],
   "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Owner can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Owner's Mac, on the Owner's accounts/],
@@ -383,7 +399,7 @@ test("the docs follow what v0.1.34 changed", async () => {
 test("the docs follow what v0.1.33 changed", async () => {
  const says = {
   agents: [/Emergency Stop….{0,30} in the Yoke menu/],
-  "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /after 1, 2, 4, 8, 16 and 32 minutes/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /no answer since the last ask/, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
+  "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
   multiplayer: [/how long under .{0,20}New links last/, /until it expires or the host revokes it/, /keeps working until it expires or you click/],
   privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
   projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/, /badge beside each one in the project menu/],
