@@ -177,8 +177,9 @@ test('changelog paging: where nothing hovers, every title shows its link',{skip:
  await withBrowser(async(b)=>{
   await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
   await open(b);
-  assert.deepEqual(await b.evaluate(`({touch:matchMedia('(hover: none)').matches,shown:[...document.querySelectorAll('.cl-link')].filter(a=>getComputedStyle(a).opacity==='1').length,over:document.documentElement.scrollWidth-innerWidth})`),
-   {touch:true,shown:50,over:0});
+  assert.deepEqual(await b.evaluate(`({touch:matchMedia('(hover: none)').matches,shown:[...document.querySelectorAll('.cl-link')].filter(a=>getComputedStyle(a).opacity==='1').length,over:document.documentElement.scrollWidth-innerWidth,
+   box:(r=>[r.width,r.height>=44,r.left>=0])(document.querySelector('.cl-link').getBoundingClientRect())})`),
+   {touch:true,shown:50,over:0,box:[44,true,true]});
  },serve);
 });
 

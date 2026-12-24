@@ -27,7 +27,10 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
   const started = now();
   const browser = spawn(executable, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', 'about:blank',
+    '--no-first-run',
+    // A computer with a mouse, whatever this one has: CI's has none, so its Chrome says nothing hovers.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+    'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32'});
   let stderr = '', spawnError, closed = false, closing;
   browser.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
