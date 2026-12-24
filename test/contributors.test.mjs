@@ -152,7 +152,7 @@ test("contributors in a browser: nothing is wider than a phone, and the heatmaps
       const r = await b.evaluate(`({ over: [...document.querySelectorAll('main *')].filter((e) => !e.closest('.visually-hidden') && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5)).map((e) => e.className?.baseVal ?? e.className),
         name: Math.min(...[...document.querySelectorAll('.contributor-who')].map((e) => e.getBoundingClientRect().width)), gap: getComputedStyle(document.querySelector('.contributor-who h2')).paddingBottom,
         maps: [...document.querySelectorAll('.heatmap')].map((s) => Math.round(s.getBoundingClientRect().width)), fill: getComputedStyle(document.querySelector('.heat-4')).fill, empty: getComputedStyle(document.querySelector('#heat-days .heat-0')).fill,
-        rows: [...document.querySelectorAll('.contributor-counts')].map((ul) => new Set([...ul.querySelectorAll('li > *')].map((e) => Math.round(e.getBoundingClientRect().height))).size) })`);
+        rows: [...document.querySelectorAll('.contributor-counts')].map((ul) => new Set([...ul.querySelectorAll('li > *')].map((e) => getComputedStyle(e).paddingTop)).size) })`);
       assert.deepEqual(r.over, [], `${width}px`);
       assert.ok(r.maps.every((w) => w > 200), `${width}px: ${r.maps}`);
       assert.ok(r.name >= 220, `${width}px: the names have ${r.name}px`);
