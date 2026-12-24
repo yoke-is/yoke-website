@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
 import worker from "../src/worker.js";
 import { setup } from "./support-env.mjs";
-import { THREAD_MAX } from "../src/tickets.js";
+import { STORE, THREAD_MAX } from "../src/tickets.js";
 
 if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the ticket pages' checks");
 
@@ -40,6 +40,25 @@ test("ticket pages: older messages left out are said to be, and a full ticket sa
     for (let n = 0; n < 250 && !(await evaluate(`document.getElementById("reply-status").textContent`)); n++) await sleep(20);
     assert.equal(await evaluate(`document.getElementById("reply-status").textContent`), "This ticket can't take more replies. Email hello@yoke.is instead.");
     assert.equal(await evaluate(`document.querySelector("#reply-form textarea").value`), "One more", "what they wrote is kept");
+    // Both forms say where to write while tickets can't be stored, and keep what the person wrote.
+    const FULL = "We can't take messages here right now. Email hello@yoke.is instead.";
+    const stored = s.db.prepare("SELECT bytes FROM ticket_storage").get().bytes;
+    s.db.prepare("DELETE FROM ticket_messages WHERE id > (SELECT max(id) - 2 FROM ticket_messages)").run();
+    s.db.prepare("UPDATE ticket_storage SET bytes = ?1").run(STORE.all);
+    await evaluate(`document.getElementById("reply-status").textContent = ""; document.getElementById("reply-form").requestSubmit()`);
+    for (let n = 0; n < 250 && !(await evaluate(`document.getElementById("reply-status").textContent`)); n++) await sleep(20);
+    assert.equal(await evaluate(`document.getElementById("reply-status").textContent`), FULL);
+    await send("Page.navigate", { url: `${origin}/support/index.html` });
+    for (let n = 0; n < 250 && !(await evaluate(`Boolean(document.getElementById("ticket-form")) && document.readyState === "complete"`)); n++) await sleep(20);
+    await evaluate(`(() => { const f = document.getElementById("ticket-form"); const e = f.elements;
+      e.email.value = "pat@example.com"; e.subject.value = "Crash"; e.message.value = "It crashed."; f.requestSubmit(); })()`);
+    for (let n = 0; n < 250 && !/Email|again/.test(await evaluate(`document.getElementById("ticket-status").textContent`)); n++) await sleep(20);
+    assert.equal(await evaluate(`document.getElementById("ticket-status").textContent`), FULL);
+    assert.equal(await evaluate(`document.getElementById("ticket-form").elements.message.value`), "It crashed.");
+    s.db.prepare("UPDATE ticket_storage SET bytes = ?1").run(stored);
+    add(2);
+    await shown(pages[0]);
+
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
 

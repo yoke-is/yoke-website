@@ -9,8 +9,16 @@ export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostic
 // The storage limit, in bytes for all tickets together. Past `diagnostics` a new ticket is kept without its
 // diagnostics; past `all`, new tickets and replies from people are refused.
 export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
+// One sender's share of it, at the same two steps: an account's tickets, or an address's made signed out.
+export const SHARE = { diagnostics: 2 * 1024 * 1024, all: 3 * 1024 * 1024 };
 // What they take now, kept by triggers (migrations/0021_ticket_storage.sql).
 const STORED = "(SELECT bytes FROM ticket_storage)";
+// What one sender's tickets take, counted as those triggers do but without support's answers. account: whether
+// they were signed in. The rest is SQL for what their tickets have in common.
+const taken = (account, { user, issuer, address }) =>
+  `(SELECT coalesce(sum(8192 + coalesce(octet_length(s.diagnostics), 0) +
+     (SELECT coalesce(sum(2304 + octet_length(m.body)), 0) FROM ticket_messages m WHERE m.ticket_id = s.id AND m.role = 'user')), 0)
+   FROM tickets s WHERE ${account ? `s.issuer = ${issuer} AND s.user_id = ${user}` : `s.ip_hash = ${address} AND s.user_id IS NULL`})`;
 /** The most messages one ticket takes from its person, the first included. Support's aren't counted. */
 export const PERSON_MESSAGES = 200;
 /** The most messages reading a ticket gives, the newest, and the most bytes of their text. */
@@ -93,8 +101,12 @@ const rateLimited = () => json(429, { ok: false, error: "rate_limited" }, { "ret
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
 
-const full = () => {
-  console.error("ticket storage is full: refused a ticket or reply");
+// For the log: which limit was reached, since only the first needs someone to make room.
+const reached = (env, limit) => env.DB.prepare(`SELECT ${STORED} >= ?1 AS everyone`).bind(limit).first()
+  .then((r) => (r.everyone ? "ticket storage" : "one sender's share of ticket storage"), () => "ticket storage or a sender's share");
+
+const full = async (env) => {
+  console.error(`${await reached(env, STORE.all)} is full: refused a ticket or reply`);
   return json(503, { ok: false, error: "tickets_full", email: "hello@yoke.is" });
 };
 
@@ -137,22 +149,23 @@ async function createTicket(request, env, ctx) {
   const token = newToken();
   let id, dropped;
   try {
-    // One batch is one transaction: the ticket never exists without its first message. The storage limit is
+    // One batch is one transaction: the ticket never exists without its first message. The storage limits are
     // checked in the same statement as the insert.
+    const own = taken(account, { user: "?10", issuer: "?11", address: "?8" });
     const [created] = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11
-         FROM (SELECT ${STORED} AS stored) WHERE stored < ${STORE.all} RETURNING id, diagnostics IS NULL AS bare`,
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} AND own < ${SHARE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11
+         FROM (SELECT ${STORED} AS stored, ${own} AS own) WHERE stored < ${STORE.all} AND own < ${SHARE.all} RETURNING id, diagnostics IS NULL AS bare`,
       ).bind(token, email, subject, body.source === "app" ? "app" : "web", str(body.app_version, LIMITS.short),
         str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null),
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
     ]);
-    if (!created.results.length) return full();
+    if (!created.results.length) return full(env);
     id = created.results[0].id;
     dropped = Boolean(diagnostics && created.results[0].bare);
-    if (dropped) console.error("ticket storage is nearly full: kept a ticket without its diagnostics");
+    if (dropped) console.error(`${await reached(env, STORE.diagnostics)} is nearly full: kept a ticket without its diagnostics`);
   } catch (err) {
     console.error("ticket insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });
@@ -215,8 +228,8 @@ export const ticketById = (env, id) =>
 
 // Adds a message: { status, token }, the ticket's new status and its secret link's token as it was saved, or
 // { error }, the answer to give instead. A person's message is refused once the ticket has PERSON_MESSAGES of
-// theirs, and while ticket storage is full; support's never is. Nobody's is kept on a ticket that was deleted
-// since the caller read it.
+// theirs, and while ticket storage, or the share of whoever made the ticket, is full; support's never is.
+// Nobody's is kept on a ticket that was deleted since the caller read it.
 // link: the token of the secret link the message came through, which must still be the ticket's as it is
 // saved, since the person can replace it (src/support.js replaceLink).
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
@@ -224,7 +237,9 @@ export async function addMessage(env, ticket, role, body, now = new Date(), auth
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
   // The inner LIMIT keeps the count short on a ticket that already has more.
   const fits = `(SELECT count(*) FROM (SELECT 1 FROM ticket_messages WHERE ticket_id = ?1 AND role = 'user' LIMIT ${PERSON_MESSAGES})) < ${PERSON_MESSAGES}`;
-  const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${fits}`}`;
+  const its = (column) => `(SELECT ${column} FROM tickets WHERE id = ?1)`;
+  const own = taken(ticket.user_id, { user: its("user_id"), issuer: its("issuer"), address: its("ip_hash") });
+  const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${own} < ${SHARE.all} AND ${fits}`}`;
   // The status first: it takes no space, so both statements see the same total.
   const [updated, added] = await env.DB.batch([
     env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open} RETURNING token`)
@@ -236,7 +251,7 @@ export async function addMessage(env, ticket, role, body, now = new Date(), auth
   const kept = await ticketById(env, ticket.id);
   if (!kept || (link !== null && kept.token !== link)) return { error: notFound() };
   const { room } = await env.DB.prepare(`SELECT ${fits} AS room`).bind(ticket.id).first();
-  return { error: room ? full() : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
+  return { error: room ? await full(env) : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
 }
 
 export const readMessage = async (request) => {
