@@ -11,6 +11,11 @@ export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostic
 export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
 // What they take now, kept by triggers (migrations/0021_ticket_storage.sql).
 const STORED = "(SELECT bytes FROM ticket_storage)";
+/** The most messages one ticket takes from its person, the first included. Support's aren't counted. */
+export const PERSON_MESSAGES = 200;
+/** The most messages reading a ticket gives, the newest, and the most bytes of their text. */
+export const THREAD_MAX = 200;
+export const THREAD_BYTES = 512 * 1024;
 export const ACKS_PER_DAY = 3;
 export const ADMIN_PAGE = 200;
 export const STATUSES = ["awaiting_support", "awaiting_user", "resolved"];
@@ -68,19 +73,22 @@ function sender(ip) {
 export const senderHash = (request, env) =>
   sha256Hex(`${env.IP_SALT ?? ""}:${sender(request.headers.get("cf-connecting-ip") || "unknown")}`);
 
-// Shared gate for the public POSTs: same-origin browsers only, salted hash of the sender's address (an IPv6
-// one's /64), then the rate limit, counted apart for each `scope`.
-export async function gate(request, env, scope = "") {
+// Shared gate for the public routes: same-origin browsers only, salted hash of the sender's address (an IPv6
+// one's /64), then the rate limit (`limiter`, its name in wrangler.toml; none if a copy of the site leaves it
+// out), counted apart for each `scope`.
+export async function gate(request, env, scope = "", limiter = "TICKETS_RL") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return { error: json(403, { ok: false, error: "forbidden" }) };
   if (!env.IP_SALT) return { error: json(503, { ok: false, error: "unavailable" }) };
   const ipHash = await senderHash(request, env);
-  if (env.TICKETS_RL) {
-    const { success } = await env.TICKETS_RL.limit({ key: scope + ipHash });
-    if (!success) return { error: json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" }) };
+  if (env[limiter]) {
+    const { success } = await env[limiter].limit({ key: scope + ipHash });
+    if (!success) return { error: rateLimited() };
   }
   return { ipHash, ipKnown: Boolean(request.headers.get("cf-connecting-ip")) };
 }
+
+const rateLimited = () => json(429, { ok: false, error: "rate_limited" }, { "retry-after": "60" });
 
 export const mail = (env, ctx, msg) =>
   ctx.waitUntil(sendMail(env, msg).catch((err) => console.error("ticket mail error", String(err))));
@@ -180,9 +188,20 @@ async function createTicket(request, env, ctx) {
   return json(200, { ok: true, number: id, url, token, confirmation, ...(dropped && { diagnostics_dropped: true }) });
 }
 
-const thread = async (env, id) =>
-  (await env.DB.prepare("SELECT role, body, created_at FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id")
-    .bind(id).all()).results;
+// A ticket's newest messages, up to THREAD_MAX and THREAD_BYTES, oldest of them first; older: whether there
+// are more before those. The sizes are added up first, so text that won't be given is never read. authors
+// adds the name of the member who wrote each, for the group's own page only.
+export async function thread(env, id, { authors = false } = {}) {
+  const rows = (await env.DB.prepare(
+    `SELECT m.role, m.body, m.created_at, n.found${authors ? ", c.name AS author_name" : ""} FROM
+       (SELECT id, sum(size) OVER (ORDER BY id DESC) AS bytes, count(*) OVER () AS found FROM
+         (SELECT id, octet_length(body) AS size FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id DESC LIMIT ?2)) n
+     JOIN ticket_messages m ON m.id = n.id ${authors ? "LEFT JOIN cs_members c ON c.handle = m.author" : ""}
+     WHERE n.bytes <= ?3 ORDER BY n.id DESC`,
+  ).bind(id, THREAD_MAX + 1, THREAD_BYTES).all()).results;
+  const messages = rows.slice(0, THREAD_MAX).reverse().map(({ found, ...m }) => m);
+  return { messages, older: (rows[0]?.found ?? 0) > messages.length };
+}
 
 async function byToken(request, env) {
   const token = request.headers.get("x-ticket-token") || "";
@@ -194,22 +213,30 @@ async function byToken(request, env) {
 export const ticketById = (env, id) =>
   env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
 
-// Adds a message: { status }, the ticket's new one, or { error }, the answer to give instead. A person's
-// message is refused while ticket storage is full; support's never is. Nobody's is kept on a ticket that was
-// deleted since the caller read it.
+// Adds a message: { status, token }, the ticket's new status and its secret link's token as it was saved, or
+// { error }, the answer to give instead. A person's message is refused once the ticket has PERSON_MESSAGES of
+// theirs, and while ticket storage is full; support's never is. Nobody's is kept on a ticket that was deleted
+// since the caller read it.
+// link: the token of the secret link the message came through, which must still be the ticket's as it is
+// saved, since the person can replace it (src/support.js replaceLink).
 // author: the customer success member's handle, for a reply sent from yoke.is/admin (src/support-queue.js).
-export async function addMessage(env, ticket, role, body, now = new Date(), author = null) {
+export async function addMessage(env, ticket, role, body, now = new Date(), author = null, link = null) {
   const status = role === "admin" ? "awaiting_user" : "awaiting_support";
-  const open = `id = ?1 AND status <> 'deleted'${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all}`}`;
+  // The inner LIMIT keeps the count short on a ticket that already has more.
+  const fits = `(SELECT count(*) FROM (SELECT 1 FROM ticket_messages WHERE ticket_id = ?1 AND role = 'user' LIMIT ${PERSON_MESSAGES})) < ${PERSON_MESSAGES}`;
+  const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${fits}`}`;
   // The status first: it takes no space, so both statements see the same total.
-  const [, added] = await env.DB.batch([
-    env.DB.prepare(`UPDATE tickets SET status = ?2, updated_at = ?3, resolved_at = NULL WHERE ${open}`)
-      .bind(ticket.id, status, now.toISOString()),
-    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?2, ?3, ?4, ?5 FROM tickets WHERE ${open}`)
-      .bind(ticket.id, role, body, now.toISOString(), author),
+  const [updated, added] = await env.DB.batch([
+    env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open} RETURNING token`)
+      .bind(ticket.id, link, status, now.toISOString()),
+    env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?3, ?4, ?5, ?6 FROM tickets WHERE ${open}`)
+      .bind(ticket.id, link, role, body, now.toISOString(), author),
   ]);
-  if (added.meta.changes) return { status };
-  return { error: (await ticketById(env, ticket.id)) ? full() : notFound() };
+  if (added.meta.changes) return { status, token: updated.results[0].token };
+  const kept = await ticketById(env, ticket.id);
+  if (!kept || (link !== null && kept.token !== link)) return { error: notFound() };
+  const { room } = await env.DB.prepare(`SELECT ${fits} AS room`).bind(ticket.id).first();
+  return { error: room ? full() : json(409, { ok: false, error: "ticket_full", email: "hello@yoke.is" }) };
 }
 
 export const readMessage = async (request) => {
@@ -225,10 +252,15 @@ export const readMessage = async (request) => {
 // never in the URL, so it stays out of logs; the page keeps it in the fragment for the same reason.
 async function handleThread(request, env, ctx) {
   if (request.method === "GET") {
+    const g = await gate(request, env, "", "THREAD_RL");
+    if (g.error) return g.error;
+    // Counted for the ticket too, whoever reads it.
+    const key = `ticket:${await sha256Hex(request.headers.get("x-ticket-token") || "")}`;
+    if (env.THREAD_RL && !(await env.THREAD_RL.limit({ key })).success) return rateLimited();
     const t = await byToken(request, env);
     if (!t) return json(404, { ok: false, error: "not_found" });
     return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, created_at: t.created_at,
-      messages: await thread(env, t.id) } });
+      ...(await thread(env, t.id)) } });
   }
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST" });
   const g = await gate(request, env);
@@ -237,17 +269,17 @@ async function handleThread(request, env, ctx) {
   if (!t) return json(404, { ok: false, error: "not_found" });
   const { message, error } = await readMessage(request);
   if (error) return error;
-  const { status, error: refused } = await addMessage(env, t, "user", message);
+  const { status, error: refused } = await addMessage(env, t, "user", message, new Date(), null, t.token);
   if (refused) return refused;
   mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
     subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
   return json(200, { ok: true, status });
 }
 
-// Support's reply goes to the submitter by email, with the secret link to the whole ticket.
+// Support's reply goes to the submitter by email, with the secret link to the ticket.
 export const mailReply = (env, ctx, t, message) =>
   mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
-    text: `${message}\n\n—\nReply or see the whole ticket here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+    text: `${message}\n\n—\nSee the ticket or reply here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
 // Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.
@@ -316,7 +348,7 @@ async function handleAdmin(request, env, ctx, path) {
   if (!t) return notFound();
   if (!m[2] && request.method === "GET") {
     const { token, ip_hash, handled_to, handled_before, ...ticket } = t;
-    return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), messages: await thread(env, t.id) } });
+    return json(200, { ok: true, ticket: { ...ticket, url: ticketUrl(token), ...(await thread(env, t.id)) } });
   }
   if (!m[2] && request.method === "PATCH") {
     const { body, error } = await readJson(request);
@@ -334,9 +366,9 @@ async function handleAdmin(request, env, ctx, path) {
   if (m[2] && request.method === "POST") {
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const { status, error: refused } = await addMessage(env, t, "admin", message);
+    const { status, token, error: refused } = await addMessage(env, t, "admin", message);
     if (refused) return refused;
-    mailReply(env, ctx, t, message);
+    mailReply(env, ctx, { ...t, token }, message);
     return json(200, { ok: true, status });
   }
   return json(405, { ok: false, error: "method_not_allowed" });

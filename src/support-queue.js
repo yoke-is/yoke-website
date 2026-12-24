@@ -7,7 +7,7 @@
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, ticketById } from "./tickets.js";
+import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, thread, ticketById } from "./tickets.js";
 
 export const QUEUE_PAGE = 200;
 
@@ -62,12 +62,8 @@ async function queue(env, view, pages) {
 }
 
 async function ticketWithThread(env, t) {
-  const messages = (await env.DB.prepare(
-    `SELECT m.role, m.body, m.created_at, c.name AS author_name FROM ticket_messages m
-     LEFT JOIN cs_members c ON c.handle = m.author WHERE m.ticket_id = ?1 ORDER BY m.id`,
-  ).bind(t.id).all()).results;
   const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, ...ticket } = t;
-  return { ...ticket, signed_in: Boolean(user_id), messages };
+  return { ...ticket, signed_in: Boolean(user_id), ...(await thread(env, t.id, { authors: true })) };
 }
 
 /** /api/support/queue and /api/support/tickets/<id>[/messages], for members of the group only. */
@@ -91,9 +87,9 @@ export async function handleSupportQueue(request, env, ctx, path) {
     if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const { status, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    const { status, token, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
     if (refused) return refused;
-    mailReply(env, ctx, t, message);
+    mailReply(env, ctx, { ...t, token }, message);
     return json(200, { ok: true, status });
   }
   if (request.method === "GET") return json(200, { ok: true, ticket: await ticketWithThread(env, t) });

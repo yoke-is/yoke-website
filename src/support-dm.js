@@ -7,6 +7,7 @@
 //   POST   /api/support/messages/<id>             {message}: reply in a conversation the caller is in
 //   POST   /api/support/messages/<id>/block       the member stops that account's messages
 //   DELETE /api/support/messages/<id>/block       and takes that back
+//   GET, DELETE /api/admin/messages               who takes the most room, and deleting one account's (tools/message-room.mjs)
 //
 // Limits per account, kept in the same statement as the write so requests at once can't pass them
 // together: NEW_PER_DAY new conversations a day and SENT_PER_HOUR messages an hour (members' replies don't
@@ -18,9 +19,10 @@
 // from the group deletes their conversations, the writers' messages included, and their blocks
 // (migrations/0016_cs_messages.sql).
 
-import { json, readBounded } from "./worker.js";
+import { json, readBounded, sendMail } from "./worker.js";
 import { accountLimit, signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
+import { isAdmin } from "./tickets.js";
 
 export const MESSAGE_MAX = 4000;
 export const NEW_PER_DAY = 5;
@@ -85,7 +87,7 @@ async function refusal(env, signed, now, fresh = false) {
        (SELECT count(*) FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND created_at > ?4) AS started ${OWN}`,
   ).bind(signed.issuer, signed.user, new Date(now - HOUR).toISOString(), new Date(now - DAY).toISOString()).first();
   if (stored >= STORE.all) {
-    console.error("message storage is full: refused a message");
+    console.error("message storage is full: refused a message (tools/message-room.mjs makes room)");
     return json(503, { ok: false, error: "messages_full", email: "hello@yoke.is" });
   }
   if (size >= STORE.account) return json(409, { ok: false, error: "account_messages_full", email: "hello@yoke.is" });
@@ -299,16 +301,96 @@ export async function handleMessages(request, env, url) {
   return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST, DELETE" });
 }
 
+/** From this many bytes stored, whoever gets the support notices is mailed. */
+export const WARN_AT = 0.8 * STORE.all;
+
+/**
+ * Mails the support notices' address while messages take most of their room, and again once it is full, so
+ * someone can make room first. The 15-minute cron asks. Resend drops a repeat of the same mail under the
+ * same key for a day, so each goes once a day (UTC), one that failed is tried again, and nothing is kept
+ * here. For that the words must stay the same all day: no numbers from the count.
+ */
+export async function warnStorage(env, now = new Date()) {
+  const { bytes } = await env.DB.prepare(`SELECT ${STORED} AS bytes`).first();
+  if (bytes < WARN_AT) return null;
+  const full = bytes >= STORE.all;
+  const text = `${full
+    ? "Messages to the support group have filled their room in the site's database. New ones from people are refused until some is freed; members can still answer."
+    : "Messages to the support group take more than 80% of their room in the site's database. Once it is full, new ones from people are refused."}
+
+To see which accounts take the most, and to make room (needs ADMIN_TOKEN):
+  node tools/message-room.mjs list
+  node tools/message-room.mjs remove USER... --yes
+
+remove deletes the conversations an account started, for good. To stop an account from writing again, ban it in Clerk first.
+
+This comes once a day until there is room.
+`;
+  return sendMail(env, {
+    kind: "message_storage", to: env.SUPPORT_NOTIFY || "hello@yoke.is", subject: full ? "Support messages: storage is full" : "Support messages: storage is over 80% full", text,
+    idempotencyKey: `message-storage-${full ? "full" : "high"}-${now.toISOString().slice(0, 10)}`, signal: AbortSignal.timeout(10000),
+  });
+}
+
+/** The most accounts one admin list answers, the most stored first. */
+export const ACCOUNTS_MAX = 50;
+
+// /api/admin/messages: GET lists the accounts whose conversations take the most, members' answers included,
+// never what anyone wrote. DELETE {issuer, user} deletes the conversations one account started, answers
+// included, for good, and says what went. As in the purge, a conversation whose writer is blocked keeps its record, so the member can
+// still unblock them. The account can write again after.
+export async function handleAdminMessages(request, env) {
+  if (!env.ADMIN_TOKEN) return json(503, { ok: false, error: "unavailable" });
+  if (!isAdmin(request, env)) return json(401, { ok: false, error: "unauthorized" });
+  if (request.method === "GET") {
+    // `name` is the one on the conversation with the newest message, the row max() picks.
+    const [accounts, stored] = await env.DB.batch([
+      env.DB.prepare(
+        `SELECT c.issuer, c.user_id AS user, c.name, count(DISTINCT c.id) AS conversations, count(*) FILTER (WHERE m.role = 'user') AS messages,
+           count(*) FILTER (WHERE m.role = 'member') AS answers, ${SIZE} AS bytes, max(m.created_at) AS newest
+         FROM cs_messages m JOIN cs_conversations c ON c.id = m.conversation
+         GROUP BY c.issuer, c.user_id ORDER BY bytes DESC, c.issuer, c.user_id LIMIT ?1`,
+      ).bind(ACCOUNTS_MAX + 1),
+      env.DB.prepare(`SELECT ${STORED} AS bytes`),
+    ]);
+    return json(200, {
+      ok: true, bytes: stored.results[0].bytes, limit: STORE.all,
+      accounts: accounts.results.slice(0, ACCOUNTS_MAX), more: accounts.results.length > ACCOUNTS_MAX,
+    });
+  }
+  if (request.method !== "DELETE") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, DELETE" });
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, { ok: false, error: "invalid_json" });
+  }
+  const { issuer, user } = body ?? {};
+  if (typeof issuer !== "string" || typeof user !== "string" || !issuer || !user) return json(400, { ok: false, error: "invalid_account" });
+  // One transaction, so what it says went is what went.
+  const [had, , gone] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT count(DISTINCT c.id) AS conversations, count(m.id) AS messages, ${SIZE} AS bytes
+       FROM cs_conversations c LEFT JOIN cs_messages m ON m.conversation = c.id WHERE c.issuer = ?1 AND c.user_id = ?2`,
+    ).bind(issuer, user),
+    env.DB.prepare("DELETE FROM cs_messages WHERE conversation IN (SELECT id FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2)").bind(issuer, user),
+    env.DB.prepare(`DELETE FROM cs_conversations WHERE issuer = ?1 AND user_id = ?2 AND ${WRITER_NOT_BLOCKED} RETURNING id`).bind(issuer, user),
+  ]);
+  const { conversations, messages, bytes } = had.results[0];
+  if (!conversations) return json(404, { ok: false, error: "not_found" });
+  return json(200, { ok: true, messages, bytes, conversations: gone.results.length, kept: conversations - gone.results.length });
+}
+
+// For a DELETE of cs_conversations: only those whose writer the member hasn't blocked.
+const WRITER_NOT_BLOCKED = NOT_BLOCKED("cs_conversations.member", "cs_conversations.issuer", "cs_conversations.user_id");
+
 // Retention: a conversation with no message for a year goes, with its messages. While its writer is
 // blocked only the messages go.
 export async function purgeMessages(env, now = Date.now()) {
   const y1 = new Date(now - 365 * DAY).toISOString();
   const [, deleted] = await env.DB.batch([
     env.DB.prepare("DELETE FROM cs_messages WHERE conversation IN (SELECT id FROM cs_conversations WHERE updated_at < ?1)").bind(y1),
-    env.DB.prepare(
-      `DELETE FROM cs_conversations WHERE updated_at < ?1 AND NOT EXISTS
-         (SELECT 1 FROM cs_blocks b WHERE b.member = cs_conversations.member AND b.issuer = cs_conversations.issuer AND b.user_id = cs_conversations.user_id)`,
-    ).bind(y1),
+    env.DB.prepare(`DELETE FROM cs_conversations WHERE updated_at < ?1 AND ${WRITER_NOT_BLOCKED}`).bind(y1),
   ]);
   return { conversations: deleted.meta.changes };
 }

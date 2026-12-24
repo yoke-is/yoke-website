@@ -1,9 +1,10 @@
 // Filters for yoke.is/changelog, as on a classic changelog: badges and the Type and Area buttons toggle a
 // filter (an entry shows if it has any chosen area and any chosen type); a stat box shows one type alone,
-// and Total changes clears it. The page holds one page of changes (src/changelog.js, PAGE_SIZE), so a
-// filter asks the server for its first page (?type=…&area=…) and swaps the timeline in, keeping the URL
-// in step; Show older adds the next page below. /changelog?item=<slug> (or #<slug>) opens that entry and
-// flashes it; a #<slug> on another page reloads as ?item=<slug>, which the server serves on its page.
+// and Total changes clears it. The Contributor menu shows one person's changes, and their totals. The page
+// holds one page of changes (src/changelog.js, PAGE_SIZE), so a filter asks the server for its first page
+// (?type=…&area=…&contributor=…) and swaps the timeline in, keeping the URL in step; Show older adds the
+// next page below. /changelog?item=<slug> (or #<slug>) opens that entry and flashes it; a #<slug> on
+// another page reloads as ?item=<slug>, which the server serves on its page.
 // Without this script the filters do nothing, the titles still expand, and Show older is a link.
 (() => {
   let list = document.querySelector(".cl-timeline");
@@ -17,14 +18,22 @@
   // The filters the server applied: none for an ?item= page, and only values it has a button for.
   const from = (k, sel) => (item ? [] : params.getAll(k).flatMap((v) => v.split(",")).filter((v) => /^[\w-]+$/.test(v) && label(sel(v))));
   const types = new Set(from("type", (t) => `.cl-type-filter[data-type="${t}"]`)), cats = new Set(from("area", (c) => `.cl-areas [data-cat="${c}"]`));
-  const added = (root) => root.dispatchEvent(new CustomEvent("cl:added", { bubbles: true }));
+
+  // One person's id, or "" for everyone; there is no menu while no entry names anyone.
+  const people = document.querySelector(".cl-contributor select");
+  const nameOf = (id) => [...(people?.options ?? [])].find((o) => id && o.value === id)?.textContent;
+  // The person a page from the server is for: its own answer, as it drops someone no entry names any more.
+  const servedFor = (doc) => doc.querySelector(".cl-contributor option[selected]")?.value ?? "";
+  // Whose entries and totals are on screen, and who was asked for: the menu names the first until the answer comes.
+  let person = servedFor(document), wanted = person;
 
   const show = () => {
+    if (people) people.value = person;
     const only = types.size === 1 ? [...types][0] : types.size === 0 ? "" : null;
     for (const b of document.querySelectorAll(".cl-stat")) b.setAttribute("aria-pressed", String(b.dataset.onlyType === only));
     for (const b of document.querySelectorAll(".cl-type-filter")) b.setAttribute("aria-pressed", String(types.has(b.dataset.type)));
     for (const b of document.querySelectorAll(".cl-areas .cl-cat")) b.setAttribute("aria-pressed", String(cats.has(b.dataset.cat)));
-    pills.replaceChildren(...[...[...types].map((t) => ["type", t, label(`.cl-type-filter[data-type="${t}"]`)]),
+    pills.replaceChildren(...[["contributor", person, nameOf(person)], ...[...types].map((t) => ["type", t, label(`.cl-type-filter[data-type="${t}"]`)]),
       ...[...cats].map((c) => ["cat", c, label(`.cl-areas [data-cat="${c}"]`)])].filter(([, , text]) => text).map(([kind, value, text]) => {
       const pill = document.createElement("span");
       pill.className = "cl-pill";
@@ -39,7 +48,7 @@
       pill.append(x);
       return pill;
     }));
-    active.hidden = types.size + cats.size === 0;
+    active.hidden = types.size + cats.size === 0 && !person;
     count.textContent = `${Number(list.dataset.matching).toLocaleString("en-US")} of ${Number(list.dataset.total).toLocaleString("en-US")}`;
   };
 
@@ -47,6 +56,7 @@
     const q = new URLSearchParams();
     for (const t of types) q.append("type", t);
     for (const c of cats) q.append("area", c);
+    if (wanted) q.set("contributor", wanted);
     const s = q.toString();
     return `/changelog${s ? `?${s}` : ""}`;
   };
@@ -57,6 +67,15 @@
     if (!doc.querySelector(".cl-timeline")) throw new Error("no timeline");
     return doc;
   };
+  // The totals are the chosen person's. The boxes stay, so the period they show and the focus do too.
+  const showTotals = (doc) => {
+    for (const box of document.querySelectorAll(".cl-stat")) {
+      const next = doc.querySelector(`.cl-stat[data-only-type="${box.dataset.onlyType}"]`);
+      if (next.dataset.counts) box.dataset.counts = next.dataset.counts;
+      else box.querySelector(".cl-stat-n").textContent = next.querySelector(".cl-stat-n").textContent;
+    }
+    document.dispatchEvent(new Event("cl-counts"));
+  };
   // The later of two quick filter changes wins; an earlier answer arriving last is dropped, and so is a
   // page of older changes asked for before the filter changed.
   let asked = 0;
@@ -64,6 +83,7 @@
     show();
     const url = query(), n = ++asked;
     list.setAttribute("aria-busy", "true");
+    people?.setAttribute("aria-busy", "true");
     try {
       const doc = await fetchPage(url);
       if (n !== asked) return;
@@ -71,14 +91,17 @@
       list.replaceWith(next);
       list = next;
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
-      history.replaceState(null, "", url);
+      showTotals(doc);
+      const options = doc.querySelectorAll(".cl-contributor option");
+      if (options.length) people?.replaceChildren(...[...options].map((o) => document.importNode(o, true)));
+      person = wanted = servedFor(doc);
+      history.replaceState(null, "", query());
       show();
-      added(list);
     } catch {
       // The server can always serve the filtered page itself.
       if (n === asked) location.assign(url);
     } finally {
-      if (n === asked) list.removeAttribute("aria-busy");
+      if (n === asked) { list.removeAttribute("aria-busy"); people?.removeAttribute("aria-busy"); }
     }
   };
 
@@ -94,13 +117,16 @@
       const already = types.size === 1 && types.has(t);
       types.clear();
       if (t && !already) types.add(t);
-    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); }
+    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); wanted = ""; }
+    else if (b.dataset.kind === "contributor") wanted = "";
     else if (b.classList.contains("cl-pill-x")) (b.dataset.kind === "type" ? types : cats).delete(b.dataset.value);
     else if (b.dataset.type) toggle(types, b.dataset.type);
     else if (b.dataset.cat) toggle(cats, b.dataset.cat);
     else return;
     void refilter();
   });
+
+  people?.addEventListener("change", () => { wanted = people.value; void refilter(); });
 
   // The next page's changes go below these, and keyboard focus moves to the first of them. The link to
   // newer changes stays; the next page's own link to older ones replaces this one.
@@ -112,6 +138,8 @@
     try {
       const doc = await fetchPage(link.href);
       if (target !== list || n !== asked) return;
+      // Nobody is credited as this person any more, so these are everyone's changes: start over.
+      if (servedFor(doc) !== person) { wanted = servedFor(doc); void refilter(); return; }
       const items = [...doc.querySelector(".cl-timeline").children].map((li) => document.importNode(li, true));
       list.append(...items);
       list.dataset.page = doc.querySelector(".cl-timeline").dataset.page;
@@ -119,7 +147,6 @@
       if (next) link.replaceWith(document.importNode(next, true)); else link.remove();
       const nav = document.querySelector(".cl-pages");
       nav.hidden = !nav.querySelector("a");
-      added(list);
       items.find((li) => li.classList.contains("cl-entry"))?.querySelector("summary")?.focus({ preventScroll: true });
     } catch {
       if (target === list && n === asked) location.assign(link.href);
@@ -147,99 +174,47 @@
   }
 })();
 
-// Each change's demo thumbnail: a small, still copy of the live demo for its area on /features, drawn by
-// the app's own CSS in a shadow root. /features is fetched once, when the first thumbnail nears the screen.
-// Clicking a thumbnail opens a larger copy in a dialog, with a link to that feature on /features; Esc, the
-// close button and a click on the backdrop close it. Without this script (or if /features doesn't load)
-// the thumbnails stay hidden.
+// Each change's picture opens larger in a dialog; Esc, the close button and a click on the backdrop close
+// it. One that stands for its whole area also links to that area on /features. Without this script a
+// picture opens as an ordinary link to its image.
 (() => {
-  if (!document.querySelector(".cl-timeline") || !globalThis.IntersectionObserver || !globalThis.Element?.prototype.attachShadow) return;
-  let features;
-  const load = () => (features ??= fetch("/features")
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-    .then((html) => new DOMParser().parseFromString(html, "text/html"))
-    .catch(() => null));
-  const stage = (template, cls) => {
-    const el = document.createElement("span");
-    el.className = cls;
-    el.inert = true;
-    el.attachShadow({ mode: "open" }).append(document.importNode(template.content, true));
-    return el;
+  if (!document.querySelector(".cl-timeline") || !globalThis.HTMLDialogElement) return;
+  let dialog;
+  const make = () => {
+    dialog = document.createElement("dialog");
+    dialog.className = "cl-modal";
+    dialog.innerHTML = '<button type="button" class="cl-modal-close" aria-label="Close">×</button><div class="cl-modal-body"></div><p class="cl-modal-foot"></p>';
+    dialog.querySelector(".cl-modal-close").addEventListener("click", () => dialog.close());
+    // A backdrop click targets the dialog itself, outside its box; a click on its own padding is inside.
+    dialog.addEventListener("click", (event) => {
+      const r = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
+    });
+    document.body.append(dialog);
   };
-  const demo = (doc, id) => {
-    const section = doc?.getElementById(id);
-    const template = section?.querySelector(".demo-host > template");
-    if (!template) return null;
-    const title = section.querySelector("h2, h3")?.textContent.trim() || "this feature";
-    return { template, title, label: template.content.querySelector("[aria-label]")?.getAttribute("aria-label") || title };
-  };
-
-  let dialog, opener;
-  // The demo is drawn 880px wide, as on /features; on a narrower screen it is zoomed to the dialog's width.
-  const fit = () => {
-    const s = dialog?.open && dialog.querySelector(".cl-modal-stage");
-    if (s) s.style.zoom = String(Math.min(1, dialog.querySelector(".cl-modal-body").clientWidth / 880));
-  };
-  addEventListener("resize", fit);
-  let opening = false;
-  const showLarge = async (slot) => {
-    if (opening || dialog?.open) return;
-    opening = true;
-    let d;
-    try { d = demo(await load(), slot.dataset.demo); } finally { opening = false; }
-    if (!d) return;
-    if (!dialog) {
-      dialog = document.createElement("dialog");
-      dialog.className = "cl-modal";
-      dialog.innerHTML = '<button type="button" class="cl-modal-close" aria-label="Close">×</button><div class="cl-modal-body" role="img"></div><p class="cl-modal-foot"><a></a></p>';
-      dialog.querySelector(".cl-modal-close").addEventListener("click", () => dialog.close());
-      // A backdrop click targets the dialog itself, outside its box; a click on its own padding is inside.
-      dialog.addEventListener("click", (event) => {
-        const r = dialog.getBoundingClientRect();
-        if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
-      });
-      dialog.addEventListener("close", () => opener?.focus());
-      document.body.append(dialog);
+  document.addEventListener("click", (ev) => {
+    const shot = ev.target.closest("a.cl-shot");
+    // A click to open the picture elsewhere (a new tab or window) is left to the browser.
+    if (!shot || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (!dialog) make();
+    const small = shot.querySelector("img");
+    const large = new Image(small.getAttribute("width"), small.getAttribute("height"));
+    large.src = small.src;
+    large.alt = "";
+    dialog.setAttribute("aria-label", small.alt);
+    dialog.querySelector(".cl-modal-body").replaceChildren(large);
+    const foot = dialog.querySelector(".cl-modal-foot");
+    foot.textContent = small.alt;
+    if (shot.dataset.feature) {
+      const link = document.createElement("a");
+      link.href = `/features#${shot.dataset.feature}`;
+      link.textContent = "See it on the Features page →";
+      foot.append(". ", link);
     }
-    dialog.setAttribute("aria-label", d.label);
-    const body = dialog.querySelector(".cl-modal-body");
-    body.setAttribute("aria-label", d.label);
-    body.replaceChildren(stage(d.template, "cl-modal-stage"));
-    const link = dialog.querySelector(".cl-modal-foot a");
-    link.href = `/features#${slot.dataset.demo}`;
-    link.textContent = `See “${d.title}” on the Features page →`;
-    opener = slot;
     dialog.showModal();
-    fit();
     dialog.querySelector(".cl-modal-close").focus();
-  };
-  const mount = async (slot) => {
-    const d = demo(await load(), slot.dataset.demo);
-    if (!d) return;
-    const thumb = stage(d.template, "cl-demo-stage");
-    thumb.setAttribute("aria-hidden", "true");
-    slot.append(thumb);
-    slot.setAttribute("aria-label", `Show “${d.title}” larger`);
-    slot.addEventListener("click", () => showLarge(slot));
-    slot.hidden = false;
-  };
-  // A hidden slot never intersects, so watch its entry. Changes a filter or Show older adds are watched too.
-  const bySlot = new Map();
-  const watch = new IntersectionObserver((hits) => {
-    for (const h of hits) if (h.isIntersecting) { watch.unobserve(h.target); mount(bySlot.get(h.target)); }
-  }, { rootMargin: "600px 0px" });
-  const observe = (root) => {
-    // A filter replaces the timeline: let go of the changes it removed.
-    for (const li of bySlot.keys()) if (!li.isConnected) { watch.unobserve(li); bySlot.delete(li); }
-    for (const s of root.querySelectorAll(".cl-demo[data-demo]")) {
-      const li = s.closest(".cl-entry");
-      if (!li || bySlot.has(li)) continue;
-      bySlot.set(li, s);
-      watch.observe(li);
-    }
-  };
-  observe(document);
-  document.addEventListener("cl:added", (ev) => observe(ev.target));
+  });
 })();
 
 // Some browsers ring a clicked <summary> or button in the site's black focus outline. On the changelog a
@@ -311,14 +286,13 @@
   const pause = controls.querySelector("[data-stat-pause]");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0, timer = null, userPaused = false;
-  const values = boxes.map((box) => JSON.parse(box.dataset.counts));
   const show = () => {
     const period = periods[index];
     next.textContent = `Past ${period}`;
     next.setAttribute("aria-label", `Past ${period}. Show next statistics period`);
-    boxes.forEach((box, i) => {
+    boxes.forEach((box) => {
       box.querySelector(".cl-stat-label").textContent = `${box.dataset.periodLabel} in the past ${period}`;
-      box.querySelector(".cl-stat-n").textContent = values[i][period].toLocaleString("en-US");
+      box.querySelector(".cl-stat-n").textContent = JSON.parse(box.dataset.counts)[period].toLocaleString("en-US");
     });
   };
   const advance = () => { index = (index + 1) % periods.length; show(); };
@@ -335,6 +309,7 @@
   next.addEventListener("click", () => { advance(); sync(); });
   pause.addEventListener("click", () => { userPaused = !userPaused; sync(); });
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("cl-counts", show);
   motion.addEventListener("change", sync);
   controls.hidden = false;
   show();

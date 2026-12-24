@@ -57,6 +57,19 @@ export async function storeCredits(request, env) {
   }
 }
 
+// Each entry with the ids of the people credited with it (none when nobody is known), and those people,
+// the one with the most entries first.
+export async function withContributors(env, entries) {
+  const { results: rows } = await env.DB.prepare("SELECT sha, contributors FROM changelog_credits WHERE contributors <> '[]'").all();
+  const { results: known } = await env.DB.prepare("SELECT id, login FROM changelog_contributors").all();
+  const bySha = new Map(rows.map((r) => [r.sha, JSON.parse(r.contributors)]));
+  const credited = entries.map((e) => ({ ...e, contributors: bySha.get(e.sha) ?? [] }));
+  const counts = new Map();
+  for (const id of credited.flatMap((e) => e.contributors)) counts.set(id, (counts.get(id) || 0) + 1);
+  const people = known.filter((p) => counts.has(p.id)).sort((a, b) => counts.get(b.id) - counts.get(a.id) || a.login.localeCompare(b.login));
+  return { entries: credited, people };
+}
+
 // Every request reads the whole list, so Cloudflare keeps one answer for each of its locations. The key is
 // fixed: a query string can't get past it.
 const KEPT = "https://yoke.is/changelog/contributors.json";
