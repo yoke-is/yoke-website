@@ -92,5 +92,7 @@
     load();
   });
   load();
+  // Another link in the same tab, such as the new one after a replacement, changes only the hash.
+  addEventListener("hashchange", () => location.reload());
   setInterval(() => { if (!document.hidden) load(); }, 30000);
 })();

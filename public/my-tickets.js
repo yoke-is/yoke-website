@@ -18,21 +18,27 @@
     const box = document.createElement("div");
     box.className = "replace-link";
     const button = (text, onclick) => Object.assign(document.createElement("button"), { type: "button", textContent: text, onclick });
+    // On the page from the start, so a screen reader reads out what is put in it.
     const words = document.createElement("p");
+    words.id = `replace-words-${t.number}`;
     words.setAttribute("role", "status");
     const ask = button("Replace link", () => {
       words.textContent = "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.";
-      box.replaceChildren(words, yes, no);
+      ask.replaceWith(no, yes);
       no.focus();
     });
-    ask.setAttribute("aria-label", `Replace the link of ticket #${t.number}`);
+    ask.setAttribute("aria-label", `Replace link of ticket #${t.number}`);
     const done = (text) => {
       words.textContent = text;
-      box.replaceChildren(words, ask);
+      no.remove();
+      yes.replaceWith(ask);
       ask.focus();
     };
-    const no = button("Cancel", () => done(""));
-    const yes = button("Replace link", async () => {
+    // The buttons take the place of the one just pressed: a double click's second click answers nothing, and
+    // Cancel is the one under it.
+    const no = button("Cancel", (e) => { if (e.detail < 2) done(""); });
+    const yes = button("Replace link", async (e) => {
+      if (e.detail > 1) return;
       yes.disabled = no.disabled = true;
       words.textContent = "Replacing…";
       let r;
@@ -57,7 +63,8 @@
         // The answer may be lost after the change was made, so this doesn't say the old link still works.
         : "We couldn't tell whether the link was replaced. Reload this page: the ticket's link here is always the one that works.");
     });
-    box.append(ask);
+    for (const b of [yes, no]) b.setAttribute("aria-describedby", words.id);
+    box.append(words, ask);
     return box;
   }
 

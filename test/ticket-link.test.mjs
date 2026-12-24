@@ -129,6 +129,21 @@ test("support's reply is kept, and mailed with the new link, when the link is re
   assert.ok(s.sent[0].text.includes(r.url), "the link in the mail works");
 });
 
+test("a reply support saved is mailed even when the database fails right after", async () => {
+  const s = setup();
+  const t = await file(s, "mark@example.com");
+  s.sent.length = 0;
+  const { batch, prepare } = s.env.DB;
+  s.env.DB = { ...s.env.DB, prepare: prepare.bind(s.env.DB), batch: async (statements) => {
+    const saved = await batch.call(s.env.DB, statements);
+    s.env.DB.prepare = () => { throw new Error("D1 is down"); };
+    return saved;
+  } };
+  assert.equal((await s.req(`/api/admin/tickets/${t.number}/messages`, { method: "POST", token: ADMIN, body: { message: "Try again" } })).status, 200);
+  assert.equal(s.sent.length, 1);
+  assert.ok(s.sent[0].text.includes(t.url));
+});
+
 test("a reply through a replaced link says the link is gone, even when the ticket or the storage has no room", async () => {
   for (const fill of [
     (s, id) => { for (let i = 0; i < 1000; i++) s.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'user', 'x', '2026-01-01')").run(id); },

@@ -62,8 +62,12 @@ test("your tickets page: each person sees only their own tickets and each one's 
     };
     const opens = async (url) => (await s.req("/api/tickets/thread", { headers: { "x-ticket-token": url.split("#")[1] } })).status;
     assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
+    assert.equal(await evaluate(`${row}.querySelector("button").getAttribute("aria-label")`), `Replace link of ticket #${old.number}`);
+    await evaluate(`void (window.warned = ${row}.querySelector("[role=status]"))`);
     await press("Replace link");
-    assert.deepEqual((await read()).buttons, ["Replace link", "Cancel"]);
+    assert.deepEqual((await read()).buttons, ["Cancel", "Replace link"]);
+    assert.ok(await evaluate(`window.warned === ${row}.querySelector("[role=status]") && [...${row}.querySelectorAll("button")].every((b) => document.getElementById(b.getAttribute("aria-describedby")) === window.warned)`),
+      "the warning is announced: its status line was there before the press, and both buttons point to it");
     await press("Cancel");
     assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
     assert.equal(await opens(old.url), 200);
@@ -73,7 +77,18 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.equal(after.words, "Done. The old link no longer works; this ticket now opens with its new one.");
     assert.notEqual(after.href, old.url);
     assert.deepEqual([await opens(old.url), await opens(after.href)], [404, 200]);
+    // A double click, anywhere on the button, only asks: its second click never answers.
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false });
+    for (const down of [4, 14, 24, 32, 36, 41]) {
+      await open("tok-mark");
+      const { x, y } = await evaluate(`(() => { const b = ${row}.querySelector("button"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.left + 20, y: r.top + ${down} }; })()`);
+      for (const clickCount of [1, 2]) for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount });
+      await sleep(100);
+      assert.deepEqual(await read(), { href: after.href, words: "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.", buttons: ["Cancel", "Replace link"] }, `${down}px down`);
+    }
+    assert.equal(await opens(after.href), 200);
     // A lost answer doesn't claim the old link still works.
+    await open("tok-mark");
     await evaluate(`window.fetch = async () => { throw new Error("network"); }`);
     await press("Replace link");
     await press("Replace link");
