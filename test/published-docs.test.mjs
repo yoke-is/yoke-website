@@ -529,3 +529,15 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
   assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the Owner presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the Owner presses \*\*Move sharing to the live server\*\*/, file);
  }
 });
+
+test('the privacy page says what a visit sends and how to opt out, at every level, as analytics.js is set',async()=>{
+ const page=await read('docs/privacy.html');
+ const section=page.slice(page.indexOf('<h2 id="visits">'));
+ for(const level of ['novice builder','engineer']){
+  const text=section.split(`data-level="${level}">`)[1].split('</div>')[0];
+  for(const said of [/PostHog/,/clicks|links you press/,/scroll/,/language/,/time zone/,/Do Not Track (or|and) Global Privacy Control/])assert.match(text,said,level);
+ }
+ const analytics=await read('analytics.js');
+ for(const set of ['persistence: "memory"','respect_dnt: true','disable_session_recording: true','person_profiles: "identified_only"'])assert.ok(analytics.includes(set),set);
+ for(const file of ['docs/privacy.md','llms-full.txt'])assert.match(await read(file),/## Visits to yoke\.is/,file);
+});
