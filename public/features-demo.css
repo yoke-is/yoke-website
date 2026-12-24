@@ -145,7 +145,13 @@
 .frame-share button, .frame-share .room-role { cursor: default; }
 
 /* The bar alone: the app drops its tab names when a whole bar is this narrow. */
+.yk.frame-bar { container: frame-bar / inline-size; }
 .frame-bar .app-bar { container-type: normal; }
+/* On a phone, the app's own tighter tabs, so all four fit with their names. */
+@container frame-bar (max-width: 380px) {
+  .frame-bar .app-bar { --channel-inset: 12px; gap: 0; }
+  .frame-bar .view-toggle button { gap: 3px; padding-inline: 4px; }
+}
 .frame-bar .thread { padding: 0 16px; }
 .frame-bar .col { padding-top: 14px; }
 
