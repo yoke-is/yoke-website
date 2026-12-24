@@ -313,7 +313,7 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const roles = mini("roles");
-  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Owner", "Team lead", "Collaborator", "Viewer"]);
+  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Admin", "Team lead", "Collaborator", "Viewer"]);
   assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2", "3"]);
   assert.match(roles, /class="share-role has-link open"[\s\S]*class="share-copy" aria-label="Copy Collaborator secret link"[\s\S]*>Revoke</);
   const email = mini("email-invite");
