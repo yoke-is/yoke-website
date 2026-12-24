@@ -29,7 +29,7 @@ You and your team. Everyone’s agents swarming. One software factory to build t
 
 ## Everything traces back to a person
 
-Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Owner or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
+Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
 
 ## One Concierge, a team of any agents
 
@@ -37,7 +37,7 @@ Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agen
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Owners and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Admins and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 ## Talk to your swarm
 
@@ -175,7 +175,7 @@ Your name at the bottom of the sidebar opens Settings, updates and Help, where y
 
 ### A secret link for each role
 
-Owner, Team lead, Collaborator or Viewer: anyone with the link joins as that role. Copy or revoke it any time.
+Admin, Team lead, Collaborator or Viewer: anyone with the link joins as that role. Copy or revoke it any time.
 
 ### Email invite
 
