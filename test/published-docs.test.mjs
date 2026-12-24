@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {STORE, SHARE} from '../src/tickets.js';
 const read = file => readFile(new URL(`../public/${file}`, import.meta.url), 'utf8');
 test('v0.1.17 chat features are documented on the Chat page at every level', async () => {
  const page = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1] ?? '';
@@ -80,11 +81,21 @@ test("privacy says, at every reading level, that Help's Create ticket sends your
  has('network', 'novice builder', /While you're signed in, a check about every 30 seconds for messages from Yoke's support team, to yoke\.is, carrying your sign-in, and the messages you write to that team/);
  has('support', 'novice builder', /it needs your Yoke sign-in and sends it to yoke\.is/, /with your message, a subject made from its first line, and your Yoke version\. It sends no diagnostics\. Nothing goes until you press/, /Until you close the ticket's panel, Yoke checks for answers about every 30 seconds/, /takes your email address from your Yoke account, and keeps the address and your account ID/, /use the ticket's private link and not your sign-in\. Picking someone from Yoke's support team in the message box's @ menu opens the same kind of ticket/);
  has('support', 'engineer', /<strong>Send report<\/strong> and <strong>File<\/strong> call/, /These two send no sign-in/, /calls the same address with your access token as a Bearer, and sends only <code>subject<\/code>/, /\(mode 0600\)\. Until you close the ticket's panel, the app reads it from <code>yoke\.is\/api\/tickets\/thread<\/code> about every 30 seconds/, /stores one of those addresses and your Clerk issuer and user id/);
- has('support', 'novice builder engineer', /deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved\. Until it's resolved, all of it is kept/, /the link goes to your Yoke account's email address, and your account lists the ticket/);
+ has('support', 'novice builder engineer', /deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved\. Until it's resolved, everything saved with it is kept/, /the link goes to your Yoke account's email address, and your account lists the ticket/);
  has('sign-in', 'engineer', /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you write to Yoke with <strong>Create ticket<\/strong> or <strong>Send DM<\/strong> in Help, or to check for messages from Yoke's support team, which it does about every 30 seconds while you're signed in/);
  // The one-year rule is for direct messages: a ticket nobody resolved is kept.
  has('sign-in', 'novice builder engineer', /through <strong>Send DM<\/strong> in Help, and can read them\. It keeps your name and account ID with the conversation, and the team member sees your name\. Each conversation is deleted after a year.*A ticket is kept differently: see <a href="#support">/s);
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\.|your conversations with its support team/, page);
+});
+
+test("privacy says when a ticket's diagnostics aren't kept, with the limits yoke.is applies", async () => {
+ // The page's numbers are these limits, in words: change both together.
+ assert.deepEqual([STORE.diagnostics, SHARE.diagnostics], [104857600, 2097152]);
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const text = await read(page);
+  assert.match(text, /A ticket is saved without its diagnostics when storage for tickets is nearly full: when all tickets together already take up about 100 MB, or the ones sent without a sign-in from your internet address about 2 MB\. Your message is still saved, with your macOS version and type of chip, but the log isn't\./, page);
+  assert.doesNotMatch(text, /all of it is kept/, page);
+ }
 });
 
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
