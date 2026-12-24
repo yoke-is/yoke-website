@@ -104,7 +104,7 @@
           <p>The first launch shows <strong>Set up this Mac</strong>: your agents run on this Mac, and Yoke walks you through <a href="#agents-setup">Set up this Mac</a>. When Yoke's room service answers, the same screen also has a <strong>Join with a link</strong> form for joining someone else's project: you sign in to Yoke and paste their invite link, and your Mac needs nothing else. See <a href="/docs/multiplayer">Multiplayer</a> for how rooms work.</p>
         </div>
         <div class="doc-level" data-level="engineer">
-          <p>A fresh install shows <strong>Set up this Mac</strong>, plus <strong>Join with a link</strong> (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes <code>mode</code> in <code>~/Library/Application Support/is.yoke.app/</code> and opens Set up this Mac; if <code>mode</code> or <code>projects.json</code> already exists there, Yoke starts as a Owner without asking. On first run as a Owner it creates projects from an optional <code>seed.json</code> in that folder, or else from the swarms running on this Mac.</p>
+          <p>A fresh install shows <strong>Set up this Mac</strong>, plus <strong>Join with a link</strong> (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes <code>mode</code> in <code>~/Library/Application Support/is.yoke.app/</code> and opens Set up this Mac; if <code>mode</code> or <code>projects.json</code> already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional <code>seed.json</code> in that folder, or else from the swarms running on this Mac.</p>
         </div>
 
         <h2 id="agents-setup">Set up agents on this Mac</h2>
@@ -124,7 +124,7 @@
           <p>If a step shows an error, copy it into a <a href="https://github.com/yoke-is/yoke/issues">GitHub issue</a> or use <strong>Help</strong> in the app, and we'll help.</p>
         </div>
         <div class="doc-level" data-level="builder">
-          <p>Yoke drives agents through <a href="https://github.com/plow-pbc/kitchen">the swarm runtime</a> and <a href="https://github.com/gastownhall/beads">beads</a>. Choosing <strong>Set up this Mac</strong> opens <strong>Set up this Mac</strong>, a checklist of what a Owner Mac needs:</p>
+          <p>Yoke drives agents through <a href="https://github.com/plow-pbc/kitchen">the swarm runtime</a> and <a href="https://github.com/gastownhall/beads">beads</a>. Choosing <strong>Set up this Mac</strong> opens <strong>Set up this Mac</strong>, a checklist of what this Mac needs:</p>
           <ul>
             <li>The swarm runtime and <strong>bd</strong> (beads): downloaded from their latest GitHub releases.</li>
 

@@ -95,7 +95,7 @@ The first launch shows **Set up this Mac**: your agents run on this Mac, and Yok
 
 *For engineers:*
 
-A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as a Owner without asking. On first run as a Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
+A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
 
 ## Set up agents on this Mac
 
@@ -114,7 +114,7 @@ If a step shows an error, copy it into a [GitHub issue](https://github.com/yoke-
 
 *For builders:*
 
-Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what a Owner Mac needs:
+Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what this Mac needs:
 
 - The swarm runtime and **bd** (beads): downloaded from their latest GitHub releases.
 - **Claude Code**: Claude's own installer (`curl -fsSL https://claude.ai/install.sh | bash`).
@@ -1373,7 +1373,7 @@ Yoke after v0.1.23 makes readable links in place of `/join/<room>` ones: `https:
 
 An invited Admin's People and Secret links rows are asks sealed inside ordinary `send` frames. The Owner's app checks with the relay that the asker is an admitted Admin, refuses an ask that waited in the backlog, and acts with its own sign-in, so the relay's invite and member routes stay Owner-only. The answer is sealed again with a one-off key from the ask, so other invited people, who also hold the room key, can't read the links. Each link made or revoked this way is logged in `room-links.jsonl`, never the link itself.
 
-Shared projects lists the rooms you created on the relay (`GET /api/rooms`) with the account's limit of 50, and Stop sharing calls `DELETE /api/rooms/<room>`, which removes every member and invite, then forgets the room on this Mac, live or saved. Creating a room past the limit gets `403 room_quota`; Share this Project shows the relay's message. A Owner connection closed with code 4005 treats its room as deleted and stops reconnecting. Phone links (control rooms) aren't listed and don't count toward the limit.
+Shared projects lists the rooms you created on the relay (`GET /api/rooms`) with the account's limit of 50, and Stop sharing calls `DELETE /api/rooms/<room>`, which removes every member and invite, then forgets the room on this Mac, live or saved. Creating a room past the limit gets `403 room_quota`; Share this Project shows the relay's message. An Owner connection closed with code 4005 treats its room as deleted and stops reconnecting. Phone links (control rooms) aren't listed and don't count toward the limit.
 
 The Owner and the invited person both sign in with Yoke's account sign-in (Clerk, in the system browser). Every relay call and socket carries a fresh access token; the relay checks it and the Owner's membership in the room's organization (and, in a room made before v0.1.17, each invited person's; see below), and the creator is the only Owner. A token goes only to Yoke's relays (yoke.is, relay-staging.yoke.is, or `YOKE_RELAY`): an invite link naming another host is refused before any token is fetched, and a saved room on a relay the app no longer uses is set aside, never reconnected. The relay speaks protocol 2. Rooms v2 also authenticates whether each encrypted frame came from the Owner or an invited person; older sealed frames are refused, so every Mac in a room must update together.
 

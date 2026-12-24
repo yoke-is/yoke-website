@@ -34,7 +34,7 @@ The first launch shows **Set up this Mac**: your agents run on this Mac, and Yok
 
 *For engineers:*
 
-A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as a Owner without asking. On first run as a Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
+A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
 
 ## Set up agents on this Mac
 
@@ -53,7 +53,7 @@ If a step shows an error, copy it into a [GitHub issue](https://github.com/yoke-
 
 *For builders:*
 
-Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what a Owner Mac needs:
+Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what this Mac needs:
 
 - The swarm runtime and **bd** (beads): downloaded from their latest GitHub releases.
 - **Claude Code**: Claude's own installer (`curl -fsSL https://claude.ai/install.sh | bash`).
