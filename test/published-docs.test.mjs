@@ -361,11 +361,11 @@ test("the Features page gains v0.1.28's main features", async () => {
 test("the docs follow what v0.1.35 changed", async () => {
  const says = {
   "features.html": [/Discuss, Build, Ship, Use/, /Help, where you can write to the Yoke team/],
-  "docs/chat-and-board.html": [/Ship was called Deploy, and Use was called Shipped/, /asks the agent again by itself for about a day/, /13 times over about a day/, /a reply shows as soon as Yoke reads it, exactly as the agent wrote it/],
+  "docs/chat-and-board.html": [/Ship was called Deploy, and Use was called Shipped/, /asks the agent again by itself for about a day/, /13 times over about a day/, /a reply shows as soon as Yoke reads it, exactly as the agent wrote it/, /An Owner you've let in also gets its People, and Memory shows them what yours found/, /those only say that the details are on your Mac/],
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
-  "docs/multiplayer.html": [/at the top of a thread in your own project shares the whole thread/],
+  "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Owner you've let in, for your project/],
  };
- const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|v0\.1\.34<\/span>/;
+ const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|no Ship, Use, Inbox, People or Memory|invited people don't have it|>Shipped<\/a>|shares the whole thread|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
   const html = await read(page);
