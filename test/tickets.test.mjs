@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, SHARE, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
+import { overSqlite } from "./d1.mjs";
 
 const tick = () => new Promise((r) => setImmediate(r));
 
@@ -15,38 +16,10 @@ function d1() {
   db.exec("PRAGMA foreign_keys = ON");
   for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
-  const exec = (sql, args) => {
-    if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
-    if (/RETURNING|^\s*SELECT/i.test(sql)) return { results: db.prepare(sql).all(...args), meta: { changes: 0 } };
-    // Like D1's, the count takes in the rows that triggers changed.
-    const total = () => db.prepare("SELECT total_changes() AS n").get().n;
-    const before = total();
-    db.prepare(sql).run(...args);
-    return { results: [], meta: { changes: total() - before } };
-  };
-  const stmt = (sql, args = []) => ({
-    sql, args,
-    bind: (...a) => stmt(sql, a),
-    // Each statement waits a macrotask first, like a network round trip, so concurrent requests interleave.
-    first: async () => (await tick(), db.prepare(sql).get(...args) ?? null),
-    all: async () => (await tick(), exec(sql, args)),
-    run: async () => (await tick(), exec(sql, args)),
-  });
-  // Like D1, a batch is one transaction.
-  shim.prepare = (sql) => stmt(sql);
-  shim.batch = async (stmts) => {
-    await tick();
-    db.exec("BEGIN");
-    try {
-      const out = stmts.map((s) => exec(s.sql, s.args));
-      db.exec("COMMIT");
-      return out;
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
-  };
-  return shim;
+  return Object.assign(shim, overSqlite(db, {
+    wait: tick, // a macrotask, so concurrent requests interleave
+    check: (sql) => { if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down"); },
+  }));
 }
 
 function setup({ limit = Infinity, resendKey = "re_test", admin = "a".repeat(48) } = {}) {
