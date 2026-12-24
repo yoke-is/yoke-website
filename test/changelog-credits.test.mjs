@@ -123,3 +123,73 @@ test("contributors.json: one database read serves every request for a while, wha
     assert.equal((await call(counted, "/changelog/contributors.json")).status, 200, "without the cache it still answers");
   } finally { delete globalThis.caches; }
 });
+
+// Ada shipped a, b and c (c with Bo), Bo also e, and nobody is known for d. Only c is a bug fix.
+async function creditedPage() {
+  const env = { ...mkEnv(), DB: d1(["0002_releases_cache.sql", "0006_changelog_entries.sql", "0024_changelog_credits.sql"]) };
+  env.DB.db.prepare("INSERT INTO releases_cache (id, json, fetched_at) VALUES (1, '[]', '9999-01-01T00:00:00Z')").run();
+  const hoursAgo = { a: 1, b: 72, c: 2, d: 3, e: 4 };
+  const entries = Object.entries(hoursAgo).map(([c, h]) => ({ sha: sha(c), shippedAt: new Date(Date.now() - h * 3_600_000).toISOString(), title: `Change ${c}`, summary: "It works.", changeType: c === "c" ? "bug_fix" : "feature", categories: ["board"] }));
+  assert.equal((await call(env, "/api/changelog/entries", { method: "POST", headers: auth, body: JSON.stringify({ entries }) })).status, 200);
+  const credits = [["a", [ada]], ["b", [ada]], ["c", [ada, bo]], ["d", []], ["e", [bo]]].map(([c, contributors]) => ({ sha: sha(c), contributors }));
+  assert.equal((await send(env, { rule: "r1", credits })).status, 200);
+  return env;
+}
+const titles = (html) => [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]).filter((t) => t.startsWith("Change")).sort();
+const totalOf = (html) => html.match(/Total changes<\/span><span class="cl-stat-n">([\d,]+)</)[1];
+const countsOf = (html, type) => JSON.parse(html.match(new RegExp(`data-only-type="${type}"[^>]*data-counts="([^"]*)"`))[1].replaceAll("&quot;", '"'));
+const get = async (env, query = "") => (await call(env, `/changelog${query}`)).text();
+
+test("changelog: a contributor's address shows only their entries, and totals that count the same ones", async () => {
+  const env = await creditedPage();
+  const all = await get(env);
+  assert.deepEqual(titles(all), ["Change a", "Change b", "Change c", "Change d", "Change e"]);
+  assert.equal(totalOf(all), "5");
+  assert.match(all, /Contributor: <select[^>]*><option value="">All<\/option><option value="gh-11">ada<\/option><option value="gh-12">bo<\/option><\/select>/, "most entries first, none chosen");
+  assert.ok(all.indexOf("Contributor:") < all.indexOf("Total changes"), "above the totals");
+
+  const adas = await get(env, "?contributor=gh-11");
+  assert.deepEqual(titles(adas), ["Change a", "Change b", "Change c"]);
+  assert.equal(totalOf(adas), "3");
+  assert.deepEqual(countsOf(adas, "feature"), { day: 1, week: 2, month: 2, year: 2 });
+  assert.deepEqual(countsOf(adas, "bug_fix"), { day: 1, week: 1, month: 1, year: 1 });
+  assert.match(adas, /<option value="gh-11" selected>ada<\/option>/);
+
+  const bos = await get(env, "?contributor=gh-12");
+  assert.deepEqual(titles(bos), ["Change c", "Change e"], "a change two people shipped is under each");
+  assert.equal(totalOf(bos), "2");
+});
+
+test("changelog: a contributor narrows with the other filters, and a person nobody is credited as is ignored, like an unknown type", async () => {
+  const env = await creditedPage();
+  const fixes = await get(env, "?type=bug_fix&contributor=gh-11");
+  assert.deepEqual(titles(fixes), ["Change c"]);
+  assert.equal(totalOf(fixes), "3", "the totals are the person's, whatever the type");
+  for (const q of ["?contributor=gh-99", "?contributor=ada"]) {
+    const html = await get(env, q);
+    assert.equal(titles(html).length, 5, q);
+    assert.doesNotMatch(html, / selected/, q);
+  }
+  const item = await get(env, "?item=ddddddd-change-d&contributor=gh-11");
+  assert.equal(titles(item).length, 5, "a link to one change shows its page unfiltered");
+  assert.equal(totalOf(item), "5");
+});
+
+test("changelog: with no credits to read, the page has no contributor filter, and a contributor's address fails rather than show everyone's changes", async () => {
+  const env = await creditedPage();
+  env.DB.db.exec("DROP TABLE changelog_credits");
+  const html = await get(env);
+  assert.equal(titles(html).length, 5);
+  assert.doesNotMatch(html, /Contributor:/);
+  const res = await call(env, "/changelog?contributor=gh-11");
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+});
+
+test("changelog: older pages keep the contributor", async () => {
+  const env = await creditedPage();
+  const more = Array.from({ length: 60 }, (_, i) => ({ sha: (i + 1).toString(16).padStart(40, "0"), shippedAt: "2026-12-01T00:00:00Z", title: `Older ${i}`, summary: "It works.", changeType: "feature" }));
+  await call(env, "/api/changelog/entries", { method: "POST", headers: auth, body: JSON.stringify({ entries: more }) });
+  await send(env, { rule: "r1", credits: more.map((e) => ({ sha: e.sha, contributors: [bo] })) });
+  assert.match(await get(env, "?contributor=gh-12"), /class="cl-older" href="\/changelog\?contributor=gh-12&amp;page=2"/);
+});

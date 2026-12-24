@@ -1,7 +1,7 @@
 // yoke.is/changelog and /changelog/rss.xml: a timeline of everything that ships to Yoke, modeled on
 // a classic product changelog. Each entry is one user-facing change on
 // yoke-is/yoke's main, written in plain language by that repo's changelog-sync workflow and posted here
-// (POST /api/changelog/entries). The page shows stat boxes, type and area filters, and a timeline of
+// (POST /api/changelog/entries). The page shows stat boxes, contributor, type and area filters, and a timeline of
 // expandable entries, with each release (src/releases.js) as a milestone where it was published.
 
 import { CATEGORIES, CATEGORY_ABOUT, CATEGORY_LABEL, CHANGE_TYPES, TYPE_LABEL } from "./changelog-taxonomy.js";
@@ -10,7 +10,7 @@ import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
 import { SITE_NAV } from "./site-nav.js";
-import { staleCredits, storeCredits } from "./changelog-credits.js";
+import { staleCredits, storeCredits, withContributors } from "./changelog-credits.js";
 
 const SITE = "https://yoke.is";
 const RELEASES_PAGE = "https://github.com/yoke-is/yoke/releases";
@@ -348,22 +348,26 @@ function merged(entries, releases) {
   ].sort((a, b) => b.at.localeCompare(a.at) || Number(Boolean(b.release)) - Number(Boolean(a.release)));
 }
 
-// What a query asks the page for: types and areas (each repeatable, or comma-separated), a page from 1,
-// and an item (an entry's slug or a release's tag) whose page to show instead.
-export function viewOf(params) {
+// What a query asks the page for: types and areas (each repeatable, or comma-separated), one of `people` by
+// contributor id, a page from 1, and an item (an entry's slug or a release's tag) whose page to show instead.
+export function viewOf(params, people = []) {
   const many = (k, known) => [...new Set(params.getAll(k).flatMap((v) => v.split(",")).filter((v) => Object.hasOwn(known, v)))];
   const page = Number.parseInt(params.get("page") ?? "", 10);
-  return { types: many("type", TYPE_LABEL), cats: many("area", CATEGORY_LABEL), page: page > 0 ? page : 1, item: params.get("item") || null };
+  const contributor = people.find((p) => p.id === params.get("contributor"))?.id ?? null;
+  return { types: many("type", TYPE_LABEL), cats: many("area", CATEGORY_LABEL), contributor, page: page > 0 ? page : 1, item: params.get("item") || null };
 }
 
-// As public/changelog.js filters: any chosen area, and any chosen type.
-const matches = (e, { types, cats }) => (!cats.length || e.categories.some((c) => cats.includes(c))) && (!types.length || types.includes(e.changeType));
+const isBy = (e, contributor) => !contributor || e.contributors.includes(contributor);
+
+// As public/changelog.js filters: the chosen contributor, any chosen area, and any chosen type.
+const matches = (e, { types, cats, contributor }) => isBy(e, contributor) && (!cats.length || e.categories.some((c) => cats.includes(c))) && (!types.length || types.includes(e.changeType));
 
 // The query for a view, in a stable order; "" for the plain page.
-export function queryOf({ types = [], cats = [], page = 1 }) {
+export function queryOf({ types = [], cats = [], contributor = null, page = 1 }) {
   const q = new URLSearchParams();
   for (const t of types) q.append("type", t);
   for (const c of cats) q.append("area", c);
+  if (contributor) q.set("contributor", contributor);
   if (page > 1) q.set("page", String(page));
   const s = q.toString();
   return s ? `?${s}` : "";
@@ -423,19 +427,28 @@ function pagesNav({ page, pages, view }) {
   return `<nav class="cl-pages" aria-label="Changelog pages"${newer || older ? "" : " hidden"}>${newer}${older}</nav>`;
 }
 
-export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }) {
+// The people to choose from, above the totals; nothing while no entry names anyone.
+function contributorHtml(people, chosen) {
+  if (!people.length) return "";
+  const options = people.map((p) => `<option value="${esc(p.id)}"${p.id === chosen ? " selected" : ""}>${esc(p.login)}</option>`).join("");
+  return `<label class="cl-contributor">Contributor: <select autocomplete="off"><option value="">All</option>${options}</select></label>`;
+}
+
+export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }, people = []) {
   if (!entries.length && !releases.length) return `    <p class="changelog-error">No entries yet. Check back soon as we ship.</p>`;
-  const windows = Object.fromEntries(Object.keys(PERIOD_DAYS).map((period) => [period, stats(entries, now, period)]));
+  const shown = pageOf(entries, releases, view);
+  const { contributor } = shown.view;
+  const theirs = entries.filter((e) => isBy(e, contributor));
+  const windows = Object.fromEntries(Object.keys(PERIOD_DAYS).map((period) => [period, stats(theirs, now, period)]));
   const s = windows.day;
   const velocityCounts = (type) => Object.fromEntries(Object.entries(windows).map(([period, values]) => [period, values[type]]));
   const counts = new Map();
   for (const e of entries) for (const c of e.categories) counts.set(c, (counts.get(c) || 0) + 1);
   const areas = CATEGORIES.filter(([c]) => counts.has(c)).sort((a, b) => counts.get(b[0]) - counts.get(a[0]))
     .map(([c, label]) => `<button type="button" class="cl-cat" data-cat="${c}" aria-pressed="false" title="${esc(areaTip(c))}">${esc(label)}</button>`).join("");
-  const shown = pageOf(entries, releases, view);
   const items = sections(shown.items);
   const types = CHANGE_TYPES.map(([t, label]) => `<button type="button" class="cl-type-filter cl-${t}" data-type="${t}" aria-pressed="false">${label}</button>`).join("");
-  return `    <div class="cl-period-controls" hidden><button type="button" data-stat-period aria-label="Past day. Show next statistics period">Past day</button><button type="button" data-stat-pause aria-label="Pause statistics cycle" aria-pressed="false">Pause</button></div>
+  return `    <div class="cl-scope">${contributorHtml(people, contributor)}<div class="cl-period-controls" hidden><button type="button" data-stat-period aria-label="Past day. Show next statistics period">Past day</button><button type="button" data-stat-pause aria-label="Pause statistics cycle" aria-pressed="false">Pause</button></div></div>
     <div class="cl-stats">${statBox("Total changes", s.total, "")}${statBox("Features shipped", s.feature, "feature", velocityCounts("feature"))}${statBox("Enhancements shipped", s.enhancement, "enhancement", velocityCounts("enhancement"))}${statBox("Bugs fixed", s.bug_fix, "bug_fix", velocityCounts("bug_fix"))}</div>
     <div class="cl-filters">
       <div><span class="cl-filter-label">Kind of change</span>${types}</div>
@@ -486,6 +499,14 @@ export async function handleChangelog(request, url, env, ctx) {
     return new Response("The changelog couldn't load just now.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
   if (url.pathname === "/changelog/rss.xml") return rss(entries);
+  let people = [];
+  try {
+    ({ entries, people } = await withContributors(env, entries));
+  } catch (err) {
+    console.error("changelog contributors:", err.message);
+    // One person's link must not show everyone's changes as theirs; the plain page can do without the filter.
+    if (url.searchParams.has("contributor")) return new Response("The changelog couldn't load this contributor's changes just now.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  }
   const releases = (await loadReleases(env, ctx)) ?? [];
-  return page(renderPage(entries, releases, Date.now(), viewOf(url.searchParams)), cardFor(entries, url.searchParams.get("item")));
+  return page(renderPage(entries, releases, Date.now(), viewOf(url.searchParams, people), people), cardFor(entries, url.searchParams.get("item")));
 }
