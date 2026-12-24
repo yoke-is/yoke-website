@@ -3,3 +3,6 @@ Claude Code, Codex, Gemini and Grok marks: @lobehub/icons-static-svg 1.107.0, MI
 Memory: Remix Icon brain-4-line (selected in app commit fa544c90); Remix Icon License v1.0 (LICENSES/Remix-Icon-1.0.txt).
 
 Product decision: the website identifies supported tools with the same product marks used in the app, as explicitly requested by DROdio. These marks identify compatibility, not endorsement. Hermes retains its existing letter mark because the app does not bundle a Hermes product SVG.
+Header tabs and Discuss's Chat | Sketch, copied from yoke-is/yoke tag v0.1.35 into public/features.html and public/hero-demo.js, path definitions unchanged:
+Discuss (outline/light-bulb 1.0.6) and Chat (outline/chat-bubble-left 2.1.5): Heroicons, Copyright (c) Tailwind Labs, Inc., MIT (LICENSES/MIT-heroicons.txt).
+Sketch (outline/sketching): Tabler Icons, Copyright (c) 2020-2026 Paweł Kuna, MIT (LICENSES/MIT-tabler-icons.txt).

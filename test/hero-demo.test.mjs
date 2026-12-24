@@ -76,13 +76,13 @@ test("hero demo: the story covers four tabs, Claude and Codex at once, and Memor
   assert.ok(last < loop, "every step runs inside the loop");
 });
 
-test("hero demo: the app's bar is Build, Deploy and Shipped, Chat and Board are in Build's own bar, and Memory is in the sidebar", () => {
+test("hero demo: the app's bar is Discuss, Build, Ship and Use, Chat and Sketch are in Discuss's own bar, and Memory is in the sidebar", () => {
   const bar = js.match(/<div class="modes view-toggle" role="group" aria-label="View">([\s\S]*?)\n\s*<\/div>/)?.[1] ?? "";
-  assert.match(bar, /<button[^>]*data-build[^>]*>\$\{icon\("build"\)\}<span class="view-word">Build<\/span><\/button>/);
+  assert.match(bar, /<button[^>]*data-tab="board"[^>]*>\$\{icon\("build"\)\}<span class="view-word">Build<\/span><\/button>/);
   const words = [...bar.matchAll(/<span class="view-word">(\w+)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(words, ["Build", "Deploy", "Shipped"]);
-  assert.match(js, /<section class="view view-chat">\n\s*<div class="sub-bar build-bar">[\s\S]*?aria-pressed="true">Chat</);
-  assert.match(js, /<section class="view view-board[^"]*">\n\s*<div class="sub-bar build-bar">[\s\S]*?aria-pressed="true">Board</);
+  assert.deepEqual(words, ["Discuss", "Build", "Ship", "Use"]);
+  assert.match(js, /<section class="view view-chat">\n\s*<div class="sub-bar build-bar">[\s\S]*?aria-pressed="true">\$\{icon\("chat"\)\}Chat</);
+  assert.doesNotMatch(js, /build-views|data-build/, "the bar before v0.1.35");
   assert.doesNotMatch(bar, /Memory/, "Memory left the bar");
   const rows = [...js.match(/<span class="grow"><\/span>([\s\S]*?)<div class="account">/)[1].matchAll(/<button type="button" class="add"[^>]*>(?:\$\{icon\("\w+"\)\})?(\w+)/g)].map((m) => m[1]);
   assert.deepEqual(rows, ["Inbox", "People", "Library", "Memory", "Search"], "the app's sidebar rows");
