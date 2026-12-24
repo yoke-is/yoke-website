@@ -16,6 +16,7 @@ import { sendReleases } from "./release-mail.js";
 import { sendNewPosts } from "./blog-mail.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
+import { handleVisitor } from "./visitor.js";
 import { handleJoin } from "./join.js";
 import { handleAdminLogs, handleLog, handleMakeLog, purgeLogs, warnLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
@@ -283,6 +284,7 @@ export default {
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
+    if (url.pathname === "/ph/visitor" && request.method === "GET") return handleVisitor(request, env);
     if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url, env);
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);

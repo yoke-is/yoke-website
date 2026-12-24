@@ -2,11 +2,12 @@
 // download counts from GitHub. Sent by the Worker's cron trigger (wrangler.toml [triggers]) and on demand
 // through POST /api/admin/digest (bearer ADMIN_TOKEN; ?dry=1 returns the email without sending it).
 //
-// Visitors are counted as page views: analytics.js keeps PostHog in memory only, so every page load is a
-// new anonymous id and "unique visitors" can't be measured.
+// Visitors are counted by the id src/visitor.js makes for each visitor each Pacific day, so a visitor is counted
+// once a day. Page loads that got no such id count as views alone.
 
 import { json, sendMail } from "./worker.js";
 import { releaseDownloads } from "./downloads.js";
+import { DAY_ID } from "./visitor.js";
 
 // The daily cron in wrangler.toml. It lives here, not in worker.js: every export of the Worker's main
 // module must be a handler, and workerd refuses to start on a string.
@@ -48,12 +49,13 @@ async function posthogStats(env, days) {
       `AND ${LOCAL_DAY} = toDate('${days.report}') ${extra} GROUP BY k ORDER BY n DESC LIMIT 5`);
   const [series, pages, referrers, countries] = await Promise.all([
     hogql(env, `SELECT toString(${LOCAL_DAY}) AS d, countIf(event = '$pageview') AS views, ` +
-      `countIf(event = '$autocapture') AS clicks FROM events WHERE ${SITE} GROUP BY d`),
+      `countIf(event = '$autocapture') AS clicks, ` +
+      `uniqIf(distinct_id, event = '$pageview' AND startsWith(distinct_id, '${DAY_ID}')) AS visitors FROM events WHERE ${SITE} GROUP BY d`),
     top("properties.$pathname"),
     top("properties.$referring_domain", "AND properties.$referring_domain NOT IN ('yoke.is', '$direct', '')"),
     top("properties.$geoip_country_name", "AND properties.$geoip_country_name IS NOT NULL"),
   ]);
-  const byDay = new Map(series.map(([d, views, clicks]) => [d, { views: Number(views), clicks: Number(clicks) }]));
+  const byDay = new Map(series.map(([d, views, clicks, visitors]) => [d, { views: Number(views), clicks: Number(clicks), visitors: Number(visitors) }]));
   return { byDay, pages, referrers, countries };
 }
 
@@ -96,6 +98,7 @@ const list = (rows) => rows.length ? rows.map(([k, n]) => `  ${pad(n, 6)} ${k}`)
 export function render(days, ph, wl, dl, sendNote = "", posthogProject = "") {
   const views = (d) => ph?.byDay.get(d)?.views ?? 0;
   const clicks = (d) => ph?.byDay.get(d)?.clicks ?? 0;
+  const visitors = (d) => ph?.byDay.get(d)?.visitors ?? 0;
   const views7 = ph ? mean(new Map([...ph.byDay].map(([d, v]) => [d, v.views])), days.week) : 0;
   const signups = (d) => wl?.byDay.get(d) ?? 0;
   const line = (label, curr, prev, avg) =>
@@ -103,7 +106,8 @@ export function render(days, ph, wl, dl, sendNote = "", posthogProject = "") {
 
   const out = [`Yoke daily stats for ${days.label} (Pacific)`, ""];
   if (ph) {
-    out.push("yoke.is (PostHog; every page load counts, since the site keeps no visitor id)",
+    out.push("yoke.is (PostHog; a visitor counts once a day)",
+      line("Visitors", visitors(days.report), visitors(days.prev), mean(new Map([...ph.byDay].map(([d, v]) => [d, v.visitors])), days.week)),
       line("Page views", views(days.report), views(days.prev), views7),
       line("Clicks", clicks(days.report), clicks(days.prev), mean(new Map([...ph.byDay].map(([d, v]) => [d, v.clicks])), days.week)),
       "", "Top pages", list(ph.pages), "", "Top referrers", list(ph.referrers), "", "Top countries", list(ph.countries), "");

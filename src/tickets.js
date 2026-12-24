@@ -69,7 +69,7 @@ export async function readJson(request, max = LIMITS.body) {
 
 // The address a limit counts by. One IPv6 customer usually has a whole /64 to pick addresses from, so those
 // count as one; IPv4, also when written as IPv6 (::ffff:1.2.3.4), counts by the address.
-function sender(ip) {
+export function sender(ip) {
   ip = ip.replace(/^::ffff:(?=\d+\.)/i, "");
   if (!ip.includes(":")) return ip;
   const [left, right] = ip.split("::").map((part) => (part ? part.split(":") : []));
