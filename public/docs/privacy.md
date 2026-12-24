@@ -178,4 +178,16 @@ If Yoke's server must not be able to read a project's messages, keep the project
 
 A hosted project is an append-only log in its room's Durable Object on the relay, in plain text: messages, channels, tasks with their comments, memories, requests to agents, and members' names and roles. Changes add a version and keep the old one. There is no room key. A private channel is kept private by the relay's access check, not by encryption, so whoever runs the relay can read it. Only deleting the project or its creator's Yoke account erases the log; removing a member leaves their id, name and messages in it. When someone still in the project deletes their account, their name is stripped from the log's member events and the rest stays. For someone who had already left or been removed, the name can stay in those events.
 
+## Visits to yoke.is
+
+*For newcomers and builders:*
+
+This website counts its visits, so we know which pages help. It uses no cookies and saves nothing in your browser. For each page you open, PostHog, the service that does the counting, gets the page's address, the site you came from, your country and city, your kind of browser and device, your browser's language and time zone, which buttons and links you press, that you used a form, how far down you scrolled and when you left the page. It doesn't get what you type.
+
+To count each visitor once a day, yoke.is turns your network address, your browser's name and the date into a code. The code can't be turned back into your address without a key that only yoke.is has, and you get a new one every day. PostHog uses your address to work out the country and city, and doesn't keep it. **To opt out,** turn on Do Not Track in your browser, or block scripts from yoke.is: then nothing is counted.
+
+*For engineers:*
+
+The site loads posthog-js from its own origin and sends events through its Worker at `/ph`, with in-memory persistence, no person profiles and no session recording; it honours Do Not Track. `/ph/visitor` gives the page its `distinct_id`: an HMAC-SHA256, under a secret only the Worker holds, of the IP address (an IPv6 one by its /64), the user agent and the Pacific date, cut to 128 bits. So a visitor counts once a day, and two people on one network with the same browser count once. The Worker passes the IP address on for GeoIP; the PostHog project is set to discard it afterwards. The code is in [`src/visitor.js`](https://github.com/yoke-is/yoke-website/blob/main/src/visitor.js).
+
 Source: https://yoke.is/docs/privacy
