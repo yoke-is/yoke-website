@@ -10,12 +10,15 @@ if(process.env.CI&&!chromePath)throw new Error('CI requires Chrome for the chang
 // 120 changes an hour apart: every fourth on the Board, the rest elsewhere.
 const areas=['board','chat','voice','agents'];
 const entries=Array.from({length:120},(_,i)=>validEntry({sha:i.toString(16).padStart(40,'0'),title:`Change ${i}`,summary:'What changed.',
- shippedAt:new Date(Date.parse('2026-12-17T00:00:00Z')-i*3_600_000).toISOString(),changeType:['feature','enhancement','bug_fix'][i%3],categories:[areas[i%4]]}));
-const env={DB:d1(),CHANGELOG_TOKEN:'t'.repeat(40)};
+ shippedAt:new Date(Date.now()-i*3_600_000).toISOString(),changeType:['feature','enhancement','bug_fix'][i%3],categories:[areas[i%4]]}));
+const env={DB:d1(['0002_releases_cache.sql','0006_changelog_entries.sql','0024_changelog_credits.sql']),CHANGELOG_TOKEN:'t'.repeat(40)};
 for(const part of [entries.slice(0,100),entries.slice(100)]){
  const res=await worker.fetch(new Request('https://yoke.is/api/changelog/entries',{method:'POST',headers:{authorization:`Bearer ${env.CHANGELOG_TOKEN}`},body:JSON.stringify({entries:part})}),env);
  assert.equal((await res.json()).inserted,part.length);
 }
+// Ada shipped the first ten changes, and nobody is known for the rest.
+await worker.fetch(new Request('https://yoke.is/api/changelog/credits',{method:'POST',headers:{authorization:`Bearer ${env.CHANGELOG_TOKEN}`},
+ body:JSON.stringify({rule:'r1',credits:entries.slice(0,10).map(e=>({sha:e.sha,contributors:[{id:'gh-11',login:'ada'}]}))})}),env);
 // A stored copy of the releases that never goes stale, so the page doesn't ask GitHub for them.
 env.DB.db.prepare("INSERT INTO releases_cache (id, json, fetched_at) VALUES (1, '[]', '9999-01-01T00:00:00Z')").run();
 
@@ -117,5 +120,52 @@ test('changelog paging: an ?item= page shows no filter the server didn\'t apply,
   assert.deepEqual(await b.evaluate(`({active:document.querySelector('.cl-active').hidden,pressed:document.querySelector('.cl-type-filter[data-type="feature"]').getAttribute('aria-pressed'),
    page:document.querySelector('.cl-timeline').dataset.page,newer:document.querySelector('.cl-newer')?.getAttribute('href'),lit:!!document.querySelector('.cl-entry.lit')})`),
    {active:true,pressed:'false',page:'3',newer:'/changelog?page=2',lit:true});
+ },serve);
+});
+
+const seen=`({n:document.querySelectorAll('.cl-entry').length,total:document.querySelector('.cl-stat[data-only-type=""] .cl-stat-n').textContent,
+ features:document.querySelector('.cl-stat[data-only-type="feature"] .cl-stat-n').textContent,period:document.querySelector('[data-stat-period]').textContent,
+ chosen:document.querySelector('.cl-contributor select').selectedOptions[0].textContent,pills:[...document.querySelectorAll('.cl-pill')].map(p=>p.firstChild.textContent),
+ count:document.querySelector('.cl-count').textContent,url:location.pathname+location.search})`;
+const pick=(id)=>`{const s=document.querySelector('.cl-contributor select');s.value=${JSON.stringify(id)};s.dispatchEvent(new Event('change',{bubbles:true}));}`;
+
+test('changelog paging: picking a contributor filters the entries and the totals, and the address reopens the same view',{skip:!chromePath,timeout:60000},async()=>{
+ await withBrowser(async(b)=>{
+  const {evaluate,errors}=b;
+  await open(b);
+  // Held on Past year, so the totals don't move on their own and every change made this year counts.
+  await evaluate(`document.querySelector('[data-stat-pause]').click();for(let i=0;i<3;i++)document.querySelector('[data-stat-period]').click()`);
+  const all=await evaluate(seen);
+  assert.deepEqual([all.n,all.total,all.period,all.chosen,all.pills,all.url],[50,'120','Past year','All',[],'/changelog']);
+  await evaluate(pick('gh-11'));
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='10'`);
+  // Of changes 0 to 9, 0, 3, 6 and 9 are features.
+  const adas={n:10,total:'10',features:'4',period:'Past year',chosen:'ada',pills:['ada'],count:'10 of 120',url:'/changelog?contributor=gh-11'};
+  assert.deepEqual(await evaluate(seen),adas);
+  await evaluate(`document.querySelector('.cl-type-filter[data-type="feature"]').click()`);
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='4'`);
+  assert.equal(await evaluate(`location.search`),'?type=feature&contributor=gh-11');
+  await open(b,'/changelog?contributor=gh-11');
+  await evaluate(`document.querySelector('[data-stat-pause]').click();for(let i=0;i<3;i++)document.querySelector('[data-stat-period]').click()`);
+  assert.deepEqual(await evaluate(seen),adas,'opened from its address');
+  await evaluate(`document.querySelector('.cl-pill-x').click()`);
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='120'`);
+  assert.deepEqual(await evaluate(seen),all,'removing the filter puts everything back');
+  await evaluate(pick('gh-11'));
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='10'`);
+  await evaluate(`document.querySelector('.cl-clear').click()`);
+  await until(b,`document.querySelector('.cl-timeline').dataset.matching==='120'`);
+  assert.deepEqual(await evaluate(seen),all,'so does clear all');
+  assert.deepEqual(errors,[]);
+ },serve);
+});
+
+test('changelog paging: on a phone the contributor menu is 44px tall and the page doesn\'t scroll sideways, even with the longest name',{skip:!chromePath,timeout:30000},async()=>{
+ await withBrowser(async(b)=>{
+  await open(b);
+  const size=await b.evaluate(`(()=>{const s=document.querySelector('.cl-contributor select');s.options[1].textContent='W'.repeat(39);s.value='gh-11';
+   return{height:s.getBoundingClientRect().height,over:document.documentElement.scrollWidth-innerWidth};})()`);
+  assert.ok(size.height>=44,`menu ${size.height}px`);
+  assert.ok(size.over<=0,`${size.over}px too wide`);
  },serve);
 });

@@ -1,9 +1,10 @@
 // Filters for yoke.is/changelog, as on a classic changelog: badges and the Type and Area buttons toggle a
 // filter (an entry shows if it has any chosen area and any chosen type); a stat box shows one type alone,
-// and Total changes clears it. The page holds one page of changes (src/changelog.js, PAGE_SIZE), so a
-// filter asks the server for its first page (?type=…&area=…) and swaps the timeline in, keeping the URL
-// in step; Show older adds the next page below. /changelog?item=<slug> (or #<slug>) opens that entry and
-// flashes it; a #<slug> on another page reloads as ?item=<slug>, which the server serves on its page.
+// and Total changes clears it. The Contributor menu shows one person's changes, and their totals. The page
+// holds one page of changes (src/changelog.js, PAGE_SIZE), so a filter asks the server for its first page
+// (?type=…&area=…&contributor=…) and swaps the timeline in, keeping the URL in step; Show older adds the
+// next page below. /changelog?item=<slug> (or #<slug>) opens that entry and flashes it; a #<slug> on
+// another page reloads as ?item=<slug>, which the server serves on its page.
 // Without this script the filters do nothing, the titles still expand, and Show older is a link.
 (() => {
   let list = document.querySelector(".cl-timeline");
@@ -18,12 +19,18 @@
   const from = (k, sel) => (item ? [] : params.getAll(k).flatMap((v) => v.split(",")).filter((v) => /^[\w-]+$/.test(v) && label(sel(v))));
   const types = new Set(from("type", (t) => `.cl-type-filter[data-type="${t}"]`)), cats = new Set(from("area", (c) => `.cl-areas [data-cat="${c}"]`));
 
+  // One person's id, or "" for everyone; there is no menu while no entry names anyone.
+  const people = document.querySelector(".cl-contributor select");
+  const nameOf = (id) => [...(people?.options ?? [])].find((o) => id && o.value === id)?.textContent;
+  let person = !item && nameOf(params.get("contributor")) ? params.get("contributor") : "";
+
   const show = () => {
+    if (people) people.value = person;
     const only = types.size === 1 ? [...types][0] : types.size === 0 ? "" : null;
     for (const b of document.querySelectorAll(".cl-stat")) b.setAttribute("aria-pressed", String(b.dataset.onlyType === only));
     for (const b of document.querySelectorAll(".cl-type-filter")) b.setAttribute("aria-pressed", String(types.has(b.dataset.type)));
     for (const b of document.querySelectorAll(".cl-areas .cl-cat")) b.setAttribute("aria-pressed", String(cats.has(b.dataset.cat)));
-    pills.replaceChildren(...[...[...types].map((t) => ["type", t, label(`.cl-type-filter[data-type="${t}"]`)]),
+    pills.replaceChildren(...[["contributor", person, nameOf(person)], ...[...types].map((t) => ["type", t, label(`.cl-type-filter[data-type="${t}"]`)]),
       ...[...cats].map((c) => ["cat", c, label(`.cl-areas [data-cat="${c}"]`)])].filter(([, , text]) => text).map(([kind, value, text]) => {
       const pill = document.createElement("span");
       pill.className = "cl-pill";
@@ -38,7 +45,7 @@
       pill.append(x);
       return pill;
     }));
-    active.hidden = types.size + cats.size === 0;
+    active.hidden = types.size + cats.size === 0 && !person;
     count.textContent = `${Number(list.dataset.matching).toLocaleString("en-US")} of ${Number(list.dataset.total).toLocaleString("en-US")}`;
   };
 
@@ -46,6 +53,7 @@
     const q = new URLSearchParams();
     for (const t of types) q.append("type", t);
     for (const c of cats) q.append("area", c);
+    if (person) q.set("contributor", person);
     const s = q.toString();
     return `/changelog${s ? `?${s}` : ""}`;
   };
@@ -55,6 +63,15 @@
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
     if (!doc.querySelector(".cl-timeline")) throw new Error("no timeline");
     return doc;
+  };
+  // The totals are the chosen person's. The boxes stay, so the period they show and the focus do too.
+  const showTotals = (doc) => {
+    for (const box of document.querySelectorAll(".cl-stat")) {
+      const next = doc.querySelector(`.cl-stat[data-only-type="${box.dataset.onlyType}"]`);
+      if (next.dataset.counts) box.dataset.counts = next.dataset.counts;
+      else box.querySelector(".cl-stat-n").textContent = next.querySelector(".cl-stat-n").textContent;
+    }
+    document.dispatchEvent(new Event("cl-counts"));
   };
   // The later of two quick filter changes wins; an earlier answer arriving last is dropped, and so is a
   // page of older changes asked for before the filter changed.
@@ -70,6 +87,7 @@
       list.replaceWith(next);
       list = next;
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
+      showTotals(doc);
       history.replaceState(null, "", url);
       show();
     } catch {
@@ -92,13 +110,16 @@
       const already = types.size === 1 && types.has(t);
       types.clear();
       if (t && !already) types.add(t);
-    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); }
+    } else if (b.classList.contains("cl-clear")) { types.clear(); cats.clear(); person = ""; }
+    else if (b.dataset.kind === "contributor") person = "";
     else if (b.classList.contains("cl-pill-x")) (b.dataset.kind === "type" ? types : cats).delete(b.dataset.value);
     else if (b.dataset.type) toggle(types, b.dataset.type);
     else if (b.dataset.cat) toggle(cats, b.dataset.cat);
     else return;
     void refilter();
   });
+
+  people?.addEventListener("change", () => { person = people.value; void refilter(); });
 
   // The next page's changes go below these, and keyboard focus moves to the first of them. The link to
   // newer changes stays; the next page's own link to older ones replaces this one.
@@ -256,14 +277,13 @@
   const pause = controls.querySelector("[data-stat-pause]");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0, timer = null, userPaused = false;
-  const values = boxes.map((box) => JSON.parse(box.dataset.counts));
   const show = () => {
     const period = periods[index];
     next.textContent = `Past ${period}`;
     next.setAttribute("aria-label", `Past ${period}. Show next statistics period`);
-    boxes.forEach((box, i) => {
+    boxes.forEach((box) => {
       box.querySelector(".cl-stat-label").textContent = `${box.dataset.periodLabel} in the past ${period}`;
-      box.querySelector(".cl-stat-n").textContent = values[i][period].toLocaleString("en-US");
+      box.querySelector(".cl-stat-n").textContent = JSON.parse(box.dataset.counts)[period].toLocaleString("en-US");
     });
   };
   const advance = () => { index = (index + 1) % periods.length; show(); };
@@ -280,6 +300,7 @@
   next.addEventListener("click", () => { advance(); sync(); });
   pause.addEventListener("click", () => { userPaused = !userPaused; sync(); });
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("cl-counts", show);
   motion.addEventListener("change", sync);
   controls.hidden = false;
   show();
