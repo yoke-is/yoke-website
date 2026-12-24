@@ -93,7 +93,7 @@ test("blog: link cards are 1200x630 and carry the X title, description and size 
   assert.deepEqual(cardDimensions("/og.png"), { width: 1200, height: 630 });
   assert.deepEqual(cardDimensions("/changelog-art/pulling-together.jpg"), { width: 1200, height: 630 });
   assert.throws(() => cardDimensions("/favicon-32.png"), /32x32; X and LinkedIn cards need 1200x630/);
-  assert.throws(() => cardDimensions("/changelog-art/chat.webp"), /PNG or JPEG/);
+  assert.throws(() => cardDimensions("/changelog-art/pulling-together.webp"), /PNG or JPEG/);
   // A JPEG with fill bytes and a length-free marker before its frame header, and broken files.
   const sof = Buffer.from([0xff, 0xc0, 0x00, 0x11, 0x08, 0x02, 0x76, 0x04, 0xb0]);
   const app0 = Buffer.from([0xff, 0xe0, 0x00, 0x04, 0x00, 0x00]);
@@ -146,7 +146,7 @@ test("blog: a post with unsupported Markdown names the post in the build error",
 
 test("blog: hero dimensions come from WebP asset metadata", () => {
   assert.deepEqual(imageDimensions("/changelog-art/pulling-together.webp"), { width: 1672, height: 941 });
-  assert.deepEqual(imageDimensions("/changelog-art/chat.webp"), { width: 1200, height: 675 });
+  assert.deepEqual(imageDimensions("/changelog-pictures/reply.webp"), { width: 1800, height: 1012 });
   const post = parsePost(FRONT.replace("tags:", 'image: "/changelog-art/pulling-together.webp"\nimage_alt: "Drawing"\ntags:'), "art");
   assert.match(build([post])["blog/art.html"], /width="1672" height="941"/);
 });

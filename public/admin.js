@@ -27,7 +27,7 @@
 
   const signInNote = () => {
     const a = document.createElement("a");
-    a.href = "/sign-in";
+    a.href = "/sign-in#log-in";
     a.textContent = "Sign in";
     note.replaceChildren(a, " with your Yoke account, then open yoke.is/admin again.");
   };
@@ -90,7 +90,7 @@
       a.textContent = `#${t.id} ${t.subject}`;
       const meta = document.createElement("span");
       meta.className = "who";
-      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · last change ${when(t.updated_at)}`;
+      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · ${t.waiting_since ? `waiting since ${when(t.waiting_since)}` : `last change ${when(t.updated_at)}`}`;
       li.append(a, meta);
       return li;
     }));
@@ -120,6 +120,8 @@
     $("ticket-meta").textContent = `${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
       `${t.app_version ? ` · ${t.app_version}` : ""}${t.os ? ` · ${t.os}` : ""} · opened ${when(t.created_at)}`;
     statusForm.elements.status.value = t.status;
+    $("ticket-older").hidden = !t.older;
+    $("ticket-older").textContent = `Only the newest ${t.messages.length} messages are shown.`;
     thread.replaceChildren(...t.messages.map((m) => {
       const li = document.createElement("li");
       li.className = m.role === "admin" ? "is-admin" : "";

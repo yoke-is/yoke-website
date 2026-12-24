@@ -7,7 +7,7 @@
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, ticketById } from "./tickets.js";
+import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, thread, ticketById } from "./tickets.js";
 
 export const QUEUE_PAGE = 200;
 
@@ -35,11 +35,12 @@ async function member(request, env) {
   return m ? { member: m } : outsider;
 }
 
-// When a ticket waiting on support began to wait: the person's first message since support last replied,
-// so writing again doesn't cost them their place. Anything else waits since its last change.
+// When a ticket waiting on support began to wait: the person's first message since support last replied
+// or took it out of waiting without a reply, so writing again doesn't cost them their place. Anything
+// else waits since its last change.
 const WAITING_SINCE = `CASE status WHEN 'awaiting_support' THEN COALESCE((
-  SELECT MIN(m.created_at) FROM ticket_messages m WHERE m.ticket_id = tickets.id AND m.role = 'user' AND m.id > COALESCE((
-    SELECT MAX(a.id) FROM ticket_messages a WHERE a.ticket_id = tickets.id AND a.role = 'admin'), 0)
+  SELECT MIN(m.created_at) FROM ticket_messages m WHERE m.ticket_id = tickets.id AND m.role = 'user' AND m.id > MAX(COALESCE((
+    SELECT MAX(a.id) FROM ticket_messages a WHERE a.ticket_id = tickets.id AND a.role = 'admin'), 0), COALESCE(tickets.handled_to, 0))
 ), updated_at) ELSE updated_at END`;
 
 // Waiting on support first, then waiting on the person, each longest-waiting first; resolved ones
@@ -50,7 +51,8 @@ async function queue(env, view, pages) {
   const limit = pages * QUEUE_PAGE;
   const statuses = VIEWS[view];
   const rows = (await env.DB.prepare(
-    `SELECT id, email, subject, status, source, created_at, updated_at FROM tickets
+    `SELECT id, email, subject, status, source, created_at, updated_at,
+       CASE status WHEN 'awaiting_support' THEN ${WAITING_SINCE} END AS waiting_since FROM tickets
      WHERE status IN (SELECT value FROM json_each(?1))
      ORDER BY CASE status WHEN 'awaiting_support' THEN 0 WHEN 'awaiting_user' THEN 1 ELSE 2 END,
        CASE WHEN status = 'resolved' THEN NULL ELSE ${WAITING_SINCE} END ASC, updated_at DESC, id
@@ -60,12 +62,8 @@ async function queue(env, view, pages) {
 }
 
 async function ticketWithThread(env, t) {
-  const messages = (await env.DB.prepare(
-    `SELECT m.role, m.body, m.created_at, c.name AS author_name FROM ticket_messages m
-     LEFT JOIN cs_members c ON c.handle = m.author WHERE m.ticket_id = ?1 ORDER BY m.id`,
-  ).bind(t.id).all()).results;
-  const { token, ip_hash, user_id, issuer, acked, ...ticket } = t;
-  return { ...ticket, signed_in: Boolean(user_id), messages };
+  const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, ...ticket } = t;
+  return { ...ticket, signed_in: Boolean(user_id), ...(await thread(env, t.id, { authors: true })) };
 }
 
 /** /api/support/queue and /api/support/tickets/<id>[/messages], for members of the group only. */
@@ -89,9 +87,9 @@ export async function handleSupportQueue(request, env, ctx, path) {
     if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
     const { message, error } = await readMessage(request);
     if (error) return error;
-    const { status, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
+    const { status, token, error: refused } = await addMessage(env, t, "admin", message, new Date(), who.member.handle);
     if (refused) return refused;
-    mailReply(env, ctx, t, message);
+    mailReply(env, ctx, { ...t, token }, message);
     return json(200, { ok: true, status });
   }
   if (request.method === "GET") return json(200, { ok: true, ticket: await ticketWithThread(env, t) });

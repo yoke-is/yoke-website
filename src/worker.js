@@ -4,6 +4,8 @@
 // support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; secret links to app logs in src/logs.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
+import { handleContributors } from "./changelog-credits.js";
+import { handleContributorsPage } from "./contributors.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
@@ -15,7 +17,7 @@ import { sendNewPosts } from "./blog-mail.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
-import { handleLog, handleMakeLog, purgeLogs } from "./logs.js";
+import { handleAdminLogs, handleLog, handleMakeLog, purgeLogs, warnLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
@@ -277,6 +279,7 @@ export default {
     if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
     if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
     if (url.pathname === "/api/logs") return handleMakeLog(request, env);
+    if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, { recoverable: true });
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
@@ -284,7 +287,10 @@ export default {
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
-    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads"].includes(url.pathname)) return handleChangelogApi(request, env, url);
+    if (url.pathname === "/contributors/") return Response.redirect(`${url.origin}/contributors`, 301);
+    if (url.pathname === "/contributors") return handleContributorsPage(request, env);
+    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
+    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
     if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");
@@ -301,6 +307,7 @@ export default {
     }
     if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
+    if (url.pathname === "/api/admin/logs") return handleAdminLogs(request, env);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
     if (url.pathname === "/api/admin/messages") return handleAdminMessages(request, env);
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
@@ -318,9 +325,10 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
-    // And a mail when support messages or tickets are running out of room.
+    // Mails when support messages, tickets or log links are running out of room.
     ctx.waitUntil(warnStorage(env).catch((err) => console.error("message storage warning failed:", err?.message ?? err)));
     ctx.waitUntil(warnTicketStorage(env).catch((err) => console.error("ticket storage warning failed:", err?.message ?? err)));
+    ctx.waitUntil(warnLogs(env).catch((err) => console.error("log link warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
         if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");

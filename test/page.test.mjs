@@ -120,7 +120,7 @@ test("copy: current wording", () => {
   // "Agents multiply. Attention doesn't." is two full sentences, so it keeps its period; other headings don't.
   for (const [, , id, inner] of headings.filter(([, , id]) => id !== "problem-title")) assert.doesNotMatch(inner.replace(/<[^>]+>/g, "").trim(), /\.$/, `${id} has no trailing period`);
   assert.match(html, /<li class="roster-any">and anything that runs in a terminal<\/li>/);
-  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · Created by <a href="https:\/\/drodio\.com">DROdio<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
+  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a> · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
   assert.doesNotMatch(html, /Open source under the MIT License/);
   assert.match(html, /<title>Yoke: the multiplayer software factory<\/title>/);
   assert.doesNotMatch(html, /harness/i);
@@ -229,13 +229,15 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
   const root = new URL("../", import.meta.url);
   const pages = (await readdir(new URL("public/", root), { recursive: true }))
     .filter((f) => f.endsWith(".html") && !f.startsWith("vendor")).map((f) => `public/${f}`);
-  const sources = [...pages, "src/changelog.js", "tools/blog.mjs"];
+  const sources = [...pages, "src/changelog.js", "src/contributors.js", "tools/blog.mjs"];
   let footers = 0;
   for (const file of sources) {
     const text = await readFile(new URL(file, root), "utf8");
     const footer = text.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0];
     if (!footer) continue;
     footers++;
+    assert.match(footer, / · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · /, file);
+    assert.doesNotMatch(footer, /Created by/, file);
     assert.match(footer, /<a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/a>/, file);
   }
   assert.ok(footers >= sources.length - 2, `${footers} of ${sources.length} files have a footer`);

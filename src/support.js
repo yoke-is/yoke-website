@@ -3,14 +3,16 @@
 // Apps and pages see members by handle and name only.
 
 import { json, normalizeEmail } from "./worker.js";
-import { SITE_ORIGIN, signedIn, trustedIssuers } from "./identity.js";
-import { isAdmin, ticketUrl } from "./tickets.js";
+import { SITE_ORIGIN, accountLimit, signedIn, trustedIssuers } from "./identity.js";
+import { isAdmin, newToken, readJson, ticketUrl } from "./tickets.js";
 
 const NAME_MAX = 40;
 /** The most tickets one list answers, newest change first. */
 export const MY_TICKETS_MAX = 100;
 /** The most verified addresses one account's list matches older tickets by. */
 const ADDRESSES_MAX = 20;
+const addressesOf = (signed) =>
+  [...new Set([signed.email, ...(signed.emails ?? [])].map(normalizeEmail).filter(Boolean))].slice(0, ADDRESSES_MAX);
 
 /**
  * The signed-in account's tickets: those made from it, and those made signed out (before tickets
@@ -19,7 +21,7 @@ const ADDRESSES_MAX = 20;
  * was already mailed.
  */
 export async function myTickets(env, signed) {
-  const addresses = [...new Set([signed.email, ...(signed.emails ?? [])].map(normalizeEmail).filter(Boolean))].slice(0, ADDRESSES_MAX);
+  const addresses = addressesOf(signed);
   const byAddress = addresses.length ? ` OR (user_id IS NULL AND email IN (${addresses.map((_, i) => `?${i + 4}`).join(", ")}))` : "";
   const rows = (await env.DB.prepare(
     `SELECT id, token, subject, status, created_at, updated_at, user_id FROM tickets
@@ -30,6 +32,30 @@ export async function myTickets(env, signed) {
     tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
     more: rows.length > MY_TICKETS_MAX,
   };
+}
+
+/**
+ * POST /api/support/replace-link {number}: gives one of the caller's tickets (as myTickets decides) a new
+ * secret link and answers it; the old one finds nothing from then on. The old link isn't proof enough to
+ * ask: whoever it was shared with could take the ticket from the person who filed it.
+ */
+async function replaceLink(request, env) {
+  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
+  const { signed: account, error: signedOut } = await signedIn(request, env);
+  if (signedOut) return signedOut;
+  const over = await accountLimit(env, account, "TICKETS_RL", "link:");
+  if (over) return over;
+  const { body, error } = await readJson(request);
+  if (error) return json(error[0], { ok: false, error: error[1] });
+  if (!Number.isSafeInteger(body.number) || body.number < 1) return json(400, { ok: false, error: "invalid_number" });
+  const { signed, error: refused } = await signedIn(request, env, { profile: true });
+  if (refused) return refused;
+  const addresses = addressesOf(signed);
+  const byAddress = addresses.length ? ` OR (user_id IS NULL AND email IN (${addresses.map((_, i) => `?${i + 5}`).join(", ")}))` : "";
+  const ticket = await env.DB.prepare(
+    `UPDATE tickets SET token = ?1 WHERE id = ?2 AND ((issuer = ?3 AND user_id = ?4)${byAddress}) RETURNING token`,
+  ).bind(newToken(), body.number, signed.issuer, signed.user, ...addresses).first();
+  return ticket ? json(200, { ok: true, url: ticketUrl(ticket.token) }) : json(404, { ok: false, error: "not_found" });
 }
 
 /** The most waiting tickets, and the most replies, one read of the updates answers, newest message first. */
@@ -85,9 +111,11 @@ const newHandle = () => `cs_${[...crypto.getRandomValues(new Uint8Array(8))].map
 // GET /api/support/me: whether the caller is in the group. GET /api/support/team: who is, for @mention.
 // GET /api/support/my-tickets: the caller's own tickets (myTickets).
 // GET /api/support/ticket-updates: tickets waiting on the caller or answered for them (ticketUpdates).
+// POST /api/support/replace-link: a new secret link for one of them (replaceLink).
 // Known limit: me and team check the token, not Clerk's profile, so a banned account answers until its token expires.
 export async function handleSupport(request, env, url) {
   const p = url.pathname;
+  if (p === "/api/support/replace-link") return replaceLink(request, env);
   if (!["me", "team", "my-tickets", "ticket-updates"].some((x) => p === `/api/support/${x}`)) return json(404, { ok: false, error: "not_found" });
   if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
   const mine = p === "/api/support/my-tickets";
@@ -138,8 +166,9 @@ export async function handleAdminMembers(request, env, path) {
   }
   const m = /^\/(cs_[0-9a-f]{16})$/.exec(path);
   if (m && request.method === "DELETE") {
-    const { meta } = await env.DB.prepare("DELETE FROM cs_members WHERE handle = ?1").bind(m[1]).run();
-    return json(meta.changes === 1 ? 200 : 404, meta.changes === 1 ? { ok: true } : { ok: false, error: "not_found" });
+    // By the row, not D1's count, which takes in the conversations deleted with the member.
+    const removed = await env.DB.prepare("DELETE FROM cs_members WHERE handle = ?1 RETURNING handle").bind(m[1]).first();
+    return json(removed ? 200 : 404, removed ? { ok: true } : { ok: false, error: "not_found" });
   }
   return json(405, { ok: false, error: "method_not_allowed" });
 }

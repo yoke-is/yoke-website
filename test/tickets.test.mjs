@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, STORE, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -13,7 +13,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   const exec = (sql, args) => {
     if (shim.failOn && sql.includes(shim.failOn)) throw new Error("D1 down");
@@ -426,6 +426,110 @@ test("the storage limit counts messages, and is checked in the same statement as
   assert.equal((await reply()).status, 503);
 });
 
+// Adds `n` messages to a ticket, straight into the database.
+const write = (env, id, role, n) => env.DB.db.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?1)
+  INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT ?2, ?3, ?3 || ' ' || i, '2026-01-01' FROM n`).run(n, id, role);
+
+test("one ticket takes so many messages from its person, then says where to write; support still answers", async () => {
+  const { env, req, adminReq, sent } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  write(env, number, "user", PERSON_MESSAGES - 2);
+  write(env, number, "admin", 5);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  sent.length = 0;
+  const reply = () => req("/api/tickets/thread", { method: "POST", headers: { "x-ticket-token": token }, body: { message: "Still broken." } });
+  const all = await Promise.all(Array.from({ length: 5 }, reply));
+  assert.deepEqual(all.map((r) => r.status).sort(), [200, 409, 409, 409, 409], "the last one that fits, even at the same moment");
+  assert.equal(sent.length, 1);
+  await adminReq(`/api/admin/tickets/${number}`, { method: "PATCH", body: { status: "resolved" } });
+  assert.deepEqual(await reply(), { status: 409, body: { ok: false, error: "ticket_full", email: "hello@yoke.is" } });
+  assert.equal(env.DB.db.prepare("SELECT status FROM tickets WHERE id = ?").get(number).status, "resolved", "a refused reply doesn't reopen the ticket");
+  assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE role = 'user'").get().n, PERSON_MESSAGES);
+  assert.equal((await adminReq(`/api/admin/tickets/${number}/messages`, { method: "POST", body: { message: "Hi." } })).status, 200);
+  assert.equal((await req("/api/tickets", { method: "POST", body: ticket() })).status, 200, "another ticket is unaffected");
+});
+
+test("a ticket is read by its newest messages, oldest of them first, and says when older ones are left out", async () => {
+  const { env, req, adminReq } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  write(env, number, "admin", THREAD_MAX - 1);
+  const read = async () => [await req("/api/tickets/thread", { headers: { "x-ticket-token": token } }), await adminReq(`/api/admin/tickets/${number}`)].map((r) => r.body.ticket);
+  for (const t of await read()) {
+    assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.older], [THREAD_MAX, "It crashed.", `admin ${THREAD_MAX - 1}`, false]);
+  }
+  write(env, number, "user", 1);
+  for (const t of await read()) {
+    assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.older], [THREAD_MAX, "admin 1", "user 1", true]);
+  }
+  // The database is asked for no more than that, however long the ticket is.
+  write(env, number, "user", 50);
+  const { prepare } = env.DB;
+  const given = [];
+  env.DB.prepare = (sql) => {
+    const s = prepare(sql);
+    return !/FROM ticket_messages/.test(sql) ? s : { ...s, bind: (...a) => ({ all: async () => {
+      const r = await s.bind(...a).all();
+      given.push(r.results.length);
+      return r;
+    } }) };
+  };
+  await read();
+  env.DB.prepare = prepare;
+  assert.deepEqual(given, [THREAD_MAX + 1, THREAD_MAX + 1]);
+});
+
+test("reading a ticket has its own rate limit, apart from sending", async () => {
+  const { env, req } = setup({ limit: 1 });
+  const keys = [];
+  env.THREAD_RL = { limit: async ({ key }) => ({ success: keys.push(key) <= 4 }) };
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const read = () => req("/api/tickets/thread", { headers: { "x-ticket-token": token } });
+  assert.deepEqual([(await read()).status, (await read()).status], [200, 200], "reads don't use up the allowance for sending");
+  const { prepare } = env.DB;
+  env.DB.prepare = () => assert.fail("a refused read touches no table");
+  const r = await read();
+  env.DB.prepare = prepare;
+  assert.deepEqual([r.status, r.body.error], [429, "rate_limited"]);
+  const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const limit = Number(/\[\[ratelimits\]\]\nname = "THREAD_RL"\nnamespace_id = "\d+"\nsimple = \{ limit = (\d+), period = 60 \}/.exec(toml)?.[1]);
+  assert.equal(limit, 60);
+});
+
+test("one ticket's reads are counted together, whoever sends them, and another ticket's apart", async () => {
+  const { env, req } = setup();
+  const seen = new Map();
+  env.THREAD_RL = { limit: async ({ key }) => (seen.set(key, (seen.get(key) ?? 0) + 1), { success: seen.get(key) <= 3 }) };
+  const [a, b] = [(await req("/api/tickets", { method: "POST", body: ticket() })).body, (await req("/api/tickets", { method: "POST", body: ticket() })).body];
+  const read = async (t, n) => (await req("/api/tickets/thread", { headers: { "x-ticket-token": t.token, "cf-connecting-ip": `203.0.113.${n}` } })).status;
+  assert.deepEqual([await read(a, 1), await read(a, 2), await read(a, 3), await read(a, 4)], [200, 200, 200, 429]);
+  assert.equal(await read(b, 5), 200);
+  assert.ok(![...seen.keys()].some((k) => k.includes(a.token)), "the secret link isn't handed to the limiter");
+});
+
+test("without a reading limit in its settings, a copy of the site doesn't count reads as sending", async () => {
+  const { req } = setup({ limit: 2 });
+  const { token } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const headers = { "x-ticket-token": token };
+  for (let i = 0; i < 4; i++) assert.equal((await req("/api/tickets/thread", { headers })).status, 200);
+  assert.equal((await req("/api/tickets/thread", { method: "POST", headers, body: { message: "Hi." } })).status, 200);
+});
+
+test("reading a ticket gives at most so many bytes of text, and says older messages are left out", async () => {
+  const { env, req } = setup();
+  const { token, number } = (await req("/api/tickets", { method: "POST", body: ticket() })).body;
+  const size = 8000 * 3, fit = Math.floor(THREAD_BYTES / size);
+  const add = () => env.DB.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?, 'user', ?, '2026-01-01')").run(number, "語".repeat(8000));
+  const read = async () => (await req("/api/tickets/thread", { headers: { "x-ticket-token": token } })).body.ticket;
+  for (let i = 0; i < fit; i++) add();
+  let t = await read();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.older], [fit + 1, "It crashed.", false]);
+  assert.deepEqual(Object.keys(t.messages[0]), ["role", "body", "created_at"]);
+  add();
+  t = await read();
+  assert.deepEqual([t.messages.length, t.older], [fit, true]);
+  assert.ok(t.messages.every((m) => m.body.length === 8000));
+});
+
 test("a body that isn't valid UTF-8 is refused, and other alphabets are kept as written", async () => {
   const { env, req } = setup();
   const message = "Не открывается 日本語 🙂";
@@ -485,7 +589,7 @@ test("a deleted ticket keeps its number and nothing else, and every route treats
   assert.equal((await adminReq(path, { method: "DELETE" })).status, 200);
   const { created_at, updated_at, ...row } = db.prepare("SELECT * FROM tickets WHERE id = ?").get(t.number);
   assert.deepEqual({ ...row }, { id: t.number, token: `deleted-${t.number}`, email: "", subject: "", status: "deleted", source: "web", app_version: null,
-    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null });
+    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null, handled_to: null, handled_before: null });
   assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
 
   for (const [what, r] of Object.entries({

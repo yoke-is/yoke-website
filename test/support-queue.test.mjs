@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { ADMIN, LIVE, setup } from "./support-env.mjs";
 import { QUEUE_PAGE } from "../src/support-queue.js";
-import { addMessage } from "../src/tickets.js";
+import { THREAD_MAX, addMessage } from "../src/tickets.js";
 import { publishableKey } from "../src/admin-page.js";
 
 const ROUTES = (id) => [
@@ -63,7 +63,7 @@ test("support queue: needing a reply first, each oldest first; resolved only whe
   assert.equal(r.body.view, "open");
   assert.equal(r.body.more, false);
   assert.deepEqual(r.body.tickets.map((t) => t.id), [waitOld, waitNew, userOld, userNew]);
-  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "updated_at"]);
+  assert.deepEqual(Object.keys(r.body.tickets[0]).sort(), ["created_at", "email", "id", "source", "status", "subject", "updated_at", "waiting_since"]);
   assert.equal(r.body.tickets[0].email, "waitingold@example.com");
 
   const ids = async (status) => (await s.req(`/api/support/queue?status=${status}`, { token: "tok-mark" })).body.tickets.map((t) => t.id);
@@ -86,6 +86,105 @@ test("support queue: a follow-up doesn't lose the person their place; a reply fr
   await say(old, "admin", "2026-12-19T10:00:00.000Z");
   await say(old, "user", "2026-12-20T10:00:00.000Z");
   assert.deepEqual(await ids(), [newer, old], "answered, so waiting only since the next message");
+});
+
+test("support queue: a ticket resolved or put to waiting on the person without a reply starts a new wait when they write again", async () => {
+  for (const status of ["resolved", "awaiting_user"]) {
+    const s = setup();
+    await s.addMember("user_mark", "Mark");
+    const old = await s.ticket("Old", { at: "2026-12-10T10:00:00.000Z" });
+    const newer = await s.ticket("Newer", { at: "2026-12-15T10:00:00.000Z" });
+    const waits = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets.map((t) => [t.id, t.waiting_since]);
+    const say = (at) => addMessage(s.env, { id: old }, "user", "Still broken", new Date(at));
+    assert.deepEqual(await waits(), [[old, "2026-12-10T10:00:00.000Z"], [newer, "2026-12-15T10:00:00.000Z"]]);
+    assert.equal((await s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status } })).status, 200);
+    await say("2026-12-20T10:00:00.000Z");
+    await say("2026-12-21T10:00:00.000Z");
+    assert.deepEqual(await waits(), [[newer, "2026-12-15T10:00:00.000Z"], [old, "2026-12-20T10:00:00.000Z"]], `${status}, then two more messages`);
+    // Saving the status it already has isn't an answer.
+    await s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status: "awaiting_support" } });
+    assert.deepEqual((await waits()).at(-1), [old, "2026-12-20T10:00:00.000Z"], status);
+  }
+});
+
+test("support queue: a status changed by mistake and put back gives the person their place again", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const old = await s.ticket("Old", { at: "2026-12-10T10:00:00.000Z" });
+  const newer = await s.ticket("Newer", { at: "2026-12-15T10:00:00.000Z" });
+  const patch = (status) => s.req(`/api/support/tickets/${old}`, { method: "PATCH", token: "tok-mark", body: { status } });
+  const say = (at) => addMessage(s.env, { id: old }, "user", "Still broken", new Date(at));
+  const waits = async () => (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body.tickets.map((t) => [t.id, t.waiting_since]);
+  const first = [[old, "2026-12-10T10:00:00.000Z"], [newer, "2026-12-15T10:00:00.000Z"]];
+  for (const out of [["resolved"], ["awaiting_user"], ["awaiting_user", "resolved"]]) {
+    for (const status of [...out, "awaiting_support"]) assert.equal((await patch(status)).status, 200);
+    assert.deepEqual(await waits(), first, `${out} and back`);
+  }
+  await say("2026-12-16T10:00:00.000Z");
+  assert.deepEqual(await waits(), first, "writing again keeps it");
+  // Resolved for good, then written on again: a mistake now goes back to that second wait, not the first.
+  await patch("resolved");
+  await say("2026-12-20T10:00:00.000Z");
+  await patch("resolved");
+  await patch("awaiting_support");
+  assert.deepEqual((await waits()).at(-1), [old, "2026-12-20T10:00:00.000Z"]);
+});
+
+test("support queue: choosing the status a ticket already has changes nothing", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    const id = await s.ticket(`Is ${status}`, { at: "2026-12-10T10:00:00.000Z" });
+    const row = () => ({ ...s.db.prepare("SELECT * FROM tickets WHERE id = ?1").get(id) });
+    const patch = () => s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } });
+    await patch();
+    s.db.prepare("UPDATE tickets SET updated_at = ?1, resolved_at = ?2 WHERE id = ?3")
+      .run("2026-12-11T10:00:00.000Z", status === "resolved" ? "2026-12-11T10:00:00.000Z" : null, id);
+    const before = row();
+    assert.deepEqual((await patch()).body, { ok: true, status });
+    assert.deepEqual(row(), before, status);
+  }
+});
+
+test("support queue: only a ticket needing a reply says since when, and an answered one put back waits from then", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Hello", { at: "2026-12-10T10:00:00.000Z" });
+  const patch = (status) => s.req(`/api/support/tickets/${id}`, { method: "PATCH", token: "tok-mark", body: { status } });
+  const row = async (view) => (await s.req(`/api/support/queue?status=${view}`, { token: "tok-mark" })).body.tickets[0];
+  await addMessage(s.env, { id }, "admin", "Try again", new Date("2026-12-11T10:00:00.000Z"));
+  assert.equal((await row("awaiting_user")).waiting_since, null);
+  await patch("resolved");
+  assert.equal((await row("resolved")).waiting_since, null);
+  await patch("awaiting_support");
+  const back = await row("awaiting_support");
+  assert.equal(back.waiting_since, back.updated_at);
+  assert.ok(back.waiting_since > "2026-12-11T10:00:00.000Z");
+  const seen = [
+    (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket,
+    (await s.req(`/api/admin/tickets/${id}`, { token: ADMIN })).body.ticket,
+  ];
+  for (const ticket of seen) for (const kept of ["handled_to", "handled_before"]) assert.ok(!(kept in ticket), `${kept} is for the queue's order only`);
+});
+
+test("support queue: the migration counts what was written on tickets already out of the queue as handled", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  // Tickets as they were before the migration, which then runs on them.
+  const columns = s.db.prepare("SELECT name FROM pragma_table_info('tickets') WHERE name LIKE 'handled%'").all();
+  for (const { name } of columns) s.db.exec(`ALTER TABLE tickets DROP COLUMN ${name}`);
+  const ids = {};
+  for (const status of ["awaiting_support", "awaiting_user", "resolved"]) {
+    ids[status] = await s.ticket(`Was ${status}`, { status, at: "2026-12-10T10:00:00.000Z" });
+  }
+  s.db.exec(readFileSync(new URL("../migrations/0019_ticket_handled_to.sql", import.meta.url), "utf8"));
+  for (const id of Object.values(ids)) await addMessage(s.env, { id }, "user", "Hello again", new Date("2026-12-20T10:00:00.000Z"));
+  const { tickets } = (await s.req("/api/support/queue?status=awaiting_support", { token: "tok-mark" })).body;
+  assert.deepEqual(Object.fromEntries(tickets.map((t) => [t.id, t.waiting_since])), {
+    [ids.awaiting_support]: "2026-12-10T10:00:00.000Z",
+    [ids.awaiting_user]: "2026-12-20T10:00:00.000Z",
+    [ids.resolved]: "2026-12-20T10:00:00.000Z",
+  });
 });
 
 test("support queue: a long queue says there is more", async () => {
@@ -177,6 +276,19 @@ test("support queue: a member opens a ticket, replies as Yoke with their name ke
   for (const bad of ["0", "01", "-1", "1x", "abc", "99999999999999999"]) {
     assert.equal((await s.req(`/api/support/tickets/${bad}`, { token: "tok-mark" })).status, 404, bad);
   }
+});
+
+test("support queue: a long ticket opens at its newest messages and says older ones are left out", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const id = await s.ticket("Long one");
+  const open = async () => (await s.req(`/api/support/tickets/${id}`, { token: "tok-mark" })).body.ticket;
+  for (let i = 1; i < THREAD_MAX; i++) s.db.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) VALUES (?1, 'user', ?2, '2026-12-01')").run(id, `more ${i}`);
+  let t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.older], [THREAD_MAX, "About Long one", false]);
+  await s.req(`/api/support/tickets/${id}/messages`, { method: "POST", token: "tok-mark", body: { message: "Hello." } });
+  t = await open();
+  assert.deepEqual([t.messages.length, t.messages[0].body, t.messages.at(-1).body, t.messages.at(-1).author_name, t.older], [THREAD_MAX, "more 1", "Hello.", "Mark", true]);
 });
 
 test("support queue: a ticket deleted by the admin is gone from every view and route, and from its maker's lists", async () => {

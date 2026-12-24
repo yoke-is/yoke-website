@@ -6,9 +6,10 @@
     invalid_email: "That doesn't look like a complete email address.",
     subject_and_message_required: "Add a subject and tell us what happened.",
     message_too_long: "That message is too long (8,000 characters at most).",
-    rate_limited: "Too many tickets from here just now. Wait a minute and try again.",
+    rate_limited: "Too many requests from here just now. Wait a minute and try again.",
     tickets_full: "We can't take messages here right now. Email hello@yoke.is instead.",
-    not_found: "This ticket link doesn't work. Check that you copied the whole link.",
+    ticket_full: "This ticket can't take more replies. Email hello@yoke.is instead.",
+    not_found: "This ticket link doesn't work. Check that you copied the whole link. If it was replaced, use the new one.",
   };
   const say = (el, kind, text) => {
     el.className = "status " + (kind === "ok" ? "is-ok" : kind === "error" ? "is-error" : "");
@@ -57,6 +58,9 @@
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
     meta.textContent = `Ticket #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
+    const older = document.getElementById("ticket-older");
+    older.hidden = !t.older;
+    older.textContent = `Only the newest ${t.messages.length} messages are shown.`;
     list.replaceChildren(...t.messages.map((m) => {
       const li = document.createElement("li");
       li.className = m.role === "admin" ? "is-admin" : "";
@@ -88,5 +92,7 @@
     load();
   });
   load();
+  // Another link in the same tab, such as the new one after a replacement, changes only the hash.
+  addEventListener("hashchange", () => location.reload());
   setInterval(() => { if (!document.hidden) load(); }, 30000);
 })();

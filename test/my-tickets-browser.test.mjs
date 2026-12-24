@@ -1,5 +1,5 @@
 // yoke.is/support/mine in headless Chrome against the real Worker: a stand-in for Clerk signs the page in
-// as the account named in ?as=, and the fake Identity entrypoint (test/support-env.mjs) says who that is.
+// as the account named in ?as= (none can be reached for ?as=offline), and the fake Identity entrypoint (test/support-env.mjs) says who that is.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
@@ -10,7 +10,7 @@ if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the s
 
 const CLERK = `(() => {
   const as = new URLSearchParams(location.search).get("as");
-  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => as } : null };
+  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => { if (as === "offline") throw new Error("network"); return as; } } : null };
 })()`;
 
 test("your tickets page: each person sees only their own tickets and each one's status", { skip: !chromePath, timeout: 60000 }, async () => {
@@ -47,11 +47,56 @@ test("your tickets page: each person sees only their own tickets and each one's 
     assert.deepEqual(await open("tok-dro"), { note: "1 ticket", items: [[`#${mine.number + 2} Dro's ticket`, (await s.req("/api/support/my-tickets", { token: "tok-dro" })).body.tickets[0].url, "Waiting on us"]] });
     assert.deepEqual(await open("tok-eve"), { note: "You have no tickets.", items: [] });
     assert.deepEqual(await open(), { note: "Sign in with your Yoke account to see your tickets. A ticket's own link opens it without signing in.", items: [] });
-    assert.equal(await evaluate(`document.querySelector("#mine-status a").getAttribute("href")`), "/sign-in");
+    assert.equal(await evaluate(`document.querySelector("#mine-status a").getAttribute("href")`), "/sign-in#log-in");
     assert.deepEqual(await open("tok-down"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] });
+    assert.deepEqual(await open("offline"), { note: "Your tickets can't be shown right now. Try again in a minute.", items: [] }, "a signed-in person isn't told to sign in");
+
+    // Replace link asks first, and Cancel leaves the link alone.
+    await open("tok-mark");
+    const row = `[...document.querySelectorAll("#mine-list li")].at(-1)`;
+    const press = (name) => evaluate(`[...${row}.querySelectorAll("button")].find((b) => b.textContent === ${JSON.stringify(name)}).click()`);
+    const read = () => evaluate(`({ href: ${row}.querySelector("a").getAttribute("href"), words: ${row}.querySelector(".replace-link p")?.textContent ?? "", buttons: [...${row}.querySelectorAll("button")].map((b) => b.textContent) })`);
+    const settled = async () => {
+      for (let n = 0; n < 250 && /^Replacing/.test((await read()).words); n++) await sleep(20);
+      return read();
+    };
+    const opens = async (url) => (await s.req("/api/tickets/thread", { headers: { "x-ticket-token": url.split("#")[1] } })).status;
+    assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
+    assert.equal(await evaluate(`${row}.querySelector("button").getAttribute("aria-label")`), `Replace link of ticket #${old.number}`);
+    await evaluate(`void (window.warned = ${row}.querySelector("[role=status]"))`);
+    await press("Replace link");
+    assert.deepEqual((await read()).buttons, ["Cancel", "Replace link"]);
+    assert.ok(await evaluate(`window.warned === ${row}.querySelector("[role=status]") && [...${row}.querySelectorAll("button")].every((b) => document.getElementById(b.getAttribute("aria-describedby")) === window.warned)`),
+      "the warning is announced: its status line was there before the press, and both buttons point to it");
+    await press("Cancel");
+    assert.deepEqual(await read(), { href: old.url, words: "", buttons: ["Replace link"] });
+    assert.equal(await opens(old.url), 200);
+    await press("Replace link");
+    await press("Replace link");
+    const after = await settled();
+    assert.equal(after.words, "Done. The old link no longer works; this ticket now opens with its new one.");
+    assert.notEqual(after.href, old.url);
+    assert.deepEqual([await opens(old.url), await opens(after.href)], [404, 200]);
+    // A double click, anywhere on the button, only asks: its second click never answers.
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false });
+    for (const down of [4, 14, 24, 32, 36, 41]) {
+      await open("tok-mark");
+      const { x, y } = await evaluate(`(() => { const b = ${row}.querySelector("button"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.left + 20, y: r.top + ${down} }; })()`);
+      for (const clickCount of [1, 2]) for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount });
+      await sleep(100);
+      assert.deepEqual(await read(), { href: after.href, words: "Make a new link? The old one stops working for everyone, also in Yoke and in emails you already have.", buttons: ["Cancel", "Replace link"] }, `${down}px down`);
+    }
+    assert.equal(await opens(after.href), 200);
+    // A lost answer doesn't claim the old link still works.
+    await open("tok-mark");
+    await evaluate(`window.fetch = async () => { throw new Error("network"); }`);
+    await press("Replace link");
+    await press("Replace link");
+    assert.match((await settled()).words, /^We couldn't tell whether the link was replaced/);
 
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await open("tok-mark");
+    await press("Replace link");
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
     assert.deepEqual(errors, []);
   }, page);

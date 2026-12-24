@@ -21,7 +21,7 @@ const ALLOWED = {
   "public/llms-full.txt": ["yoke-7k2"],
 };
 // Product words that share the task-id shape; a new one is added here.
-const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env"]);
+const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env", "yoke-team"]);
 
 // The one repository whose pull requests a page may cite.
 const PUBLIC_REPO = "yoke-is/yoke";
