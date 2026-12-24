@@ -1649,7 +1649,7 @@ The sealed tasks frame carries `changes`: for each of up to 20 of the latest tas
 
 *For newcomers, builders and engineers:*
 
-Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. An admitted Owner's requests for what the host's Memory found travel the same way: the host's app checks their role with the relay first, sends no saved memory and no find the host dismissed, and their Yoke keeps the answer only until it quits. It sees member and request IDs, the size of each part and when it passes.
+Yoke encrypts shared Library traffic with the room key. The relay sends an invited person's requests and uploads only to the project host. With an updated host and relay, each reply goes only to the admitted person who asked, while they're online. An older host's replies reach every admitted member who's online. The relay keeps no copy of Library traffic. It sees member and request IDs, the size of each part and when it passes. An admitted Owner's requests for what the host's Memory found travel the same way: the host's app checks their role with the relay first, sends no saved memory, no find the host dismissed and none from a private channel they aren't in, and their Yoke keeps the answer only until it quits.
 
 ## Projects hosted on yoke.is
 
