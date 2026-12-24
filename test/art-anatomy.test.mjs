@@ -13,7 +13,7 @@ const sha = (f) => createHash("sha256").update(readFileSync(new URL(f, DIR))).di
 test("art: every shipped drawing has a clean anatomy check for its exact bytes", () => {
   // Everything in the folder but its notes is artwork, whatever its extension.
   const images = readdirSync(DIR, { withFileTypes: true })
-    .filter((e) => e.isFile() && !e.name.startsWith(".") && !["README.md", "prompts.json", "anatomy-checks.json"].includes(e.name))
+    .filter((e) => e.isFile() && !e.name.startsWith(".") && !["README.md", "anatomy-checks.json"].includes(e.name))
     .map((e) => e.name);
   assert.ok(images.length > 0);
   for (const f of images) {
