@@ -171,7 +171,7 @@ A new version waits until you say so, or restarts itself when agents are at a go
 
 ### Your account, one click away
 
-Your name at the bottom of the sidebar opens Settings, updates and Help, where you can write to the Yoke team.
+Your name at the bottom of the sidebar opens Settings and updates. Just above is Help, where you can write to the Yoke team.
 
 ### A secret link for each role
 

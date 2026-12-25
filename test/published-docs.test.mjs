@@ -395,6 +395,18 @@ test("the docs follow what v0.1.35 changed", async () => {
  assert.doesNotMatch(await read("docs/privacy.html"), gone);
 });
 
+test("Help is a row of the sidebar, not an item of the account menu", async () => {
+ for (const file of ["docs/multiplayer.html", "docs/multiplayer.md", "features.html", "features.md", "llms-full.txt"]) {
+  const text = (await read(file)).replace(/<\/?strong>|\*\*/g, "");
+  assert.doesNotMatch(text, /Settings(?: \(the Owner's only\))?, (?:updates and )?Help\b/, file);
+  assert.match(text, /Help has its own row just above|Just above is Help, where you can write to the Yoke team/, file);
+ }
+ const menus = (await read("features.html")).match(/<div class="account-menu".*/g);
+ assert.equal(menus.length, 1);
+ assert.match(menus[0], />Settings</);
+ assert.doesNotMatch(menus[0], />Help</);
+});
+
 test("the docs follow what v0.1.34 changed", async () => {
  const says = {
     "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
