@@ -137,7 +137,7 @@ Emails about the ticket, to the support team and to you, go through [Resend](htt
 
 ## Encrypted rooms
 
-Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed.
+Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed. Added in v0.1.30: they also receive up to 20 of the latest times the Owner put a member on a Consulted or Informed list.
 
 *For newcomers:*
 
@@ -145,13 +145,13 @@ This section is about projects shared from a Mac. A project [hosted on yoke.is](
 
 Messages in a project shared from a Mac are locked with a room key. A reusable secret link carries that key. With a single-use invite, such as an email invite, the other person's Yoke gets the key when you click **Admit**. The relay that passes messages along can't read their contents. A link from Yoke after v0.1.23 also shows the project's name and the role in its address, where Yoke's relay and any app that previews the link can read them.
 
-Everyone you let in, Viewers too, also gets the project's tasks, locked the same way, with who is Accountable for each. For up to 20 of the latest that were blocked or done, they get who is on the Informed list as well, so each person's Yoke can tell them about theirs.
+Everyone you let in, Viewers too, also gets the project's tasks, locked the same way, with who is Accountable for each. For up to 20 of the latest that were blocked or done, they get who is on the Informed list, and whose chat message asked for something on it, as well, so each person's Yoke can tell them about theirs. They also get up to 20 of the latest times you put someone you've let in on a task's or epic's Consulted or Informed list: its title, which list, and who.
 
 *For builders:*
 
 In a project shared from a Mac, room messages are end-to-end encrypted. In one [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), they aren't. A reusable secret link carries the room key after the `#`, in the browser fragment. Treat that link like a password. A single-use link carries a one-time token there. Links from Yoke after v0.1.23 also name the project and the role you're invited as, before the `#`: that part isn't secret. Yoke's relay sees it, and so does any app that shows a preview of the link. When you admit the person who used it, your Yoke encrypts the room key so their Yoke can open it, then sends it through the relay. The relay keeps a room's latest encrypted messages for up to a day so anyone who was offline can catch up. It can see who is in the room and when messages pass.
 
-The project's tasks go to every member the same way, with who is Accountable for each. With them go up to 20 of the latest tasks that were blocked or done, each with its title and which members it concerns: the Accountable person and those on its Informed list. The list keeps only tasks that are still blocked or done and concern someone, so it can hold fewer. Every member's Yoke gets the whole list and shows only the ones that concern them.
+The project's tasks go to every member the same way, with who is Accountable for each. With them go up to 20 of the latest tasks that were blocked or done, each with its title and which members it concerns: the Accountable person, those on its Informed list, and anyone whose chat message a comment on it cites as an ask. The list keeps only tasks that are still blocked or done and concern someone, so it can hold fewer. Up to 20 of the latest times the Owner put a member on a task's or epic's Consulted or Informed list go too, while they are still on it: its title, which list, the Owner's name and those members. Every member's Yoke gets all of both and shows only what concerns them.
 
 *For engineers:*
 
@@ -161,7 +161,7 @@ A reusable secret link carries the room key as `k=`. For a single-use invite, th
 
 Keep single-use links private too. Someone with an unused link can redeem it and appear on the Owner's waiting list. Check whom you are admitting. The relay also serves the join page, so the browser path relies on that page to keep the link fragment private. A readable link, `/join/<project>/<role>/<room>`, puts the project's name and the offered role (`owner`, `editor` or `viewer`) in the path, where the relay and any link preview see them; the role there is only a hint, and the relay admits with the role it stored. The secret, key and token stay in the fragment. Pasting the link directly into Yoke skips the join page (Yoke v0.1.23 and earlier don't read a pasted readable link; see [Joining with a link](https://yoke.is/docs/multiplayer#join)). A relay operator who has read an unused single-use link can get the room key at the Owner's next **Admit** without the Owner or the invited person seeing it happen.
 
-The sealed tasks frame carries `changes`: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and `tell`, member id to `accountable` or `informed`. The Owner's app works these out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (`yoke.told.<room>.<member>`). Agents, and people who aren't in the project, are left out, and epics make no `changes`.
+The sealed tasks frame carries `changes`: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and `tell`, member id to `accountable`, `informed` or `asked`. It also carries `added`: up to 20 times a member was put on a Consulted or Informed list, each with the task's or epic's id and title, the list, the time, the Owner's name and the member ids. The Owner's app works both out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (`yoke.told.<room>.<member>`). Agents, and people who aren't in the project, are left out, and epics make no `changes`.
 
 *For newcomers, builders and engineers:*
 
