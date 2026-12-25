@@ -721,6 +721,13 @@ test("release pictures: a picture outside the export is dropped, and nothing els
   assert.doesNotMatch(li, /<script|elsewhere|onfocus|data-feature/);
 });
 
+test("release pictures: every part of a picture is escaped where it is drawn", () => {
+  const picture = { src: '/x.png" onload="a', alt: '" onload="b', feature: '" onload="c', width: 320, height: 180 };
+  const html = renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], new Map([["v1.0.0", [{ text: "x", picture }]]]));
+  assert.equal(html.match(/&quot; onload=&quot;/g).length, 5);
+  assert.doesNotMatch(html, /" onload="/);
+});
+
 test("release pictures: only the releases on the page are read, and none on a filtered page", async () => {
   const { entries, releases } = history(120);
   const read = async (q) => { const asked = []; const news = await loadNews({ ASSETS: siteAssets(asked) }, entries, releases, view(q)); return [asked, news.size]; };

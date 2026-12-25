@@ -299,8 +299,8 @@ const statBox = (label, value, type, counts) => {
 // public/changelog.js opens it in a dialog instead.
 function pictureHtml(p) {
   if (!p) return "";
-  const feature = p.feature ? ` data-feature="${p.feature}"` : "";
-  return `<a class="cl-shot" href="${p.src}"${feature} aria-label="Show larger: ${esc(p.alt)}"><img src="${p.src}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a>`;
+  const feature = p.feature ? ` data-feature="${esc(p.feature)}"` : "";
+  return `<a class="cl-shot" href="${esc(p.src)}"${feature} aria-label="Show larger: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a>`;
 }
 
 const areaTip = (c) => `${CATEGORY_ABOUT[c]}. Click to see only these changes.`;
