@@ -17,7 +17,7 @@ const pathOf = (f) => `/${f.replace(/\.html$/, '').replace(/(^|\/)index$/, '')}`
 // 120 changes an hour apart, with a release under the newest ten and one under the newest thirty, so the
 // older one's sections run on to the next pages.
 const START = Date.parse('2026-12-20T12:00:00Z'), areas = ['board', 'chat', 'voice'];
-const entries = Array.from({ length: 120 }, (_, i) => validEntry({ sha: i.toString(16).padStart(40, '0'), title: `Change ${i}`, summary: 'What changed.',
+const entries = Array.from({ length: 120 }, (_, i) => validEntry({ sha: (i + 256).toString(16).padStart(7, 'a').padEnd(40, '0'), title: `Change ${i}`, summary: 'What changed.',
   shippedAt: new Date(START - i * 3_600_000).toISOString(), changeType: i % 5 ? 'feature' : 'bug_fix', categories: [areas[i % 3]] }));
 const release = (tag, i) => ({ tag, name: tag, date: new Date(START - i * 3_600_000 + 1).toISOString(), published: new Date(START - i * 3_600_000 + 1).toISOString() });
 const releases = [release('v0.2.0', 10), release('v0.1.0', 30)];
@@ -59,17 +59,24 @@ for (const [path, html] of pages) {
   });
 }
 
-test('changelog: a section keeps one id whatever page it is on, and its link opens the page that holds it', () => {
-  const at = (query) => pageOf(entries, releases, viewOf(new URLSearchParams(query)));
-  const html = (query) => renderPage(entries, releases, START, viewOf(new URLSearchParams(query)));
-  const heads = (query) => [...html(query).matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
-  const all = ['', 'page=2', 'page=3'].map(heads);
-  assert.deepEqual(all[0].slice(0, 4).sort(), ['next-board', 'next-chat', 'next-fixes', 'next-voice']);
-  assert.ok(all[0].includes('v0.2.0-chat') && all[0].includes('v0.1.0-chat'));
-  // The older release's changes run over all three pages, so its headings come back on each.
-  assert.ok(all[1].includes('v0.1.0-chat-p2') && all[2].includes('v0.1.0-chat-p3'));
+const headsOf = (list, tags, query) => [...renderPage(list, tags, START, viewOf(new URLSearchParams(query))).matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
+
+test('changelog: section ids differ over all its pages, and each opens the page that holds its change', () => {
+  const all = ['page=1', 'page=2', 'page=3'].map((q) => headsOf(entries, releases, q));
+  assert.ok(all.every((ids) => ids.length >= 4));
   assert.deepEqual(twice(all.flat()), [], 'all three pages on screen together');
-  assert.deepEqual([at('item=v0.1.0-chat').page, at('item=v0.1.0-chat-p3').page, at('item=v0.1.0-chat-p99').page, at('item=v0.1.0-nothing').page], [1, 3, 3, 1]);
+  const pageFor = (list, item) => pageOf(list, releases, viewOf(new URLSearchParams({ item }))).page;
+  all.forEach((ids, i) => ids.forEach((id) => assert.equal(pageFor(entries, id), i + 1, id)));
+  assert.equal(pageFor(entries, 'board-fffffff'), 1, 'a change no one knows');
+});
+
+test('changelog: a section keeps its id when newer changes come in above it and when it is released', () => {
+  const unreleased = headsOf(entries.slice(0, 10), [], '');
+  assert.equal(unreleased.length, 4);
+  const newer = validEntry({ sha: 'e'.repeat(40), title: 'Newer', summary: 'S', shippedAt: new Date(START + 3_600_000).toISOString(), changeType: 'feature', categories: ['board'] });
+  assert.deepEqual(headsOf([newer, ...entries.slice(0, 10)], [], '').sort(), unreleased.toSorted());
+  const shipped = headsOf([newer, ...entries.slice(0, 10)], [release('v0.3.0', 0)], '');
+  assert.deepEqual(shipped, ['board-eeeeeee', ...unreleased]);
 });
 
 const PLACES = `[...document.querySelectorAll('h2,h3,h4')].filter(h=>h.getAttribute('role')!=='presentation'&&!h.classList.contains('visually-hidden')&&h.id!=='ticket-subject')`;
@@ -158,9 +165,17 @@ test('changelog: headings that Show older or a filter brings in get their button
     await b.evaluate(`document.querySelector('.cl-areas [data-cat="chat"]').click()`);
     await until(b, `document.querySelector('.cl-timeline').dataset.matching==='40'`);
     await until(b, ready);
-    await open(b, '/signup');
-    await b.send('Page.navigate', { url: `${b.origin}/changelog#v0.1.0-chat-p3` });
-    await until(b, `location.search==='?item=v0.1.0-chat-p3'&&(r=>r&&r.top>=0&&r.top<innerHeight)(document.getElementById('v0.1.0-chat-p3')?.getBoundingClientRect())`);
+    // Links copied from a filtered list and from the plain third page. Filtering regroups the list, so
+    // the first names a change that is not the last under its heading on the page the link opens.
+    for (const query of ['?type=feature', '?page=3']) {
+      await open(b, `/changelog${query}`);
+      const from = await b.evaluate(`(async()=>{const h=[...document.querySelectorAll('.cl-section h2')].at(-1);h.querySelector('.section-copy').click();await 0;return{url:copied[0],label:document.getElementById(h.id+'-label').textContent,sha:h.id.split('-')[1]};})()`);
+      await open(b, '/signup');
+      await b.send('Page.navigate', { url: from.url });
+      await until(b, `location.search.startsWith('?item=')&&!!document.querySelector('.section-copy')`);
+      const lands = `(()=>{let li=document.querySelector('.cl-entry[id^="${from.sha}"]');while(li&&!li.matches('.cl-section'))li=li.previousElementSibling;const r=li?.getBoundingClientRect();return !!r&&r.top>=0&&r.top<60&&li.textContent.startsWith(${JSON.stringify(from.label)});})()`;
+      await until(b, lands);
+    }
     assert.deepEqual(b.errors, []);
   }, serve);
 });

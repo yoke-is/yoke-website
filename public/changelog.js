@@ -164,7 +164,11 @@
   let hash = location.hash.slice(1);
   try { hash = decodeURIComponent(hash); } catch { /* a malformed hash is used as is */ }
   const slug = item || hash;
-  const target = slug ? document.getElementById(slug) : null;
+  // A section's id names its oldest change; when the list has regrouped, the heading that change is under now.
+  const sha = slug.match(/^[a-z]+-([0-9a-f]{7})$/)?.[1];
+  let under = sha && list.querySelector(`.cl-entry[id^="${sha}"]`);
+  while (under && !under.classList.contains("cl-section")) under = under.previousElementSibling;
+  const target = slug ? document.getElementById(slug) || under : null;
   if (target && target.classList.contains("cl-entry")) {
     target.querySelector("details").open = true;
     target.classList.add("lit");
@@ -173,7 +177,7 @@
   } else if (target?.closest(".cl-timeline")) {
     // A release or a section can be taller than the window, so its heading goes at the top.
     target.scrollIntoView({ block: "start" });
-  } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*(?:-[a-z0-9-]+)?|next-[a-z0-9-]+)$/.test(hash)) {
+  } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*|[a-z]+-[0-9a-f]{7})$/.test(hash)) {
     // An entry's slug, a release's tag or a section's heading on another page: the server serves the page that holds it.
     location.replace(`/changelog?item=${encodeURIComponent(hash)}`);
   }

@@ -219,7 +219,7 @@ test("page: releases are milestones placed by publish time, above the changes th
     [{ tag: "v0.1.6", name: "Yoke v0.1.6", date: "2026-12-12T23:00:00Z", published: "2026-12-12T18:48:56Z" }],
   );
   const order = items.map((h) => (h.match(/id="([^"]+)"/) || [])[1]).filter(Boolean);
-  assert.deepEqual(order, ["next-agents", "bbbbbbb-later", "v0.1.6", "v0.1.6-agents", "ccccccc-same-time", "aaaaaaa-pick-an-agent-from-your-chats"]);
+  assert.deepEqual(order, ["agents-bbbbbbb", "bbbbbbb-later", "v0.1.6", "agents-aaaaaaa", "ccccccc-same-time", "aaaaaaa-pick-an-agent-from-your-chats"]);
   assert.match(items.find((h) => h.includes("cl-milestone")), /<li class="cl-milestone" id="v0.1.6">[\s\S]*<time datetime="2026-12-12T18:48:56Z">Dec 12, 2026<\/time> <span>10:48 AM PST<\/span>[\s\S]*<a class="version" href="https:\/\/github.com\/yoke-is\/yoke\/releases\/tag\/v0.1.6">v0.1.6<\/a> released<\/p>/);
 });
 
@@ -243,8 +243,8 @@ test("page: between releases, changes sit in sections under headings, as in the 
   const order = items.map((h) => (h.match(/data-section="([^"]+)"/) || h.match(/id="([^"]+)"/))[1]);
   assert.deepEqual(order, ["board", "aaaaaaa-board-one", "ddddddd-board-two", "chat", "ccccccc-chat-one", "more", "eeeeeee-no-area",
     "fixes", "bbbbbbb-a-fix", "v0.1.6", "board", "fffffff-before-the-release"]);
-  assert.match(items[0], /^\s*<li class="cl-section" data-section="board"><h2 id="next-board">Task board<\/h2><\/li>$/);
-  assert.match(items[7], /<h2 id="next-fixes">Fixes<\/h2>/);
+  assert.match(items[0], /^\s*<li class="cl-section" data-section="board"><h2 id="board-ddddddd">Task board<\/h2><\/li>$/);
+  assert.match(items[7], /<h2 id="fixes-bbbbbbb">Fixes<\/h2>/);
 });
 
 test("page: no section or entry shows a drawing", () => {
