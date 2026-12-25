@@ -49,3 +49,23 @@ test('on a phone, the line under a message with replies takes at most two lines'
     }
   });
 });
+
+test('on a phone, the voice demo shows a whole message and its reply above the message box', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (page) => {
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    await open(page, 390);
+    const FRAME = `${FRAMES}.find(f => f.matches('.frame-voice'))`;
+    await page.evaluate(`${FRAME}.scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    let seen;
+    for (let i = 0; i < 300; i++) {
+      seen = await page.evaluate(`(() => {
+        const thread = ${FRAME}.querySelector('.thread').getBoundingClientRect(), said = [...${FRAME}.querySelectorAll('.voice-thread > .msg')];
+        return { count: said.length, above: said.length ? Math.round(thread.top - said[0].getBoundingClientRect().top) : 0, below: said.length ? Math.round(said.at(-1).getBoundingClientRect().bottom - thread.bottom) : 0 };
+      })()`);
+      if (seen.count >= 2) break;
+      await page.sleep(100);
+    }
+    assert.equal(seen.count, 2, 'a message and its reply');
+    assert.ok(seen.above <= 0 && seen.below <= 0, `cut off by ${seen.above}px above, ${seen.below}px below`);
+  });
+});

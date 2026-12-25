@@ -32,6 +32,8 @@
 .frame-board .chip .epic-mark { color: var(--dot); vertical-align: -2px; margin-right: 4px; }
 
 .yk.frame-voice { height: 340px; }
+/* On a phone the message box's tools wrap: room for them and for what was just said. */
+@media (max-width: 720px) { .yk.frame-voice { height: 410px; } }
 .frame-voice .thread { flex: 1; padding: 20px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .frame-voice .composer-wrap { flex: none; }
 .frame-voice .vc-text { min-height: 52px; white-space: pre-wrap; }
