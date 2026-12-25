@@ -1,11 +1,13 @@
 // Builds the site's files for AI assistants (https://llmstxt.org) from its own pages:
 // public/llms.txt (an index of links), public/llms-full.txt (all the text in one file), and a Markdown
 // copy of each linked page beside its HTML (public/features.md, public/docs.md, public/docs/<page>.md,
-// public/blog/<slug>.md). Run `node tools/llms.mjs` after changing the docs, /features or a blog post
+// public/handbook/<slug>.md, public/blog/<slug>.md). Run `node tools/llms.mjs` after changing the docs,
+// /features, a Handbook chapter or a blog post
 // and commit the output; test/llms.test.mjs fails when the committed files differ from a fresh build.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { loadPosts, plainBody } from "./blog.mjs";
+import { CHAPTERS } from "./handbook.mjs";
 
 const SITE = "https://yoke.is";
 const ROOT = new URL("../", import.meta.url);
@@ -189,7 +191,7 @@ function meta(html, name) {
   const m = html.match(new RegExp(`<meta name="${name}" content="([^"]*)"`));
   return m ? decode(m[1]) : "";
 }
-const titleOf = (html) => decode(html.match(/<title>([^<]*)<\/title>/)[1]).replace(/ · Yoke( docs)?$/, "");
+const titleOf = (html) => decode(html.match(/<title>([^<]*)<\/title>/)[1]).replace(/ · Yoke( docs| Operating Handbook)?$/, "");
 
 function htmlPage(file, path) {
   const html = read(file);
@@ -238,6 +240,7 @@ export function build() {
   const summary = meta(home, "description");
   const features = htmlPage("features.html", "/features");
   const docs = docsPages();
+  const handbook = CHAPTERS.map((slug) => htmlPage(`handbook/${slug}.html`, `/handbook/${slug}`));
   const blog = blogPages();
   const lede = clean(textOf(find(parse(read("docs/install.html")), (n) => hasClass(n, "lede")) ?? fail("docs/install.html has no .lede")));
   const head = `# Yoke\n\n> ${summary}\n\n${lede} Its documentation is written at three levels, for newcomers, builders and engineers; the Markdown pages below carry all three. They describe the latest release.\n`;
@@ -250,6 +253,12 @@ ${docs.map(indexLink).join("\n")}
 
 ${indexLink(features)}
 
+## Operating Handbook
+
+How a small team runs a large swarm of agents.
+
+${handbook.map(indexLink).join("\n")}
+
 ## Blog
 
 ${blog.map(indexLink).join("\n")}
@@ -260,7 +269,7 @@ ${blog.map(indexLink).join("\n")}
 - [Source code](https://github.com/yoke-is/yoke): the open-source Yoke app on GitHub.
 - [Full text](${SITE}/llms-full.txt): every page above in one file.
 `;
-  const pages = [...docs, features, ...blog];
+  const pages = [...docs, features, ...handbook, ...blog];
   const full = `${head}\n${pages.map((p) => p.markdown).join("\n---\n\n")}`;
   const out = { "llms.txt": llms, "llms-full.txt": full };
   for (const p of pages) out[`${p.path.slice(1)}.md`] = p.markdown;

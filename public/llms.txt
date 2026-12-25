@@ -19,6 +19,22 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 - [Features](https://yoke.is/features.md): What Yoke does, shown in the app's own interface: a Concierge and its agents, chat and a live board, voice, attention, rooms and more.
 
+## Operating Handbook
+
+How a small team runs a large swarm of agents.
+
+- [Traffic circles, not traffic lights](https://yoke.is/handbook/traffic-circles.md): Three people can’t wave forty agents through one by one. Let agents look, judge and merge, and keep one red light for what nobody can undo.
+- [Know your waterline](https://yoke.is/handbook/know-your-waterline.md): A hole above the waterline is a repair. A hole below it can sink you. Write the line down once, in words people and agents both read.
+- [One name on every task](https://yoke.is/handbook/one-name.md): An agent can do the work, but it can’t answer for it. Put one person’s name on every task, however many agents pass it along.
+- [Open inside, closed outside](https://yoke.is/handbook/open-inside.md): An agent knows only what it can read, so work in the open. What leaves the team is the opposite: closed until a person opens it.
+- [Every question is a meeting](https://yoke.is/handbook/every-question.md): Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+- [Rocks before sand](https://yoke.is/handbook/rocks-before-sand.md): A swarm brings its own sand: it finds small things to fix faster than anyone can want them. Put in what people asked for first.
+- [Bring the pain, not the fix](https://yoke.is/handbook/bring-the-pain.md): Hand an agent a fix and you’ll have it by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+- [Draw it before you multiply it](https://yoke.is/handbook/draw-it-first.md): Building is nearly free now. Undoing isn’t. Make one sketch first, then send for the forty agents.
+- [Say it back](https://yoke.is/handbook/say-it-back.md): Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+- [Correct once](https://yoke.is/handbook/correct-once.md): Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+- [Point, then multiply](https://yoke.is/handbook/point-then-multiply.md): A swarm multiplies whatever you give it, mistakes included. A question needs one person, one agent and a drawing. An answer gets the swarm.
+
 ## Blog
 
 - [Why I'm Building Yoke](https://yoke.is/blog/why-im-building-yoke.md): Everyone building with agents is doing it alone. I'm building Yoke so humans and agents can build software together, and ship it.

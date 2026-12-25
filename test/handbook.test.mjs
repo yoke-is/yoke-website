@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { build, CHAPTERS, PARTS } from "../tools/handbook.mjs";
 
 const dir = new URL("../public/handbook/", import.meta.url);
 const chapters = readdirSync(dir).filter((f) => f.endsWith(".html") && f !== "index.html");
@@ -29,4 +30,15 @@ test("handbook: every picture is a drawing on the page, named and described for 
       assert.match(svg, /^<svg[^>]* role="img" aria-labelledby="([\w-]+) ([\w-]+)">\s*<title id="\1">[^<]+<\/title>\s*<desc id="\2">[^<]+<\/desc>/, f);
     }
   }
+});
+
+test("handbook: the index and the links between chapters match a fresh build, and name every chapter", () => {
+  for (const [file, text] of Object.entries(build())) assert.equal(read(file), text, `run: node tools/handbook.mjs (${file})`);
+  assert.deepEqual([...CHAPTERS].sort(), chapters.map((f) => f.slice(0, -5)).sort());
+  const index = read("index.html");
+  assert.deepEqual([...index.matchAll(/class="card" href="\/handbook\/([^"]+)"/g)].map((m) => m[1]), CHAPTERS);
+  CHAPTERS.forEach((slug, i) => assert.ok(read(`${slug}.html`).includes(`<span>Chapter ${i + 1}</span>`), `${slug} is chapter ${i + 1}`));
+  for (const p of PARTS) for (const slug of p.chapters) assert.match(read(`${slug}.html`), new RegExp(`class="principle-line wrap">From the principle [^\\n]*${p.name}`), slug);
+  const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, [...new Set(ids)]);
 });
