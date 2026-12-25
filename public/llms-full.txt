@@ -1051,7 +1051,7 @@ A task's details say who's on it, in four roles:
 - **Consulted**: who should have a say in it.
 - **Informed**: who should hear how it goes.
 
-Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on becomes blocked, it waits in your Inbox. If Yoke is in the background when one becomes blocked or done, you also get a notification. People you've let in are told about theirs too.
+Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on becomes blocked while Yoke is open, it waits in your Inbox. If Yoke is in the background when one becomes blocked or done, you also get a notification. People you've let in are told about theirs too.
 
 In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says which of the four that person or agent is.
 
@@ -1059,9 +1059,9 @@ In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says w
 
 **Accountable** is the Owner, or an Admin, Team lead or Collaborator you've let into the project's room. Until you pick someone, Yoke works it out and shows the name. Point at it to see why: "(from the epic)" when the epic has its own, "(created it)" for the person who filed the task, "(asked in chat)" for whoever wrote the message it came from, "(Accountable for the project)" for the person you picked in [Project details](https://yoke.is/docs/chat-and-board#project-facts), or "(project owner)". **Responsible** is the task's assignee in `bd`: pick a person, an agent or **Nobody**. While you're the only person in the project, **+ Invite people** is there too.
 
-**Consulted** and **Informed** are lists in Details, of people and agents. Someone you've let in is told once when you put them on either list of a task or epic: that you're consulting them, or keeping them informed. Yoke doesn't tell an agent it is Consulted. When a task you're Accountable for or Informed on becomes blocked or done while Yoke is in the background, you get a notification. A blocked one also waits in your Inbox. The people you've let in are told about theirs too, by a notification, or a notice in the window while Yoke is in front; in a browser, that's while they're at Yoke's tab. So is anyone you've let in whose chat message is linked in a comment on the task. When a task is blocked or done, Yoke also tells the agents on its Informed list, in the project's chat. It doesn't tell the Concierge. The Informed row shows who won't be told. Nobody is told when an epic is blocked or done.
+**Consulted** and **Informed** are lists in Details, of people and agents. Someone you've let in is told once when you put them on either list of a task or epic: that you're consulting them, or keeping them informed. Yoke doesn't tell an agent it is Consulted. When a task you're Accountable for or Informed on becomes blocked or done while Yoke is in the background, you get a notification. A blocked one also waits in your Inbox. The people you've let in are told about theirs too, by a notification, or a notice in the window while Yoke is in front. So is anyone you've let in whose chat message is linked in a comment on the task, other than an agent's status note or its request to you. In a browser, people are told any of this only while they're at Yoke's tab. When a task is blocked or done, Yoke also tells the agents on its Informed list, in the project's chat. It doesn't tell the Concierge. The Informed row shows who won't be told. Nobody is told when an epic is blocked or done.
 
-A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. Invited people see who is Accountable and Responsible, not who is Consulted or Informed, though their Yoke is sent who is Informed on the latest tasks that were blocked or done, and whom you last put on either list, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). Admins, Team leads and Collaborators can change who is Accountable. In a browser, Yoke doesn't show who is Accountable yet. When nobody has been picked and Yoke works it out from a chat message, invited people see the name the Owner's Mac worked out, such as "Ana", and see why when they point at it: "Ana (asked in chat)". Until that Mac has sent one, they see "Default (Dan's Mac works it out)", with the Owner's name.
+A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. In Yoke for Mac, invited people see who is Accountable and Responsible, not who is Consulted or Informed, and the Admins, Team leads and Collaborators among them can change who is Accountable. In a browser, they see only who is Responsible. Either way, their Yoke is sent who is Informed on the latest tasks that were blocked or done, whose chat message a comment on one links to, and whom you last put on either list, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). When nobody has been picked and Yoke works it out from a chat message, they see the name the Owner's Mac worked out, such as "Ana", and see why when they point at it: "Ana (asked in chat)". Until that Mac has sent one, they see "Default (Dan's Mac works it out)", with the Owner's name.
 
 Agents put `[A]`, `[R]`, `[C]` or `[I]` right before an `@` mention to say why they name someone. Chat draws it as a coloured letter, with the word on hover. You can type them too.
 
@@ -1655,7 +1655,7 @@ Emails about the ticket, to the support team and to you, go through [Resend](htt
 
 ## Encrypted rooms
 
-Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed. Since v0.1.27, it also says whose chat message a comment on the task links to. Added in v0.1.30: they also receive up to 20 of the latest times the Owner put a member on a Consulted or Informed list.
+Added in v0.1.23. Every room member's Yoke receives details for up to 20 of the latest tasks that were blocked or done, including each task's title and which room members are Accountable or Informed. Since v0.1.27, those details also say whose chat message a comment on the task links to. Added in v0.1.30: they also receive up to 20 of the latest times the Owner put a member on a Consulted or Informed list.
 
 *For newcomers:*
 
@@ -1679,7 +1679,7 @@ A reusable secret link carries the room key as `k=`. For a single-use invite, th
 
 Keep single-use links private too. Someone with an unused link can redeem it and appear on the Owner's waiting list. Check whom you are admitting. The relay also serves the join page, so the browser path relies on that page to keep the link fragment private. A readable link, `/join/<project>/<role>/<room>`, puts the project's name and the offered role (`owner`, `editor` or `viewer`) in the path, where the relay and any link preview see them; the role there is only a hint, and the relay admits with the role it stored. The secret, key and token stay in the fragment. Pasting the link directly into Yoke skips the join page (Yoke v0.1.23 and earlier don't read a pasted readable link; see [Joining with a link](https://yoke.is/docs/multiplayer#join)). A relay operator who has read an unused single-use link can get the room key at the Owner's next **Admit** without the Owner or the invited person seeing it happen.
 
-The sealed tasks frame carries `changes`: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and `tell`, member id to `accountable`, `informed` or `asked`. It also carries `added`: up to 20 times a member was put on a Consulted or Informed list, each with the task's or epic's id and title, the list, the time, the Owner's name and the member ids; and `accountable`: the Owner's name, who can be Accountable (names and member ids), who was picked for each task and for the project, and the defaults that come from a chat message. The Owner's app works these out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (`yoke.told.<room>.<member>`). Agents, and people who aren't in the project, are left out, and epics make no `changes`.
+The sealed tasks frame carries the project's tasks, each with its `assignee` (who is Responsible) and `created_by`. It also carries `changes`: for each of up to 20 of the latest tasks that were blocked or done (only those still so and concerning a member), its id, title, state and time, and `tell`, member id to `accountable`, `informed` or `asked` (their chat message is cited in a comment on it that doesn't start with `Log:` or `Unblock:`). Then come `added`: up to 20 entries, one for each of the latest times the Owner put members on a Consulted or Informed list they are still on, with the task's or epic's id and title, the list, the time, the Owner's name and the member ids; and a separate `accountable` field: the Owner's name, who can be Accountable (names and member ids), who was picked for each task and for the project, and the defaults that come from a chat message. The Owner's app works these out, every member receives all of them, and each person's Yoke keeps the time of the last one it told in localStorage (`yoke.told.<room>.<member>`). Agents, and people who aren't in the project, are left out, and epics make no `changes`.
 
 *For newcomers, builders and engineers:*
 
@@ -1751,9 +1751,9 @@ Design principles: [Small teams, large swarms](https://yoke.is/principles/small-
 
   Team memory is the harness that keeps decisions: answered once, used by every agent.
 
-## Everything traces back to a person
+## Every agent belongs to a person
 
-Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin, Team lead or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
+Memories and decisions name who said them, when Yoke knows. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin, Team lead or Collaborator in **Project details**. The project’s audit log, on your Mac, records its messages, answers and approvals. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet.
 
 Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
@@ -2004,6 +2004,749 @@ Design principles: [It just works, and it’s yours to change](https://yoke.is/p
 macOS 13+ on Apple silicon · [Read the docs](https://yoke.is/docs)
 
 Source: https://yoke.is/features
+
+---
+
+# Traffic circles, not traffic lights
+
+Three people can’t wave forty agents through one by one. Let agents look, judge and merge. Keep one red light, for what nobody can undo.
+
+Circles are people. Squares are agents. Nobody is waiting for a green light.
+
+## The junction is you
+
+At a traffic light, you stop and wait to be told. At a traffic circle, you look, judge the gap and go. One asks drivers to obey. The other asks them to pay attention.
+
+Most teams run their first agents like a junction with lights. The agent stops, asks, and sits there until someone says go. With one agent, that feels careful. With forty, they’re all queuing at your desk, and the work moves only as fast as you can say yes.
+
+You, being the traffic light.
+
+If every agent waits for your green light, you are the traffic light.
+
+## Let them merge
+
+So take the lights down. Tell agents where you’re trying to get to and why, then let them look and go. More gets built. More gets tried, including things you’d never have got round to approving. And you get time back for the work only people can do.
+
+It will feel different. At a light, the driver can switch off, because the light decides. In a circle, you’re awake the whole way round. With a swarm, that alert feeling is yours, because the work now moves without you. It’s a little stressful. It’s also what having a real say feels like.
+
+## How Yoke does this
+
+[Autonomy](https://yoke.is/features#autonomy) sets how much agents do before they ask. There are five levels, and you can rewrite what agents are told at each one.
+
+An agent can have its own level for requests from other people.
+
+One shortcut stops every agent.
+
+The levels are instructions, not locks. Only give an agent the keys you’d trust it with.
+
+## You will get dents
+
+Circles have a price: more small bumps. Two agents build the same thing. One breaks what another just fixed. If you insist on no dents at all, you’ll end up putting the lights back.
+
+Make the dents small instead. Hand out work in small pieces. Let agents see what the others are doing. Check early and often, because a dent you find within the hour is a quick repair. And when the same corner keeps causing bumps, fix the corner. It’s rarely the driver.
+
+A dent. Everyone’s fine.
+
+## Keep one red light
+
+Some crashes can’t be repaired. For those, everyone stops and a person decides, every time.
+
+- Money spent
+- Data deleted for good
+- A secret made public
+- A message sent to a customer
+
+Keep that list short, and write it down where people and agents both read it. Everything that isn’t on it can merge.
+
+## Turn it up as you go
+
+You don’t have to take every light down on day one. Start where a mistake is cheap. When that goes well, let go of a little more. When it doesn’t, turn it back. Trust isn’t a switch. It’s a dial, and your hand is on it.
+
+The five levels in Yoke. It starts at Teammate.
+
+**Intern**
+
+Researches and suggests a plan. Asks before doing anything.
+
+**Apprentice**
+
+Does low-risk work. Asks before changing how your product behaves.
+
+**Teammate**
+
+Chooses approaches that can be undone. Asks before high-risk steps and medium-risk merges.
+
+**Senior**
+
+Does work that can be undone, and medium-risk merges. Asks before high-risk merges and every deploy.
+
+**YOLO**
+
+Merges and deploys work that can be undone. Still asks before a loss that can’t be.
+
+## On Monday
+
+Find the last ten things an agent stopped to ask you. Cross out every one you could have undone by lunch. Then tell your agents to stop asking about those.
+
+Works with any agents, with or without Yoke.
+
+From the principle [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
+
+Source: https://yoke.is/handbook/traffic-circles
+
+---
+
+# Know your waterline
+
+A hole above the waterline is a repair. A hole below it can sink you. Write down where the line is, in words your team and your agents both read.
+
+Above the line, carry on. At the line, stop and shout.
+
+## Agents can’t see a raised eyebrow
+
+In most companies, nobody writes down what’s too risky to try. People pick it up over the years, from a pause in a meeting or a raised eyebrow.
+
+An agent joined four seconds ago. It has seen no eyebrows. If the line lives only in your head, a careful agent will ask you about everything, and a bold one will guess.
+
+So write it down. And make it the same line for everyone: the person who sets it, the teammate who asks for the work and the agent who does it.
+
+## How Yoke does this
+
+Every task the Concierge files gets one of four [risk levels](https://yoke.is/docs/agents#risk). You decide what each level means, in your own words.
+
+You also choose the level at which agents ask you before they merge.
+
+Even at YOLO, agents are told to ask before anything that can’t be undone.
+
+These are instructions to agents, not a wall. Keep the keys to the worst things yourself.
+
+Above the line, nobody asks. Below it, nobody guesses.
+
+## Most doors swing both ways
+
+Jeff Bezos sorts decisions into two kinds of door. Through a two-way door, you can always walk back. A one-way door shuts behind you.
+
+Software has turned a lot of one-way doors into two-way ones. A change to the wording, a new layout, a test: if it’s wrong, you put it back. Reviewing all of that beforehand costs more than the odd mistake.
+
+People tend to treat every door as one-way. Agents do the opposite, and can walk through a one-way door without noticing. The line helps with both.
+
+Know which one you’re standing in front of.
+
+## Then hand over everything above it
+
+This is where it pays off. Once the line is written, you can tell a teammate, and forty agents, “everything above this is yours”, and mean it.
+
+Agents seldom lack courage. What they lack is a sense of what isn’t theirs. Give them that, and you can stop hovering.
+
+## Ask who objects, not who agrees
+
+Getting everyone to say yes doesn’t scale. For work above the line, say what you’ll do and when, then do it unless someone has a real reason to stop you.
+
+Below the line, wait for the yes.
+
+## Where to draw it
+
+Four levels are enough. Use examples from your own work, because “be careful” isn’t a level. Here’s a start.
+
+**Low**
+
+Wording, tests, a tool only your team uses.
+
+**Medium**
+
+Something customers will see, but you can put back.
+
+**High**
+
+Sign-ins, billing, people’s stored data.
+
+**Very high**
+
+Spending money, deleting data for good, speaking for you in public.
+
+## On Monday
+
+Write two lists on one page: “safe to try here” and “ask first here”. Five things in each. Ask a teammate to fix it, then give it to every agent you have.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
+
+Source: https://yoke.is/handbook/know-your-waterline
+
+---
+
+# One name on every task
+
+An agent can do the work. It can’t answer for it. So put one person’s name on every task: never “the team”, and never the agent.
+
+However deep it goes, every line leads back to one person.
+
+## “The AI did it” is not an answer
+
+Something went out wrong. Who do you talk to? If the answer is “the agent”, you’re talking to someone who can’t be embarrassed, won’t lie awake over it and may not remember last Tuesday.
+
+Agents can carry out almost any task. What they can’t do is own how it turned out. That takes a person who’ll still be there next month and who cares how it went.
+
+This matters more with a swarm, not less. The more hands there are, the easier it is for everyone to think somebody else had it.
+
+## How Yoke does this
+
+Every task shows [who’s on it](https://yoke.is/docs/chat-and-board#people), in the same four roles.
+
+Only a person can be Accountable. Agents can’t change who it is.
+
+A task needs someone Responsible before it goes In progress.
+
+If nobody picked an Accountable person, Yoke works one out and says how.
+
+A task with everyone’s name on it has nobody’s name on it.
+
+## Four roles, one owner
+
+You may know this as RACI. We say ARCI, because Accountable comes first.
+
+**Accountable**
+
+Answers for how it turns out. One person, always a person.
+
+**Responsible**
+
+Does the work. Often an agent.
+
+**Consulted**
+
+Has a say before it’s done.
+
+**Informed**
+
+Hears how it went.
+
+## It holds all the way down
+
+The coach answers for the season. The captain answers for the match. Accountability nests, and it doesn’t get thinner on the way down.
+
+Swarms add more levels. You ask a lead agent, which asks another agent, which asks two more. At each step it gets easier to lose who wanted this and why. So pass the name along with the work. Anyone, person or agent, should be able to pick up a task and see whose it is.
+
+Which one gets fixed?
+
+## One name doesn’t mean alone
+
+Accountable isn’t the same as busy. The person whose name is on the task may never touch it. They make sure someone does, that it’s the right thing, and that it’s really finished.
+
+It isn’t about blame either. A name is there so that when something needs deciding, everyone knows whom to ask.
+
+## One person, forty names?
+
+If your name is on everything, that’s useful news. Either the tasks are too small to track one by one, or it’s time to share them out.
+
+## On Monday
+
+Open your list of work in progress. Next to each item, write the one person who’d answer for it if it went wrong. Where you hesitate, you’ve found something to fix.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
+
+Source: https://yoke.is/handbook/one-name
+
+---
+
+# Open inside, closed outside
+
+An agent knows only what it can read. So inside the team, work in the open. What leaves the team is the opposite: closed until a person opens it.
+
+No walls inside. One door, and a person at it.
+
+## If it isn’t written, it didn’t happen
+
+Two people settle something over coffee. On a small team that used to be fine, because everyone heard by lunch. A swarm doesn’t have lunch. Forty agents carry on with yesterday’s plan, quickly and politely.
+
+An agent isn’t being stubborn when it ignores a decision. It has no way of knowing there was one.
+
+So make open the default. Decide things where people and agents can both read them, and say why. If you want something closed, you should need a reason. If you want it open, you shouldn’t.
+
+They decided. Nobody else knows.
+
+Forty agents can’t overhear you.
+
+## Put a person at the door
+
+Facing outwards, turn the rule round. An agent can publish a page, email a customer or post a file in about a second, and you can’t un-send an email.
+
+It’s worth agreeing what counts as outside. Customers, clearly. But also the public page nobody thinks about, the shared folder an old partner can still open, and the reply that goes out under your name.
+
+So whatever leaves the team stays shut until a person opens it. That isn’t mistrust. It’s the same care you’d take with anything that has your name on it.
+
+## How Yoke does this
+
+People and agents talk in the same [channels](https://yoke.is/docs/chat-and-board), and tasks sit on one Board.
+
+A channel can be private, with only the people you choose.
+
+Below YOLO, a request from someone you invited waits until you approve it, unless you let that person through.
+
+A project on your Mac keeps its chats as plain files there.
+
+## Give trust in steps
+
+Principles beat rulebooks, for people and mostly for agents too. But an agent will follow a bad rule faithfully all night, so give it the reason along with the rule.
+
+Then widen the trust one kind of work at a time, and only as fast as you’re really checking. “You can do the release notes on your own now” is a step. “Do whatever you think” is a leap.
+
+## Busy isn’t useful
+
+Tasks closed, lines written, agents running: a swarm can look wonderfully busy and help nobody.
+
+Count what reached someone and got used.
+
+## On Monday
+
+Think of the last decision your team made in a private message. Post it where everyone, agents included, can read it. Two lines: what you decided, and why.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
+
+Source: https://yoke.is/handbook/open-inside
+
+---
+
+# Every question is a meeting
+
+Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+
+Forty questions set off. Two needed a person. (Your numbers will vary.)
+
+## Forty agents, one calendar
+
+Meetings cost the most to the people who make things. An hour in the middle of the afternoon doesn’t take an hour. It takes the afternoon.
+
+A question from an agent does the same in miniature. It’s only ten seconds, but you had to leave what you were thinking about and find your way back. Forty agents can give anybody the calendar of a chief executive, without the salary.
+
+Same questions, different day.
+
+Agents can swarm. Your attention can’t.
+
+## Three things to try before a person
+
+Agents should ask you last, not first. Give them three gates to go through.
+
+**Look it up.** Someone may have answered this already. **Ask around.** Another agent may know. **Try it.** If a step can be undone, take it, and say what you did.
+
+The third gate is the one people forget. An agent that tries something and tells you has used ten seconds of your reading. An agent that asks permission has used your train of thought.
+
+What gets past all three is worth your time. It’s usually a matter of taste, money or a promise to someone, and those were yours all along.
+
+## How Yoke does this
+
+You talk to one [Concierge](https://yoke.is/features#concierge), not to every agent.
+
+What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects.
+
+When all an agent needs is your go-ahead, the answer is one click on **Approve**.
+
+A project turns red when it needs you. If it isn’t red, let it be.
+
+## Take the rest in one sitting
+
+What’s waiting for you is the agenda. Pick a time or two in the day, start with what matters most, and clear it.
+
+Nothing terrible happens in between. The agents that are waiting can pick up something else, and most of what looked urgent at ten has answered itself by two.
+
+Each item should arrive ready: what’s needed, why, and what the agent would do. If you have to ask “sorry, what’s this about?”, send it back. The next one will be better.
+
+## Say what, then why
+
+Agents write too much, so ask for less. People write too little, and what they leave out is the why.
+
+The why is what lets an agent settle the next ten things without you.
+
+## On Monday
+
+For one day, write down every question an agent asks you. In the evening, mark the ones it could have looked up, asked around about or simply tried. Turn those into an instruction.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Protect human attention](https://yoke.is/principles/protect-human-attention)
+
+Source: https://yoke.is/handbook/every-question
+
+---
+
+# Rocks before sand
+
+A swarm brings its own sand. It finds small things to fix faster than anyone can want them. Put the big things people asked for in first.
+
+Same jar. Different order.
+
+## The swarm brings its own sand
+
+You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps.
+
+With people, sand arrives from outside: messages, requests, “while you’re in there”. A swarm makes its own. Every agent that finishes a task has noticed three little things on the way. Each one is reasonable. Together they fill the week.
+
+And the jar isn’t the agents’ time, because they have plenty. It’s what you and your team can check, and what your customers can take in.
+
+## How Yoke does this
+
+Every task has a [priority](https://yoke.is/docs/chat-and-board#board), from P0 to P4.
+
+Big pieces of work, called epics, sit on the Board in the order you want them done. Agents take tasks by priority, then in that order.
+
+They can’t tell which are your rocks. Ranking them is your job.
+
+Most of a swarm’s work should trace back to something a person asked for.
+
+## Keep Urgent rare
+
+On a team of people, “urgent” interrupts someone. In a swarm it can turn everyone round at once. So it has to mean something: stop, this comes first.
+
+It loses its meaning in a predictable way. If normal work never seems to get done, people learn to call their work urgent. Soon everything is. Don’t lecture them. Make the normal lane move, and the urgent one will empty by itself.
+
+The top row has no priorities at all.
+
+## Sand is fine, second
+
+Small fixes are good. A hundred of them can make something feel looked after. They just go in after the rocks, around them.
+
+It helps to say so out loud. Tell your agents that noticing things is welcome, that a note is enough, and that nobody starts on the notes while a rock is still outside the jar.
+
+And be ready to tip some out. A tidy list of four hundred small ideas isn’t a plan. If nobody has missed it in a month, let it go.
+
+## What size means now
+
+“How long will it take?” is a poor way to size work for agents. Ask how much a person will have to check.
+
+Split work until each piece can be judged at a glance.
+
+## On Monday
+
+Take everything your agents finished last week. Sort it into two piles: “somebody asked for this” and “an agent thought of it”. If the second pile is bigger, pick your three rocks before you start anything else.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Protect human attention](https://yoke.is/principles/protect-human-attention)
+
+Source: https://yoke.is/handbook/rocks-before-sand
+
+---
+
+# Bring the pain, not the fix
+
+Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+
+You asked for a faster horse. What hurt was the long way round.
+
+## You’re the one asking for a faster horse
+
+People are good at saying what hurts, and bad at saying what to build. Anyone who makes things learns this about their users. Now turn it round, because with agents, the user is you. You’re busy, you’ve half thought it through, and you’ve already picked the answer.
+
+A colleague might push back. “Why do you want a button there?” An agent usually just builds the button. It’s quick, it’s neat and it’s exactly what you asked for. That’s the trouble.
+
+Exactly what you asked for.
+
+Ask for the wrong thing and an agent will build it beautifully.
+
+## Say what hurts
+
+So bring the pain. Say who is stuck, what they were trying to do, and what happened instead. Then say what better looks like, in a way someone could check. “New customers give up on the second screen. I want most of them to reach the third.” Bring evidence if you have it: a screenshot, or the customer’s own words.
+
+Leave the how open. Offer your own idea if you have one, and call it an idea: “I wondered about a button, but I’m not attached to it.” An agent with a problem can look around. It may come back with something you’d never have thought to ask for.
+
+## How Yoke does this
+
+The [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
+
+Every epic has a [Discussion](https://yoke.is/features#board). Talk the problem through there, and the tasks it leads to are filed under it.
+
+A done task says how far its change got. It doesn’t say whether it helped. That part is yours to ask.
+
+## Three lines are enough
+
+A good ask fits on a sticky note. It has three things on it, and none of them is a solution.
+
+- What hurts
+- Who it hurts
+- What better looks like
+
+If you can’t fill in the last one, you’re not ready for an agent yet. Go and watch somebody struggle for ten minutes first.
+
+## Merged isn’t a win
+
+Agents bring good news all day. Done. Merged. Tests pass. It’s pleasant, and none of it means that anything got better for anybody. An agent can’t tell you that. It wasn’t there when the trouble started, and it won’t be there when somebody tries the new version. A win is a person using the thing and being glad of it. So go back to whoever felt the pain, show them what changed, and ask if it still hurts. If it does, that’s your next task, and you’ll describe it better than the first.
+
+Only the last stop counts.
+
+## On Monday
+
+Take the next thing you were about to ask for. Delete the fix. Write down what hurts and what better looks like, and send that instead.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+
+Source: https://yoke.is/handbook/bring-the-pain
+
+---
+
+# Draw it before you multiply it
+
+Building is nearly free now. Undoing isn’t. Make one sketch first, then send for the forty agents.
+
+One sketch. Then as many as you like.
+
+## The beautiful wrong thing
+
+When building took weeks, the slowness helped. Somewhere in the second week, somebody would say “hang on”. With a swarm, there is no second week. You can have a tested, polished version of the wrong thing before your coffee is cold.
+
+Polish is persuasive, too. A rough sketch invites people to argue with it. A finished screen invites them to nod, because it looks as if somebody has already thought about it.
+
+Lovely bridge.
+
+One sketch, then forty agents. Never the other way round.
+
+## Make it rough on purpose
+
+Do your learning while the lines can still move. Draw the thing badly, together with the people who’ll use it or look after it. A few minutes of “no, more like this” beats a day of “that’s not what I meant”. You’re going to have the argument anyway. Have it while it’s cheap.
+
+You don’t need to be able to draw. Boxes and arrows are plenty. If someone picks up the pen and crosses out your favorite part, it’s working.
+
+## How Yoke does this
+
+Open a [canvas](https://yoke.is/features#canvas), sketch with your team, then hand it to agents.
+
+When agents ask you to choose a look, they’re told to show a picture of every option.
+
+[Annotate](https://yoke.is/features#images) lets you draw on a picture in the chat and send it back.
+
+## Can’t agree? Draw both
+
+Arguing used to be cheaper than making two of something. Now a sketch of each can take less time than the meeting. Try both, keep them small, and let people point at the one they want. If neither looks right, you’ve found that out for the price of two sheets of paper.
+
+Quicker than another meeting.
+
+## Decide what done means
+
+Agents can polish for ever, because effort costs them nothing. Somebody has to say “that’ll do”, and it won’t be the swarm. Settle three things before it starts, or you’ll get a fifth round of improvements to something nobody has tried.
+
+- What it has to do
+- What it can leave out
+- Who says it’s good enough
+
+Then ship it rough to someone who needs it. Improve the parts they use and delete the rest. What was cheap to build is still costly to keep.
+
+## Learn it here
+
+On paper, changing your mind costs a second. Once it’s built, it costs a rebuild. Once people rely on it, it costs them something too. Agents have shrunk the bar in the middle. They haven’t touched the one on the right.
+
+What changing your mind costs. An illustration, not a measurement.
+
+## On Monday
+
+Before your next big job, draw it on one sheet of paper and show it to someone who’ll have to live with it. Start the agents once they’ve stopped saying “but”.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+
+Source: https://yoke.is/handbook/draw-it-first
+
+---
+
+# Say it back
+
+Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+
+Better to find out now, with twenty more waiting to start.
+
+## “Got it” tells you nothing
+
+Ask a new colleague to do something hard, and you can usually tell whether it landed. There’s a pause, or a frown, or a question. An agent gives you none of that. It says “Got it” just as brightly when it’s about to spend the night on something else.
+
+So asking “do you understand?” is a waste of breath. Have it say the job back to you.
+
+All three said “Got it”.
+
+Don’t ask if they understood. Ask what they heard.
+
+## Three lines
+
+Keep it short enough to read standing up. Before any big job, ask for these.
+
+- What I’ll build
+- What I won’t build
+- What I’m guessing
+
+The third line is the one that pays. A guess you can see takes a moment to answer. A guess you can’t see is tomorrow’s surprise. When all three make you say “yes, exactly”, let the swarm go.
+
+## Do it with people first
+
+A swarm has no slow middle. A colleague who’d missed the plan used to catch up while the thing was being built. Now it can be finished before they hear it was planned. Agents don’t mind being left out. People do, and they often know the thing you’ve missed.
+
+So talk to whoever the work touches before it starts, and say back what they tell you. Two people with two versions in their heads is an ordinary Tuesday. Add a swarm and it’s two products.
+
+## How Yoke does this
+
+When two people in a [shared project](https://yoke.is/features#rooms) ask for things that clash, Yoke can show both asks side by side, in their own words. Agents are told to leave that task alone until people settle it.
+
+Put a teammate on a task as Consulted, and their Yoke tells them you’re consulting them about it. The talking is still up to you.
+
+Yoke doesn’t make agents say a job back. Add the three lines to your Guidelines, which go with every message you send from your Mac.
+
+## Say when something looks odd
+
+Ask agents to speak up as well. “This looks wrong, and here’s what I saw” beats silence. It also beats a quiet fix that nobody hears about.
+
+Make it just as safe for a person to say “I’ve lost track of what the swarm is doing”. Somebody else is thinking it too.
+
+Worth stopping for.
+
+## Keep the human things human
+
+Agents can draft, sort and sum up. They can’t clear the air. If something’s wrong between you and a teammate, don’t have an agent write the message, and don’t ask one what the other person is feeling. Go and ask them. The swarm has given you some hours back. Spend a few of them here.
+
+No agents at this table.
+
+## On Monday
+
+Pick the biggest job you’re about to hand over. Before it starts, ask for three lines: what I’ll build, what I won’t, what I’m guessing. Then answer the third.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Every human superpower](https://yoke.is/principles/every-human-superpower)
+
+Source: https://yoke.is/handbook/say-it-back
+
+---
+
+# Correct once
+
+Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+
+One new line. Everyone reads it.
+
+## The telling-off nobody remembers
+
+A colleague makes a mistake. You talk, it’s a bit awkward, and next week they do it differently. The talk worked because they remember it.
+
+An agent says sorry very nicely. Then its session ends, and tomorrow a fresh one makes the same mistake with the same good manners. You can have that talk every day for a year. Or you can have it once, in writing, where every agent will read it.
+
+New agent. Same talk.
+
+A correction only counts if the next agent hears it too.
+
+## Write it where they all read
+
+Write it the day it happens, and keep it short: what to do, and why.
+
+The why does more work than you’d think, because the next case won’t look quite like this one. “Ask before you change a price” is a rule. “We promise customers a month’s notice” is what lets an agent work out that ending a discount counts too.
+
+Put it where agents already look. A perfect rule in a document nobody opens is a diary entry.
+
+## How Yoke does this
+
+Ask an agent to remember something and it’s saved to the project’s [memory](https://yoke.is/features#memory-sidebar), with who said it.
+
+Guidelines say how you like your Concierges to work. Yoke adds them to every message you send from your Mac.
+
+You can rewrite what agents are told at each [Autonomy](https://yoke.is/features#autonomy) level.
+
+Keeping it all short is still your job. It’s ours too, and we find it hard.
+
+## Three agents, one mistake
+
+When one agent gets something wrong, it may be the agent. When three do, it’s you. The ask was unclear, or the rule was never written down, or it was and nobody could find it.
+
+That’s the most useful feedback you’ll get all week, and it’s free. Go looking for repeats.
+
+Check the page before you blame the reader.
+
+## You can’t see the water
+
+A new fish joins two old ones. “Bit salty in here,” it says. The old fish look at each other. “Salty?”
+
+You stopped noticing your own habits long ago. A swarm is an endless line of newcomers, each reading your rules for the first time. Where they stumble, you’ve found a rule that only lives in your head.
+
+“Salty compared to what?”
+
+## Then prune
+
+Rules only ever get added. Each one made sense on the day. Together they make a book that nobody finishes, and the line that matters gets lost in the middle. So when you add a rule, try to take one out. Drop what’s out of date, what’s said twice, and anything you can no longer give a reason for.
+
+One in, four out.
+
+## On Monday
+
+Find something you’ve corrected more than once. Write it down where every agent reads it, with the reason. Then delete one old rule.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
+
+Source: https://yoke.is/handbook/correct-once
+
+---
+
+# Point, then multiply
+
+A swarm multiplies whatever you give it, mistakes included. A question needs one person, one agent and a drawing. An answer gets the swarm.
+
+The surer you are, the bigger the swarm. Project planners call the shape the cone of uncertainty.
+
+## It multiplies mistakes, too
+
+One agent pointed the wrong way wastes its own afternoon. Forty pointed the wrong way waste yours, because somebody has to read all of it before finding out. It will look fine, too: tidy work, well tested, on its way to the wrong town.
+
+A swarm gives you enormous leverage, and leverage has no opinion about direction. An hour of thinking before you start forty agents may be the best hour of your week.
+
+Only slightly off. All of them.
+
+Don’t spend forty agents on a question.
+
+## Pick the size by what you know
+
+If you have a question, you need one person, one agent and something to draw on. You’re still finding out what the job is, and a crowd won’t help.
+
+If you have a hunch, let a few agents each try a small version, and compare.
+
+If you have an answer, and could explain it to a stranger, let the swarm loose. This is what it’s for.
+
+Most waste comes from skipping a step. The job still has a question in it, and somebody has already sent for the crowd. If you’re not sure which one you have, it’s a question.
+
+## How Yoke does this
+
+[Add agents](https://yoke.is/features#agents) yourself, as many as the job needs.
+
+Or turn on automatic staffing. It adds agents when tasks are ready and your Macs have room, and retires its own when they’ve sat idle. It’s off until you turn it on.
+
+It looks at how much work is ready. It can’t tell you whether the work is worth doing.
+
+## Give it somewhere to stop
+
+People run out of things to do and go home. A swarm without a goal finds something: a tidy-up, a nicer version, a fix for a thing nobody minded. Each one looks reasonable. Before you multiply, answer three questions.
+
+- Where are we going?
+- How will we know we’re there?
+- Who will read what it makes?
+
+People skip the last one. You can see what agents cost on the bill. The hours people spend checking their work don’t show up anywhere.
+
+## Take an oar
+
+Watching a swarm is oddly soothing. It’s also the easiest way to become a passenger in your own boat. Free agents will take the next task without you. So take the oar that’s yours: talk to the person with the problem, draw the idea in your head, make the call you’ve been putting off. Nobody else in the boat can reach it.
+
+Everyone rows.
+
+## On Monday
+
+Look at everything your agents are working on. For each piece, say in one sentence where it’s going. If you can’t, pause it until you can.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
+
+Source: https://yoke.is/handbook/point-then-multiply
 
 ---
 

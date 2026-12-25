@@ -348,7 +348,8 @@ test("the agents' chat log opens beside the Agents heading, not from the chat", 
 
 test('who is on a task: the page says once what invited people see and can change', async () => {
  const people = (await read('docs/chat-and-board.html')).split('<h2 id="people">')[1].split('<h2 ')[0];
- assert.match(people, /Invited people see who is Accountable and Responsible, not who is Consulted or Informed/);
+ assert.match(people, /In Yoke for Mac, invited people see who is Accountable and Responsible, not who is Consulted or Informed/);
+ assert.match(people, /In a browser, they see only who is Responsible/);
  assert.doesNotMatch(people, /not the other three|can't change any/);
 });
 
@@ -399,7 +400,7 @@ test("the Features page gains v0.1.26's main features", async () => {
 test("the Features page gains v0.1.27's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/Add channels beside .{0,10}General/, /PR open.{0,15}, .{0,10}Merged.{0,10} or .{0,10}In production/, /Merge approvals.{0,10} lists the pull requests waiting for your yes/, /Search the Inbox, or filter it by priority or project/, /Autonomy.{0,10} and requests go straight to your agents/, /audit log, on your Mac, keeps who did what/, /Leads.{0,10} groups the project’s agents by job/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/Add channels beside .{0,10}General/, /PR open.{0,15}, .{0,10}Merged.{0,10} or .{0,10}In production/, /Merge approvals.{0,10} lists the pull requests waiting for your yes/, /Search the Inbox, or filter it by priority or project/, /Autonomy.{0,10} and requests go straight to your agents/, /audit log, on your Mac, records its messages, answers and approvals/, /Leads.{0,10} groups the project’s agents by job/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -417,6 +418,28 @@ test("the Features page gains v0.1.28's main features", async () => {
   assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
   assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
  }
+});
+
+test('who is on a task: whom it falls to, who is told, and what everyone let in receives', async () => {
+ const text = async (page) => (await read(page)).replace(/<[^>]+>/g, '');
+ const board = await text('docs/chat-and-board.html');
+ for (const words of [
+  /"\(Accountable for the project\)" for the person you picked in Project details/,
+  /then the person picked for the project, while they may be Accountable; then the Owner/,
+  /Someone you've let in is told once when you put them on either list/,
+  /Yoke also tells the agents on its Informed list, in the project's chat/,
+  /So is anyone you've let in whose chat message is linked in a comment on the task/,
+ ]) assert.match(board, words);
+ assert.doesNotMatch(board, /Yoke itself asks no one|Agents on the Informed list aren't told yet|doesn't change any task's own Accountable|you get a notification, or a notice in the window/);
+ const privacy = await text('docs/privacy.html');
+ for (const words of [
+  /up to 20 of the latest times you put someone you've let in on a task's or epic's Consulted or Informed list/,
+  /who is Accountable and Responsible for each, and who created it/,
+  /changes: for each of up to 20.{0,300}asked \(their chat message is cited/,
+  /added: up to 20 entries/,
+  /a separate accountable field: the Owner's name, who can be Accountable/,
+ ]) assert.match(privacy, words);
+ for (const page of ['features.html', 'features.md', 'llms-full.txt']) assert.match(await text(page), /unless you choose an Admin, Team lead or Collaborator in/, page);
 });
 
 test("the docs follow what v0.1.37 changed", async () => {
