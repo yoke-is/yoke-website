@@ -96,7 +96,7 @@ export const FEATURES = [
   { id: "swarm", serves: {
     "small-teams-large-swarms": "One lead for each project hands out the work, so no person is the bottleneck." } },
   { id: "trace", serves: {
-    "humans-retain-accountability": "Every agent belongs to a person, and each project names one person who answers for it." } },
+    "humans-retain-accountability": "Each project names one person who answers for everything done in it." } },
   { id: "arci", serves: {
     "humans-retain-accountability": "Each task names one person who answers for it, and who does the work.",
     "small-teams-large-swarms": "The same four roles work for people and agents." } },
