@@ -6,6 +6,7 @@
 
 import { CATEGORIES, CATEGORY_ABOUT, CATEGORY_LABEL, CHANGE_TYPES, TYPE_LABEL } from "./changelog-taxonomy.js";
 import { pictureFor } from "./changelog-pictures.js";
+import { loadReleaseVisuals, picturedItems } from "./release-visuals.js";
 import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
@@ -294,13 +295,12 @@ const statBox = (label, value, type, counts) => {
   return `<button type="button" class="cl-stat" data-only-type="${type}"${cycle} aria-pressed="${type === ""}"><span class="cl-stat-label">${shown}</span><span class="cl-stat-n">${value.toLocaleString("en-US")}</span></button>`;
 };
 
-// The large picture above an entry's title. It links to the full-size image; public/changelog.js opens it in
-// a dialog instead.
-function pictureHtml(e) {
-  const p = pictureFor(e);
+// The large picture above an entry's title or a release's item. It links to the full-size image;
+// public/changelog.js opens it in a dialog instead.
+function pictureHtml(p) {
   if (!p) return "";
-  const feature = p.feature ? ` data-feature="${p.feature}"` : "";
-  return `<a class="cl-shot" href="${p.src}"${feature} aria-label="Show larger: ${esc(p.alt)}"><img src="${p.src}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a>`;
+  const feature = p.feature ? ` data-feature="${esc(p.feature)}"` : "";
+  return `<a class="cl-shot" href="${esc(p.src)}"${feature} aria-label="Show larger: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a>`;
 }
 
 const areaTip = (c) => `${CATEGORY_ABOUT[c]}. Click to see only these changes.`;
@@ -313,7 +313,7 @@ function entryHtml(e) {
     ...e.categories.map((c) => `<button type="button" class="cl-cat" data-cat="${esc(c)}" title="${esc(areaTip(c))}">${esc(CATEGORY_LABEL[c])}</button>`),
   ].join("");
   const bullets = e.bullets.length ? `<ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
-  const picture = pictureHtml(e);
+  const picture = pictureHtml(pictureFor(e));
   return `      <li class="cl-entry" id="${slug}" data-type="${esc(e.changeType)}" data-cats="${esc(e.categories.join(" "))}">
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
         <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
@@ -324,11 +324,13 @@ function entryHtml(e) {
       </li>`;
 }
 
-function milestoneHtml(r) {
+// `items`: what the release's own notes picture (picturedItems), each under its picture.
+function milestoneHtml(r, items = []) {
   const when = shownDate(r), id = esc(r.tag);
+  const news = items.map((i) => `<li>${pictureHtml(i.picture)}<p>${esc(i.text)}</p></li>`).join("");
   return `      <li class="cl-milestone" id="${id}">
         <div class="cl-when"><time datetime="${esc(when)}">${fmtDate(when)}</time> <span>${fmtTime(when)}</span></div>
-        <p><a class="version" href="${RELEASES_PAGE}/tag/${esc(encodeURIComponent(r.tag))}">${id}</a> released</p>
+        <p><a class="version" href="${RELEASES_PAGE}/tag/${esc(encodeURIComponent(r.tag))}">${id}</a> released</p>${news ? `\n        <ul class="cl-news">${news}</ul>` : ""}
       </li>`;
 }
 
@@ -344,7 +346,7 @@ function merged(entries, releases) {
   return [
     ...entries.map((e) => ({ at: e.shippedAt, entry: e })),
     ...releases.filter((r) => !Number.isNaN(Date.parse(shownDate(r))))
-      .map((r) => ({ at: new Date(shownDate(r)).toISOString(), html: milestoneHtml(r), release: r.tag })),
+      .map((r) => ({ at: new Date(shownDate(r)).toISOString(), milestone: r, release: r.tag })),
   ].sort((a, b) => b.at.localeCompare(a.at) || Number(Boolean(b.release)) - Number(Boolean(a.release)));
 }
 
@@ -403,7 +405,8 @@ export function timeline(entries, releases) {
   return sections(merged(entries, releases));
 }
 
-function sections(items) {
+// `news`: each release's pictured items, by tag.
+function sections(items, news = new Map()) {
   const out = [];
   let run = [];
   const flush = () => {
@@ -414,10 +417,19 @@ function sections(items) {
     run = [];
   };
   for (const i of items) {
-    if (i.release) { flush(); out.push(i.html); } else run.push(i.entry);
+    if (i.release) { flush(); out.push(milestoneHtml(i.milestone, news.get(i.release))); } else run.push(i.entry);
   }
   flush();
   return out;
+}
+
+// The pictured items of each release on the page a view shows, by tag. A filtered page has none: they
+// aren't changes a filter can match. A release with no export, or one that can't be read, is left out.
+export async function loadNews(env, entries, releases, view) {
+  const shown = pageOf(entries, releases, view);
+  if (shown.view.types.length || shown.view.cats.length || shown.view.contributor) return new Map();
+  const tags = shown.items.filter((i) => i.release).map((i) => i.release);
+  return new Map(await Promise.all(tags.map(async (tag) => [tag, picturedItems(await loadReleaseVisuals(env, tag))])));
 }
 
 // Links to the pages either side; with the script, Show older adds the next page below instead.
@@ -434,7 +446,7 @@ function contributorHtml(people, chosen) {
   return `<label class="cl-contributor">Contributor: <select autocomplete="off"><option value="">All</option>${options}</select></label>`;
 }
 
-export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }, people = []) {
+export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }, people = [], news = new Map()) {
   if (!entries.length && !releases.length) return `    <p class="changelog-error">No entries yet. Check back soon as we ship.</p>`;
   const shown = pageOf(entries, releases, view);
   const { contributor } = shown.view;
@@ -446,7 +458,7 @@ export function renderPage(entries, releases, now = Date.now(), view = { types: 
   for (const e of entries) for (const c of e.categories) counts.set(c, (counts.get(c) || 0) + 1);
   const areas = CATEGORIES.filter(([c]) => counts.has(c)).sort((a, b) => counts.get(b[0]) - counts.get(a[0]))
     .map(([c, label]) => `<button type="button" class="cl-cat" data-cat="${c}" aria-pressed="false" title="${esc(areaTip(c))}">${esc(label)}</button>`).join("");
-  const items = sections(shown.items);
+  const items = sections(shown.items, news);
   const types = CHANGE_TYPES.map(([t, label]) => `<button type="button" class="cl-type-filter cl-${t}" data-type="${t}" aria-pressed="false">${label}</button>`).join("");
   return `    <div class="cl-scope">${contributorHtml(people, contributor)}<div class="cl-period-controls" hidden><button type="button" data-stat-period aria-label="Past day. Show next statistics period">Past day</button><button type="button" data-stat-pause aria-label="Pause statistics cycle" aria-pressed="false">Pause</button></div></div>
     <div class="cl-stats">${statBox("Total changes", s.total, "")}${statBox("Features shipped", s.feature, "feature", velocityCounts("feature"))}${statBox("Enhancements shipped", s.enhancement, "enhancement", velocityCounts("enhancement"))}${statBox("Bugs fixed", s.bug_fix, "bug_fix", velocityCounts("bug_fix"))}</div>
@@ -508,5 +520,7 @@ export async function handleChangelog(request, url, env, ctx) {
     if (url.searchParams.has("contributor")) return new Response("The changelog couldn't load this contributor's changes just now.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
   const releases = (await loadReleases(env, ctx)) ?? [];
-  return page(renderPage(entries, releases, Date.now(), viewOf(url.searchParams, people), people), cardFor(entries, url.searchParams.get("item")));
+  const view = viewOf(url.searchParams, people);
+  const news = await loadNews(env, entries, releases, view);
+  return page(renderPage(entries, releases, Date.now(), view, people, news), cardFor(entries, url.searchParams.get("item")));
 }

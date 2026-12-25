@@ -313,6 +313,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-milestone::before { content: ""; position: absolute; left: -39px; top: .2em; width: 18px; height: 18px; background: var(--ink); transform: rotate(45deg); border-radius: 3px; box-shadow: 0 0 0 4px var(--white); }
 .cl-milestone p { margin: 6px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .cl-milestone .version { margin-right: 6px; vertical-align: 2px; }
+.cl-news { list-style: none; margin: 0; padding: 0; }
+.cl-news li + li { margin-top: 28px; }
+.cl-news p { margin: 0; font: inherit; font-size: .9375rem; color: var(--muted); }
 /* A section's heading, and each change's picture, which public/changelog.js opens larger */
 .cl-section { padding-bottom: 20px; }
 .cl-section[hidden] { display: none; }

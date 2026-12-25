@@ -167,7 +167,8 @@
     target.scrollIntoView({ block: "center" });
     setTimeout(() => target.classList.remove("lit"), 2600);
   } else if (target && target.classList.contains("cl-milestone")) {
-    target.scrollIntoView({ block: "center" });
+    // A release can be taller than the window, so its heading goes at the top.
+    target.scrollIntoView({ block: "start" });
   } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*)$/.test(hash)) {
     // An entry's slug or a release's tag on another page: the server serves the page that holds it.
     location.replace(`/changelog?item=${encodeURIComponent(hash)}`);
