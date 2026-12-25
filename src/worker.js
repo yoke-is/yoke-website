@@ -23,6 +23,8 @@ import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
 import { handleAdminMessages, handleMessages, warnStorage, warnTicketStorage } from "./support-dm.js";
+import { forgetVisitorDays, handleVisitor } from "./visitor.js";
+import { handleAppEvents } from "./app-events.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -223,7 +225,7 @@ export async function handleWaitlist(request, env, ctx) {
 // Only an allowlist of request headers is forwarded, so cookies and credentials never reach PostHog.
 // Ingestion also gets the visitor's IP, as X-Forwarded-For built from CF-Connecting-IP (a client-sent
 // X-Forwarded-For is never passed on), so PostHog's GeoIP sees the visitor rather than Cloudflare. The
-// project has "Discard client IP data" on, so the IP is used for GeoIP and then dropped, not stored.
+// project's "Discard client IP data" setting decides whether PostHog then stores it; nothing here checks it.
 const POSTHOG_INGEST = "us.i.posthog.com";
 const POSTHOG_ASSETS = "us-assets.i.posthog.com";
 const POSTHOG_PATHS = /^\/(e|i|batch|flags|decide|static|array)(\/|$)/;
@@ -283,6 +285,8 @@ export default {
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
+    if (url.pathname === "/ph/visitor") return handleVisitor(request, env);
+    if (url.pathname === "/ph/app") return handleAppEvents(request, env);
     if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url, env);
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
@@ -317,6 +321,7 @@ export default {
   // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
   // changelog email and new blog posts by email. Both delete expired log links.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(forgetVisitorDays(env).catch((err) => console.error("visitor day purge failed:", err?.message ?? err)));
     ctx.waitUntil(purgeLogs(env).catch((err) => console.error("log purge failed:", err?.message ?? err)));
     if (event.cron === DIGEST_CRON) {
       ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed:", err?.message ?? err)));

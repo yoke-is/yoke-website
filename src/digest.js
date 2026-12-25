@@ -2,11 +2,12 @@
 // download counts from GitHub. Sent by the Worker's cron trigger (wrangler.toml [triggers]) and on demand
 // through POST /api/admin/digest (bearer ADMIN_TOKEN; ?dry=1 returns the email without sending it).
 //
-// Visitors are counted as page views: analytics.js keeps PostHog in memory only, so every page load is a
-// new anonymous id and "unique visitors" can't be measured.
+// Unique visitors are the day's ids that src/visitor.js made. Someone who comes back another day has a
+// new id, so days are averaged and never added up.
 
 import { json, sendMail } from "./worker.js";
 import { releaseDownloads } from "./downloads.js";
+import { DAY_ID } from "./visitor.js";
 
 // The daily cron in wrangler.toml. It lives here, not in worker.js: every export of the Worker's main
 // module must be a handler, and workerd refuses to start on a string.
@@ -57,6 +58,13 @@ async function posthogStats(env, days) {
   return { byDay, pages, referrers, countries };
 }
 
+/** Unique visitors by Pacific day. Read apart from the rest, so a failure here leaves the page views. */
+async function visitorStats(env) {
+  const rows = await hogql(env, `SELECT toString(${LOCAL_DAY}) AS d, count(DISTINCT distinct_id) AS visitors ` +
+    `FROM events WHERE event = '$pageview' AND distinct_id LIKE '${DAY_ID}%' AND ${SITE} GROUP BY d`);
+  return new Map(rows.map(([d, n]) => [d, Number(n)]));
+}
+
 async function waitlistStats(env, days) {
   // created_at is ISO UTC; bucket by Pacific date in JS so the day boundaries match PostHog's.
   const since = new Date(Date.parse(`${days.week[6]}T00:00:00Z`) - DAY_MS).toISOString();
@@ -103,7 +111,9 @@ export function render(days, ph, wl, dl, sendNote = "", posthogProject = "") {
 
   const out = [`Yoke daily stats for ${days.label} (Pacific)`, ""];
   if (ph) {
-    out.push("yoke.is (PostHog; every page load counts, since the site keeps no visitor id)",
+    out.push("yoke.is (PostHog)",
+      ph.visitors ? line("Unique visitors", ph.visitors.get(days.report) ?? 0, ph.visitors.get(days.prev) ?? 0, mean(ph.visitors, days.week))
+        : "  Unique visitors: unavailable (see the Worker log).",
       line("Page views", views(days.report), views(days.prev), views7),
       line("Clicks", clicks(days.report), clicks(days.prev), mean(new Map([...ph.byDay].map(([d, v]) => [d, v.clicks])), days.week)),
       "", "Top pages", list(ph.pages), "", "Top referrers", list(ph.referrers), "", "Top countries", list(ph.countries), "");
@@ -130,11 +140,13 @@ async function settle(name, p) {
 /** The email, plus the download total to store once it has been sent. Writes nothing. */
 export async function buildDigest(env, now = new Date()) {
   const days = reportDays(now);
-  const [ph, wl, dl] = await Promise.all([
+  const [ph, visitors, wl, dl] = await Promise.all([
     env.POSTHOG_API_KEY ? settle("posthog", posthogStats(env, days)) : null,
+    env.POSTHOG_API_KEY ? settle("visitors", visitorStats(env)) : null,
     settle("waitlist", waitlistStats(env, days)),
     settle("downloads", releaseDownloads(env, now)),
   ]);
+  if (ph) ph.visitors = visitors;
   if (dl) dl.delta = await settle("download snapshot", downloadsDelta(env, days.report, dl.total));
   const email = render(days, ph, wl, dl, env.POSTHOG_API_KEY ? "" : "POSTHOG_API_KEY is not set on the Worker.", env.POSTHOG_PROJECT_ID);
   return { ...email, snapshot: dl && { day: days.report, total: dl.total } };
