@@ -1,0 +1,192 @@
+{
+  "tag": "v0.1.36",
+  "source": "eb8839e025192d12cb69e54a059946a8cd37778e",
+  "sections": [
+    {
+      "title": "Chat and task details",
+      "bullets": [
+        {
+          "text": "See every thread you're in, in one list. Threads sits above your channels. It lists each thread you started, replied to or were mentioned in, from every channel in the project, with the newest reply first. Threads with replies you haven't read are marked New. Click one to open it beside the list and answer there.",
+          "demo": {
+            "id": "threads-list",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-threads-list.png",
+            "alt": "The Threads list, with threads from General and #launch, the newest reply first",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Add emoji to a message. Press the smiley in the message box to pick one, or type a colon and part of a name, such as :hap, and choose from the list.",
+          "demo": {
+            "id": "emoji-picker",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-emoji-picker.png",
+            "alt": "The emoji picker open over the message box",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Show yourself in a screen video. Drag over part of Yoke's window and press Video. With Camera ticked, you appear in a round bubble in the corner of the video. You can turn the camera off and on while you record, and it goes off when the video ends. The first time, macOS asks whether Yoke can use your camera. Screen videos need macOS 15 or later.",
+          "demo": {
+            "id": "camera-bubble",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-camera-bubble.png",
+            "alt": "A screen video recording part of the chat, with a round camera bubble in its corner",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Help is at the foot of the sidebar. It used to be in the account menu. Click it to ask a question in the project's chat, send the Yoke team a message or create a support ticket. In a project shared with you, or one whose Concierge isn't running, it opens Report a problem.",
+          "demo": {
+            "id": "help-sidebar",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-help-sidebar.png",
+            "alt": "Help at the foot of the sidebar, with its greeting in the chat",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Your swarm",
+      "bullets": [
+        {
+          "text": "Write to an agent someone else added from their own Mac. Type @ and its name in a shared project. The message box says whose agent it is, and only that agent gets the message. The person who added it approves or denies each message, unless they let people task their agents without asking. That choice is in their Settings, under Autonomy, in Fine-tune this level, and is on at YOLO unless they change it. If you added an agent before this update, press Add beside it once so it can take messages. These messages are words only, with no pictures or quotes.",
+          "demo": {
+            "id": "own-agent-message",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-own-agent-message.png",
+            "alt": "A message to finch, an agent Sam added from their own Mac, waiting for Sam to approve it",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Settings and updates",
+      "bullets": [
+        {
+          "text": "Yoke has a dark theme. It follows your Mac's light or dark setting. To choose one yourself, open Settings and pick Light or Dark under Appearance. In a project shared with you, and on the web, the choice is in the account menu.",
+          "demo": {
+            "id": "dark-theme",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-dark-theme.png",
+            "alt": "Settings in the dark theme, at Appearance, with System, Light and Dark",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Copy Yoke's logs for a coding agent. Press ⌘K and choose Copy logs. You see exactly what will be copied, and chat, names, paths and links read [hidden]. Copying sends nothing anywhere. The Make a secret link button isn't switched on at yoke.is yet, so paste the logs instead.",
+          "demo": {
+            "id": "copy-logs",
+            "src": "/release-visuals/eb8839e025192d12cb69e54a059946a8cd37778e/demo-copy-logs.png",
+            "alt": "The Copy logs dialog, showing the cleaned log",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "An agent's permission prompt now goes to the project's lead first. The lead can answer a plain yes or no for that one prompt. You see it when the lead passes it on, when the lead hasn't answered in ten minutes, or when no lead is running. Every answer the lead gives is in the project's audit log.",
+          "demo": null
+        },
+        {
+          "text": "Owner now means the person who runs a project, and Admin is the role you can invite someone to. They were called host and Owner. Only the names changed: everyone keeps the access they had.",
+          "demo": null
+        },
+        {
+          "text": "Yoke moves agents off a Claude account before it reaches its usage limit, by replacing them. Once an account on this Mac is 90% used, each running agent on it gives way to a new one on another of your accounts, and the new one takes over its tasks and waiting messages. The project's lead stays on its account. Agents already paused on a limit stay paused, unless you press Move paused agents or turn that on. Both choices are in Settings, under Usage limits. Yoke now uses every Claude account you've signed in to.",
+          "demo": null
+        },
+        {
+          "text": "While Yoke is still trying to reach a busy agent, the chat says so and doesn't ask you to do anything. Ask again shows once Yoke can't go on by itself.",
+          "demo": null
+        },
+        {
+          "text": "Limits on how many requests other people can make are in Settings, under Autonomy, with one for each role. They were in Project details.",
+          "demo": null
+        },
+        {
+          "text": "An idle agent isn't retired while a message from you still waits for it.",
+          "demo": null
+        },
+        {
+          "text": "Task and epic cards keep the full message box in view, and only the chat scrolls.",
+          "demo": null
+        },
+        {
+          "text": "Every chat message starts at the left, with a picture, a name and the time.",
+          "demo": null
+        },
+        {
+          "text": "In your own projects, links to code, text files and lines such as src/app.ts:12 open in Yoke. Files that look like they hold keys or passwords don't.",
+          "demo": null
+        },
+        {
+          "text": "Edit sketch opens a sketch you attached in the sketch editor again.",
+          "demo": null
+        },
+        {
+          "text": "Clicking a notification opens the message it is about, in its own channel.",
+          "demo": null
+        },
+        {
+          "text": "The Inbox says what its number is made of, and each part takes you to its section.",
+          "demo": null
+        },
+        {
+          "text": "Tasks that need you say how long they've been blocked, when Yoke saw the block begin.",
+          "demo": null
+        },
+        {
+          "text": "People you invite can join a public channel from the sidebar, and leave it.",
+          "demo": null
+        },
+        {
+          "text": "Channels keep their size and place in the list when you open one, and the settings gear is inside the channel.",
+          "demo": null
+        },
+        {
+          "text": "The Agents panel says when a project's agents aren't running, and how long people waited for replies in the last day.",
+          "demo": null
+        },
+        {
+          "text": "A person's page opens with the work they shipped.",
+          "demo": null
+        },
+        {
+          "text": "You can download the audit log, and open the agents, channels and messages it names.",
+          "demo": null
+        },
+        {
+          "text": "Pictures other people add to the Library show without pressing Preview.",
+          "demo": null
+        },
+        {
+          "text": "While you're Away, each text Yoke sends you ends with a link that opens the message in Yoke on your Mac.",
+          "demo": null
+        },
+        {
+          "text": "Leaving a project on Yoke's server now takes you out of it.",
+          "demo": null
+        },
+        {
+          "text": "In Settings, under Autonomy, you can have another agent review the Concierge's answers to you every hour. It is off unless you turn it on.",
+          "demo": null
+        },
+        {
+          "text": "What's new ends with a link to the people who built Yoke.",
+          "demo": null
+        },
+        {
+          "text": "After an update, Yoke reopens in the Dock icon you kept instead of adding a second one. This starts with the update after this one.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
