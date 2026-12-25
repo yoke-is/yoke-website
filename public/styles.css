@@ -38,6 +38,8 @@ h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 .section-copy:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .section-copy-status { position: absolute; z-index: 1; top: 100%; left: 0; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: var(--white); font: 400 .875rem/1.5 var(--text); letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
 .section-copy-status:empty { display: none; }
+/* A change's is outside its title, where a click would fold the change, and shows right below it. */
+.cl-entry .section-copy-status { top: auto; left: auto; }
 /* A linked title that wraps keeps the taps on its own words, over the button's box. */
 :is(h2, h3, h4, summary):has(> .section-copy) a { position: relative; z-index: 1; }
 /* On a touch or narrow screen it always shows, and has room of its own; only its empty edge hangs over. */

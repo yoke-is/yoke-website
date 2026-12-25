@@ -154,6 +154,13 @@ test('changelog paging: hovering a title shows its link, which goes to that chan
   await until(b,`(()=>{const r=${entry}.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)<40;})()`);
   assert.deepEqual(asked,['?area=board'],'without loading the page again');
   assert.deepEqual(await evaluate(`({copied,said:${entry}.querySelector('.section-copy-status').textContent})`),{copied:[b.origin+href],said:'Link copied'});
+  // The note is just below the title, and a click on it (to select an address that couldn't be copied) folds nothing.
+  assert.deepEqual(await evaluate(`(()=>{const e=${entry},n=e.querySelector('.section-copy-status'),gap=n.getBoundingClientRect().top-e.querySelector('summary').getBoundingClientRect().bottom;n.click();
+   return{below:gap>=0&&gap<12,open:e.querySelector('details').open};})()`),{below:true,open:true});
+  // The title and its link are two controls to a screen reader, not one.
+  const {nodes}=await send('Accessibility.getFullAXTree');
+  const named=(role,name)=>nodes.filter(n=>!n.ignored&&n.role?.value===role&&n.name?.value===name).length;
+  assert.deepEqual([named('DisclosureTriangle','Change 8'),named('link','Copy link to Change 8')],[1,1]);
   // Pressed again while it still flashes, it flashes its whole time again.
   await b.sleep(1800);
   await evaluate(`${entry}.querySelector('a.section-copy').click()`);

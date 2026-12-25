@@ -63,6 +63,6 @@ if (globalThis.document) {
   // that opens it elsewhere (a new tab or window) is left to the browser.
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a.section-copy');
-    if (link && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) copyLink(link.href, navigator.clipboard, link.nextElementSibling);
+    if (link && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) copyLink(link.href, navigator.clipboard, link.closest('details').querySelector('.section-copy-status'));
   });
 }

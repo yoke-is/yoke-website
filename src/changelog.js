@@ -322,7 +322,7 @@ function entryHtml(e) {
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
         <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
         <details open>
-          <summary aria-label="${esc(e.title)}">${esc(e.title)}<a class="section-copy" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Copy link to this change" aria-label="Copy link to ${esc(e.title)}">${CHAIN}</a><span class="section-copy-status" role="status"></span></summary>
+          <summary aria-label="${esc(e.title)}">${esc(e.title)}<a class="section-copy" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Copy link to this change" aria-label="Copy link to ${esc(e.title)}">${CHAIN}</a></summary><span class="section-copy-status" role="status"></span>
           <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
         </details>
       </li>`;
