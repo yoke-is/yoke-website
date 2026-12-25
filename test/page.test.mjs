@@ -130,14 +130,14 @@ test("copy: current wording", () => {
   }
 });
 
-test("design principles: six, without the two the ladder already says; no trailing periods on their headings", () => {
+test("design principles: seven, without the two the ladder already says; no trailing periods on their headings", () => {
   const list = html.slice(html.indexOf('<ul class="promises body">'), html.indexOf("</ul>", html.indexOf('<ul class="promises body">')));
   const heads = [...list.matchAll(/<li><h3>([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(heads, ["Protect human attention first", "Ask only what only a person can decide",
+  assert.deepEqual(heads, ["Protect human attention first", "It just works, and it’s yours to change", "Ask only what only a person can decide",
     "Ask the owner, not whoever started it", "Evidence, not claims",
     "People grant autonomy, agents never take it", "The team owns the record"]);
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
-  assert.deepEqual(lines, ["Every feature must mean fewer interruptions.",
+  assert.deepEqual(lines, ["Every feature must mean fewer interruptions.", "Proven practices from the start. Change the settings, or the code.",
     "Irreversible steps, big spends, taste and legal calls.", "Questions go to whoever owns the area, within their budget.",
     "Done means proof, reviewed by another vendor where possible.",
     "Everything done for you is logged and undoable.", "Plain files on your machine. Nothing locked in."]);
