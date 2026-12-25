@@ -163,6 +163,7 @@ ${p.chapters.map((slug) => card(opening(slug), ++n)).join("\n")}
   <link rel="stylesheet" href="/handbook.css">
   <script src="/account-nav.js" defer></script>
   <script src="/analytics.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

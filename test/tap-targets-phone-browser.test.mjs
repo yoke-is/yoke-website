@@ -6,11 +6,16 @@ import { JOIN_HTML } from '../src/join.js';
 // The controls a phone audit found under 44px, by page. The join page comes from the Worker, so the
 // test writes its HTML into about:blank and shows the invite section its script would show.
 const PAGES = [
-  { path: '/', controls: ['.site-footer .footer-x', '.carousel-btn'] },
+  { path: '/', controls: ['.section-copy', '.site-footer .footer-x', '.carousel-btn'] },
   { path: '/features', controls: ['.section-copy', '.serves a', '.site-footer .footer-x'] },
-  { path: '/docs', controls: ['.heading-link'] },
+  { path: '/docs', controls: ['.section-copy'] },
+  { path: '/docs/chat-and-board', controls: ['.section-copy'] },
+  { path: '/terms', controls: ['.section-copy'] },
+  { path: '/principles/humans-and-agents', controls: ['.section-copy'] },
+  { path: '/app-tour', controls: ['.section-copy'] },
+  { path: '/blog/why-im-building-yoke', controls: ['.section-copy'] },
   { path: '/signup', controls: ['.signup-updates input'] },
-  { path: '/blog', controls: ['.blog-head > a'] },
+  { path: '/blog', controls: ['.section-copy', '.blog-head > a'] },
   { path: '/join', html: JOIN_HTML, show: ['invite', 'mac'], controls: ['a.mac'] },
 ];
 
@@ -24,6 +29,8 @@ const measure = (selectors) => `(() => ${JSON.stringify(selectors)}.map(sel => {
   })).map(n => (n.getAttribute('aria-label') || n.textContent).trim());
   const shown = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   return { sel, boxes: shown.map(e => {
+    // A carousel card is measured where it comes to rest: at the start of its track.
+    e.closest('.track > li')?.scrollIntoView({ block: 'center', inline: 'start', behavior: 'instant' });
     e.scrollIntoView({ block: 'center', behavior: 'instant' });
     const r = e.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -32,8 +39,8 @@ const measure = (selectors) => `(() => ${JSON.stringify(selectors)}.map(sel => {
 }))()`;
 
 // Waits until the page at `url` has loaded with `controls` and every stylesheet, or fails after `limit` ms,
-// naming what is missing. A page's 'complete' isn't enough: /features imports its copy buttons and their
-// stylesheet from a script, which it doesn't wait for, and an unstyled button measures 16x6.
+// naming what is missing. A page's 'complete' isn't enough: a control can come from a script, and one whose
+// stylesheet failed measures 16x6.
 async function loaded({ evaluate, sleep }, url, controls, limit = 20000) {
   const end = Date.now() + limit;
   for (;;) {
@@ -52,20 +59,18 @@ test('a page is measured only once its controls and stylesheets are there', { sk
     const { origin, send } = browser;
     const url = `${origin}/features`;
     const lacks = (what) => assert.rejects(loaded(browser, url, ['.section-copy'], 1500), { message: `${url} still lacks ${what} after 1500 ms` });
-    for (const [file, what] of [['feature-links.css', '/feature-links.css'], ['feature-links.mjs', '.section-copy']]) {
-      await send('Fetch.enable', { patterns: [{ urlPattern: `*/${file}` }] });
-      await send('Page.navigate', { url });
-      await lacks(what);
-      // Let the held request go: what was late is waited for.
-      await send('Fetch.disable');
-      await loaded(browser, url, ['.section-copy']);
-    }
+    await send('Fetch.enable', { patterns: [{ urlPattern: '*/heading-links.mjs' }] });
+    await send('Page.navigate', { url });
+    await lacks('the page');
+    // Let the held request go: what was late is waited for.
+    await send('Fetch.disable');
+    await loaded(browser, url, ['.section-copy']);
     await send('Network.enable');
-    await send('Network.setBlockedURLs', { urls: ['*/feature-links.css'] });
+    await send('Network.setBlockedURLs', { urls: ['*/features.css'] });
     await send('Page.navigate', { url: 'about:blank' });
     await loaded(browser, 'about:blank', []);
     await send('Page.navigate', { url });
-    await lacks('/feature-links.css');
+    await lacks('/features.css');
   });
 });
 

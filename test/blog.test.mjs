@@ -156,7 +156,7 @@ test("blog: the index shows each post's drawing as a thumbnail before its title,
   const item = index.match(/<li class="blog-item has-thumb">[\s\S]*?<\/li>\n/)?.[0];
   assert.ok(item, "an index entry with a thumbnail");
   assert.match(item, /^<li class="blog-item has-thumb">\s*<a class="blog-thumb" href="\/blog\/why-im-building-yoke" tabindex="-1" aria-hidden="true"><img src="\/changelog-art\/pulling-together\.webp" alt="" width="1672" height="941"/);
-  assert.ok(item.indexOf("blog-thumb") < item.indexOf("<h2>"), "thumbnail comes first, on the left");
+  assert.ok(item.indexOf("blog-thumb") < item.indexOf("<h2 "), "thumbnail comes first, on the left");
   assert.match(item, /<li>founder<\/li>/);
   const plain = build([parsePost(FRONT, "plain")], {})["blog.html"];
   assert.match(plain, /<li class="blog-item">/);

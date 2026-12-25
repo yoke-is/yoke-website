@@ -15,7 +15,7 @@ test("principles: the committed pages and /features' pills match a fresh build (
 
 test("principles: the home page links exactly the ones with a page, by the same names", () => {
   const list = read("index.html").match(/<ul class="promises body">[\s\S]*?<\/ul>/)[0];
-  const links = [...list.matchAll(/<h3><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)].map((m) => [m[1], m[2]]);
+  const links = [...list.matchAll(/<h3 id="[^"]+"><a href="([^"]+)">([^<]+)<\/a><\/h3>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(links, PRINCIPLES.map((p) => [pathOf(p), p.name]));
   assert.match(read("index.html"), /<section [^>]*id="principles"/, "where the pages' link back lands");
 });
@@ -30,7 +30,7 @@ test("principles: a feature's pills open the principles it serves, and each of t
   }
   assert.equal(features.match(/class="serves"/g).length, FEATURES.length, "no other feature has pills");
   for (const p of PRINCIPLES) {
-    const listed = [...read(`${pathOf(p).slice(1)}.html`).matchAll(/<h3><a href="\/features#([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    const listed = [...read(`${pathOf(p).slice(1)}.html`).matchAll(/<h3 id="[^"]+"><a href="\/features#([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(listed, FEATURES.filter((f) => p.slug in f.serves).map((f) => [f.id, featureName(f.id)]), p.slug);
     assert.ok(listed.length, `${p.slug} has features`);
   }
