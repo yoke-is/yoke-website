@@ -108,7 +108,7 @@
             <div class="vc"><div class="vc-listen" data-listen hidden><span class="vc-level">${METER}</span><span class="vc-state"><span class="vc-dot"></span><span data-caption>Listening</span></span></div><div class="vc-box">
               <div class="vc-field"><textarea class="vc-text" data-composer rows="2" aria-label="Message" placeholder="Message Concierge — @ to ask another" tabindex="-1" readonly></textarea></div>
               <div class="vc-row">
-                <div class="vc-modes" role="group" aria-label="Input mode"><button type="button" tabindex="-1" data-mode="send" aria-pressed="true">Send</button><button type="button" tabindex="-1" data-mode="ptt" aria-pressed="false">Push to talk</button><button type="button" tabindex="-1" data-mode="speak" aria-pressed="false">Speak</button></div>
+                <div class="vc-modes" role="group" aria-label="Input mode"><button type="button" tabindex="-1" data-mode="send" aria-pressed="true">Send</button><button type="button" tabindex="-1" data-mode="ptt" aria-pressed="false" aria-label="Push to talk: choose it, then hold Fn to talk"><kbd class="talk-key">Fn</kbd> to talk</button><button type="button" tabindex="-1" data-mode="speak" aria-pressed="false">Speak</button></div>
                 <button type="button" class="vc-toggle" role="switch" aria-checked="true" tabindex="-1" data-autosend hidden><span class="vc-sw"></span>Auto-send</button>
                 <span class="vc-spacer"></span><div class="vc-tools">${COMPOSER_TOOLS}</div><button type="button" class="vc-send" tabindex="-1" data-send disabled>Send</button>
               </div>

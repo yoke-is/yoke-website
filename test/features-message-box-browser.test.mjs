@@ -31,6 +31,32 @@ test('every message box on the Features page has the app\'s tools, the smiley la
   });
 });
 
+test('the middle mode button reads "[Fn] to talk" in every demo, with the key as a pill and nothing cut off', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (page) => {
+    for (const width of [1440, 390]) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await open(page, width);
+      // The hero's message box shows only in its chat chapters.
+      await page.evaluate(`document.querySelector('#app-demo').shadowRoot.querySelectorAll('.chapters button')[1].click()`);
+      const buttons = await page.evaluate(`[...document.querySelectorAll('*')].map(h => h.shadowRoot).filter(Boolean).flatMap(r => [...r.querySelectorAll('.vc-modes')]).map(m => {
+        const b = m.querySelector('[data-mode="ptt"]'), key = b.querySelector('kbd.talk-key'), box = m.closest('.vc-box').getBoundingClientRect();
+        return { words: b.textContent, key: key?.textContent, name: b.getAttribute('aria-label'), pill: key && getComputedStyle(key).borderRadius,
+          fits: [...m.children].every(c => { const r = c.getBoundingClientRect(); return r.width && r.left >= box.left && r.right <= box.right && c.scrollWidth <= c.clientWidth && c.offsetHeight < 34; }) };
+      })`);
+      const button = { words: 'Fn to talk', key: 'Fn', name: 'Push to talk: choose it, then hold Fn to talk', pill: '4px', fits: true };
+      assert.deepEqual(buttons, [button, button, button, button], `at ${width}px`);
+      // Chosen, it says what the app's says.
+      const chosen = await page.evaluate(`(() => {
+        const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), names = [];
+        b.click(); names.push(b.getAttribute('aria-label'), f.querySelector('.vc-text').dataset.placeholder);
+        f.querySelector('[data-mode="send"]').click(); names.push(b.getAttribute('aria-label'));
+        return names;
+      })()`);
+      assert.deepEqual(chosen, ['Push to talk: hold Fn to talk', 'Hold the button and speak', 'Push to talk: choose it, then hold Fn to talk']);
+    }
+  });
+});
+
 test('on a phone, the line under a message with replies takes at most two lines', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async (page) => {
     await open(page, 390);
