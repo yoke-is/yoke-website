@@ -1,6 +1,6 @@
 # Yoke
 
-> Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively.
+> Yoke is the open-source multiplayer software factory. Built for a few people leading many agents.
 
 Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its documentation is written at three levels, for newcomers, builders and engineers; the Markdown pages below carry all three. They describe the latest release.
 
