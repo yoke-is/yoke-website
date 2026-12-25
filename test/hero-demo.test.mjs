@@ -85,7 +85,7 @@ test("hero demo: the app's bar is Discuss, Build, Ship and Use, Chat and Sketch 
   assert.doesNotMatch(js, /build-views|data-build/, "the bar before v0.1.35");
   assert.doesNotMatch(bar, /Memory/, "Memory left the bar");
   const rows = [...js.match(/<span class="grow"><\/span>([\s\S]*?)<div class="account">/)[1].matchAll(/<button type="button" class="add"[^>]*>(?:\$\{icon\("\w+"\)\})?(\w+)/g)].map((m) => m[1]);
-  assert.deepEqual(rows, ["Inbox", "People", "Library", "Memory", "Search"], "the app's sidebar rows");
+  assert.deepEqual(rows, ["Inbox", "People", "Library", "Memory", "Search", "Help"], "the app's sidebar rows");
   assert.match(js, /data-tab="memory">\$\{icon\("memory"\)\}Memory<\/button>/);
   assert.match(js, /<div class="account"><span class="account-row"><span class="avatar" aria-hidden="true">P<\/span><span class="name">Priya Raman<\/span>/);
   assert.match(js, /if \(name === "memory"\) memory\.setAttribute\("aria-current", "page"\);/);
