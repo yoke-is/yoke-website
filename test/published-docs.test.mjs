@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.35\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.36\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -399,6 +399,23 @@ test("the Features page gains v0.1.28's main features", async () => {
   assert.doesNotMatch(page, /messages from people you invited still wait for your Approve|YOLO doesn't approve invited people's messages|messages to your Concierge still wait|the agents don't start until you say so. Their message waits|An invited person's message to the project's agents is held on your Mac until/, file);
   assert.match(page, /Unless you've chosen YOLO in .{0,40}Settings → Autonomy.{0,60}, the agents don't start until you say so/, file);
   assert.match(page, /Below YOLO, an invited person's message to the project's agents is held on your Mac/, file);
+ }
+});
+
+test("the docs follow what v0.1.36 changed", async () => {
+ const says = {
+  "features.html": [/Threads, above your channels, lists every one you’re in/, /Yoke v0\.1\.36 is ready/],
+  "docs/chat-and-board.html": [/lists every thread you started, replied to or were mentioned in/, /press the smiley/, /appear in a round bubble in the video/, /the project's lead sees that first/, /an agent an Admin added from their own Mac/],
+  "docs/agents.html": [/Agents already paused on a limit stay paused, unless you press/, /The project's lead stays on its account/, /ends with a link that opens the message in Yoke on your Mac/],
+  "docs/multiplayer.html": [/type a number for each role/],
+  "docs/install.html": [/a dark theme\. Yoke follows your Mac's light or dark setting/],
+  "docs.html": [/the current release, v0\.1\.36\./],
+ };
+ const gone = /When a Claude agent pauses because its account hit a limit, Yoke moves it|untick No limit/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
  }
 });
 

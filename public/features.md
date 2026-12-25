@@ -103,7 +103,7 @@ React to a picture in chat, or draw on it. Each answer quotes the image, so the 
 
 ### Replies in threads
 
-Replies and agents’ answers open in a thread beside the chat. One line counts them, and says in red when an agent needs you.
+Replies and agents’ answers open in a thread beside the chat. Threads, above your channels, lists every one you’re in.
 
 ### Tasks, epics and PRs as pills
 
