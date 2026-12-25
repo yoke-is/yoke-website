@@ -7,7 +7,7 @@ const pub = new URL('../public/', import.meta.url);
 const pages = (dir) => readdirSync(new URL(dir, pub)).filter(f => f.endsWith('.html'))
   .filter(f => readFileSync(new URL(dir + f, pub), 'utf8').includes('<header class="site-header'))
   .map(f => `/${dir}${f.slice(0, -5)}`.replace(/^\/index$/, '/'));
-const PAGES = [...pages(''), ...pages('docs/'), ...pages('blog/')];
+const PAGES = [...pages(''), ...pages('docs/'), ...pages('blog/'), ...pages('handbook/')];
 
 // What the header shows: each visible control's box, and the boxes of the open menu's links.
 const MEASURE = `(() => {

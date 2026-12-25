@@ -7,7 +7,7 @@ const pub = new URL('../public/', import.meta.url);
 
 test('every page with the site header carries the same phone menu, and so does the generated nav', () => {
   const missing = [];
-  for (const dir of ['', 'docs/', 'blog/']) {
+  for (const dir of ['', 'docs/', 'blog/', 'handbook/']) {
     for (const f of readdirSync(new URL(dir, pub)).filter(f => f.endsWith('.html'))) {
       const html = readFileSync(new URL(dir + f, pub), 'utf8');
       const header = html.match(/<header class="site-header[\s\S]*?<\/header>/)?.[0];

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic circles, not traffic lights · Yoke Operating Handbook</title>
+  <meta name="description" content="Three people can’t wave forty agents through one by one. Let agents look, judge and merge, and keep one red light for what nobody can undo.">
+  <link rel="canonical" href="https://yoke.is/handbook/traffic-circles">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/handbook/traffic-circles">
+  <meta property="og:title" content="Traffic circles, not traffic lights">
+  <meta property="og:description" content="Three people can’t wave forty agents through one by one. Let agents look, judge and merge, and keep one red light for what nobody can undo.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/handbook.css">
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main">
+    <article class="chapter">
+      <header class="opener wrap">
+        <div class="opener-copy">
+          <p class="folio">Operating Handbook <span>Chapter 1</span></p>
+          <h1>Traffic <span class="accent">circles</span>, not traffic lights</h1>
+          <p class="thesis">Three people can’t wave forty agents through one by one. Let agents look, judge and merge. Keep one red light, for what nobody can undo.</p>
+        </div>
+        <figure class="plate">
+          <svg viewBox="0 0 880 660" role="img" aria-labelledby="circle-t circle-d">
+            <title id="circle-t">A traffic circle, seen from above</title>
+            <desc id="circle-d">Small square agents move round the circle and join it from four roads. Nobody is stopped. Three people sit on the island in the middle, drawing together.</desc>
+            <rect width="880" height="660" fill="#F6F5F1"/>
+            <path d="M440-20V130M440 530V680M-20 330H240M640 330H900" stroke="#15140F" stroke-width="150"/><circle cx="440" cy="330" r="200" fill="none" stroke="#15140F" stroke-width="102"/>
+            <path d="M440-20V130M440 530V680M-20 330H240M640 330H900" stroke="#FFFFFF" stroke-width="144"/><circle cx="440" cy="330" r="200" fill="none" stroke="#FFFFFF" stroke-width="96"/>
+            <path d="M440 0V72M440 588V660M0 330H182M698 330H880" stroke="#E5E3DD" stroke-width="4" stroke-dasharray="16 14"/>
+            <path d="M639.7 319.5A200 200 0 0 0 636.7 293.6" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(630.2 268.2) rotate(-18)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M571.2 179.1A200 200 0 0 0 550.4 163.2" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(527.7 150.2) rotate(-64)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M415.6 131.5A200 200 0 0 0 389.9 136.4" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(365.1 144.6) rotate(-112)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M298.6 188.6A200 200 0 0 0 281.3 208.2" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(266.8 230) rotate(-150)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M243.0 364.7A200 200 0 0 0 249.3 390.1" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(258.7 414.5) rotate(-205)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M319.6 489.7A200 200 0 0 0 341.5 504.1" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(365.1 515.4) rotate(-248)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M457.4 529.2A200 200 0 0 0 483.3 525.3" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(508.4 517.9) rotate(-290)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M588.6 463.8A200 200 0 0 0 604.8 443.3" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(618.2 420.8) rotate(-333)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M477 637l0 14" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(477 612)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFB200" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M403 19l0 -14" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(403 44)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M477 65l0 14" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(477 40)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M403 601l0 -14" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(403 626)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M73 367l-14 0" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(98 367)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M175 293l14 0" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(150 293)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M817 293l14 0" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(792 293)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M725 367l-14 0" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(750 367)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M65 293l14 0" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(40 293)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <rect x="404" y="300" width="72" height="58" rx="6" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M416 342l14-22 12 14 9-10 13 18" fill="none" stroke="#15140F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="460" cy="314" r="4" fill="#FFB200"/>
+            <g transform="translate(372 300) scale(0.853)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="3.52"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+            <g transform="translate(508 300) scale(0.853)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="3.52"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+            <g transform="translate(440 396) scale(0.853)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="3.52"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+          </svg>
+          <figcaption>Circles are people. Squares are agents. Nobody is waiting for a green light.</figcaption>
+        </figure>
+      </header>
+
+      <section class="spread wrap" aria-labelledby="junction-is-you">
+        <div class="column">
+          <h2 id="junction-is-you">The junction is you</h2>
+          <p>At a traffic light, you stop and wait to be told. At a traffic circle, you look, judge the gap and go. One asks drivers to obey. The other asks them to pay attention.</p>
+          <p>Most teams run their first agents like a junction with lights. The agent stops, asks, and sits there until someone says go. With one agent, that feels careful. With forty, they’re all queuing at your desk, and the work moves only as fast as you can say yes.</p>
+        </div>
+        <figure class="aside">
+          <svg viewBox="0 0 520 520" role="img" aria-labelledby="junction-t junction-d">
+            <title id="junction-t">A junction with one person in the middle</title>
+            <desc id="junction-d">Agents queue on all four roads, stopped. One worried person stands in the middle, where the traffic light would be.</desc>
+            <rect width="520" height="520" fill="#F6F5F1"/>
+            <path d="M260-10V530M-10 260H530" stroke="#15140F" stroke-width="126"/>
+            <path d="M260-10V530M-10 260H530" stroke="#FFFFFF" stroke-width="120"/>
+            <path d="M260 0V150M260 370V520M0 260H150M370 260H520" stroke="#E5E3DD" stroke-width="4" stroke-dasharray="14 12"/>
+            <path d="M203 176H257M263 344H317M176 263V317M344 203V257" stroke="#15140F" stroke-width="6"/>
+            <g transform="translate(230 150) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(290 370) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(150 290) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(370 230) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(230 108) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(290 412) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(108 290) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(412 230) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(230 66) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(290 454) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(66 290) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(454 230) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(230 24) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(290 496) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(24 290) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(496 230) scale(0.94)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><path d="M-10-1h7M3-1h7" stroke="#15140F" stroke-width="2.4" stroke-linecap="round"/></g>
+            <g transform="translate(260 260) scale(1.29)"><circle r="34" fill="#FFB200" stroke="#15140F" stroke-width="2.32"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 14q10-10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+          </svg>
+          <figcaption>You, being the traffic light.</figcaption>
+        </figure>
+      </section>
+
+      <p class="pull wrap"><span>If every agent waits for your green light, you are the traffic light.</span></p>
+
+      <section class="spread wrap" aria-labelledby="let-them-merge">
+        <div class="column">
+          <h2 id="let-them-merge">Let them merge</h2>
+          <p>So take the lights down. Tell agents where you’re trying to get to and why, then let them look and go. More gets built. More gets tried, including things you’d never have got round to approving. And you get time back for the work only people can do.</p>
+          <p>It will feel different. At a light, the driver can switch off, because the light decides. In a circle, you’re awake the whole way round. With a swarm, that alert feeling is yours, because the work now moves without you. It’s a little stressful. It’s also what having a real say feels like.</p>
+        </div>
+        <aside class="aside note" aria-labelledby="how-yoke">
+          <h2 id="how-yoke">How Yoke does this</h2>
+          <p><a href="/features#autonomy">Autonomy</a> sets how much agents do before they ask. There are five levels, and you can rewrite what agents are told at each one.</p>
+          <p>An agent can have its own level for requests from other people.</p>
+          <p>One shortcut stops every agent.</p>
+          <p>The levels are instructions, not locks. Only give an agent the keys you’d trust it with.</p>
+        </aside>
+      </section>
+
+      <section class="spread wrap" aria-labelledby="dents">
+        <div class="column">
+          <h2 id="dents">You will get dents</h2>
+          <p>Circles have a price: more small bumps. Two agents build the same thing. One breaks what another just fixed. If you insist on no dents at all, you’ll end up putting the lights back.</p>
+          <p>Make the dents small instead. Hand out work in small pieces. Let agents see what the others are doing. Check early and often, because a dent you find within the hour is a quick repair. And when the same corner keeps causing bumps, fix the corner. It’s rarely the driver.</p>
+        </div>
+        <figure class="aside">
+          <svg viewBox="0 0 320 200" role="img" aria-labelledby="dent-t dent-d">
+            <title id="dent-t">Two agents bump into each other</title>
+            <desc id="dent-d">One of them has a small crack in its corner. Both are still upright.</desc>
+            <rect width="320" height="200" fill="#F6F5F1"/>
+            <g transform="translate(108 112) rotate(-8) scale(2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(208 108) rotate(10) scale(2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M158 52V28M136 58L122 38M180 58L194 38" stroke="#FFB200" stroke-width="7" stroke-linecap="round"/>
+            <path d="M137 78l-10 6 2 9-10 5" fill="none" stroke="#15140F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M36 96h20M30 116h26M266 92h20M270 112h26" stroke="#15140F" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <figcaption>A dent. Everyone’s fine.</figcaption>
+        </figure>
+      </section>
+
+      <section class="spread wrap" aria-labelledby="one-red-light">
+        <div class="column">
+          <h2 id="one-red-light">Keep one red light</h2>
+          <p>Some crashes can’t be repaired. For those, everyone stops and a person decides, every time.</p>
+        </div>
+        <ul class="aside reds">
+          <li>Money spent</li>
+          <li>Data deleted for good</li>
+          <li>A secret made public</li>
+          <li>A message sent to a customer</li>
+        </ul>
+        <p class="column after">Keep that list short, and write it down where people and agents both read it. Everything that isn’t on it can merge.</p>
+      </section>
+
+      <section class="turn" aria-labelledby="turn-it-up">
+        <div class="wrap">
+          <div class="turn-copy">
+            <h2 id="turn-it-up">Turn it up as you go</h2>
+            <p>You don’t have to take every light down on day one. Start where a mistake is cheap. When that goes well, let go of a little more. When it doesn’t, turn it back. Trust isn’t a switch. It’s a dial, and your hand is on it.</p>
+          </div>
+          <figure>
+          <svg viewBox="0 60 720 400" role="img" aria-labelledby="dial-t dial-d">
+            <title id="dial-t">A dial with five settings</title>
+            <desc id="dial-d">The settings run from Intern, through Apprentice, Teammate and Senior, to YOLO. The dial points at Teammate. A person sits in the middle of it.</desc>
+            <path d="M170 316A190 190 0 0 1 550 316" fill="none" stroke="#15140F" stroke-width="3"/>
+            <path d="M182.0 316.0L158.0 316.0" stroke="#15140F" stroke-width="5" stroke-linecap="round"/>
+            <text x="138" y="325" text-anchor="end" font-size="28" font-weight="500" fill="#15140F">Intern</text>
+            <path d="M234.1 190.1L217.2 173.2" stroke="#15140F" stroke-width="5" stroke-linecap="round"/>
+            <text x="203" y="163" text-anchor="end" font-size="28" font-weight="500" fill="#15140F">Apprentice</text>
+            <path d="M360.0 138.0L360.0 114.0" stroke="#15140F" stroke-width="8" stroke-linecap="round"/>
+            <text x="360" y="92" text-anchor="middle" font-size="28" font-weight="700" fill="#15140F">Teammate</text>
+            <path d="M485.9 190.1L502.8 173.2" stroke="#15140F" stroke-width="5" stroke-linecap="round"/>
+            <text x="517" y="163" text-anchor="start" font-size="28" font-weight="500" fill="#15140F">Senior</text>
+            <path d="M538.0 316.0L562.0 316.0" stroke="#15140F" stroke-width="5" stroke-linecap="round"/>
+            <text x="582" y="325" text-anchor="start" font-size="28" font-weight="500" fill="#15140F">YOLO</text>
+            <circle cx="360" cy="316" r="132" fill="#F6F5F1" stroke="#15140F" stroke-width="3"/>
+            <path d="M360 264V204" stroke="#15140F" stroke-width="26" stroke-linecap="round"/><path d="M360 264V204" stroke="#FFB200" stroke-width="20" stroke-linecap="round"/>
+            <g transform="translate(360 336) scale(1.35)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="2.22"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+          </svg>
+            <figcaption>The five levels in Yoke. It starts at Teammate.</figcaption>
+          </figure>
+          <dl class="levels">
+            <div><dt>Intern</dt><dd>Researches and suggests a plan. Asks before doing anything.</dd></div>
+            <div><dt>Apprentice</dt><dd>Does low-risk work. Asks before changing how your product behaves.</dd></div>
+            <div><dt>Teammate</dt><dd>Chooses approaches that can be undone. Asks before high-risk steps and medium-risk merges.</dd></div>
+            <div><dt>Senior</dt><dd>Does work that can be undone, and medium-risk merges. Asks before high-risk merges and every deploy.</dd></div>
+            <div><dt>YOLO</dt><dd>Merges and deploys work that can be undone. Still asks before a loss that can’t be.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="monday wrap" aria-labelledby="on-monday">
+        <h2 id="on-monday">On Monday</h2>
+        <p>Find the last ten things an agent stopped to ask you. Cross out every one you could have undone by lunch. Then tell your agents to stop asking about those.</p>
+        <p class="works">Works with any agents, with or without Yoke.</p>
+      </section>
+
+      <p class="principle-line wrap">From the principle <strong>It just works, and it’s yours to change</strong></p>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Crafted with ❤️ by <a href="/contributors">these contributors</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>
