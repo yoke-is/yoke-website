@@ -48,7 +48,7 @@ test('the header is one row of 44px targets on a phone, with every link in its m
         for (const name of ['Features', 'Docs', 'Handbook', 'Blog', 'GitHub', 'Changelog', 'Sign in', 'Sign up']) if (!reach.has(name)) wrong.push(`${at}: no ${name}`);
       }
       // Tablet widths keep one row too: the menu until the full nav fits beside the logo.
-      for (const width of [720, 820, 1024, 1160]) {
+      for (const width of [720, 820, 1024, 1200]) {
         await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
         const middles = (await evaluate(MEASURE)).targets.map(t => (t.top + t.bottom) / 2);
         if (Math.max(...middles) - Math.min(...middles) > 4) wrong.push(`${page} at ${width}: the header takes more than one row`);
@@ -90,5 +90,30 @@ test('the header offers Sign in and Sign up, and Open Yoke once Clerk says the v
       assert.deepEqual(await look(1280, false), { wide: links, menu: [] }, `wide, __client_uat=${cookie}`);
       assert.deepEqual(await look(390, true), { wide: [], menu: links }, `phone, __client_uat=${cookie}`);
     }
+  });
+});
+
+// Arial Black stands in for the widest fonts a visitor may have; without it here, a stretched font does.
+test('the home header keeps one row, inside the screen, in a very wide font', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async ({ origin, send, evaluate, sleep }) => {
+    await send('Page.navigate', { url: origin + '/' });
+    for (let i = 0; i < 100 && !await evaluate(`location.pathname === '/' && document.readyState === 'complete'`); i++) await sleep(50);
+    await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    const lines = await evaluate(`(() => { const r = document.createRange(); r.selectNodeContents([...document.querySelector('.site-header > nav .nav-cta').childNodes].at(-1)); return new Set([...r.getClientRects()].map(b => b.top)).size; })()`);
+    assert.equal(lines, 1, 'the download link keeps one line on the narrowest phone in the usual font');
+    await evaluate(`(() => { const s = document.documentElement.style;
+      for (const v of ['--text', '--display']) s.setProperty(v, '"Arial Black", "DejaVu Sans"');
+      const c = document.createElement('canvas').getContext('2d'), width = f => { c.font = '500 15px ' + f; return c.measureText('Get Yoke for Mac').width; };
+      const short = 145 - width('"Arial Black", "DejaVu Sans"');
+      if (short > 0) document.querySelector('.site-header').style.letterSpacing = short / 16 + 'px'; })()`);
+    const wrong = [];
+    for (const width of [320, 340, 360, 390, 720, 1024, 1159, 1160, 1199, 1200, 1280, 1440]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+      const { targets } = await evaluate(MEASURE);
+      const middles = targets.map(t => (t.top + t.bottom) / 2);
+      if (Math.max(...middles) - Math.min(...middles) > 4) wrong.push(`${width}: more than one row`);
+      for (const t of targets) if (t.right > width || t.left < 0) wrong.push(`${width}: ${t.name} is off the screen`);
+    }
+    assert.deepEqual(wrong, []);
   });
 });
