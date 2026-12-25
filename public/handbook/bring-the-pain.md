@@ -1,0 +1,55 @@
+# Bring the pain, not the fix
+
+Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+
+You asked for a faster horse. What hurt was the long way round.
+
+## You’re the one asking for a faster horse
+
+People are good at saying what hurts, and bad at saying what to build. Anyone who makes things learns this about their users. Now turn it round, because with agents, the user is you. You’re busy, you’ve half thought it through, and you’ve already picked the answer.
+
+A colleague might push back. “Why do you want a button there?” An agent usually just builds the button. It’s quick, it’s neat and it’s exactly what you asked for. That’s the trouble.
+
+Exactly what you asked for.
+
+Ask for the wrong thing and an agent will build it beautifully.
+
+## Say what hurts
+
+So bring the pain. Say who is stuck, what they were trying to do, and what happened instead. Then say what better looks like, in a way someone could check. “New customers give up on the second screen. I want most of them to reach the third.” Bring evidence if you have it: a screenshot, or the customer’s own words.
+
+Leave the how open. Offer your own idea if you have one, and call it an idea: “I wondered about a button, but I’m not attached to it.” An agent with a problem can look around. It may come back with something you’d never have thought to ask for.
+
+## How Yoke does this
+
+The [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
+
+Every epic has a [Discussion](https://yoke.is/features#board). Talk the problem through there, and the tasks it leads to are filed under it.
+
+A done task says how far its change got. It doesn’t say whether it helped. That part is yours to ask.
+
+## Three lines are enough
+
+A good ask fits on a sticky note. It has three things on it, and none of them is a solution.
+
+- What hurts
+- Who it hurts
+- What better looks like
+
+If you can’t fill in the last one, you’re not ready for an agent yet. Go and watch somebody struggle for ten minutes first.
+
+## Merged isn’t a win
+
+Agents bring good news all day. Done. Merged. Tests pass. It’s pleasant, and none of it means that anything got better for anybody. An agent can’t tell you that. It wasn’t there when the trouble started, and it won’t be there when somebody tries the new version. A win is a person using the thing and being glad of it. So go back to whoever felt the pain, show them what changed, and ask if it still hurts. If it does, that’s your next task, and you’ll describe it better than the first.
+
+Only the last stop counts.
+
+## On Monday
+
+Take the next thing you were about to ask for. Delete the fix. Write down what hurts and what better looks like, and send that instead.
+
+Works with any agents, with or without Yoke.
+
+From the principle [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+
+Source: https://yoke.is/handbook/bring-the-pain

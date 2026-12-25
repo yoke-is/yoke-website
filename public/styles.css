@@ -65,10 +65,10 @@ a:hover { text-decoration-color: var(--amber); }
 .site-header .nav-button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; background: var(--amber); color: var(--ink); font-weight: 600; }
 .site-header nav a.nav-button:hover { background: var(--amber-press); text-decoration: none; }
 .site-header [hidden] { display: none !important; }
-/* Below the width the full nav fits on one row (phones and tablets) the nav keeps only Get Yoke and
+/* Below the width the full nav fits on one row in a wide fallback font too (phones and tablets) the nav keeps only Get Yoke and
    the menu button holds the rest (src/site-nav.js). */
 .nav-menu { display: none; position: relative; }
-@media (max-width: 1023px) {
+@media (max-width: 1159px) {
   .site-header { flex-wrap: nowrap; gap: 8px; padding-block: 16px; }
   .site-header > nav { margin-left: auto; flex-wrap: nowrap; }
   .site-header > nav a:not(.nav-cta) { display: none; }
