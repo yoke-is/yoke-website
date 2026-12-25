@@ -8,7 +8,8 @@ import { d1 } from "./d1.mjs";
 import { withBrowser, chromePath } from "./browser.mjs";
 
 const NOON = new Date("2026-12-11T20:00:00Z");
-const makeEnv = (over = {}) => ({ IP_SALT: "salt", DB: d1(["0029_visitor_days.sql"]), ...over });
+const allow = { limit: async () => ({ success: true }) };
+const makeEnv = (over = {}) => ({ IP_SALT: "salt", DB: d1(["0029_visitor_days.sql"]), POSTHOG_RL: allow, ...over });
 const ask = async (env, { ip = "203.0.113.7", ua = "Safari", now = NOON, ...headers } = {}) => {
   const res = await handleVisitor(new Request("https://yoke.is/ph/visitor", { headers: { ...(ip ? { "cf-connecting-ip": ip } : {}), "user-agent": ua, ...headers } }), env, now);
   return { status: res.status, id: res.status === 200 ? (await res.json()).id : undefined, cache: res.headers.get("cache-control") };
@@ -66,6 +67,25 @@ test("no id with Do Not Track or Global Privacy Control, without an address, or 
   assert.equal((await ask(env, { ip: null })).status, 503);
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM visitor_days").get().n, 0);
   assert.equal((await ask(makeEnv({ DB: { prepare() { throw new Error("down"); } } }))).status, 503);
+});
+
+test("an address that asks too often gets 429; without a working limiter nobody gets an id; neither reads the database", async () => {
+  let reads = 0;
+  const DB = { prepare() { reads++; throw new Error("read"); } };
+  const refuse = { limit: async () => ({ success: false }) };
+  const broken = { limit: async () => { throw new Error("down"); } };
+  assert.equal((await ask(makeEnv({ DB, POSTHOG_RL: refuse }))).status, 429);
+  assert.equal((await ask(makeEnv({ DB, POSTHOG_RL: undefined }))).status, 503);
+  assert.equal((await ask(makeEnv({ DB, POSTHOG_RL: broken }))).status, 503);
+  assert.equal(reads, 0);
+});
+
+test("each answer is logged by its status alone", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  await ask(makeEnv());
+  await ask(makeEnv({ POSTHOG_RL: { limit: async () => ({ success: false }) } }));
+  await ask(makeEnv({ POSTHOG_RL: undefined }));
+  assert.deepEqual(log.mock.calls.map((c) => c.arguments), [200, 429, 503].map((status) => [{ route: "/ph/visitor", status }]));
 });
 
 test("the Worker serves the id itself, and its cron deletes past days", async () => {
@@ -163,12 +183,14 @@ test("in a browser, an open page without an id stops sending when the day ends t
   assert.notEqual(after[0].id, before[0].id);
 });
 
-test("in a browser, a page without an id still sends its view, under a random one", { skip: !chromePath, timeout: 60000 }, async () => {
-  const { seen } = await pageViews(() => new Response(null, { status: 503 }));
-  assert.equal(seen.length, 2);
-  assert.notEqual(seen[0], seen[1]);
-  for (const id of seen) assert.doesNotMatch(id, /^day-/);
-});
+for (const status of [429, 503]) {
+  test(`in a browser, a page answered ${status} still sends its view, under a random id`, { skip: !chromePath, timeout: 60000 }, async () => {
+    const { seen } = await pageViews(() => new Response(null, { status }));
+    assert.equal(seen.length, 2);
+    assert.notEqual(seen[0], seen[1]);
+    for (const id of seen) assert.doesNotMatch(id, /^day-/);
+  });
+}
 
 for (const [name, signal] of [["doNotTrack", "'1'"], ["globalPrivacyControl", "true"]]) {
   test(`in a browser, ${name} asks for no id and sends nothing`, { skip: !chromePath, timeout: 60000 }, async () => {

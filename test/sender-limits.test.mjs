@@ -13,6 +13,7 @@ const ENDPOINTS = [
   ["/api/blog/subscribe", "changelog:", json({ email: "a@b.co" })],
   ["/ph/e/", "", { body: "{}" }],
   ["/ph/app", "app-events:", json({})],
+  ["/ph/visitor", "visitor:", { method: "GET" }],
   ["/api/tickets", "", json({})],
   ["/api/tickets/thread", "", { method: "GET" }],
   ["/api/logs", "logs:", json({ text: "x" })],
