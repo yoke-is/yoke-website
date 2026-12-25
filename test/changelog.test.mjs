@@ -628,7 +628,7 @@ test("changelog: every site header links to it, right after Get Yoke for Mac", a
   }
 });
 
-test("nav: every site header reads Features, Docs, Blog, GitHub, Get Yoke for Mac, Changelog, Sign in, Sign up, Open Yoke", async () => {
+test("nav: every site header reads Features, Docs, Handbook, Blog, GitHub, Get Yoke for Mac, Changelog, Sign in, Sign up, Open Yoke", async () => {
   const env = mkEnv();
   globalThis.fetch = async () => new Response("<feed></feed>");
   const docs = readdirSync(new URL("../public/docs/", import.meta.url)).filter((f) => f.endsWith(".html")).map((f) => `../public/docs/${f}`);
@@ -640,6 +640,7 @@ test("nav: every site header reads Features, Docs, Blog, GitHub, Get Yoke for Ma
     assert.deepEqual(links, [
       ["/features", "Features"],
       ["/docs", "Docs"],
+      ["/handbook/", "Handbook"],
       ["/blog", "Blog"],
       ["https://github.com/yoke-is", "GitHub"],
       ["https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg", "Get Yoke for Mac"],

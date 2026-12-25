@@ -16,6 +16,17 @@ export const TEXT_ASSETS = {
   "/docs/privacy.md": "text/markdown",
   "/docs/projects.md": "text/markdown",
   "/docs/voice.md": "text/markdown",
+  "/handbook/traffic-circles.md": "text/markdown",
+  "/handbook/know-your-waterline.md": "text/markdown",
+  "/handbook/one-name.md": "text/markdown",
+  "/handbook/open-inside.md": "text/markdown",
+  "/handbook/every-question.md": "text/markdown",
+  "/handbook/rocks-before-sand.md": "text/markdown",
+  "/handbook/bring-the-pain.md": "text/markdown",
+  "/handbook/draw-it-first.md": "text/markdown",
+  "/handbook/say-it-back.md": "text/markdown",
+  "/handbook/correct-once.md": "text/markdown",
+  "/handbook/point-then-multiply.md": "text/markdown",
   "/blog/why-im-building-yoke.md": "text/markdown",
 };
 
