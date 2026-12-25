@@ -60,6 +60,13 @@ simple = { limit = 120, period = 60 }
 # Counted apart, by account: requests to send a message to the customer success group (src/support-dm.js).
 # A new ticket made signed in, a new log link and a replaced ticket link count by account too, on TICKETS_RL.
 
+# Per-IP-hash limit on the apps' usage events (src/app-events.js): an app sends about once an hour, and
+# people in one office share an address. Without this limiter the route takes nothing.
+[[ratelimits]]
+name = "APP_EVENTS_RL"
+namespace_id = "1013"
+simple = { limit = 20, period = 60 }
+
 # Who is signed in (src/identity.js): the relay's own sign-in check, through its Identity RPC entrypoint
 # (yoke-is/yoke relay/src/identity.ts). RPC has no URL. A copy without the relay leaves this out, and
 # every signed-in call answers 503; secret ticket links still work.
@@ -91,6 +98,7 @@ WEB_JOIN_RELAY = "https://yoke.is"   # The invite page (src/join.js) offers the 
 WEB_STAGING_INVITES = "true"   # ...and the staging browser app for links to rooms still on relay-staging.yoke.is.
 DIGEST_TO = ""   # the daily stats email (src/digest.js); empty sends none
 POSTHOG_PROJECT_ID = ""   # the PostHog project the daily email reads (src/digest.js)
+POSTHOG_PROJECT_KEY = ""   # the public project token (phc_...) the apps' usage events go under (src/app-events.js); empty takes none
 
 # The daily stats email: 10:00 UTC, which is 2am Pacific in winter and 3am in summer (src/digest.js
 # DIGEST_CRON must match). Every 15 minutes: published-release changelogs and new blog posts emailed to subscribers.

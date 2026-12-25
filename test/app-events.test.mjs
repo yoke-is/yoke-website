@@ -1,0 +1,237 @@
+// Run: node --test test/app-events.test.mjs. POST /ph/app: the apps' usage events, checked and passed on.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import worker from "../src/worker.js";
+import { forPostHog, handleAppEvents, MAX_BODY, MAX_EVENTS } from "../src/app-events.js";
+
+const NOW = Date.parse("2026-12-24T17:20:00Z");
+const AT = "2026-12-24T17:00:00Z";
+const ID = "5f0c1b7e-3a52-4c1d-9e0b-2d6f8a714c90";
+const ADDRESS = "203.0.113.7";
+
+/** One batch with every event and field, as the Mac app sends it. */
+const example = () => ({
+  v: 1, source: "mac", id: ID, app: "0.1.36", os: "27", chip: "arm64",
+  events: [
+    { event: "app_installed", at: AT },
+    { event: "app_first_counted", at: AT, why: "updated" },
+    { event: "app_launched", at: AT },
+    { event: "app_updated", at: AT, from: "0.1.35" },
+    { event: "app_day", at: AT, hours: 6, projects: "2-5", agents: "6-20", people: "1", agent_kinds: ["claude", "codex"], signed_in: true, voice: false, ai: true },
+    { event: "app_feature_used", at: AT, feature: "message_sent", count: 14 },
+    { event: "app_problem", at: AT, kind: "update_failed" },
+  ],
+});
+const only = (event) => ({ ...example(), events: [event] });
+
+const env = (over = {}) => ({
+  IP_SALT: "salt", POSTHOG_PROJECT_KEY: "phc_test", APP_EVENTS_RL: { limit: async () => ({ success: true }) },
+  // Anything read from or written to the database fails the test.
+  DB: { prepare: () => { throw new Error("the database was used"); } }, ...over,
+});
+const post = (body, headers = {}) => new Request("https://yoke.is/ph/app", {
+  method: "POST",
+  body: typeof body === "string" || body instanceof Uint8Array ? body : JSON.stringify(body),
+  headers: {
+    "content-type": "application/json", "cf-connecting-ip": ADDRESS, "x-forwarded-for": ADDRESS, "user-agent": "Yoke/0.1.36 secret-ua",
+    cookie: "a=secret", "accept-language": "secret-language", ...headers,
+  },
+});
+
+/** Runs `act` with a stand-in PostHog, and gives back what reached it and what was logged. */
+async function withPostHog(act, answer = () => new Response('{"status":1}')) {
+  const seen = [], logged = [];
+  const real = { fetch: globalThis.fetch, error: console.error, log: console.log };
+  globalThis.fetch = async (url, init) => { seen.push({ url: String(url), init }); return answer(init); };
+  console.error = console.log = (...line) => logged.push(line.join(" "));
+  try { return { result: await act(), seen, logged }; } finally { globalThis.fetch = real.fetch; console.error = real.error; console.log = real.log; }
+}
+const answered = async (res) => [res.status, await res.json()];
+
+test("a batch with every event reaches PostHog whole, with the site's key and nothing about who sent it", async () => {
+  const { result, seen, logged } = await withPostHog(() => handleAppEvents(post(example()), env(), NOW));
+  assert.deepEqual(await answered(result), [202, { ok: true }]);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, "https://us.i.posthog.com/batch/");
+  assert.equal(seen[0].init.method, "POST");
+  assert.deepEqual(seen[0].init.headers, { "content-type": "application/json" });
+  assert.doesNotMatch(JSON.stringify(seen[0]), /203\.0\.113|secret/);
+  const base = { source: "mac", app: "0.1.36", os: "27", chip: "arm64", $process_person_profile: false, $geoip_disable: true };
+  const as = (event, own = {}) => ({ event, distinct_id: ID, timestamp: AT, properties: { ...base, ...own } });
+  assert.deepEqual(JSON.parse(seen[0].init.body), {
+    api_key: "phc_test",
+    batch: [
+      as("app_installed"),
+      as("app_first_counted", { why: "updated" }),
+      as("app_launched"),
+      as("app_updated", { from: "0.1.35" }),
+      as("app_day", { hours: 6, projects: "2-5", agents: "6-20", people: "1", agent_kinds: ["claude", "codex"], signed_in: true, voice: false, ai: true }),
+      as("app_feature_used", { feature: "message_sent", count: 14 }),
+      as("app_problem", { kind: "update_failed" }),
+    ],
+  });
+  assert.deepEqual(logged, []);
+});
+
+const REFUSED = {
+  "an extra field on the batch": { ...example(), name: "Dana" },
+  "an extra field on an event": only({ event: "app_launched", at: AT, project: "Yoke" }),
+  "another event's field": only({ event: "app_launched", at: AT, count: 1 }),
+  "an unknown event": only({ event: "app_opened", at: AT }),
+  "an event named for something every object has": only({ event: "constructor", at: AT }),
+  "PostHog's own event": only({ event: "$identify", at: AT }),
+  "PostHog's own property": only({ event: "app_launched", at: AT, $ip: ADDRESS }),
+  "free text for a feature": only({ event: "app_feature_used", at: AT, feature: "wrote to Dana about the launch", count: 1 }),
+  "free text for a problem": only({ event: "app_problem", at: AT, kind: "couldn't open /Users/dana/plan" }),
+  "free text for a version": only({ event: "app_updated", at: AT, from: "0.1.35 on Dana's Mac" }),
+  "a version with a line after it": only({ event: "app_updated", at: AT, from: "0.1.35\nDana" }),
+  "free text for the app's version": { ...example(), app: "dana" },
+  "free text for the system": { ...example(), os: "Dana's Mac" },
+  "the system's full version": { ...example(), os: "27.3.0" },
+  "an unknown chip": { ...example(), chip: "M9 Dana" },
+  "an unknown source": { ...example(), source: "web" },
+  "an id that isn't a random UUID": { ...example(), id: "dana@example.com" },
+  "a UUID made from a clock and a Mac's address": { ...example(), id: "5f0c1b7e-3a52-11ee-9e0b-2d6f8a714c90" },
+  "another version of the format": { ...example(), v: 2 },
+  "a missing field": only({ event: "app_updated", at: AT }),
+  "a feature with no count": only({ event: "app_feature_used", at: AT, feature: "chat" }),
+  "a count of none": only({ event: "app_feature_used", at: AT, feature: "chat", count: 0 }),
+  "a count that isn't whole": only({ event: "app_feature_used", at: AT, feature: "chat", count: 1.5 }),
+  "a count too big to be one": only({ event: "app_feature_used", at: AT, feature: "chat", count: 100_001 }),
+  "a count as text": only({ event: "app_feature_used", at: AT, feature: "chat", count: "14" }),
+  "a feature of the other app": only({ event: "app_feature_used", at: AT, feature: "notification_opened", count: 1 }),
+  "a feature in a list": only({ event: "app_feature_used", at: AT, feature: ["chat"], count: 1 }),
+  "more hours than a day has": only({ event: "app_day", at: AT, hours: 25 }),
+  "an exact number for a range": only({ event: "app_day", at: AT, projects: 3 }),
+  "an unknown agent kind": only({ event: "app_day", at: AT, agent_kinds: ["claude", "Dana's agent"] }),
+  "the same agent kind twice": only({ event: "app_day", at: AT, agent_kinds: ["claude", "claude"] }),
+  "a yes or no as text": only({ event: "app_day", at: AT, signed_in: "dana" }),
+  "a time that isn't on the hour": only({ event: "app_launched", at: "2026-12-24T17:04:00Z" }),
+  "a time with seconds": only({ event: "app_launched", at: "2026-12-24T17:00:09Z" }),
+  "a day that doesn't exist": only({ event: "app_launched", at: "2026-12-32T17:00:00Z" }),
+  "an hour that doesn't exist": only({ event: "app_launched", at: "2026-12-23T24:00:00Z" }),
+  "a time more than 8 days old": only({ event: "app_launched", at: "2026-12-16T17:00:00Z" }),
+  "a time more than a day ahead": only({ event: "app_launched", at: "2026-12-25T18:00:00Z" }),
+  "no time": only({ event: "app_launched" }),
+  "no events": { ...example(), events: [] },
+  "events that aren't a list": { ...example(), events: { event: "app_launched", at: AT } },
+  "an event that is nothing": only(null),
+  "an event that is a list": only([]),
+  "a batch that is a list": [example()],
+  "a batch that is nothing": "null",
+  "a field named __proto__": JSON.stringify(example()).replace('"v":1', '"v":1,"__proto__":{"name":"Dana"}'),
+  "an event's field named __proto__": JSON.stringify(only({ event: "app_launched", at: AT })).replace('"at"', '"__proto__":{"name":"Dana"},"at"'),
+  "words that aren't JSON": "dana",
+  "no body": "",
+};
+for (const [what, body] of Object.entries(REFUSED)) {
+  test(`${what} is refused, with nothing passed on`, async () => {
+    const { result, seen, logged } = await withPostHog(() => handleAppEvents(post(body), env(), NOW));
+    assert.deepEqual(await answered(result), [400, { ok: false, error: "not_on_the_list" }]);
+    assert.deepEqual([seen, logged], [[], []]);
+  });
+}
+
+test("one bad event among good ones refuses the whole batch", async () => {
+  const body = example();
+  body.events.push({ event: "app_launched", at: AT, note: "Dana" });
+  const { result, seen } = await withPostHog(() => handleAppEvents(post(body), env(), NOW));
+  assert.equal(result.status, 400);
+  assert.deepEqual(seen, []);
+});
+
+test("a field sent twice is passed on once, as checked", async () => {
+  const body = JSON.stringify(only({ event: "app_problem", at: AT, kind: "crash" })).replace('"kind"', '"kind":"Dana","kind"');
+  const { result, seen } = await withPostHog(() => handleAppEvents(post(body), env(), NOW));
+  assert.equal(result.status, 202);
+  assert.doesNotMatch(seen[0].init.body, /Dana/);
+});
+
+test("takes a week offline, a day before its hours are known, and the iPhone's own features", () => {
+  const take = (body) => forPostHog(body, NOW)?.length;
+  assert.equal(take(only({ event: "app_launched", at: "2026-12-17T17:00:00Z" })), 1);
+  assert.equal(take(only({ event: "app_day", at: AT, projects: "0", agent_kinds: [] })), 1);
+  const phone = (feature) => ({ ...only({ event: "app_feature_used", at: AT, feature, count: 1 }), source: "ios" });
+  assert.equal(take(phone("notification_opened")), 1);
+  assert.equal(take(phone("board")), undefined);
+});
+
+test("300 events are taken and 301 aren't; a body past 64 KiB is refused without being read to its end", async () => {
+  const many = (n) => ({ ...example(), events: Array.from({ length: n }, () => ({ event: "app_feature_used", at: AT, feature: "direct_message_sent", count: 100_000 })) });
+  assert.equal(MAX_EVENTS, 300);
+  assert.ok(JSON.stringify(many(300)).length < MAX_BODY, "a full batch fits");
+  assert.equal(forPostHog(many(300), NOW).length, 300);
+  assert.equal(forPostHog(many(301), NOW), null);
+
+  let pulled = 0;
+  const body = new ReadableStream({ pull(c) { if (++pulled > 1000) c.close(); else c.enqueue(new Uint8Array(1024).fill(32)); } });
+  const long = new Request("https://yoke.is/ph/app", { method: "POST", body, duplex: "half", headers: { "content-type": "application/json" } });
+  const { result, seen } = await withPostHog(() => handleAppEvents(long, env(), NOW));
+  assert.equal(result.status, 400);
+  assert.ok(pulled < 70, `read ${pulled} of 1000 pieces`);
+  assert.deepEqual(seen, []);
+});
+
+test("one address has a limit, counted apart and by a salted hash, before its body is read", async () => {
+  const keys = [];
+  const limited = env({ APP_EVENTS_RL: { limit: async ({ key }) => (keys.push(key), { success: false }) } });
+  const request = post(example());
+  const { result, seen } = await withPostHog(() => handleAppEvents(request, limited, NOW));
+  assert.deepEqual(await answered(result), [429, { ok: false, error: "rate_limited" }]);
+  assert.equal(result.headers.get("retry-after"), "60");
+  assert.match(keys[0], /^app-events:[0-9a-f]{64}$/);
+  assert.equal(request.bodyUsed, false);
+  assert.deepEqual(seen, []);
+});
+
+const quiet = { limit: async () => { throw new Error("limiter down"); } };
+for (const [what, over] of Object.entries({
+  "no project token": { POSTHOG_PROJECT_KEY: "" }, "no limiter": { APP_EVENTS_RL: undefined }, "a limiter that fails": { APP_EVENTS_RL: quiet }, "no salt": { IP_SALT: "" },
+})) {
+  test(`${what} takes nothing, and the app keeps the batch`, async () => {
+    const { result, seen } = await withPostHog(() => handleAppEvents(post(example()), env(over), NOW));
+    assert.deepEqual(await answered(result), [503, { ok: false, error: "unavailable" }]);
+    assert.deepEqual(seen, []);
+  });
+}
+
+for (const [what, answer] of Object.entries({
+  "is down": () => { throw new TypeError(`fetch failed for ${ID}`); },
+  "answers an error": () => new Response(`no: ${ID}`, { status: 500 }),
+  "refuses the token": () => new Response(`no: ${ID}`, { status: 401 }),
+  "sends it elsewhere": () => new Response(null, { status: 302, headers: { location: "https://example.com/" } }),
+})) {
+  test(`when PostHog ${what} the app keeps the batch, and the log says nothing of what was in it`, async () => {
+    const { result, seen, logged } = await withPostHog(() => handleAppEvents(post(example()), env(), NOW), answer);
+    assert.deepEqual(await answered(result), [503, { ok: false, error: "unavailable" }]);
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].init.redirect, "manual");
+    assert.equal(logged.length, 1);
+    assert.doesNotMatch(logged[0], /5f0c1b7e|phc_|203\.0\.113/);
+  });
+}
+
+test("the Worker sends /ph/app here and never to the page proxy, and a web page can't post to it", async () => {
+  const at = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString().replace(".000", "");
+  const fetchIt = (request) => worker.fetch(request, env(), { waitUntil() {} });
+  const body = only({ event: "app_launched", at });
+  const { result, seen } = await withPostHog(async () => [
+    await fetchIt(post(body)),
+    await fetchIt(new Request("https://yoke.is/ph/app")),
+    await fetchIt(new Request("https://yoke.is/ph/app", { method: "OPTIONS", headers: { origin: "https://example.com" } })),
+    await fetchIt(post(body, { origin: "https://example.com" })),
+    await fetchIt(new Request("https://yoke.is/ph/app/", { method: "POST", body: "{}" })),
+  ]);
+  assert.deepEqual(result.map((r) => r.status), [202, 405, 405, 403, 404]);
+  assert.ok(result.every((r) => !r.headers.get("access-control-allow-origin")));
+  assert.equal(seen.length, 1);
+});
+
+test("wrangler.toml has the limiter with a number of its own, and no token", () => {
+  const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.match(toml, /\[\[ratelimits\]\]\nname = "APP_EVENTS_RL"\nnamespace_id = "1013"\nsimple = \{ limit = 20, period = 60 \}/);
+  const ids = [...toml.matchAll(/^namespace_id = "(\d+)"/gm)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.match(toml, /^POSTHOG_PROJECT_KEY = "" /m);
+});
