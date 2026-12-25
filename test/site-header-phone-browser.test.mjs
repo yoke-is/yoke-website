@@ -48,7 +48,7 @@ test('the header is one row of 44px targets on a phone, with every link in its m
         for (const name of ['Features', 'Docs', 'Handbook', 'Blog', 'GitHub', 'Changelog', 'Sign in', 'Sign up']) if (!reach.has(name)) wrong.push(`${at}: no ${name}`);
       }
       // Tablet widths keep one row too: the menu until the full nav fits beside the logo.
-      for (const width of [720, 820, 1024, 1080]) {
+      for (const width of [720, 820, 1024, 1160]) {
         await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
         const middles = (await evaluate(MEASURE)).targets.map(t => (t.top + t.bottom) / 2);
         if (Math.max(...middles) - Math.min(...middles) > 4) wrong.push(`${page} at ${width}: the header takes more than one row`);
