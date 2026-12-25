@@ -4,7 +4,7 @@ Swarm scale, human focus. The people and projects here are from Hooli, a made-up
 
 [App screenshots](https://yoke.is/app-tour)
 
-## Built for teams of 2–100 people and 2–100 agents to swarm together effectively.
+## Built for a few people leading many agents.
 
 You and your team. Everyone’s agents swarming. One software factory to build together.
 
