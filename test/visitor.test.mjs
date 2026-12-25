@@ -88,7 +88,7 @@ test("the Worker serves the id itself, and its cron deletes past days", async ()
 
 // Loads the page twice and returns each page view's distinct_id, as PostHog would receive it, and every event.
 // `between`, if given, runs in the page after the first load's view has arrived.
-async function pageViews(visitor, { asks = "", between } = {}) {
+async function pageViews(visitor, { asks = "", between, tries = asks ? 20 : 80 } = {}) {
   const events = [];
   const seen = [];
   let asked = 0;
@@ -99,7 +99,7 @@ async function pageViews(visitor, { asks = "", between } = {}) {
     if (asks) await send("Page.addScriptToEvaluateOnNewDocument", { source: asks });
     for (let load = 1; load <= 2; load++) {
       await send("Page.navigate", { url: `${origin}/terms` });
-      for (let i = 0; i < (asks ? 20 : 80) && seen.length < load; i++) await sleep(100);
+      for (let i = 0; i < tries && seen.length < load; i++) await sleep(100);
       if (load === 1 && between) await between({ send, evaluate, sleep, events });
     }
   }, async (request) => {
@@ -125,27 +125,42 @@ test("in a browser, two page loads send the day's id", { skip: !chromePath, time
   assert.deepEqual(seen, ["day-abc", "day-abc"]);
 });
 
-test("in a browser, an open page stops sending the day's id when the day ends", { skip: !chromePath, timeout: 60000 }, async () => {
-  // A click that would be sent, on a button of its own so that nothing navigates.
+// Opens a page, clicks, lets the day end while the page can't run, then clicks and leaves without reloading.
+async function acrossMidnight(visitor) {
+  // A button of its own, so that nothing navigates.
   const click = `(() => { const b = document.createElement("button"); b.textContent = "Probe"; document.body.append(b); b.click(); })()`;
-  const ids = ["day-one", "day-two"];
   let before;
-  const { events } = await pageViews(() => Response.json({ id: ids.shift(), ms_left: 60_000 }), {
+  const { events } = await pageViews(visitor, {
+    // Every page opens at noon in California.
+    asks: `(() => { const now = Date.now, shift = ${NOON.getTime()} - now(); let later = 0; Date.now = () => now() + shift + later; window.sleepFor = (ms) => { later += ms; }; })()`,
+    tries: 80,
     between: async ({ evaluate, sleep, events }) => {
       await evaluate(click);
       for (let i = 0; i < 80 && !events.some((e) => e.event === "$autocapture"); i++) await sleep(100);
       before = events.length;
-      // The computer wakes a minute later: no timer in the page has run.
-      await evaluate(`(() => { const now = Date.now; Date.now = () => now() + 60_000; })()`);
+      await evaluate("sleepFor(12 * 3600_000)");
       await evaluate(click);
       // What the browser tells a page that is being left, sent here because a real one's last request can get lost.
       await evaluate(`dispatchEvent(new PageTransitionEvent("pagehide"))`);
       await sleep(4000); // PostHog sends what it holds every 3 seconds.
     },
   });
-  assert.deepEqual(events.slice(0, before), [{ event: "$pageview", id: "day-one" }, { event: "$autocapture", id: "day-one" }]);
+  return { before: events.slice(0, before), after: events.slice(before) };
+}
+
+test("in a browser, an open page stops sending the day's id when the day ends", { skip: !chromePath, timeout: 60000 }, async () => {
+  const ids = ["day-one", "day-two"];
+  const { before, after } = await acrossMidnight(() => Response.json({ id: ids.shift(), ms_left: 12 * 3600_000 }));
+  assert.deepEqual(before, [{ event: "$pageview", id: "day-one" }, { event: "$autocapture", id: "day-one" }]);
   // Neither the click nor leaving the page; then the next page has the new day's id.
-  assert.deepEqual(events.slice(before), [{ event: "$pageview", id: "day-two" }]);
+  assert.deepEqual(after, [{ event: "$pageview", id: "day-two" }]);
+});
+
+test("in a browser, an open page without an id stops sending when the day ends too", { skip: !chromePath, timeout: 60000 }, async () => {
+  const { before, after } = await acrossMidnight(() => new Response(null, { status: 503 }));
+  assert.deepEqual(before.map((e) => e.event), ["$pageview", "$autocapture"]);
+  assert.deepEqual(after.map((e) => e.event), ["$pageview"]);
+  assert.notEqual(after[0].id, before[0].id);
 });
 
 test("in a browser, a page without an id still sends its view, under a random one", { skip: !chromePath, timeout: 60000 }, async () => {
