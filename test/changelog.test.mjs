@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { d1 } from "./d1.mjs";
 import { readFileSync, readdirSync } from "node:fs";
-import { renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
+import { loadNews, renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
 import { CATEGORIES } from "../src/changelog-taxonomy.js";
 import { AREA_PICTURES, PICTURES, pictureFor } from "../src/changelog-pictures.js";
+import { picturedItems } from "../src/release-visuals.js";
 // An Atom <entry> as github.com/<repo>/releases.atom serves it.
 const release = (tag, updated) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><updated>${updated}</updated><title>Yoke ${tag}</title></entry>`;
 
@@ -663,4 +664,69 @@ test("changelog page: amber 'Change' in the title, no subtitle or email heading,
   assert.match(html, /<label for="cl-email" class="visually-hidden">/, "the email box keeps an accessible name");
   assert.match(html, /<p class="cl-subscribe-status visually-hidden" role="status" aria-live="polite"><\/p>/, "the live region is in the page, not hidden");
   assert.match(html, /<details open>\s*<summary>Pick an agent from your chats/);
+});
+
+// ---- A release's own pictures ----------------------------------------------------------------------------
+
+// The site's own exports, as the assets binding serves them.
+const siteAssets = (asked = []) => ({ fetch: async (req) => {
+  const { pathname } = new URL(req.url);
+  asked.push(pathname);
+  try { return new Response(readFileSync(new URL(`../public${pathname}`, import.meta.url))); } catch { return new Response(null, { status: 404 }); }
+} });
+const withReleases = async (pubs, ASSETS) => {
+  const env = { ...mkEnv(), ASSETS };
+  releasesFeed(pubs);
+  await post(env, { entries: [entry()] });
+  return env;
+};
+const milestoneIn = (html, tag) => html.match(new RegExp(`<li class="cl-milestone" id="${tag}">[\\s\\S]*?\\n      </li>`))[0];
+const exported = (tag) => JSON.parse(readFileSync(new URL(`../public/release-visuals/${tag}.json`, import.meta.url), "utf8"));
+
+test("release pictures: each pictured item of a release shows under its heading, picture first, then its words", async () => {
+  const env = await withReleases({ "v0.1.37": "2026-12-25T19:45:17Z" }, siteAssets());
+  const li = milestoneIn(await (await call(env, "/changelog")).text(), "v0.1.37");
+  const items = exported("v0.1.37").sections.flatMap((s) => s.bullets).filter((b) => b.demo);
+  assert.equal(items.length, 2);
+  assert.deepEqual([...li.matchAll(/<li><a class="cl-shot" href="([^"]+)"/g)].map((m) => m[1]), items.map((b) => b.demo.src));
+  assert.match(li, /released<\/p>\s*<ul class="cl-news"><li><a class="cl-shot"[^>]*aria-label="Show larger: The project list[^>]*><img [^>]*loading="lazy"[^>]*><\/a><p>Be in several shared projects at once\./);
+  assert.doesNotMatch(li, /Pull request pills/, "an item with no picture is left to the changes below");
+});
+
+test("release pictures: a release with no export, no pictures, an unreadable export or only drawings stays a line of text", async () => {
+  const site = siteAssets();
+  const assets = { fetch: async (req) => {
+    if (req.url.endsWith("/v0.1.40.json")) throw new Error("assets down");
+    if (req.url.endsWith("/v0.1.39.json")) return new Response("not json");
+    return site.fetch(req);
+  } };
+  const plain = ["v0.1.10", "v0.1.31", "v0.1.33", "v0.1.39", "v0.1.40", "v0.1.99"];
+  const pubs = Object.fromEntries([...plain, "v0.1.36"].map((t, i) => [t, `2026-12-20T0${i}:00:00Z`]));
+  const env = await withReleases(pubs, assets);
+  const res = await call(env, "/changelog"), again = await call(env, "/changelog");
+  assert.equal(res.status, 200);
+  const html = await again.text();
+  const shown = plain.filter((t) => html.includes(`id="${t}"`));
+  assert.ok(shown.length >= 4, `releases on the page: ${shown}`);
+  for (const t of shown) assert.doesNotMatch(milestoneIn(html, t), /<img|cl-news/, t);
+});
+
+test("release pictures: a picture outside the export is dropped, and an item's words can't add markup", () => {
+  const news = new Map([["v1.0.0", picturedItems({ tag: "v1.0.0", sections: [{ title: "A", bullets: [
+    { text: "<b>bold</b>", demo: { src: `/release-visuals/${sha("a")}/demo-x.png`, alt: `"><script>`, width: 320, height: 180 } },
+    { text: "elsewhere", demo: { src: "https://elsewhere.test/x.png", alt: "", width: 320, height: 180 } },
+  ] }] })]]);
+  const li = milestoneIn(renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], news), "v1.0.0");
+  assert.match(li, /<p>&lt;b&gt;bold&lt;\/b&gt;<\/p>/);
+  assert.doesNotMatch(li, /<script|elsewhere/);
+});
+
+test("release pictures: only the releases on the page are read, and none on a filtered page", async () => {
+  const { entries, releases } = history(120);
+  const read = async (q) => { const asked = []; const news = await loadNews({ ASSETS: siteAssets(asked) }, entries, releases, view(q)); return [asked, news.size]; };
+  const [asked] = await read("page=2"), onPage = idsIn(renderPage(entries, releases, Date.now(), view("page=2")), "cl-milestone");
+  assert.ok(onPage.length > 0 && onPage.length < releases.length);
+  assert.deepEqual(asked, onPage.map((t) => `/release-visuals/${t}.json`));
+  for (const q of ["type=feature", "area=board"]) assert.deepEqual(await read(q), [[], 0], q);
+  assert.ok((await read("item=v0.1.0&type=feature"))[0].includes("/release-visuals/v0.1.0.json"), "a link to one release shows its pictures");
 });
