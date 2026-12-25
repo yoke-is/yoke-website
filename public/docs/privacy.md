@@ -75,7 +75,7 @@ Yoke for Mac sends these to yoke.is, which passes them to PostHog, the service t
 
 It never sends what you or your agents write, or the name of a person, project, agent, file or task, or a link, or your account. The random id isn't connected to your account, your phone or your visits to yoke.is. PostHog doesn't get your network address. yoke.is sees it, as any service on the internet does, and keeps only a scrambled form of it for a short time, to limit how much one address can send.
 
-Yoke keeps a copy of what it sends in a file on your Mac: press **Show what was sent** in Settings. Turning sharing off deletes anything not sent yet, and sharing again starts with a new random id. What is already on its way can't be called back, PostHog keeps what it already has, and your Mac keeps that file, with the old id in it. While everything is stopped, nothing is counted and no send starts.
+Yoke keeps a copy of what it sends in a file on your Mac: press **Show what was sent** beside the same switch. Turning sharing off deletes anything not sent yet, and sharing again starts with a new random id. What is already on its way can't be called back, PostHog keeps what it already has, and your Mac keeps that file, with the old id in it. While everything is stopped, nothing is counted and no send starts.
 
 *For engineers:*
 
