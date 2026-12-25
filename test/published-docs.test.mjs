@@ -354,24 +354,32 @@ test('who is on a task: the page says once what invited people see and can chang
 });
 
 test('who is on a task: whom it falls to, who is told, and what everyone let in receives', async () => {
- const text = async (page) => (await read(page)).replace(/<[^>]+>/g, '');
- const board = await text('docs/chat-and-board.html');
- for (const words of [
-  /"\(Accountable for the project\)" for the person you picked in Project details/,
-  /then the person picked for the project, while they may be Accountable; then the Owner/,
-  /Someone you've let in is told once when you put them on either list/,
-  /Yoke also tells the agents on its Informed list, in the project's chat/,
-  /So is anyone you've let in whose chat message is linked in a comment on the task/,
- ]) assert.match(board, words);
- assert.doesNotMatch(board, /Yoke itself asks no one|Agents on the Informed list aren't told yet|doesn't change any task's own Accountable|you get a notification, or a notice in the window/);
- const privacy = await text('docs/privacy.html');
- for (const words of [
-  /up to 20 of the latest times you put someone you've let in on a task's or epic's Consulted or Informed list/,
-  /who is Accountable and Responsible for each, and who created it/,
-  /changes: for each of up to 20.{0,300}asked \(their chat message is cited/,
-  /added: up to 20 entries/,
-  /a separate accountable field: the Owner's name, who can be Accountable/,
- ]) assert.match(privacy, words);
+ const text = async (page) => (await read(page)).replace(/<[^>]+>/g, '').replace(/\*\*|`|\]\([^)]*\)|\[/g, '');
+ for (const page of ['docs/chat-and-board.html', 'docs/chat-and-board.md', 'llms-full.txt']) {
+  const board = await text(page);
+  for (const words of [
+   /"\(Accountable for the project\)" for the person you picked in Project details/,
+   /then the person picked for the project, while they may be Accountable; then the Owner/,
+   /an Admin, Team lead or Collaborator you've let in/,
+   /Someone you've let in is told once when you put them on either list/,
+   /Yoke also tells the agents on its Informed list, in the project's chat/,
+   /So is anyone you've let in whose chat message is linked in a comment on the task/,
+   /In a browser, people are told any of this only while they're at Yoke's tab/,
+  ]) assert.match(board, words, page);
+  assert.doesNotMatch(board, /Yoke itself asks no one|Agents on the Informed list aren't told yet|doesn't change any task's own Accountable|you get a notification, or a notice in the window|an Admin or Collaborator you've let in|the Owner's Mac works it out/, page);
+ }
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const privacy = await text(page);
+  for (const words of [
+   /up to 20 of the latest times you put someone you've let in on a task's or epic's Consulted or Informed list/,
+   /who is Accountable and Responsible for each, and who created it/,
+   /changes: for each of up to 20.{0,300}asked \(their chat message is cited/,
+   /added: up to 20 entries/,
+   /a separate accountable field: the Owner's name, who can be Accountable/,
+   /assignee and created_by can name an agent/,
+  ]) assert.match(privacy, words, page);
+  assert.doesNotMatch(privacy, /Agents, and people who aren't in the project, are left out/, page);
+ }
  for (const page of ['features.html', 'features.md', 'llms-full.txt']) assert.match(await text(page), /unless you choose an Admin, Team lead or Collaborator in/, page);
 });
 
