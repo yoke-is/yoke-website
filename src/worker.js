@@ -24,6 +24,7 @@ import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
 import { handleAdminMessages, handleMessages, warnStorage, warnTicketStorage } from "./support-dm.js";
 import { forgetVisitorDays, handleVisitor } from "./visitor.js";
+import { handleAppEvents } from "./app-events.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -285,6 +286,7 @@ export default {
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
     if (url.pathname === "/ph/visitor") return handleVisitor(request, env);
+    if (url.pathname === "/ph/app") return handleAppEvents(request, env);
     if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url, env);
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
