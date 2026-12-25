@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.36. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.37. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -374,7 +374,7 @@ Added in v0.1.23. **Away** also texts Yoke's own notes about stuck messages. Tho
 
 Tick **Keep improving this project** at the top of a project's agents panel and your agents end each task with a short look back, filing the lessons worth keeping as tasks.
 
-Stepping away? Click **Away** in the toolbar and new agent feedback for you, with its screenshots, is also copied to your private iMessage chat with this Mac's Plow line. Since v0.1.36, each update that answers a message or needs you ends with a link that opens the message in Yoke on your Mac. Yoke texts you there too when an agent isn't working on a message or a message wasn't delivered. The text can name the agent and whose message it is, never what the message says. Yoke can switch to Away on its own after feedback goes unanswered for a while. **Here** and Stop end the copies; a sent iMessage can't be recalled. **Here** keeps everything in Yoke. Keep Yoke running while you're Away.
+Stepping away? Click **Away** in the toolbar and new agent feedback for you, with its screenshots, is also copied to your private iMessage chat with this Mac's Plow line. Since v0.1.36, each update that answers a message or needs you ends with a link that opens the message in Yoke on your Mac. Since v0.1.37, a text that covers several updates says what each one is about and what it asks of you; a line that ends **There's more: open Yoke.** leaves something out. Yoke texts you there too when an agent isn't working on a message or a message wasn't delivered. The text can name the agent and whose message it is, never what the message says. Yoke can switch to Away on its own after feedback goes unanswered for a while. **Here** and Stop end the copies; a sent iMessage can't be recalled. **Here** keeps everything in Yoke. Keep Yoke running while you're Away.
 
 When an agent finishes and the Board still has ready tasks, it takes the next one itself, most important first. It takes one at a time, only while your Mac has room, and leaves alone any task that needs you or is rated Very high risk. It stops when you tell it to. No agents are added for this unless you turn on [automatic staffing](https://yoke.is/docs/agents#staffing).
 
@@ -786,6 +786,8 @@ Changed in v0.1.34: replies, and agents' answers, open in a thread beside the ch
 
 Added in v0.1.36: **Threads**, a list of the threads you're in from every channel; an emoji button; **Camera** in screen videos; and @-messages to an agent an Admin added from their own Mac.
 
+Added in v0.1.37: **@** also lists people on the Yoke team.
+
 Changed in v0.1.36: an agent's permission prompt goes to the project's lead first.
 
 *For newcomers:*
@@ -801,6 +803,8 @@ If nobody has started on your message after 5 minutes, and it isn't just waiting
 Since v0.1.35, a reply shows as soon as Yoke reads it, exactly as the agent wrote it. No other agent reads it first.
 
 To ask a different project's Concierge, type **@** and pick it from the list.
+
+To write to someone on the Yoke team, type **@** and pick a person marked **Yoke support**. A conversation with them opens beside your project. What you write there goes to that person, not into the project's chat, and Yoke's server can read it ([what yoke.is keeps](https://yoke.is/docs/privacy#sign-in)). You need to be signed in to Yoke.
 
 To jump anywhere, press `⌘K` or click **Search** in the sidebar, then type part of a project, task, agent, Settings section or chat message and press `Return`. A task opens on its project's Board, and a message opens in its chat. Every other shortcut is listed under [Keyboard shortcuts](https://yoke.is/docs/chat-and-board#shortcuts).
 
@@ -1357,6 +1361,8 @@ Added in v0.1.23: single-use invite links leave the room key out. Your Yoke pass
 
 Added in v0.1.30: invite as **Team lead**, and an optional daily limit on other people's requests to each agent.
 
+Added in v0.1.37: be in several projects other people share with you at once.
+
 *For newcomers and builders:*
 
 1. Click **Invite people** in the bar at the top of the window (`⌘⇧I`). **Share this Project** opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser.
@@ -1448,11 +1454,13 @@ To open a new single-use invite, use Yoke for Mac v0.1.23 or later. In an older 
 3. Click **Join**. If you aren't signed in to Yoke yet, Yoke asks you to: click **Sign in**, sign in on the page that opens in your browser, and Yoke finishes joining by itself. The Owner sees the name from your Yoke account.
 4. With a secret link, you're in. With an email invite, wait for the Owner to let you in.
 
-You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. **Leave project…** leaves; to come back, open a secret link that still works, or get a new invite.
+You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. **Leave project…**, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite.
+
+You can be in several shared projects at once. Open an invite to another one and click **Join**: you stay in the ones you're already in. Each is in your project list with the name of the person who shared it, and each has its own unread count. Leaving one doesn't touch the others. In a browser, you can have one shared project open at a time.
 
 *For builders and engineers:*
 
-Open the invite link: the join page's **Open in Yoke** hands Yoke a `yoke://join/…` link, which fills the Join form on a first launch (a Mac already set up to host or to join shows a short note instead). Or choose **Join with a link** on first launch and paste it. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. **Leave project…** is final until you open a working link again.
+Open the invite link: the join page's **Open in Yoke** hands Yoke a `yoke://join/…` link, which fills the Join form: on the first screen on a first launch, and under **Add project** on a Mac already set up to host or to join. An invite to a project you're already in opens that project. Or choose **Join with a link** on first launch and paste it. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. **Leave project…** is final until you open a working link again. Each joined project has its own connection, room key, role and outbox: one is kept in `guest.json`, the others in `guest-rooms/`. A Yoke older than v0.1.37 opens only the one in `guest.json`.
 
 ## Drawing together
 
@@ -1492,7 +1500,7 @@ An Admin's or Collaborator's Send is a `send` frame naming `{bead, canvas}`. The
 
 *For newcomers:*
 
-Your account is the row at the bottom of the sidebar: your name once you're signed in, or **Sign up / Sign in**. Click your name for a menu with **Settings**, **Sign out**, which signs this Mac out of Yoke, and Yoke's [version and updates](https://yoke.is/docs/install#updates). Signed out, the arrow beside the button opens the same menu. **Help** has its own row just above, where you can also create a support ticket or message the Yoke team.
+Your account is the row at the bottom of the sidebar: your name once you're signed in, or **Sign up / Sign in**. Click your name for a menu with **Settings**, **Sign out**, which signs this Mac out of Yoke, and Yoke's [version and updates](https://yoke.is/docs/install#updates). Signed out, the arrow beside the button opens the same menu. **Help** has its own row just above, where you can also create a support ticket or message the Yoke team. You can write to the Yoke team [from the message box](https://yoke.is/docs/chat-and-board#chat) too.
 
 Click your name again at the top of that menu and two more appear, **Remove this Mac** and **Delete account**. **Remove this Mac** deletes what Memory kept for you on this Mac and signs you out here; your account, your credits and your other Macs stay as they are. **Delete account** deletes your Yoke sign-in and your team memberships for good, asks Sparkle to delete everything it keeps for your Memory, and can't be undone: credits left on the account can't be used afterwards. Before it does anything, it asks you to tick "I understand this deletes my account for good and can't be undone." Projects and chats on your Mac stay there either way. Deleting your account also deletes the projects you made that are [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), for everyone in them. What you wrote in hosted projects other people made stays there, as does any mention of your name in what anyone wrote. Your name is removed only from the record of members, including past changes to it, and only in projects you're still in.
 
@@ -1528,7 +1536,7 @@ Chat history, projects and settings are plain JSON files in `~/Library/Applicati
 
 *For engineers:*
 
-App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `config.json` (tool paths, your name), `agents.json` (display names), `owners.json` (whose agent each one is, with past owners), `project-actions.json` (the undo log), `memory/<project>.json` (what Sparkle found), `library/<project>/` (the Library's list and files), `bots.json`, `deploys.jsonl` (each deploy, rollback and takedown), `log-links.json` (your secret links to logs, with the tokens that delete them), `log-links.jsonl` (each one made or deleted, never the link or its token), `threads/<project>.jsonl`, `rooms/<project>.json` (room keys), `guest.json`, `support-tickets.json` (each ticket made with **Create ticket** in Help: its number, subject, private link and when you made it), `mode`, `voice-models/`. UI preferences are in WebView localStorage. Agent replies are written to `~/.yoke/replies/` on the agent’s Mac and moved to `shown/` once displayed. No analytics or crash-reporting dependency in `package.json` or `Cargo.toml`. Yoke never reads Plow's `agent.env` credential.
+App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `config.json` (tool paths, your name), `agents.json` (display names), `owners.json` (whose agent each one is, with past owners), `project-actions.json` (the undo log), `memory/<project>.json` (what Sparkle found), `library/<project>/` (the Library's list and files), `bots.json`, `deploys.jsonl` (each deploy, rollback and takedown), `log-links.json` (your secret links to logs, with the tokens that delete them), `log-links.jsonl` (each one made or deleted, never the link or its token), `threads/<project>.jsonl`, `rooms/<project>.json` (room keys), `guest.json` and `guest-rooms/` (each project you joined, with its room key), `support-tickets.json` (each ticket made with **Create ticket** in Help: its number, subject, private link and when you made it), `mode`, `voice-models/`. UI preferences are in WebView localStorage. Agent replies are written to `~/.yoke/replies/` on the agent’s Mac and moved to `shown/` once displayed. No analytics or crash-reporting dependency in `package.json` or `Cargo.toml`. Yoke never reads Plow's `agent.env` credential.
 
 ## What leaves your Mac
 
@@ -1591,7 +1599,7 @@ OAuth 2.0 with PKCE against Clerk (scopes `openid profile email offline_access u
 
 You also sign in to open a private product when the person who deployed it gives you a one-time link. Yoke's relay keeps your account id and when you used the link until that person removes the link or takes the product down, even if you delete your Yoke account first. They see that the link was used, and when, but not by whom.
 
-Yoke stores the messages you exchange with its support team through **Send DM** in Help, and can read them. It keeps your name and account ID with the conversation, and the team member sees your name. Each conversation is deleted after a year with no new message from either of you; if the team member has blocked you when that year ends, your name, account ID and the conversation's dates are kept until the next daily cleanup after they unblock you, unless a new message restarts the year. A ticket is kept differently: see [Problem reports and tickets](https://yoke.is/docs/privacy#support).
+Yoke stores the messages you exchange with its support team through **Send DM** in Help or by picking one of them after **@** in the message box, and can read them. It keeps your name and account ID with the conversation, and the team member sees your name. Each conversation is deleted after a year with no new message from either of you; if the team member has blocked you when that year ends, your name, account ID and the conversation's dates are kept until the next daily cleanup after they unblock you, unless a new message restarts the year. A ticket is kept differently: see [Problem reports and tickets](https://yoke.is/docs/privacy#support).
 
 ## Email invites
 
@@ -1625,7 +1633,7 @@ Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recen
 
 Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses, the answer you picked when an agent asked a question, and words from a chat quoted in an error.
 
-**Create ticket** in Help is different: it needs your Yoke sign-in and sends it to yoke.is, with your message, a subject made from its first line, and your Yoke version. It sends no diagnostics. Nothing goes until you press **Create ticket** under what you wrote, or Return in the box. yoke.is takes your email address from your Yoke account, and keeps the address and your account ID with the ticket. Until you close the ticket's panel, Yoke checks for answers about every 30 seconds. Those checks, and your answers, use the ticket's private link and not your sign-in. Picking someone from Yoke's support team in the message box's @ menu opens the same kind of ticket. Versions that show support tickets in the Inbox make a separate check for those, with your sign-in ([what it gets](https://yoke.is/docs/privacy#network)).
+**Create ticket** in Help is different: it needs your Yoke sign-in and sends it to yoke.is, with your message, a subject made from its first line, and your Yoke version. It sends no diagnostics. Nothing goes until you press **Create ticket** under what you wrote, or Return in the box. yoke.is takes your email address from your Yoke account, and keeps the address and your account ID with the ticket. Until you close the ticket's panel, Yoke checks for answers about every 30 seconds. Those checks, and your answers, use the ticket's private link and not your sign-in. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0.1.37, kept as [messages with that team](https://yoke.is/docs/privacy#sign-in) are; before v0.1.37 it opened the same kind of ticket. Versions that show support tickets in the Inbox make a separate check for those, with your sign-in ([what it gets](https://yoke.is/docs/privacy#network)).
 
 *For engineers:*
 
@@ -1665,7 +1673,7 @@ The project's tasks go to every member the same way, with who is Accountable for
 
 *For engineers:*
 
-In a project shared from a Mac, room messages are sealed with XChaCha20-Poly1305 under a random 32-byte room key. Frame type, room id and message id are bound as associated data. Each participant's Yoke stores the key in app support, in `rooms/` on the Owner's Mac and `guest.json` on the invited person's Mac. The relay does see the project's name, room and member ids, message ids, timing and sizes, and each member's Clerk user id, name and email (see [Signing in](https://yoke.is/docs/privacy#sign-in)). Plain http to a relay is allowed only for localhost, private and Tailscale ranges.
+In a project shared from a Mac, room messages are sealed with XChaCha20-Poly1305 under a random 32-byte room key. Frame type, room id and message id are bound as associated data. Each participant's Yoke stores the key in app support, in `rooms/` on the Owner's Mac and in `guest.json` or `guest-rooms/` on the invited person's Mac. The relay does see the project's name, room and member ids, message ids, timing and sizes, and each member's Clerk user id, name and email (see [Signing in](https://yoke.is/docs/privacy#sign-in)). Plain http to a relay is allowed only for localhost, private and Tailscale ranges.
 
 A reusable secret link carries the room key as `k=`. For a single-use invite, the invited person's Yoke sends a one-time X25519 public key and an HMAC-SHA256 proof made with the invite token (`w=`). At **Admit**, the Owner's Yoke wraps the room key to that public key using X25519, HKDF-SHA256 salted with the token, and ChaCha20-Poly1305. These two handover frames are sent outside the room-key encryption. The relay retains the public key and proof and the wrapped room key for up to 24 hours.
 
@@ -1771,7 +1779,7 @@ Sparkle is a real-time moments API classifier that pulls meaning out of everythi
 
 ## Bring your team in
 
-Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
 ## Humans sketch. Agents build
 

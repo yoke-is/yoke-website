@@ -105,6 +105,8 @@
           <p>Added in v0.1.23: single-use invite links leave the room key out. Your Yoke passes it to the person you invite when you click <strong>Admit</strong>. Yoke can also send email invites for you.</p>
 
           <p>Added in v0.1.30: invite as <strong>Team lead</strong>, and an optional daily limit on other people's requests to each agent.</p>
+
+          <p>Added in v0.1.37: be in several projects other people share with you at once.</p>
         </div>
         <div class="doc-level" data-level="novice builder">
           <ol>
@@ -197,10 +199,12 @@
 
             <li>With a secret link, you're in. With an email invite, wait for the Owner to let you in.</li>
           </ol>
-          <p>You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. <strong>Leave project…</strong> leaves; to come back, open a secret link that still works, or get a new invite.</p>
+          <p>You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. <strong>Leave project…</strong>, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite.</p>
+
+          <p>You can be in several shared projects at once. Open an invite to another one and click <strong>Join</strong>: you stay in the ones you're already in. Each is in your project list with the name of the person who shared it, and each has its own unread count. Leaving one doesn't touch the others. In a browser, you can have one shared project open at a time.</p>
         </div>
         <div class="doc-level" data-level="builder engineer">
-          <p>Open the invite link: the join page's <strong>Open in Yoke</strong> hands Yoke a <code>yoke://join/…</code> link, which fills the Join form on a first launch (a Mac already set up to host or to join shows a short note instead). Or choose <strong>Join with a link</strong> on first launch and paste it. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. <strong>Leave project…</strong> is final until you open a working link again.</p>
+          <p>Open the invite link: the join page's <strong>Open in Yoke</strong> hands Yoke a <code>yoke://join/…</code> link, which fills the Join form: on the first screen on a first launch, and under <strong>Add project</strong> on a Mac already set up to host or to join. An invite to a project you're already in opens that project. Or choose <strong>Join with a link</strong> on first launch and paste it. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. <strong>Leave project…</strong> is final until you open a working link again. Each joined project has its own connection, room key, role and outbox: one is kept in <code>guest.json</code>, the others in <code>guest-rooms/</code>. A Yoke older than v0.1.37 opens only the one in <code>guest.json</code>.</p>
         </div>
         <h2 id="canvas">Drawing together</h2>
         <div class="callout">
@@ -236,7 +240,7 @@
 
         <h2 id="account">Your Yoke account</h2>
         <div class="doc-level" data-level="novice">
-          <p>Your account is the row at the bottom of the sidebar: your name once you're signed in, or <strong>Sign up / Sign in</strong>. Click your name for a menu with <strong>Settings</strong>, <strong>Sign out</strong>, which signs this Mac out of Yoke, and Yoke's <a href="/docs/install#updates">version and updates</a>. Signed out, the arrow beside the button opens the same menu. <strong>Help</strong> has its own row just above, where you can also create a support ticket or message the Yoke team.</p>
+          <p>Your account is the row at the bottom of the sidebar: your name once you're signed in, or <strong>Sign up / Sign in</strong>. Click your name for a menu with <strong>Settings</strong>, <strong>Sign out</strong>, which signs this Mac out of Yoke, and Yoke's <a href="/docs/install#updates">version and updates</a>. Signed out, the arrow beside the button opens the same menu. <strong>Help</strong> has its own row just above, where you can also create a support ticket or message the Yoke team. You can write to the Yoke team <a href="/docs/chat-and-board#chat">from the message box</a> too.</p>
 
           <p>Click your name again at the top of that menu and two more appear, <strong>Remove this Mac</strong> and <strong>Delete account</strong>. <strong>Remove this Mac</strong> deletes what Memory kept for you on this Mac and signs you out here; your account, your credits and your other Macs stay as they are. <strong>Delete account</strong> deletes your Yoke sign-in and your team memberships for good, asks Sparkle to delete everything it keeps for your Memory, and can't be undone: credits left on the account can't be used afterwards. Before it does anything, it asks you to tick "I understand this deletes my account for good and can't be undone." Projects and chats on your Mac stay there either way. Deleting your account also deletes the projects you made that are <a href="/docs/privacy#hosted">hosted on yoke.is</a>, for everyone in them. What you wrote in hosted projects other people made stays there, as does any mention of your name in what anyone wrote. Your name is removed only from the record of members, including past changes to it, and only in projects you're still in.</p>
         </div>
