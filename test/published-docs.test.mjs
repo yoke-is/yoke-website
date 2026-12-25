@@ -534,11 +534,11 @@ test('the privacy page says what anonymous usage sends, at every level, and neve
  const page = await read('docs/privacy.html');
  const usage = page.split('<h2 id="usage">')[1]?.split('<h2 ')[0] ?? '';
  const tier = level => usage.split(new RegExp(`<div class="doc-level" data-level="${level}">`))[1]?.split('<div class="doc-level"')[0] ?? '';
- for (const words of [/Nothing is counted unless you choose <strong>Share<\/strong>/, /PostHog/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/, /Since v0\.1\.36/, /Earlier versions never send usage counts/, /Memory, Ship, Use, Inbox/, /turned sharing on where Yoke was already in use/]) assert.match(tier('novice builder'), words);
- for (const words of [/Off until you choose/, /us\.i\.posthog\.com\/batch\//, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Added in v0\.1\.36; earlier versions send none of this/, /mac_first_counted/]) assert.match(tier('engineer'), words);
+ for (const words of [/It's on unless you turn it off/, /Before anything is counted, Yoke shows you a note, once/, /<strong>Turn off<\/strong> beside <strong>OK<\/strong>/, /nothing is sent until the note has been up for 10 minutes/, /PostHog doesn't get your network address/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/, /Since v0\.1\.36/, /Earlier versions never send usage counts/, /Memory, Ship, Use, Inbox/, /sharing started where Yoke was already in use/, /invited someone or made an invite link/]) assert.match(tier('novice builder'), words);
+ for (const words of [/On by default, but nothing is counted until the one-time note has been on screen/, /yoke\.is\/ph\/app/, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Added in v0\.1\.36; earlier versions send none of this/, /app_first_counted/]) assert.match(tier('engineer'), words);
  const local = page.split('<h2 id="local">')[1].split('<h2 ')[0];
- for (const words of [/Since v0\.1\.36, Yoke counts which features you use only if you say yes/, /usage counts are off until you turn them on/, /<code>usage-sent\.jsonl<\/code>/]) assert.match(local, words);
- assert.match(page, /Since v0\.1\.36, only if you share anonymous usage \(off until you choose\)/);
- assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /PostHog's batch endpoint \(<code>us\.i\.posthog\.com\/batch\/<\/code>\)/);
- for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics/, file);
+ for (const words of [/Since v0\.1\.36, Yoke counts which features you use unless you turn that off/, /you can turn usage counts off/, /<code>usage-sent\.jsonl<\/code>/]) assert.match(local, words);
+ assert.match(page, /Since v0\.1\.36, unless you turn off anonymous usage/);
+ assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /Yoke's usage endpoint \(<code>yoke\.is\/ph\/app<\/code>\)/);
+ for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics|us\.i\.posthog\.com\/batch|only if you share anonymous usage/, file);
 });
