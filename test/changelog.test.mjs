@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { d1 } from "./d1.mjs";
 import { readFileSync, readdirSync } from "node:fs";
-import { renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
+import { loadNews, renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
 import { CATEGORIES } from "../src/changelog-taxonomy.js";
 import { AREA_PICTURES, PICTURES, pictureFor } from "../src/changelog-pictures.js";
+import { picturedItems } from "../src/release-visuals.js";
 // An Atom <entry> as github.com/<repo>/releases.atom serves it.
 const release = (tag, updated) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><updated>${updated}</updated><title>Yoke ${tag}</title></entry>`;
 
@@ -209,7 +210,7 @@ test("page: an entry has its date, type and area badges, and a title that expand
   assert.match(html, /<li class="cl-entry" id="aaaaaaa-pick-an-agent-from-your-chats" data-type="feature" data-cats="agents">/);
   assert.match(html, /<time datetime="2026-12-12T18:40:00.000Z">Dec 12, 2026<\/time> <span>10:40 AM PST<\/span>/);
   assert.match(html, /class="cl-type cl-feature" data-type="feature"[^>]*>Feature<\/button><span class="cl-in">in<\/span><button type="button" class="cl-cat" data-cat="agents"[^>]*>AI agents</);
-  assert.match(html, /<details open>\s*<summary>Pick an agent from your chats<\/summary>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
+  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats<a class="section-copy" href="\/changelog\?item=aaaaaaa-pick-an-agent-from-your-chats" [^>]*>.*?<\/a><span [^>]*><\/span><\/summary>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
 });
 
 test("page: releases are milestones placed by publish time, above the changes they shipped", () => {
@@ -218,7 +219,7 @@ test("page: releases are milestones placed by publish time, above the changes th
     [{ tag: "v0.1.6", name: "Yoke v0.1.6", date: "2026-12-12T23:00:00Z", published: "2026-12-12T18:48:56Z" }],
   );
   const order = items.map((h) => (h.match(/id="([^"]+)"/) || [])[1]).filter(Boolean);
-  assert.deepEqual(order, ["bbbbbbb-later", "v0.1.6", "ccccccc-same-time", "aaaaaaa-pick-an-agent-from-your-chats"]);
+  assert.deepEqual(order, ["agents-bbbbbbb", "bbbbbbb-later", "v0.1.6", "agents-aaaaaaa", "ccccccc-same-time", "aaaaaaa-pick-an-agent-from-your-chats"]);
   assert.match(items.find((h) => h.includes("cl-milestone")), /<li class="cl-milestone" id="v0.1.6">[\s\S]*<time datetime="2026-12-12T18:48:56Z">Dec 12, 2026<\/time> <span>10:48 AM PST<\/span>[\s\S]*<a class="version" href="https:\/\/github.com\/yoke-is\/yoke\/releases\/tag\/v0.1.6">v0.1.6<\/a> released<\/p>/);
 });
 
@@ -242,8 +243,8 @@ test("page: between releases, changes sit in sections under headings, as in the 
   const order = items.map((h) => (h.match(/data-section="([^"]+)"/) || h.match(/id="([^"]+)"/))[1]);
   assert.deepEqual(order, ["board", "aaaaaaa-board-one", "ddddddd-board-two", "chat", "ccccccc-chat-one", "more", "eeeeeee-no-area",
     "fixes", "bbbbbbb-a-fix", "v0.1.6", "board", "fffffff-before-the-release"]);
-  assert.match(items[0], /^\s*<li class="cl-section" data-section="board"><h2>Task board<\/h2><\/li>$/);
-  assert.match(items[7], /<h2>Fixes<\/h2>/);
+  assert.match(items[0], /^\s*<li class="cl-section" data-section="board"><h2 id="board-ddddddd">Task board<\/h2><\/li>$/);
+  assert.match(items[7], /<h2 id="fixes-bbbbbbb">Fixes<\/h2>/);
 });
 
 test("page: no section or entry shows a drawing", () => {
@@ -256,7 +257,7 @@ test("page: no section or entry shows a drawing", () => {
 
 test("page: an entry reads date, labels, picture, then its words, and the picture links to its full size", () => {
   const [html] = timeline([validEntry(entry({ title: "Reply threads open beside the chat", categories: ["chat", "design"] }))], []).filter((h) => h.includes("cl-entry"));
-  const order = ["cl-when", "cl-badges", "cl-shot", "<summary>", "cl-body"].map((c) => html.indexOf(c));
+  const order = ["cl-when", "cl-badges", "cl-shot", "<summary ", "cl-body"].map((c) => html.indexOf(c));
   assert.ok(order.every((at) => at > 0));
   assert.deepEqual(order, order.toSorted((a, b) => a - b));
   assert.match(html, /<a class="cl-shot" href="\/changelog-pictures\/reply\.webp" aria-label="Show larger: A message and its reply in a thread, open beside the chat"><img src="\/changelog-pictures\/reply\.webp" alt="A message and its reply in a thread, open beside the chat" width="1800" height="1012" loading="lazy"/);
@@ -662,5 +663,77 @@ test("changelog page: amber 'Change' in the title, no subtitle or email heading,
   assert.doesNotMatch(html, /<p>Everything we ship to Yoke, and why\.<\/p>|Get new changes by email/);
   assert.match(html, /<label for="cl-email" class="visually-hidden">/, "the email box keeps an accessible name");
   assert.match(html, /<p class="cl-subscribe-status visually-hidden" role="status" aria-live="polite"><\/p>/, "the live region is in the page, not hidden");
-  assert.match(html, /<details open>\s*<summary>Pick an agent from your chats/);
+  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats/);
+});
+
+// ---- A release's own pictures ----------------------------------------------------------------------------
+
+// The site's own exports, as the assets binding serves them.
+const siteAssets = (asked = []) => ({ fetch: async (req) => {
+  const { pathname } = new URL(req.url);
+  asked.push(pathname);
+  try { return new Response(readFileSync(new URL(`../public${pathname}`, import.meta.url))); } catch { return new Response(null, { status: 404 }); }
+} });
+const withReleases = async (pubs, ASSETS) => {
+  const env = { ...mkEnv(), ASSETS };
+  releasesFeed(pubs);
+  await post(env, { entries: [entry()] });
+  return env;
+};
+const milestoneIn = (html, tag) => html.match(new RegExp(`<li class="cl-milestone" id="${tag}">[\\s\\S]*?\\n      </li>`))[0];
+const exported = (tag) => JSON.parse(readFileSync(new URL(`../public/release-visuals/${tag}.json`, import.meta.url), "utf8"));
+
+test("release pictures: each pictured item of a release shows under its heading, picture first, then its words", async () => {
+  const env = await withReleases({ "v0.1.37": "2026-12-25T19:45:17Z" }, siteAssets());
+  const li = milestoneIn(await (await call(env, "/changelog")).text(), "v0.1.37");
+  const items = exported("v0.1.37").sections.flatMap((s) => s.bullets).filter((b) => b.demo);
+  assert.equal(items.length, 2);
+  assert.deepEqual([...li.matchAll(/<li><a class="cl-shot" href="([^"]+)"/g)].map((m) => m[1]), items.map((b) => b.demo.src));
+  assert.match(li, /released<\/p>\s*<ul class="cl-news"><li><a class="cl-shot"[^>]*aria-label="Show larger: The project list[^>]*><img [^>]*loading="lazy"[^>]*><\/a><p>Be in several shared projects at once\./);
+  assert.doesNotMatch(li, /Pull request pills/, "an item with no picture is left to the changes below");
+});
+
+test("release pictures: a release with no export, no pictures, an unreadable export or only drawings stays a line of text", async () => {
+  const site = siteAssets();
+  const assets = { fetch: async (req) => {
+    if (req.url.endsWith("/v0.1.40.json")) throw new Error("assets down");
+    if (req.url.endsWith("/v0.1.39.json")) return new Response("not json");
+    return site.fetch(req);
+  } };
+  const plain = ["v0.1.10", "v0.1.31", "v0.1.33", "v0.1.39", "v0.1.40", "v0.1.99"];
+  const pubs = Object.fromEntries([...plain, "v0.1.36"].map((t, i) => [t, `2026-12-20T0${i}:00:00Z`]));
+  const env = await withReleases(pubs, assets);
+  const res = await call(env, "/changelog"), again = await call(env, "/changelog");
+  assert.equal(res.status, 200);
+  const html = await again.text();
+  const shown = plain.filter((t) => html.includes(`id="${t}"`));
+  assert.ok(shown.length >= 4, `releases on the page: ${shown}`);
+  for (const t of shown) assert.doesNotMatch(milestoneIn(html, t), /<img|cl-news/, t);
+});
+
+test("release pictures: a picture outside the export is dropped, and nothing else in it can add markup", () => {
+  const news = new Map([["v1.0.0", picturedItems({ tag: "v1.0.0", sections: [{ title: "A", bullets: [
+    { text: "<b>bold</b>", demo: { src: `/release-visuals/${sha("a")}/demo-x.png`, alt: `"><script>`, width: 320, height: 180, feature: `x" onfocus="y` } },
+    { text: "elsewhere", demo: { src: "https://elsewhere.test/x.png", alt: "", width: 320, height: 180 } },
+  ] }] })]]);
+  const li = milestoneIn(renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], news), "v1.0.0");
+  assert.match(li, /<p>&lt;b&gt;bold&lt;\/b&gt;<\/p>/);
+  assert.doesNotMatch(li, /<script|elsewhere|onfocus|data-feature/);
+});
+
+test("release pictures: every part of a picture is escaped where it is drawn", () => {
+  const picture = { src: '/x.png" onload="a', alt: '" onload="b', feature: '" onload="c', width: 320, height: 180 };
+  const html = renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], new Map([["v1.0.0", [{ text: "x", picture }]]]));
+  assert.equal(html.match(/&quot; onload=&quot;/g).length, 5);
+  assert.doesNotMatch(html, /" onload="/);
+});
+
+test("release pictures: only the releases on the page are read, and none on a filtered page", async () => {
+  const { entries, releases } = history(120);
+  const read = async (q) => { const asked = []; const news = await loadNews({ ASSETS: siteAssets(asked) }, entries, releases, view(q)); return [asked, news.size]; };
+  const [asked] = await read("page=2"), onPage = idsIn(renderPage(entries, releases, Date.now(), view("page=2")), "cl-milestone");
+  assert.ok(onPage.length > 0 && onPage.length < releases.length);
+  assert.deepEqual(asked, onPage.map((t) => `/release-visuals/${t}.json`));
+  for (const q of ["type=feature", "area=board"]) assert.deepEqual(await read(q), [[], 0], q);
+  assert.ok((await read("item=v0.1.0&type=feature"))[0].includes("/release-visuals/v0.1.0.json"), "a link to one release shows its pictures");
 });

@@ -130,8 +130,14 @@ test("app-ui generator: scopes every rule under .yk and keeps @-blocks", () => {
   assert.equal(scope(":root"), ".yk");
   assert.equal(scope("body"), ".yk");
   assert.equal(scope("html.yk-card-drag *"), null);
+  // The app's dark theme: the demos are light whatever the visitor's own setting.
+  assert.equal(scope(':root[data-theme="dark"] .prio'), null);
+  assert.equal(scope(":root:not([data-theme])"), null);
+  assert.deepEqual(blocks('@import "./theme.css";\n.a { b: c }').map((b) => b.prelude), [".a"]);
+  assert.throws(() => blocks('@import "./unlisted.css";'), /unsupported statement at-rule/);
   assert.equal(scope(".agent.ok .kind"), ".yk .agent.ok .kind");
   const css = build({
+    "src/theme.css": `:root { --tint: 0 0 0; }\n:root[data-theme="dark"] { --tint: 9 9 9; }\n@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --white: #000; } }`,
     "src/styles.css": `/* c */ :root { --ink: #111; }\nhtml, body { margin: 0 }\n.a, .b:is(.c, .d) { color: red; }`,
     "src/agents.css": `@media (prefers-reduced-motion: reduce) { .x { transition: none; } }`,
     "src/voice/voice.css": `@keyframes p { 50% { opacity: .3; } }`,
@@ -145,6 +151,8 @@ test("app-ui generator: scopes every rule under .yk and keeps @-blocks", () => {
     "src/commandPalette.css": `.command-palette { width: 600px; }`,
   });
   assert.match(css, /^\.yk \{ --ink: #111; \}$/m);
+  assert.match(css, /^\.yk \{ --tint: 0 0 0; \}$/m);
+  assert.doesNotMatch(css, /9 9 9|prefers-color-scheme|--white/);
   assert.match(css, /^\.yk \{ margin: 0; \}$/m);
   assert.match(css, /^\.yk \.a, \.yk \.b:is\(\.c, \.d\) \{ color: red; \}$/m);
   assert.match(css, /^@media \(prefers-reduced-motion: reduce\) \{\n {2}\.yk \.x \{ transition: none; \}\n\}$/m);
@@ -162,6 +170,15 @@ test("features: the main seven first, then the smaller ones, in the agreed order
   assert.deepEqual(main, ["concierge", "board", "voice", "read-aloud", "attention", "rooms", "agents"]);
   const more = [...html.matchAll(/<article class="mini" id="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "reactions", "reply", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
+});
+
+test("demo messages have the app's picture, name and time line", () => {
+  for (const [name, text] of [["features.html", html], ["hero-demo.js", heroJs]]) {
+    const all = text.match(/<div class="msg[ "][^>]*>?/g);
+    assert.ok(all.length >= 6, name);
+    const drawn = text.match(/<div class="msg spoken[^>]*>\s*<div class="who(?: mine)?">(?:<span class="(?:kind|member-avatar) msg-face"|\$\{FACE\})/g);
+    assert.equal(drawn?.length, all.length, name);
+  }
 });
 
 test("features: one line of copy per feature", () => {
@@ -213,11 +230,11 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
   assert.match(html, /<h2 id="f-agents">See the whole swarm in one <span class="accent">glance<\/span><\/h2>/);
   assert.match(html, /<h3 id="f-local">Your swarm, your machines, your files<\/h3>/);
   for (const promise of [/no hosted service/i, /never leaves/i, /runs on your Mac/i]) assert.doesNotMatch(html, promise);
-  assert.match(html, /<h2 id="f-swarm">Built for teams of 2–100 people and 2–100 <span class="accent">agents<\/span> to swarm together effectively\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
+  assert.match(html, /<h2 id="f-swarm">Built for a few people leading many <span class="accent">agents<\/span>\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
   assert.match(html, /You don’t have to be technical to use Yoke\. Invite anyone/);
   assert.match(html, /<h2 id="f-canvas">Humans sketch\. Agents <span class="accent">build<\/span><\/h2>/);
   const order = [...html.matchAll(/<section class="fband wrap[\w -]*" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ["swarm", "trace", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
+  assert.deepEqual(order, ["swarm", "trace", "arci", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
 });
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
@@ -297,7 +314,7 @@ test("mini demos: v0.1.17's shares, image feedback, reply quotes and limit banne
   assert.match(reactions, /<span class="image-reactions"><svg[\s\S]*?<\/svg><span>2<\/span><\/span>/);
   assert.match(css, /\.yk \.image-tools \{/);
   const reply = mini("reply");
-  assert.match(reply, /<div class="msg me">[\s\S]*?<\/div><\/div>\s*<button type="button" class="thread-bar unread"[^>]*><span class="thread-faces">[\s\S]*?<b>2 replies<\/b><span class="thread-waiting">Needs your answer<\/span><span class="thread-last">Last reply [\d:]+ AM<\/span><\/button>/);
+  assert.match(reply, /<div class="msg spoken me">[\s\S]*?<\/div><\/div>\s*<button type="button" class="thread-bar unread"[^>]*><span class="thread-faces">[\s\S]*?<b>2 replies<\/b><span class="thread-waiting">Needs your answer<\/span><span class="thread-last">Last reply [\d:]+ AM<\/span><\/button>/);
   assert.doesNotMatch(reply, /reply-quote/);
   assert.match(css, /\.yk \.thread-bar \{/);
   const limits = mini("limits");
@@ -313,7 +330,7 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const roles = mini("roles");
-  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Owner", "Team lead", "Collaborator", "Viewer"]);
+  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Admin", "Team lead", "Collaborator", "Viewer"]);
   assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2", "3"]);
   assert.match(roles, /class="share-role has-link open"[\s\S]*class="share-copy" aria-label="Copy Collaborator secret link"[\s\S]*>Revoke</);
   const email = mini("email-invite");

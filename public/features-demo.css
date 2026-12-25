@@ -32,6 +32,8 @@
 .frame-board .chip .epic-mark { color: var(--dot); vertical-align: -2px; margin-right: 4px; }
 
 .yk.frame-voice { height: 340px; }
+/* On a phone the message box's tools wrap: room for them and for what was just said. */
+@media (max-width: 720px) { .yk.frame-voice { height: 410px; } }
 .frame-voice .thread { flex: 1; padding: 20px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .frame-voice .composer-wrap { flex: none; }
 .frame-voice .vc-text { min-height: 52px; white-space: pre-wrap; }
@@ -52,7 +54,7 @@
 .quiet-list li { display: flex; align-items: center; gap: 8px; }
 .q-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--idle); flex: none; }
 
-.yk.frame-rooms { height: 340px; }
+.yk.frame-rooms { height: auto; min-height: 390px; }
 .frame-rooms .thread { padding-left: 16px; }
 
 .yk.frame-agents { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 380px; }
@@ -61,6 +63,8 @@
 .yk .agent:focus-visible .mark:has(.count) .kind { visibility: hidden; }
 
 .yk.frame-mini { height: 230px; }
+/* A demo with messages grows until its last one shows. */
+.yk.frame-mini:has(.msg) { height: auto; min-height: 230px; }
 .frame-mini .side { grid-row: auto; height: 100%; }
 .frame-mini > .col { padding-top: 28px; }
 
@@ -121,7 +125,7 @@
 
 /* Read aloud: the app marks the word being said and what was said with the CSS Highlight API
    (::highlight(speaking), ::highlight(spoken)); a still demo paints the same colours on spans. */
-.yk.frame-read-aloud { height: 240px; }
+.yk.frame-read-aloud { height: auto; min-height: 240px; }
 /* The app sets this on its root from code (listenButton.ts maskUrl(Square)): the Listen button while reading. */
 .frame-read-aloud { --listen-stop-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
 .frame-read-aloud .thread { flex: 1; padding: 20px 16px 0; }
@@ -138,6 +142,10 @@
 
 .yk.frame-reply { height: auto; min-height: 230px; }
 .frame-reply .msg-pill { cursor: default; }
+/* On a phone the line under a message breaks between its parts, never inside one. */
+.frame-reply .thread-bar { flex-wrap: wrap; row-gap: 2px; }
+.frame-reply .thread-bar > * { white-space: nowrap; }
+@media (max-width: 720px) { .frame-reply .col { width: 100%; } }
 
 /* One card of Share this Project, on a dimmed window. */
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }

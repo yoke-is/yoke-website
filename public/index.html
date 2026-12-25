@@ -34,6 +34,7 @@
   <link rel="preload" href="/app-ui.css" as="style">
   <link rel="preload" href="/hero-demo.css" as="style">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -115,14 +116,14 @@
       <div class="body carousel">
         <button type="button" class="carousel-btn" data-dir="-1" aria-controls="built-track" aria-label="Previous projects" hidden><span aria-hidden="true">←</span></button>
         <ul class="track" id="built-track" tabindex="0" aria-label="Projects Yoke is built on">
-          <li class="slide"><h3><a href="https://github.com/plow-pbc/kitchen">Swarm runtime</a></h3><p>The open-source engine that runs teams of coding agents and passes work between them.</p></li>
-          <li class="slide"><h3><a href="https://github.com/gastownhall/beads">Beads</a></h3><p>Steve Yegge’s issue tracker for agents. Every task and dependency lives in it.</p></li>
-          <li class="slide"><h3><a href="https://github.com/obra/superpowers">Superpowers</a></h3><p>Jesse Vincent’s skills for planning, test-first work and verification.</p></li>
-          <li class="slide"><h3><a href="https://github.com/plow-pbc/knightwatch-reviewer">Knightwatch</a></h3><p>An AI code reviewer that traces causality across files.</p></li>
-          <li class="slide"><h3>Curated skills</h3><p><a href="https://github.com/EveryInc/compound-engineering-plugin">Compound Engineering</a>, <a href="https://github.com/trailofbits/skills">Trail of Bits</a> security reviews, <a href="https://github.com/anthropics/claude-plugins-official">Anthropic’s official plugins</a> and <a href="https://github.com/mattpocock/skills">grill‑me</a>.</p></li>
-          <li class="slide"><h3><a href="https://www.cloudflare.com/">Cloudflare</a></h3><p>Serves this site and its sign-up list.</p></li>
-          <li class="slide"><h3><a href="https://tauri.app/">Tauri</a></h3><p>The small, native shell for the Mac app.</p></li>
-          <li class="slide"><h3><a href="https://www.rust-lang.org/">Rust</a></h3><p>The core, where speed and safety matter.</p></li>
+          <li class="slide"><h3 id="swarm-runtime"><a href="https://github.com/plow-pbc/kitchen">Swarm runtime</a></h3><p>The open-source engine that runs teams of coding agents and passes work between them.</p></li>
+          <li class="slide"><h3 id="beads"><a href="https://github.com/gastownhall/beads">Beads</a></h3><p>Steve Yegge’s issue tracker for agents. Every task and dependency lives in it.</p></li>
+          <li class="slide"><h3 id="superpowers"><a href="https://github.com/obra/superpowers">Superpowers</a></h3><p>Jesse Vincent’s skills for planning, test-first work and verification.</p></li>
+          <li class="slide"><h3 id="knightwatch"><a href="https://github.com/plow-pbc/knightwatch-reviewer">Knightwatch</a></h3><p>An AI code reviewer that traces causality across files.</p></li>
+          <li class="slide"><h3 id="curated-skills">Curated skills</h3><p><a href="https://github.com/EveryInc/compound-engineering-plugin">Compound Engineering</a>, <a href="https://github.com/trailofbits/skills">Trail of Bits</a> security reviews, <a href="https://github.com/anthropics/claude-plugins-official">Anthropic’s official plugins</a> and <a href="https://github.com/mattpocock/skills">grill‑me</a>.</p></li>
+          <li class="slide"><h3 id="cloudflare"><a href="https://www.cloudflare.com/">Cloudflare</a></h3><p>Serves this site and its sign-up list.</p></li>
+          <li class="slide"><h3 id="tauri"><a href="https://tauri.app/">Tauri</a></h3><p>The small, native shell for the Mac app.</p></li>
+          <li class="slide"><h3 id="rust"><a href="https://www.rust-lang.org/">Rust</a></h3><p>The core, where speed and safety matter.</p></li>
         </ul>
         <button type="button" class="carousel-btn" data-dir="1" aria-controls="built-track" aria-label="Next projects" hidden><span aria-hidden="true">→</span></button>
       </div>
@@ -133,10 +134,10 @@
       <div class="body">
         <p class="big">Three agents is comfortable. Six is a part-time job. So Yoke asks a person last: four steps stand between your swarm and your Slack.</p>
         <ol class="steps">
-          <li><h3>Memory first</h3><p>If the team already answered it, the agent uses that answer and shows where it came from.</p></li>
-          <li><h3>Another agent second</h3><p>A reviewer from a different vendor, so no model grades its own homework.</p></li>
-          <li><h3>A reversible default third</h3><p>Inside the limits you set, logged, with a window to undo.</p></li>
-          <li><h3>You, last</h3><p>Only what only a person can decide, sent to whoever owns it.</p></li>
+          <li><h3 id="memory-first">Memory first</h3><p>If the team already answered it, the agent uses that answer and shows where it came from.</p></li>
+          <li><h3 id="another-agent-second">Another agent second</h3><p>A reviewer from a different vendor, so no model grades its own homework.</p></li>
+          <li><h3 id="a-reversible-default-third">A reversible default third</h3><p>Inside the limits you set, logged, with a window to undo.</p></li>
+          <li><h3 id="you-last">You, last</h3><p>Only what only a person can decide, sent to whoever owns it.</p></li>
         </ol>
 
         <figure class="app-example" aria-label="A question and a teammate’s answer in Yoke chat">
@@ -187,15 +188,15 @@
       </div>
     </section>
 
-    <section class="band wrap grid" aria-labelledby="promises-title">
+    <section class="band wrap grid" id="principles" aria-labelledby="promises-title">
       <h2 id="promises-title">Design <span class="accent">principles</span></h2>
       <ul class="promises body">
-        <li><h3>Protect human attention first</h3><p>Every feature must mean fewer interruptions.</p></li>
-        <li><h3>Ask only what only a person can decide</h3><p>Irreversible steps, big spends, taste and legal calls.</p></li>
-        <li><h3>Ask the owner, not whoever started it</h3><p>Questions go to whoever owns the area, within their budget.</p></li>
-        <li><h3>Evidence, not claims</h3><p>Done means proof, reviewed by another vendor where possible.</p></li>
-        <li><h3>People grant autonomy, agents never take it</h3><p>Everything done for you is logged and undoable.</p></li>
-        <li><h3>The team owns the record</h3><p>Plain files on your machine. Nothing locked in.</p></li>
+        <li><h3 id="humans-and-agents"><a href="/principles/humans-and-agents">Humans and agents, each at their best</a></h3><p>People bring ideas and taste; agents never tire.</p></li>
+        <li><h3 id="protect-human-attention"><a href="/principles/protect-human-attention">Protect human attention</a></h3><p>Every feature must mean fewer interruptions.</p></li>
+        <li><h3 id="every-human-superpower"><a href="/principles/every-human-superpower">Every human superpower</a></h3><p>People of every skill and technical depth, building together.</p></li>
+        <li><h3 id="it-just-works"><a href="/principles/it-just-works">It just works, and it’s yours to change</a></h3><p>Proven practices from the start. Change the settings, or the code.</p></li>
+        <li><h3 id="humans-retain-accountability"><a href="/principles/humans-retain-accountability">Humans retain accountability</a></h3><p>Every agent action traces back to a person.</p></li>
+        <li><h3 id="small-teams-large-swarms"><a href="/principles/small-teams-large-swarms">Small teams, large swarms</a></h3><p>Built for a few people leading many agents.</p></li>
       </ul>
     </section>
 

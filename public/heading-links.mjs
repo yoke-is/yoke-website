@@ -7,33 +7,35 @@ export function sectionLink(href, id) {
   return url.href;
 }
 
-export async function copySectionLink(href, id, clipboard, status) {
-  const url = sectionLink(href, id);
+export const copySectionLink = (href, id, clipboard, status) => copyLink(sectionLink(href, id), clipboard, status);
+
+async function copyLink(url, clipboard, status) {
   status.textContent = '';
   try {
     await clipboard.writeText(url);
     status.textContent = 'Link copied';
+    setTimeout(() => { if (status.textContent === 'Link copied') status.textContent = ''; }, 2000);
   } catch {
     status.textContent = `Copy this link: ${url}`;
   }
 }
 
+/** Gives every heading in the page's own text a button that copies the link to its spot. Every page with
+ *  headings loads this file (test/heading-ids.test.mjs). Left out: headings drawn in a product demo
+ *  (role="presentation") and ones only screen readers get. Safe to run again after a page adds headings. */
 export function installSectionLinks(document, location, clipboard) {
-  const style = document.createElement('link');
-  style.rel = 'stylesheet';
-  style.href = '/feature-links.css';
-  document.head.append(style);
-  for (const heading of document.querySelectorAll('.feature-head h2, #f-built')) {
-    const section = heading.closest('section[id]');
+  for (const heading of document.querySelectorAll('h2[id], h3[id], h4[id]')) {
+    if (heading.getAttribute('role') === 'presentation' || heading.classList.contains('visually-hidden') || heading.querySelector('.section-copy')) continue;
+    // A section named by this heading may have an id of its own, the one its links use.
+    const section = heading.closest(`[aria-labelledby="${heading.id}"]`);
     const id = section?.id || heading.id;
-    if (!id || heading.querySelector('.section-copy')) continue;
     const title = heading.textContent.trim();
     const label = document.createElement('span');
-    label.id = `${heading.id || id}-label`;
+    label.id = `${heading.id}-label`;
     label.append(...heading.childNodes);
     heading.append(label);
     heading.setAttribute('aria-labelledby', label.id);
-    if (section?.getAttribute('aria-labelledby') === heading.id) section.setAttribute('aria-labelledby', label.id);
+    section?.setAttribute('aria-labelledby', label.id);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'section-copy';
@@ -53,4 +55,14 @@ export function installSectionLinks(document, location, clipboard) {
     button.addEventListener('click', () => copySectionLink(location.href, id, clipboard, status));
     heading.append(button, status);
   }
+}
+
+if (globalThis.document) {
+  installSectionLinks(document, location, navigator.clipboard);
+  // A change on the changelog comes with its link in the page: pressing it copies its address too. A click
+  // that opens it elsewhere (a new tab or window) is left to the browser.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a.section-copy');
+    if (link && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) copyLink(link.href, navigator.clipboard, link.nextElementSibling);
+  });
 }

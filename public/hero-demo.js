@@ -30,6 +30,7 @@
       inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/>',
       people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
       library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+      help: '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/>',
       down: '<path d="m6 9 6 6 6-6"/>',
       board: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
       deploy: '<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>',
@@ -39,6 +40,8 @@
     // The app's beadChip/markIcon/chiclet structure, with made-up P2 tasks for this story.
     const taskLabel = (id) => `task-${id.slice(id.lastIndexOf("-") + 1)}`;
     const taskPill = (id) => `<button type="button" class="chip bead-pill" tabindex="-1" data-bead="${id}"><i class="dot" aria-hidden="true"></i>${taskLabel(id)}<span class="prio" aria-hidden="true">P2</span></button>`;
+    // The picture beside a Claude agent's message, as the app draws it.
+    const FACE = `<span class="kind msg-face" aria-hidden="true">${PRODUCT.Cl}</span>`;
     // The app's priority chiclets (board.ts PRIORITIES): colour and name per level.
     const PRIO = { 0: ["var(--bad, #a61b1b)", "Urgent"], 1: ["#7c3aed", "High"], 2: ["#2563eb", "Medium"], 3: ["#6f6d66", "Low"], 4: ["", "Someday"] };
     // Colours go on through the CSSOM (paint()), since the page's CSP blocks style attributes.
@@ -52,7 +55,8 @@
       <button type="button" class="vc-tool" tabindex="-1" aria-label="Attach a file" title="Attach a file"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></button>
       <button type="button" class="vc-tool" tabindex="-1" aria-label="Take a screenshot" title="Take a screenshot"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg></button>
       <button type="button" class="vc-tool" tabindex="-1" aria-label="Draw on a canvas" title="Draw on a canvas"><svg class="icon" width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><path d="M6 12c1-3 2 3 3 0s2 2 3-1"/><path d="m13 19 1-4 6-6a1.4 1.4 0 0 1 2 2l-6 6-3 2Z"/><path d="m18 11 2 2"/></svg></button>
-      <button type="button" class="vc-tool" tabindex="-1" aria-label="Terminal" title="Terminal" aria-pressed="false"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></button>`;
+      <button type="button" class="vc-tool" tabindex="-1" aria-label="Terminal" title="Terminal" aria-pressed="false"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></button>
+      <button type="button" class="vc-tool emoji-button" tabindex="-1" aria-label="Emoji" title="Emoji"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg></button>`;
     // Each chapter: its name, the /features section it links to, and one line on what it shows.
     const CHAPTERS = [
       ["Multiplayer", "/features#rooms", "Invite anyone into a project with a link. People and agents share one chat."],
@@ -81,6 +85,7 @@
         <button type="button" class="add" tabindex="-1">${icon("library")}Library</button>
         <button type="button" class="add" tabindex="-1" data-tab="memory">${icon("memory")}Memory</button>
         <button type="button" class="add" tabindex="-1">Search<kbd>⌘K</kbd></button>
+        <button type="button" class="add" tabindex="-1">${icon("help")}Help</button>
         <div class="account"><span class="account-row"><span class="avatar" aria-hidden="true">P</span><span class="name">Priya Raman</span>${icon("down")}</span></div>
       </nav>
       <div class="app-bar">
@@ -97,7 +102,7 @@
         <section class="view view-chat">
           <div class="sub-bar build-bar"><div class="sub-seg discuss-views" role="group" aria-label="Discuss views"><button type="button" tabindex="-1" aria-pressed="true">${icon("chat")}Chat</button><button type="button" tabindex="-1" aria-pressed="false">${icon("sketch")}Sketch</button></div></div>
           <div class="thread"><div class="col" data-thread>
-            <div class="msg"><div class="who"><b>Concierge</b><span>9:02</span></div><p>Morning. Overnight, crawler finished the news-site list and review approved two fixes. Nothing needs you.</p></div>
+            <div class="msg spoken"><div class="who">${FACE}<b>Concierge</b><span class="who-at">9:02</span></div><p>Morning. Overnight, crawler finished the news-site list and review approved two fixes. Nothing needs you.</p></div>
           </div></div>
           <div class="col composer-wrap">
             <div class="vc"><div class="vc-listen" data-listen hidden><span class="vc-level">${METER}</span><span class="vc-state"><span class="vc-dot"></span><span data-caption>Listening</span></span></div><div class="vc-box">
@@ -328,8 +333,8 @@
     const STEPS = [
       [0, () => chapter(0)],
       [600, () => aim(["[data-thread]"])],
-      [1100, () => add("[data-thread]", '<div class="msg them is-new" data-lena><div class="who"><b>Lena Ortiz</b><span>human, 10:36</span></div><div class="bubble">The news vertical launches Thursday. Tests before anything ships.</div></div>')],
-      [2600, () => add("[data-thread]", '<div class="msg them is-new" data-marcus><div class="who"><b>Marcus Webb</b><span>human, 10:38</span></div><div class="bubble">I’ll watch crawl errors this week.</div></div>')],
+      [1100, () => add("[data-thread]", '<div class="msg spoken them is-new" data-lena><div class="who"><span class="member-avatar msg-face" aria-hidden="true">LO</span><b>Lena Ortiz</b><span class="who-at">human, 10:36</span></div><div class="bubble">The news vertical launches Thursday. Tests before anything ships.</div></div>')],
+      [2600, () => add("[data-thread]", '<div class="msg spoken them is-new" data-marcus><div class="who"><span class="member-avatar msg-face" aria-hidden="true">MW</span><b>Marcus Webb</b><span class="who-at">human, 10:38</span></div><div class="bubble">I’ll watch crawl errors this week.</div></div>')],
       [3700, () => aim(["[data-lena]", "[data-marcus]"])],
       [5000, () => { chapter(1); mode("speak"); hear("live", "Listening"); aim(["[data-marcus]", ".composer-wrap"]); }],
       [5900, () => hear("hearing", "Hearing you")],
@@ -337,12 +342,12 @@
       [8500, () => hear("live", "Listening")],
       [9300, () => {
         draft("");
-        add("[data-thread]", `<div class="msg me is-new"><div class="bubble">${ASK}</div></div><div class="working is-new" data-working><span class="dots"><i></i><i></i><i></i></span><span>Concierge is working on it</span></div>`);
+        add("[data-thread]", `<div class="msg spoken me is-new"><div class="who mine"><span class="member-avatar msg-face" aria-hidden="true">AL</span><b>Ana Lee</b><span>you</span><span class="who-at">10:40</span></div><div class="bubble">${ASK}</div></div><div class="working is-new" data-working><span class="dots"><i></i><i></i><i></i></span><span>Concierge is working on it</span></div>`);
       }],
       [10600, () => {
         chapter(2);
         $("[data-working]").remove();
-        add("[data-thread]", `<div class="msg is-new" data-reply><div class="who"><b>Concierge</b><span>10:41</span></div><p>On it. Two agents, working at the same time:</p><ul><li><b>ranker</b> (Claude Code) boosts fresh pages, behind <span class="chip">fresh_first</span></li><li><b>tests</b> (Codex) writes the tests for the flag</li></ul><p>On the board: ${taskPill("srch-42")} and ${taskPill("srch-43")}.</p></div>`);
+        add("[data-thread]", `<div class="msg spoken is-new" data-reply><div class="who">${FACE}<b>Concierge</b><span class="who-at">10:41</span></div><p>On it. Two agents, working at the same time:</p><ul><li><b>ranker</b> (Claude Code) boosts fresh pages, behind <span class="chip">fresh_first</span></li><li><b>tests</b> (Codex) writes the tests for the flag</li></ul><p>On the board: ${taskPill("srch-42")} and ${taskPill("srch-43")}.</p></div>`);
         aim(["[data-reply]"]);
       }],
       [11600, () => add("[data-agents]", AGENT("ranker", "Cl", "ranker", "Claude Code"))],
@@ -371,7 +376,7 @@
       [32800, () => { chapter(6); wide(); tab("deploy"); }],
       [33500, () => aim([".deploy-title", ".deploy-methods"])],
       [35500, () => aim(["[data-note]"])],
-      [37800, () => { wide(); tab("chat"); add("[data-thread]", `<div class="msg is-new" data-final><div class="who"><b>Concierge</b><span>10:58</span></div><p>Done: ${taskPill("srch-42")} is in, behind the flag, with 52 tests passing. Merging to main ships it; then turn <span class="chip">fresh_first</span> on for 5% of searches.</p></div>`); for (const a of ["ranker", "tests"]) now(a, "Done, idle", true); }],
+      [37800, () => { wide(); tab("chat"); add("[data-thread]", `<div class="msg spoken is-new" data-final><div class="who">${FACE}<b>Concierge</b><span class="who-at">10:58</span></div><p>Done: ${taskPill("srch-42")} is in, behind the flag, with 52 tests passing. Merging to main ships it; then turn <span class="chip">fresh_first</span> on for 5% of searches.</p></div>`); for (const a of ["ranker", "tests"]) now(a, "Done, idle", true); }],
       [38600, () => aim(["[data-final]"])],
       [42200, () => wide()],
     ];
