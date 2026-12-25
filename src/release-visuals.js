@@ -33,9 +33,9 @@ export function showsEveryPicture(data, tag) {
   return validVisuals(data, tag) && data.sections.every((s) => s.bullets.every((b) => !b.demo || !!stillImage(b.demo)));
 }
 
-/** Only the export's immutable, same-site PNG stills may become email image URLs. */
+/** Only the export's immutable, same-site PNG stills are shown, and nothing else an export says about one. */
 export function stillImage(asset) {
   if (!asset || !/^\/release-visuals\/[a-f0-9]{40}\/demo-[a-z0-9-]+\.png$/.test(asset.src)) return null;
   if (![asset.width, asset.height].every((n) => Number.isInteger(n) && n > 0 && n <= 2000)) return null;
-  return { ...asset, alt: String(asset.alt ?? "") };
+  return { src: asset.src, width: asset.width, height: asset.height, alt: String(asset.alt ?? "") };
 }

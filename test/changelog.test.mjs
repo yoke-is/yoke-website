@@ -711,14 +711,14 @@ test("release pictures: a release with no export, no pictures, an unreadable exp
   for (const t of shown) assert.doesNotMatch(milestoneIn(html, t), /<img|cl-news/, t);
 });
 
-test("release pictures: a picture outside the export is dropped, and an item's words can't add markup", () => {
+test("release pictures: a picture outside the export is dropped, and nothing else in it can add markup", () => {
   const news = new Map([["v1.0.0", picturedItems({ tag: "v1.0.0", sections: [{ title: "A", bullets: [
-    { text: "<b>bold</b>", demo: { src: `/release-visuals/${sha("a")}/demo-x.png`, alt: `"><script>`, width: 320, height: 180 } },
+    { text: "<b>bold</b>", demo: { src: `/release-visuals/${sha("a")}/demo-x.png`, alt: `"><script>`, width: 320, height: 180, feature: `x" onfocus="y` } },
     { text: "elsewhere", demo: { src: "https://elsewhere.test/x.png", alt: "", width: 320, height: 180 } },
   ] }] })]]);
   const li = milestoneIn(renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], news), "v1.0.0");
   assert.match(li, /<p>&lt;b&gt;bold&lt;\/b&gt;<\/p>/);
-  assert.doesNotMatch(li, /<script|elsewhere/);
+  assert.doesNotMatch(li, /<script|elsewhere|onfocus|data-feature/);
 });
 
 test("release pictures: only the releases on the page are read, and none on a filtered page", async () => {
