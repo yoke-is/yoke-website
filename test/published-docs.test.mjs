@@ -1,4 +1,4 @@
-import { FEATURES } from '../src/app-events.js';
+import { EVENTS, FEATURES } from '../src/app-events.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -533,16 +533,25 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
 
 // Counting something new in the app starts with a word on the Worker's list, so a word new there needs its words here.
 test('the privacy page names each feature the Worker takes from the Mac app, or the app does not send it', async () => {
- const usage = (await read('docs/privacy.html')).split('<h2 id="usage">')[1].split('<h2 ')[0];
+ const levels = (await read('docs/privacy.html')).split('<h2 id="usage">')[1].split('<h2 ')[0].split('<div class="doc-level"');
+ const [plain, engineer] = ['novice builder', 'engineer'].map(level => levels.find(part => part.startsWith(` data-level="${level}">`)));
  const said = {
   chat: 'Chat, ', board: 'Board, ', library: 'Library, ', memory: 'Memory, ', deploy: 'Ship, ', shipped: 'Use, ', inbox: 'Inbox, ', people: 'People and ', settings: 'and Settings',
   message_sent: 'sent a message', direct_message_sent: 'or a direct message', voice_used: 'used voice', sketch_attached: 'attached a sketch', screenshot_taken: 'took a screenshot', short_recorded: 'recorded a short',
   project_added: 'added a project', agent_added: 'added or retired an agent', agent_retired: 'added or retired an agent', autonomy_changed: "an agent's autonomy", job_changed: 'or a job', task_moved: 'moved or changed a task', task_changed: 'moved or changed a task',
   library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', stop_used: 'resumed after stopping everything',
  };
- const notSent = ['task_created', 'inbox_item_answered', 'search', 'call', 'page_made_public'];
- assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent.sort());
- for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && usage.includes(words), word);
+ // Not sent: these, and which section of Settings was opened.
+ const notSent = ['call', 'inbox_item_answered', 'page_made_public', 'search', 'task_created'];
+ assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent);
+ for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && plain.includes(words) && engineer.includes(`<code>${word}</code>`), word);
+ // A new event or field fails here until the page has it. Not sent: app_problem, and app_day's hours and voice.
+ assert.deepEqual(Object.fromEntries(Object.entries(EVENTS.mac).map(([event, fields]) => [event, Object.keys(fields)])), {
+  app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
+  app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai'],
+  app_feature_used: ['feature', 'count'], app_problem: ['kind'],
+ });
+ for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
 });
 
 test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
