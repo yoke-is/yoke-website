@@ -251,6 +251,7 @@ function page(content, card = PAGE_CARD) {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
   <script src="/changelog.js" defer></script>
 </head>
@@ -339,15 +340,21 @@ function milestoneHtml(r, items = []) {
 const sectionOf = (e) => (e.changeType === "bug_fix" ? "fixes" : e.categories[0] || "more");
 const SECTION_LABEL = { ...CATEGORY_LABEL, more: "More", fixes: "Fixes" };
 
-const sectionHtml = (key) => `      <li class="cl-section" data-section="${esc(key)}"><h2>${esc(SECTION_LABEL[key])}</h2></li>`;
+const sectionHtml = (key, id) => `      <li class="cl-section" data-section="${esc(key)}"><h2 id="${esc(id)}">${esc(SECTION_LABEL[key])}</h2></li>`;
 
 // Entries and release milestones in one list, newest first; a release sorts above the changes it shipped.
+// Each entry's `section` is the id of the heading it goes under: v0.1.37-board, or next-board before a release.
 function merged(entries, releases) {
+  let under = "next";
   return [
     ...entries.map((e) => ({ at: e.shippedAt, entry: e })),
     ...releases.filter((r) => !Number.isNaN(Date.parse(shownDate(r))))
       .map((r) => ({ at: new Date(shownDate(r)).toISOString(), milestone: r, release: r.tag })),
-  ].sort((a, b) => b.at.localeCompare(a.at) || Number(Boolean(b.release)) - Number(Boolean(a.release)));
+  ].sort((a, b) => b.at.localeCompare(a.at) || Number(Boolean(b.release)) - Number(Boolean(a.release)))
+    .map((i) => {
+      if (i.release) under = i.release;
+      return i.entry ? { ...i, section: `${under}-${sectionOf(i.entry)}` } : i;
+    });
 }
 
 // What a query asks the page for: types and areas (each repeatable, or comma-separated), one of `people` by
@@ -379,23 +386,28 @@ export function queryOf({ types = [], cats = [], contributor = null, page = 1 })
 // release milestones among them. A page starts right after the last change of the page before, so a
 // release between two pages heads the later one, above the changes it shipped; the first page also
 // holds releases newer than every change, and the last those older. An item the view names (with no
-// filters) picks the page that holds it.
+// filters) picks the page that holds it; so does a section heading's id. A release's section carried on from
+// an earlier page has that page's number after its id (v0.1.37-board-p2), as both can be on screen at once.
 export function pageOf(entries, releases, view) {
   const shown = view.item ? entries : entries.filter((e) => matches(e, view));
   const items = merged(shown, releases);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   let page = Math.min(view.page, pages);
   if (view.item) {
-    const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item);
+    const carried = view.item.match(/^.+-p(\d+)$/);
+    const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item || i.section === view.item);
+    if (at < 0 && carried) page = Math.min(pages, Math.max(1, Number(carried[1])));
     if (at >= 0) page = Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
   }
   const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
   let before = 0;
+  const earlier = new Set();
   const part = items.filter((i) => {
     if (!i.entry) return before >= from && (before < to || page === pages);
     before++;
+    if (before <= from) earlier.add(i.section);
     return before > from && before <= to;
-  });
+  }).map((i) => (earlier.has(i.section) ? { ...i, section: `${i.section}-p${page}` } : i));
   return { items: part, page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
 }
 
@@ -411,13 +423,13 @@ function sections(items, news = new Map()) {
   let run = [];
   const flush = () => {
     const groups = new Map();
-    for (const e of run) groups.set(sectionOf(e), [...(groups.get(sectionOf(e)) || []), e]);
+    for (const i of run) groups.set(sectionOf(i.entry), [...(groups.get(sectionOf(i.entry)) || []), i]);
     const keys = [...groups.keys()].sort((a, b) => Number(a === "fixes") - Number(b === "fixes"));
-    for (const k of keys) out.push(sectionHtml(k), ...groups.get(k).map(entryHtml));
+    for (const k of keys) out.push(sectionHtml(k, groups.get(k)[0].section), ...groups.get(k).map((i) => entryHtml(i.entry)));
     run = [];
   };
   for (const i of items) {
-    if (i.release) { flush(); out.push(milestoneHtml(i.milestone, news.get(i.release))); } else run.push(i.entry);
+    if (i.release) { flush(); out.push(milestoneHtml(i.milestone, news.get(i.release))); } else run.push(i);
   }
   flush();
   return out;

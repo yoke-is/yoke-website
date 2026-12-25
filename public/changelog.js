@@ -8,6 +8,8 @@
 // Without this script the filters do nothing, the titles still expand, and Show older is a link.
 (() => {
   let list = document.querySelector(".cl-timeline");
+  // Section headings brought in later get their copy-link button too.
+  const headingLinks = () => import("/heading-links.mjs").then((m) => m.installSectionLinks(document, location, navigator.clipboard)).catch(() => {});
   if (!list) return;
   const active = document.querySelector(".cl-active");
   const pills = document.querySelector(".cl-pills");
@@ -89,6 +91,7 @@
       if (n !== asked) return;
       const next = document.importNode(doc.querySelector(".cl-timeline"), true);
       list.replaceWith(next);
+      headingLinks();
       list = next;
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
       showTotals(doc);
@@ -142,6 +145,7 @@
       if (servedFor(doc) !== person) { wanted = servedFor(doc); void refilter(); return; }
       const items = [...doc.querySelector(".cl-timeline").children].map((li) => document.importNode(li, true));
       list.append(...items);
+      headingLinks();
       list.dataset.page = doc.querySelector(".cl-timeline").dataset.page;
       const next = doc.querySelector(".cl-pages .cl-older");
       if (next) link.replaceWith(document.importNode(next, true)); else link.remove();
@@ -160,17 +164,17 @@
   let hash = location.hash.slice(1);
   try { hash = decodeURIComponent(hash); } catch { /* a malformed hash is used as is */ }
   const slug = item || hash;
-  const target = slug && document.getElementById(slug);
+  const target = slug ? document.getElementById(slug) : null;
   if (target && target.classList.contains("cl-entry")) {
     target.querySelector("details").open = true;
     target.classList.add("lit");
     target.scrollIntoView({ block: "center" });
     setTimeout(() => target.classList.remove("lit"), 2600);
-  } else if (target && target.classList.contains("cl-milestone")) {
-    // A release can be taller than the window, so its heading goes at the top.
+  } else if (target?.closest(".cl-timeline")) {
+    // A release or a section can be taller than the window, so its heading goes at the top.
     target.scrollIntoView({ block: "start" });
-  } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*)$/.test(hash)) {
-    // An entry's slug or a release's tag on another page: the server serves the page that holds it.
+  } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*(?:-[a-z0-9-]+)?|next-[a-z0-9-]+)$/.test(hash)) {
+    // An entry's slug, a release's tag or a section's heading on another page: the server serves the page that holds it.
     location.replace(`/changelog?item=${encodeURIComponent(hash)}`);
   }
 })();

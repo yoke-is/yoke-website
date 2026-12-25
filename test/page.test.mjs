@@ -62,7 +62,7 @@ test("built in the open: a carousel right after the agents band, swarm runtime f
   assert.deepEqual(order.slice(0, 3), ["hero", "agents", "built"]);
   const track = html.slice(html.indexOf('<ul class="track"'), html.indexOf("</ul>", html.indexOf('<ul class="track"')));
   assert.match(track, /<ul class="track"[^>]*tabindex="0"/);
-  const names = [...track.matchAll(/<li class="slide"><h3>(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
+  const names = [...track.matchAll(/<li class="slide"><h3 id="[^"]+">(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
   assert.deepEqual(names.slice(0, 2), ["Swarm runtime", "Beads"]);
   assert.match(track, /The open-source engine that runs teams of coding agents and passes work between them\./);
   assert.match(html, /<button [^>]*data-dir="-1"[^>]*>[\s\S]*?<\/button>\s*<ul class="track"/, "previous sits left of the row");
@@ -107,7 +107,7 @@ test("copy: current wording", () => {
   const stepsAt = html.indexOf('<ol class="steps">');
   assert.ok(stepsAt >= 0, "the ladder's steps");
   const steps = html.slice(stepsAt, html.indexOf("</ol>", stepsAt));
-  assert.deepEqual([...steps.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
+  assert.deepEqual([...steps.matchAll(/<h3 id="[^"]+">([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
   assert.match(html, /Questions arrive in chat/);
   assert.match(html, /<h2 id="memory-title">Memory powered by <a class="accent" href="https:\/\/sparkle\.ai">Sparkle<\/a><\/h2>/);
   assert.match(html, /The first software factory with a memory for decisions: your team’s decisions become standing answers the whole swarm uses\./);
@@ -132,7 +132,7 @@ test("copy: current wording", () => {
 
 test("design principles: six, without the two the ladder already says; no trailing periods on their headings", () => {
   const list = html.slice(html.indexOf('<ul class="promises body">'), html.indexOf("</ul>", html.indexOf('<ul class="promises body">')));
-  const heads = [...list.matchAll(/<li><h3>([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
+  const heads = [...list.matchAll(/<li><h3 id="[^"]+">([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
   assert.deepEqual(heads, ["Protect human attention first", "Ask only what only a person can decide",
     "Ask the owner, not whoever started it", "Evidence, not claims",
     "People grant autonomy, agents never take it", "The team owns the record"]);

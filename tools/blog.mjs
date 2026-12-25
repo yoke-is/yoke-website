@@ -165,6 +165,7 @@ function page({ title, description, path, type, main, image = "/og.png", image_a
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
   <script src="/blog-subscribe.js" defer></script>${script ? `
   <script src="${script}" defer></script>` : ""}
@@ -274,7 +275,7 @@ function indexPage(posts) {
     return `      <li class="blog-item${p.image ? " has-thumb" : ""}">${p.image ? `
         <a class="blog-thumb" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" width="${d.width}" height="${d.height}" loading="lazy"></a>` : ""}
         <div class="blog-item-text">
-          <h2><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
+          <h2 id="${p.slug}"><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
           ${byline(p)}
           <p>${esc(p.description)}</p>
           ${tags(p)}

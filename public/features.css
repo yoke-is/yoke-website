@@ -46,6 +46,8 @@
 /* Built on: one quiet row of names. */
 .built-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding-block: 32px; border-top: 1px solid var(--rule); }
 .built-on h2 { font: 600 .875rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* Room for the heading's copy-link button above the names. */
+@media (max-width: 799px), (hover: none) { .built-on { row-gap: 20px; } }
 .built-on ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
 
 /* Canvas: a dotted whiteboard where three teammates sketch at once, each stroke in progress under

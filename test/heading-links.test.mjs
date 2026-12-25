@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copySectionLink, sectionLink } from '../public/feature-links.mjs';
+import { copySectionLink, sectionLink } from '../public/heading-links.mjs';
 
 test('section links use the canonical path and section id without tracking queries', () => {
   assert.equal(sectionLink('https://yoke.is/features?utm_source=chat#old', 'voice'), 'https://yoke.is/features#voice');
