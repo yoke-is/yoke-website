@@ -5,13 +5,15 @@
 
 import { json } from "./worker.js";
 import { laDate } from "./digest.js";
-import { sender } from "./tickets.js";
+import { gate, sender } from "./tickets.js";
 
 /** Marks an id made here: a page that got none sends a random id, which counts as no visitor. */
 export const DAY_ID = "day-";
 
 const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
+// Read for every id rather than held in the Worker's memory: an idle Worker can't clear what it holds, so a
+// copy could outlast the day. The read is one row, by its key.
 async function daySecret(env, day) {
   const read = () => env.DB.prepare("SELECT secret FROM visitor_days WHERE day = ?").bind(day).first();
   const row = await read();
@@ -42,9 +44,21 @@ export function msLeft(now) {
 
 /** GET /ph/visitor, asked by public/analytics.js before PostHog starts. */
 export async function handleVisitor(request, env, now = new Date()) {
+  const res = await answer(request, env, now);
+  // For totals of requests, D1 reads (one for each 200) and errors: it says nothing of who asked.
+  console.log({ route: "/ph/visitor", status: res.status });
+  return res;
+}
+
+async function answer(request, env, now) {
   if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
   if (["dnt", "sec-gpc"].some((h) => request.headers.get(h) === "1")) return new Response(null, { status: 204 });
   try {
+    if (!env.POSTHOG_RL) throw new Error("no POSTHOG_RL limiter");
+    // The /ph proxy's 120 a minute for each address, counted apart. A page asks once and then sends the proxy
+    // at least one request, so an office or a school behind one address meets the proxy's limit before this one.
+    const { error } = await gate(request, env, "visitor:", "POSTHOG_RL");
+    if (error) return error;
     const id = await visitorId(request, env, now);
     if (id) return json(200, { id, ms_left: msLeft(now) });
   } catch (err) {
