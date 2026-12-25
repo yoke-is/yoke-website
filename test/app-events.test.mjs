@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { forPostHog, handleAppEvents, MAX_BODY, MAX_EVENTS } from "../src/app-events.js";
+import { FEATURES, forPostHog, handleAppEvents, MAX_BODY, MAX_EVENTS } from "../src/app-events.js";
 
 const NOW = Date.parse("2026-12-24T17:20:00Z");
 const AT = "2026-12-24T17:00:00Z";
@@ -74,6 +74,42 @@ test("a batch with every event reaches PostHog whole, with the site's key and no
   assert.deepEqual(logged, []);
 });
 
+// Written out here, not read from the code: each app sends these words, and one that isn't taken costs it the batch.
+const COUNTED = {
+  mac: `
+    chat board library memory deploy shipped inbox people settings
+    message_sent direct_message_sent voice_used sketch_attached screenshot_taken short_recorded
+    project_added agent_added agent_retired autonomy_changed job_changed
+    task_created task_moved task_changed inbox_item_answered search call
+    library_item_added memory_saved project_shared person_invited item_link_made
+    preview_deployed page_made_public stop_used
+    settings_accounts settings_agents settings_anonymous_usage settings_appearance settings_automatic_staffing
+    settings_autonomy settings_blogs settings_credits settings_guidelines settings_help settings_idle_agents
+    settings_integrations settings_keep_improving settings_knightwatch_reviews settings_macs settings_memory
+    settings_1password settings_plow settings_previews_from_removed_projects settings_push_to_talk
+    settings_read_aloud settings_risk_levels settings_shipped_chart settings_stop_everything
+    settings_text_replacements settings_tool_paths_on_this_mac settings_try_a_bot settings_updates
+    settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice`,
+  ios: `
+    projects waiting settings paired unpaired signed_in signed_out
+    message_sent voice_used notification_opened call stop_used`,
+};
+for (const [source, words] of Object.entries(COUNTED)) {
+  const features = words.trim().split(/\s+/);
+  test(`the whole example batch is passed on with each feature ${source} counts`, async () => {
+    for (const feature of features) {
+      const body = { ...example(), source };
+      body.events[5].feature = feature;
+      const { result, seen } = await withPostHog(() => handleAppEvents(post(body), env(), NOW));
+      assert.equal(result.status, 202, feature);
+      const { batch } = JSON.parse(seen[0].init.body);
+      assert.equal(batch.length, 7, feature);
+      assert.deepEqual([batch[5].properties.source, batch[5].properties.feature], [source, feature]);
+    }
+  });
+  test(`nothing else is on ${source}'s list`, () => assert.deepEqual([...FEATURES[source]].sort(), features.sort()));
+}
+
 const REFUSED = {
   "an extra field on the batch": { ...example(), name: "Dana" },
   "an extra field on an event": only({ event: "app_launched", at: AT, project: "Yoke" }),
@@ -106,6 +142,7 @@ const REFUSED = {
   "an exact number for a range": only({ event: "app_day", at: AT, projects: 3 }),
   "an unknown agent kind": only({ event: "app_day", at: AT, agent_kinds: ["claude", "Dana's agent"] }),
   "the same agent kind twice": only({ event: "app_day", at: AT, agent_kinds: ["claude", "claude"] }),
+  "the iPhone's own field from a Mac": only({ event: "app_day", at: AT, paired: true }),
   "a yes or no as text": only({ event: "app_day", at: AT, signed_in: "dana" }),
   "a time that isn't on the hour": only({ event: "app_launched", at: "2026-12-24T17:04:00Z" }),
   "a time with seconds": only({ event: "app_launched", at: "2026-12-24T17:00:09Z" }),
@@ -155,10 +192,11 @@ test("takes a week offline, a day before its hours are known, and the iPhone's o
   const phone = (feature) => ({ ...only({ event: "app_feature_used", at: AT, feature, count: 1 }), source: "ios" });
   assert.equal(take(phone("notification_opened")), 1);
   assert.equal(take(phone("board")), undefined);
+  assert.equal(take({ ...only({ event: "app_day", at: AT, paired: true, signed_in: false }), source: "ios" }), 1);
 });
 
 test("300 events are taken and 301 aren't; a body past 64 KiB is refused without being read to its end", async () => {
-  const many = (n) => ({ ...example(), events: Array.from({ length: n }, () => ({ event: "app_feature_used", at: AT, feature: "direct_message_sent", count: 100_000 })) });
+  const many = (n) => ({ ...example(), events: Array.from({ length: n }, () => ({ event: "app_feature_used", at: AT, feature: "settings_previews_from_removed_projects", count: 100_000 })) });
   assert.equal(MAX_EVENTS, 300);
   assert.ok(JSON.stringify(many(300)).length < MAX_BODY, "a full batch fits");
   assert.equal(forPostHog(many(300), NOW).length, 300);

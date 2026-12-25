@@ -9,7 +9,7 @@ import { gate } from "./tickets.js";
 
 const POSTHOG_BATCH = "https://us.i.posthog.com/batch/";
 const POSTHOG_TIMEOUT = 10_000;
-/** What an app has after a week offline fits in these; an app with more sends it in parts. */
+/** An app with more than this waiting, as after days offline, sends it in parts. */
 export const MAX_BODY = 64 * 1024;
 export const MAX_EVENTS = 300;
 
@@ -28,16 +28,29 @@ const listOf = (...words) => (v) => Array.isArray(v) && new Set(v).size === v.le
 const version = like(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/);
 const range = word("0", "1", "2-5", "6-20", "21+");
 
+/** The sections of Yoke for Mac's Settings, by the name each shows. */
+const SETTINGS = [
+  "accounts", "agents", "anonymous_usage", "appearance", "automatic_staffing", "autonomy", "blogs", "credits",
+  "guidelines", "help", "idle_agents", "integrations", "keep_improving", "knightwatch_reviews", "macs", "memory",
+  "1password", "plow", "previews_from_removed_projects", "push_to_talk", "read_aloud", "risk_levels", "shipped_chart",
+  "stop_everything", "text_replacements", "tool_paths_on_this_mac", "try_a_bot", "updates", "usage_limits",
+  "what_leaves_the_mac", "your_macs", "your_voice",
+].map((name) => `settings_${name}`);
+
 /** What can be counted as used, by app. Counting something new starts with a word here. */
 export const FEATURES = {
   mac: [
     "chat", "board", "library", "memory", "deploy", "shipped", "inbox", "people", "settings",
     "message_sent", "direct_message_sent", "voice_used", "sketch_attached", "screenshot_taken", "short_recorded",
-    "project_added", "agent_added", "agent_retired", "autonomy_changed", "job_changed", "task_changed",
+    "project_added", "agent_added", "agent_retired", "autonomy_changed", "job_changed",
+    "task_created", "task_moved", "task_changed", "inbox_item_answered", "search", "call",
     "library_item_added", "memory_saved", "project_shared", "person_invited", "item_link_made",
-    "preview_deployed", "stop_used",
+    "preview_deployed", "page_made_public", "stop_used", ...SETTINGS,
   ],
-  ios: ["paired", "message_sent", "voice_used", "notification_opened", "call"],
+  ios: [
+    "projects", "waiting", "settings", "paired", "unpaired", "signed_in", "signed_out",
+    "message_sent", "voice_used", "notification_opened", "call", "stop_used",
+  ],
 };
 
 /** Each event's own fields, all of them needed but those of `app_day`, which says only what the app knows. */
@@ -55,6 +68,8 @@ const events = (source) => ({
     signed_in: yesNo,
     voice: yesNo,
     ai: yesNo,
+    // The iPhone app's own: whether it is paired with a Mac.
+    ...(source === "ios" && { paired: yesNo }),
   },
   app_feature_used: { feature: word(...FEATURES[source]), count: whole(1, 100_000) },
   app_problem: { kind: word("crash", "update_failed", "sign_in_failed", "deploy_failed") },
