@@ -193,7 +193,7 @@ async function createTicket(request, env, ctx) {
     mail(env, ctx, {
       kind: "ticket_ack", to: email, subject: "We've got your ticket",
       text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
-        (dropped ? "We had no room to store the diagnostics you attached, so only your message was kept.\n\n" : "") +
+        (dropped ? "We had no room to store the log you attached, so it was left out. Everything else you sent was kept.\n\n" : "") +
         `See it and reply here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
         `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
     });
