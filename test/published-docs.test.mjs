@@ -421,7 +421,7 @@ test("the Features page gains v0.1.28's main features", async () => {
 
 test("the docs follow what v0.1.37 changed", async () => {
  const says = {
-  "features.html": [/Join several shared projects and stay in all of them\. Type @ to write to someone on the Yoke team/, /Yoke v0\.1\.37 is ready/],
+  "features.html": [/Join several shared projects and stay in all of them\. Type @ to write to someone on the Yoke team/, /Yoke v0\.1\.37 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.37</],
   "docs/chat-and-board.html": [/pick a person marked Yoke support\. A conversation with them opens beside your project/],
   "docs/agents.html": [/a text that covers several updates says what each one is about and what it asks of you/],
   "docs/multiplayer.html": [/You can be in several shared projects at once/, /In a browser, you can have one shared project open at a time/],
