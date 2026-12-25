@@ -116,13 +116,13 @@ test('privacy names the check for support tickets in the Inbox, and the upload t
  const privacy = await read('docs/privacy.html');
  const section = (id, level) => privacy.split(`<h2 id="${id}">`)[1].split('<h2 ')[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
  const plain = section('network', 'novice builder'), engineer = section('network', 'engineer');
- assert.match(plain, /show support tickets in the Inbox, a check about every 30 seconds while you're signed in, to yoke\.is, carrying only your sign-in\. For each ticket made from your account that the support team answered in the last 30 days, it gets back the subject, the start of the latest answer and the ticket's private link\. For someone on that team, it also gets the subject and the start of the latest message of each ticket waiting for an answer/);
- assert.match(engineer, /<code>yoke\.is\/api\/support\/ticket-updates<\/code> about every 30 seconds while you're signed in, in versions that show support tickets in the Inbox \(only your access token;/);
+ assert.match(plain, /show support tickets in the Inbox, a check about every 30 seconds while you're signed in, to yoke\.is, carrying only your sign-in\. For each ticket made from your account whose newest message is the support team's answer from the last 30 days, it gets back the subject, the start of that answer and the ticket's private link\. For someone on that team, it also gets the subject and the start of the latest message from the person who asked, for each ticket waiting for an answer/);
+ assert.match(engineer, /<code>yoke\.is\/api\/support\/ticket-updates<\/code> about every 30 seconds while you're signed in, in versions that show support tickets in the Inbox \(only your access token; it returns the number, subject, page address, time and first 300 characters of the newest message on each ticket made from your account, if that message is the team's answer from the last 30 days, and, for a member of that team, of the latest message from the person who asked on each ticket waiting for an answer, at most 100 of each;/);
  assert.match(section('sign-in', 'engineer'), /as it does for news on support tickets in versions that show them in the Inbox/);
  assert.match(section('support', 'novice builder'), /make a separate check for those, with your sign-in/);
  assert.match(section('support', 'engineer'), /<code>yoke\.is\/api\/support\/ticket-updates<\/code> with your access token/);
  assert.match(engineer, /when you make a secret link to your logs \(<code>yoke\.is\/api\/log-uploads<\/code> in versions that make the delete token on your Mac\)/);
- assert.match(engineer, /when you delete one \(<code>yoke\.is\/api\/log-uploads<\/code> for an upload whose answer never arrived\)/);
+ assert.match(engineer, /when you delete one \(<code>yoke\.is\/api\/log-uploads<\/code> for an upload your Mac couldn't confirm\)/);
  assert.match(engineer, /the post also carries a SHA-256 hash of that token, which yoke\.is keeps with the link/);
  assert.match(engineer, /at most 64 KiB\. yoke\.is has the relay read your name and verified email addresses from Clerk, to refuse a banned account, and keeps neither/);
  // The copies agents read say the same.
