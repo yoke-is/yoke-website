@@ -130,17 +130,15 @@ test("copy: current wording", () => {
   }
 });
 
-test("design principles: six, without the two the ladder already says; no trailing periods on their headings", () => {
+test("design principles: six, in order; no trailing periods on their headings", () => {
   const list = html.slice(html.indexOf('<ul class="promises body">'), html.indexOf("</ul>", html.indexOf('<ul class="promises body">')));
-  const heads = [...list.matchAll(/<li><h3 id="[^"]+">([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(heads, ["Protect human attention first", "Ask only what only a person can decide",
-    "Ask the owner, not whoever started it", "Evidence, not claims",
-    "People grant autonomy, agents never take it", "The team owns the record"]);
+  const heads = [...list.matchAll(/<li><h3 id="[^"]+">(?:<a [^>]+>)?([^<]+)(?:<\/a>)?<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["Humans and agents, each at their best", "Protect human attention", "Every human superpower",
+    "It just works, and it’s yours to change", "Humans retain accountability", "Small teams, large swarms"]);
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
-  assert.deepEqual(lines, ["Every feature must mean fewer interruptions.",
-    "Irreversible steps, big spends, taste and legal calls.", "Questions go to whoever owns the area, within their budget.",
-    "Done means proof, reviewed by another vendor where possible.",
-    "Everything done for you is logged and undoable.", "Plain files on your machine. Nothing locked in."]);
+  assert.deepEqual(lines, ["People bring ideas and taste; agents never tire.", "Every feature must mean fewer interruptions.",
+    "People of every skill and technical depth, building together.", "Proven practices from the start. Change the settings, or the code.",
+    "Every agent action traces back to a person.", "Built for a few people leading many agents."]);
 });
 
 test("teams collaborate shows a shared canvas between Memory and principles", () => {

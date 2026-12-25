@@ -198,6 +198,11 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .promises li { border-top: 2px solid var(--ink); padding-top: 18px; }
 .promises h3 { font-size: 1.1875rem; line-height: 1.3; font-weight: 650; margin-bottom: 8px; }
 .promises p { color: var(--muted); font-size: 1rem; margin: 0; }
+.promises h3 a { text-decoration-color: var(--amber); text-decoration-thickness: 2px; }
+
+/* A design principle's own page: the text beside its title. */
+.band .principle h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 650; letter-spacing: normal; margin: 28px 0 6px; padding: 0; }
+.principle p { margin: 0; }
 
 /* Built on open source: a row of cards that scrolls sideways (scroll-snap). Never auto-advances. */
 .carousel { max-width: none; min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }

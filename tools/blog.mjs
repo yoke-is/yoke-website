@@ -90,6 +90,9 @@ ${html}
 // The post's text without figure blocks, for plain-text copies such as llms-full.txt.
 export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.test(b.trim())).join("\n\n");
 
+/** A heading's id, from its words. */
+export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 // The Markdown posts use: paragraphs, ## and ### headings, "- " lists, `code`, **bold**, *em*, [links](url)
 // and {{figure}} blocks. Anything else that would render wrongly (other headings, code fences, unsafe
 // links, unknown figures) throws.
@@ -98,7 +101,7 @@ export function markdown(body, figures = {}) {
   let headings = 0;
   const anchor = (text) => {
     headings++;
-    const base = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `section-${headings}`;
+    const base = slugOf(text) || `section-${headings}`;
     const n = (ids.get(base) || 0) + 1;
     ids.set(base, n);
     return n === 1 ? base : `${base}-${n}`;

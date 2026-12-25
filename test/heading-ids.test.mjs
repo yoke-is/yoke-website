@@ -81,7 +81,9 @@ test('changelog: a section keeps its id when newer changes come in above it and 
 
 const PLACES = `[...document.querySelectorAll('h2,h3,h4')].filter(h=>h.getAttribute('role')!=='presentation'&&!h.classList.contains('visually-hidden')&&h.id!=='ticket-subject')`;
 const serve = (request) => (/^\/(changelog|contributors)$/.test(new URL(request.url).pathname) ? worker.fetch(request, env) : new Response(null, { status: 404 }));
-const until = async ({ evaluate, sleep }, expr) => { for (let n = 0; n < 200; n++) { if (await evaluate(expr)) return; await sleep(30); } throw new Error(`never: ${expr}`); };
+// A page asked while it is being left has no answer yet.
+const leaving = (e) => { if (!/navigated or closed|Not attached to an active page|context was destroyed/.test(e.message)) throw e; };
+const until = async ({ evaluate, sleep }, expr) => { for (let n = 0; n < 200; n++) { if (await evaluate(expr).catch(leaving)) return; await sleep(30); } throw new Error(`never: ${expr}`); };
 async function open(b, path, width = 1440) {
   await b.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
   await b.send('Page.navigate', { url: b.origin + path });
@@ -177,7 +179,7 @@ test('changelog: headings that Show older or a filter brings in get their button
       await until(b, lands);
       // Followed from the changelog itself, only the hash changes: no page load.
       await open(b, '/changelog');
-      await b.evaluate(`location.href=${JSON.stringify(from.url)}`);
+      await b.evaluate(`location.href=${JSON.stringify(from.url)}`).catch(leaving);
       await until(b, `location.search.startsWith('?item=')&&!!document.querySelector('.section-copy')`);
       await until(b, lands);
     }

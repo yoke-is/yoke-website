@@ -7,10 +7,11 @@ import { JOIN_HTML } from '../src/join.js';
 // test writes its HTML into about:blank and shows the invite section its script would show.
 const PAGES = [
   { path: '/', controls: ['.section-copy', '.site-footer .footer-x', '.carousel-btn'] },
-  { path: '/features', controls: ['.section-copy', '.site-footer .footer-x'] },
+  { path: '/features', controls: ['.section-copy', '.serves a', '.site-footer .footer-x'] },
   { path: '/docs', controls: ['.section-copy'] },
   { path: '/docs/chat-and-board', controls: ['.section-copy'] },
   { path: '/terms', controls: ['.section-copy'] },
+  { path: '/principles/humans-and-agents', controls: ['.section-copy'] },
   { path: '/app-tour', controls: ['.section-copy'] },
   { path: '/blog/why-im-building-yoke', controls: ['.section-copy'] },
   { path: '/signup', controls: ['.signup-updates input'] },
