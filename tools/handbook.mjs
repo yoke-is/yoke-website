@@ -35,12 +35,12 @@ const opening = (slug) => {
   };
 };
 
-const card = (c, n) => `          <li><a class="card" href="/handbook/${c.slug}">
-            <div class="card-art">${c.drawing.replace(/\n\s*/g, "")}</div>
+const card = (c, n) => `          <li class="card">
+            <a class="card-art" href="/handbook/${c.slug}" tabindex="-1" aria-hidden="true">${c.drawing.replace(/\n\s*/g, "")}</a>
             <p class="card-n">Chapter ${n}</p>
-            <h3 id="${c.slug}">${c.title}</h3>
+            <h3 id="${c.slug}"><a href="/handbook/${c.slug}">${c.title}</a></h3>
             <p>${c.line}</p>
-          </a></li>`;
+          </li>`;
 
 const COVER = `          <svg viewBox="0 0 1200 600" role="img" aria-labelledby="cover-t cover-d">
             <title id="cover-t">A small team in the middle of a large swarm</title>

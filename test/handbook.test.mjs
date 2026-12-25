@@ -37,7 +37,7 @@ test("handbook: the index and the links between chapters match a fresh build, an
   for (const [file, text] of Object.entries(build())) assert.equal(read(file), text, `run: node tools/handbook.mjs (${file})`);
   assert.deepEqual([...CHAPTERS].sort(), chapters.map((f) => f.slice(0, -5)).sort());
   const index = read("index.html");
-  assert.deepEqual([...index.matchAll(/class="card" href="\/handbook\/([^"]+)"/g)].map((m) => m[1]), CHAPTERS);
+  assert.deepEqual([...index.matchAll(/<h3 id="[^"]+"><a href="\/handbook\/([^"]+)"/g)].map((m) => m[1]), CHAPTERS);
   CHAPTERS.forEach((slug, i) => assert.ok(read(`${slug}.html`).includes(`<span>Chapter ${i + 1}</span>`), `${slug} is chapter ${i + 1}`));
   for (const p of PARTS) for (const slug of p.chapters) assert.match(read(`${slug}.html`), new RegExp(`class="principle-line wrap">From the principle <a href="/principles/${p.id}">${p.name}</a>`), slug);
   const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);

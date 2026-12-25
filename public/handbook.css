@@ -4,7 +4,7 @@
    marks the one thing to look at. */
 .chapter h2 { font-size: clamp(1.75rem, 2.8vw, 2.25rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 18px; }
 .chapter figure { margin: 0; }
-.chapter svg { width: 100%; height: auto; font-family: var(--display); }
+.chapter figure svg { width: 100%; height: auto; font-family: var(--display); }
 .chapter figcaption { margin-top: 12px; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
 
 .opener { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 56px; align-items: center; padding-block: 24px clamp(64px, 8vw, 112px); }
@@ -68,7 +68,7 @@
 .chapter-nav .next { grid-column: 3; text-align: right; }
 
 /* The index: a cover, then a section for each principle with its chapters as cards. */
-.handbook svg { width: 100%; height: auto; border-radius: 8px; font-family: var(--display); }
+.handbook :is(figure, .card-art) svg { width: 100%; height: auto; border-radius: 8px; font-family: var(--display); }
 .handbook figure { margin: 0; }
 .cover { padding-block: 24px clamp(56px, 7vw, 96px); }
 .cover h1 { margin-top: clamp(28px, 4vw, 48px); font-size: clamp(2.75rem, 7.4vw, 6rem); line-height: 1; }
@@ -80,9 +80,10 @@
 .part-head { padding-top: 24px; border-top: 2px solid var(--ink); }
 .part-head p { margin: 8px 0 0; color: var(--muted); font-size: clamp(1.125rem, 1.6vw, 1.25rem); }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin: 32px 0 0; padding: 0; list-style: none; }
-.card { display: block; border-radius: 8px; text-decoration: none; }
+.card-art { display: block; border-radius: 8px; }
+.card h3 a { text-decoration: none; }
 .card h3 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-.card:hover h3 { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.card h3 a:hover, .card-art:hover ~ h3 a { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .card p { margin: 8px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
 .card .card-n { margin: 14px 0 2px; font-size: .9375rem; }
 
