@@ -1,5 +1,9 @@
 # Bring the pain, not the fix
 
+Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+
+You asked for a faster horse. What hurt was the long way round.
+
 ## You’re the one asking for a faster horse
 
 People are good at saying what hurts, and bad at saying what to build. Anyone who makes things learns this about their users. Now turn it round, because with agents, the user is you. You’re busy, you’ve half thought it through, and you’ve already picked the answer.

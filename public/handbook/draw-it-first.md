@@ -1,5 +1,9 @@
 # Draw it before you multiply it
 
+Building is nearly free now. Undoing isn’t. Make one sketch first, then send for the forty agents.
+
+One sketch. Then as many as you like.
+
 ## The beautiful wrong thing
 
 When building took weeks, the slowness helped. Somewhere in the second week, somebody would say “hang on”. With a swarm, there is no second week. You can have a tested, polished version of the wrong thing before your coffee is cold.

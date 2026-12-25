@@ -1,5 +1,9 @@
 # Traffic circles, not traffic lights
 
+Three people can’t wave forty agents through one by one. Let agents look, judge and merge. Keep one red light, for what nobody can undo.
+
+Circles are people. Squares are agents. Nobody is waiting for a green light.
+
 ## The junction is you
 
 At a traffic light, you stop and wait to be told. At a traffic circle, you look, judge the gap and go. One asks drivers to obey. The other asks them to pay attention.

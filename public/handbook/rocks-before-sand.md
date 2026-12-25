@@ -1,5 +1,9 @@
 # Rocks before sand
 
+A swarm brings its own sand. It finds small things to fix faster than anyone can want them. Put the big things people asked for in first.
+
+Same jar. Different order.
+
 ## The swarm brings its own sand
 
 You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps.

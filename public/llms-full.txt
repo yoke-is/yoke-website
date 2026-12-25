@@ -2009,6 +2009,10 @@ Source: https://yoke.is/features
 
 # Traffic circles, not traffic lights
 
+Three people can’t wave forty agents through one by one. Let agents look, judge and merge. Keep one red light, for what nobody can undo.
+
+Circles are people. Squares are agents. Nobody is waiting for a green light.
+
 ## The junction is you
 
 At a traffic light, you stop and wait to be told. At a traffic circle, you look, judge the gap and go. One asks drivers to obey. The other asks them to pay attention.
@@ -2094,6 +2098,10 @@ Source: https://yoke.is/handbook/traffic-circles
 
 # Know your waterline
 
+A hole above the waterline is a repair. A hole below it can sink you. Write down where the line is, in words your team and your agents both read.
+
+Above the line, carry on. At the line, stop and shout.
+
 ## Agents can’t see a raised eyebrow
 
 In most companies, nobody writes down what’s too risky to try. People pick it up over the years, from a pause in a meeting or a raised eyebrow.
@@ -2170,6 +2178,10 @@ Source: https://yoke.is/handbook/know-your-waterline
 
 # One name on every task
 
+An agent can do the work. It can’t answer for it. So put one person’s name on every task: never “the team”, and never the agent.
+
+However deep it goes, every line leads back to one person.
+
 ## “The AI did it” is not an answer
 
 Something went out wrong. Who do you talk to? If the answer is “the agent”, you’re talking to someone who can’t be embarrassed, won’t lie awake over it and may not remember last Tuesday.
@@ -2242,6 +2254,10 @@ Source: https://yoke.is/handbook/one-name
 
 # Open inside, closed outside
 
+An agent knows only what it can read. So inside the team, work in the open. What leaves the team is the opposite: closed until a person opens it.
+
+No walls inside. One door, and a person at it.
+
 ## If it isn’t written, it didn’t happen
 
 Two people settle something over coffee. On a small team that used to be fine, because everyone heard by lunch. A swarm doesn’t have lunch. Forty agents carry on with yesterday’s plan, quickly and politely.
@@ -2297,6 +2313,10 @@ Source: https://yoke.is/handbook/open-inside
 ---
 
 # Every question is a meeting
+
+Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+
+Forty questions set off. Two needed a person. (Your numbers will vary.)
 
 ## Forty agents, one calendar
 
@@ -2356,6 +2376,10 @@ Source: https://yoke.is/handbook/every-question
 
 # Rocks before sand
 
+A swarm brings its own sand. It finds small things to fix faster than anyone can want them. Put the big things people asked for in first.
+
+Same jar. Different order.
+
 ## The swarm brings its own sand
 
 You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps.
@@ -2410,6 +2434,10 @@ Source: https://yoke.is/handbook/rocks-before-sand
 
 # Bring the pain, not the fix
 
+Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+
+You asked for a faster horse. What hurt was the long way round.
+
 ## You’re the one asking for a faster horse
 
 People are good at saying what hurts, and bad at saying what to build. Anyone who makes things learns this about their users. Now turn it round, because with agents, the user is you. You’re busy, you’ve half thought it through, and you’ve already picked the answer.
@@ -2463,6 +2491,10 @@ Source: https://yoke.is/handbook/bring-the-pain
 ---
 
 # Draw it before you multiply it
+
+Building is nearly free now. Undoing isn’t. Make one sketch first, then send for the forty agents.
+
+One sketch. Then as many as you like.
 
 ## The beautiful wrong thing
 
@@ -2523,6 +2555,10 @@ Source: https://yoke.is/handbook/draw-it-first
 ---
 
 # Say it back
+
+Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+
+Better to find out now, with twenty more waiting to start.
 
 ## “Got it” tells you nothing
 
@@ -2585,6 +2621,10 @@ Source: https://yoke.is/handbook/say-it-back
 ---
 
 # Correct once
+
+Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+
+One new line. Everyone reads it.
 
 ## The telling-off nobody remembers
 
@@ -2649,6 +2689,10 @@ Source: https://yoke.is/handbook/correct-once
 ---
 
 # Point, then multiply
+
+A swarm multiplies whatever you give it, mistakes included. A question needs one person, one agent and a drawing. An answer gets the swarm.
+
+The surer you are, the bigger the swarm. Project planners call the shape the cone of uncertainty.
 
 ## It multiplies mistakes, too
 

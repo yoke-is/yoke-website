@@ -1,5 +1,9 @@
 # Correct once
 
+Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+
+One new line. Everyone reads it.
+
 ## The telling-off nobody remembers
 
 A colleague makes a mistake. You talk, it’s a bit awkward, and next week they do it differently. The talk worked because they remember it.

@@ -1,5 +1,9 @@
 # Point, then multiply
 
+A swarm multiplies whatever you give it, mistakes included. A question needs one person, one agent and a drawing. An answer gets the swarm.
+
+The surer you are, the bigger the swarm. Project planners call the shape the cone of uncertainty.
+
 ## It multiplies mistakes, too
 
 One agent pointed the wrong way wastes its own afternoon. Forty pointed the wrong way waste yours, because somebody has to read all of it before finding out. It will look fine, too: tidy work, well tested, on its way to the wrong town.

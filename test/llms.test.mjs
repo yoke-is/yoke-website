@@ -121,7 +121,7 @@ test("llms: entity and level edge cases", () => {
 // Each block of a page (paragraph, list item, heading, cell) must appear in the Markdown as a run of the same words,
 // so a dropped paragraph can't pass because its words happen to occur elsewhere on the page.
 const words = (s) => s.toLowerCase().replace(/\]\([^)]*\)/g, "]").match(/[a-z0-9]+/g)?.join(" ") ?? "";
-for (const path of [...Object.keys(built).filter((p) => p.startsWith("docs")), "features.md"]) {
+for (const path of [...Object.keys(built).filter((p) => /^(docs|handbook)/.test(p)), "features.md"]) {
   test(`llms: every block of ${path.replace(/\.md$/, ".html")} is in its Markdown copy`, () => {
     const md = ` ${words(built[path])} `;
     const page = parse(read(path.replace(/\.md$/, ".html")));
@@ -139,6 +139,13 @@ for (const path of [...Object.keys(built).filter((p) => p.startsWith("docs")), "
     assert.deepEqual(missing, []);
   });
 }
+
+test("llms: a Handbook chapter's copy opens with its title and summary", () => {
+  for (const slug of CHAPTERS) {
+    const thesis = read(`handbook/${slug}.html`).match(/<p class="thesis">([^<]+)<\/p>/)[1];
+    assert.ok(built[`handbook/${slug}.md`].split("\n\n")[1] === thesis, `${slug}: ${thesis}`);
+  }
+});
 
 test("llms: prose that looks like Markdown stays literal text", () => {
   assert.equal(mdOf("<p>2*3*4, _em_ and snake_case</p>"), "2\\*3\\*4, \\_em\\_ and snake_case\n");

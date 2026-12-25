@@ -81,7 +81,8 @@ export function find(node, test) {
 const DROP = new Set(["template", "svg", "button", "nav", "header", "footer", "input", "select", "textarea", "form", "noscript"]);
 const BLOCK = new Set(["p", "div", "section", "article", "main", "ul", "ol", "li", "h1", "h2", "h3", "h4", "pre", "table", "dl", "dt", "dd", "details", "summary", "blockquote", "hr", "figure", "figcaption"]);
 const LEVELS = { novice: "newcomers", builder: "builders", engineer: "engineers" };
-const skip = (n) => n.tag && (DROP.has(n.tag) || "hidden" in n.attrs || n.attrs["aria-hidden"] === "true" || hasClass(n, "demo-host", "hero-demo", "skip", "eyebrow") || (n.tag === "figure" && hasClass(n, "demo")) || (n.tag === "img" && !n.attrs.alt?.trim()));
+// A Handbook chapter's own header holds its title, summary and caption, so it stays.
+const skip = (n) => n.tag && ((DROP.has(n.tag) && !(n.tag === "header" && hasClass(n, "opener"))) || "hidden" in n.attrs || n.attrs["aria-hidden"] === "true" || hasClass(n, "demo-host", "hero-demo", "skip", "eyebrow", "folio") || (n.tag === "figure" && hasClass(n, "demo")) || (n.tag === "img" && !n.attrs.alt?.trim()));
 export const isSkipped = skip;
 // The visible text of a node: what a reader sees, without hidden or decorative parts.
 export const plain = (n) => n.text !== undefined ? decode(n.text) : skip(n) ? "" : n.tag === "br" ? " " : BLOCK.has(n.tag) ? ` ${n.children.map(plain).join("")} ` : n.children.map(plain).join("");

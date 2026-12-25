@@ -1,5 +1,9 @@
 # Know your waterline
 
+A hole above the waterline is a repair. A hole below it can sink you. Write down where the line is, in words your team and your agents both read.
+
+Above the line, carry on. At the line, stop and shout.
+
 ## Agents can’t see a raised eyebrow
 
 In most companies, nobody writes down what’s too risky to try. People pick it up over the years, from a pause in a meeting or a raised eyebrow.

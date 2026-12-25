@@ -1,5 +1,9 @@
 # One name on every task
 
+An agent can do the work. It can’t answer for it. So put one person’s name on every task: never “the team”, and never the agent.
+
+However deep it goes, every line leads back to one person.
+
 ## “The AI did it” is not an answer
 
 Something went out wrong. Who do you talk to? If the answer is “the agent”, you’re talking to someone who can’t be embarrassed, won’t lie awake over it and may not remember last Tuesday.

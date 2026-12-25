@@ -1,5 +1,9 @@
 # Every question is a meeting
 
+Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+
+Forty questions set off. Two needed a person. (Your numbers will vary.)
+
 ## Forty agents, one calendar
 
 Meetings cost the most to the people who make things. An hour in the middle of the afternoon doesn’t take an hour. It takes the afternoon.

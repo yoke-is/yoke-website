@@ -1,5 +1,9 @@
 # Open inside, closed outside
 
+An agent knows only what it can read. So inside the team, work in the open. What leaves the team is the opposite: closed until a person opens it.
+
+No walls inside. One door, and a person at it.
+
 ## If it isn’t written, it didn’t happen
 
 Two people settle something over coffee. On a small team that used to be fine, because everyone heard by lunch. A swarm doesn’t have lunch. Forty agents carry on with yesterday’s plan, quickly and politely.

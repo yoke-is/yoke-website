@@ -1,5 +1,9 @@
 # Say it back
 
+Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+
+Better to find out now, with twenty more waiting to start.
+
 ## “Got it” tells you nothing
 
 Ask a new colleague to do something hard, and you can usually tell whether it landed. There’s a pause, or a frown, or a question. An agent gives you none of that. It says “Got it” just as brightly when it’s about to spend the night on something else.

@@ -1,8 +1,9 @@
 // Run: node --test test/handbook.test.mjs — the Operating Handbook's chapters.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { build, CHAPTERS, PARTS } from "../tools/handbook.mjs";
+import { PRINCIPLES } from "../tools/principles.mjs";
 
 const dir = new URL("../public/handbook/", import.meta.url);
 const chapters = readdirSync(dir).filter((f) => f.endsWith(".html") && f !== "index.html");
@@ -41,4 +42,16 @@ test("handbook: the index and the links between chapters match a fresh build, an
   for (const p of PARTS) for (const slug of p.chapters) assert.match(read(`${slug}.html`), new RegExp(`class="principle-line wrap">From the principle <a href="/principles/${p.id}">${p.name}</a>`), slug);
   const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [...new Set(ids)]);
+});
+
+test("handbook: its principles are the site's, and its links lead to pages that exist", () => {
+  const byName = (list, key) => list.map((p) => `${p[key]}: ${p.name}`).sort();
+  assert.deepEqual(byName(PARTS, "id"), byName(PRINCIPLES, "slug"));
+  for (const f of [...chapters, "index.html"]) {
+    const main = read(f).match(/<main[\s\S]*<\/main>/)[0];
+    for (const [, path] of main.matchAll(/href="\/([^"#]*)/g)) {
+      const file = path.endsWith("/") ? `${path}index.html` : `${path}.html`;
+      assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), `${f}: /${path}`);
+    }
+  }
 });
