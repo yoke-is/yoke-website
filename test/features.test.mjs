@@ -230,7 +230,7 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
   assert.match(html, /<h2 id="f-agents">See the whole swarm in one <span class="accent">glance<\/span><\/h2>/);
   assert.match(html, /<h3 id="f-local">Your swarm, your machines, your files<\/h3>/);
   for (const promise of [/no hosted service/i, /never leaves/i, /runs on your Mac/i]) assert.doesNotMatch(html, promise);
-  assert.match(html, /<h2 id="f-swarm">Built for teams of 2–100 people and 2–100 <span class="accent">agents<\/span> to swarm together effectively\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
+  assert.match(html, /<h2 id="f-swarm">Built for a few people leading many <span class="accent">agents<\/span>\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
   assert.match(html, /You don’t have to be technical to use Yoke\. Invite anyone/);
   assert.match(html, /<h2 id="f-canvas">Humans sketch\. Agents <span class="accent">build<\/span><\/h2>/);
   const order = [...html.matchAll(/<section class="fband wrap[\w -]*" id="([\w-]+)"/g)].map((m) => m[1]);
