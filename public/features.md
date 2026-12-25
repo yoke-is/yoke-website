@@ -8,6 +8,8 @@ Swarm scale, human focus. The people and projects here are from Hooli, a made-up
 
 You and your team. Everyone’s agents swarming. One software factory to build together.
 
+Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
+
 - **A team per project**
 
   Each project gets its own lead and its own agents.
@@ -31,23 +33,47 @@ You and your team. Everyone’s agents swarming. One software factory to build t
 
 Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
 
+Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
+
+## Who answers for it, in four letters
+
+ARCI is an old management habit, and it works for agents too. On every task and epic, one person is **Accountable**. An agent or a person is **Responsible** for doing it. Others are **Consulted** or **Informed**. Agents can’t change who is Accountable.
+
+Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
+
+![A task in Yoke, Rank fresher pages first: Priya Nair is Accountable, the agent ranker is Responsible, the agent tests is consulted and Sam Ortiz is informed](https://yoke.is/demo/arci-task.webp)
+
+On a task
+
+![An epic in Yoke, Fresher search results, with the same four rows](https://yoke.is/demo/arci-epic.webp)
+
+On an epic
+
+![A chat reply with a coloured A before Priya Nair, R before ranker, C before tests and I before crawler](https://yoke.is/demo/arci-chat.webp)
+
+In chat, a letter before a name says which of the four they are
+
+![A project’s audit log: each entry says who asked, which agent acted, whose agent it is, whether it was approved, and that Ana Lee is Accountable](https://yoke.is/demo/arci-audit.webp)
+
+In the project’s audit log, on the Owner’s Mac
+
 ## One Concierge, a team of any agents
 
 Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a **Front desk** agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention) [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
 
 ## Chat, and a board the agents keep
 
 Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Admins and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 ## Talk to your swarm
 
 Send, hold Fn to talk, or Speak and pause. Pick another key to hold in Settings.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ## Hear replies read aloud
 
@@ -67,19 +93,19 @@ Sparkle is a real-time moments API classifier that pulls meaning out of everythi
 
 Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ## Humans sketch. Agents build
 
 You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ## See the whole swarm in one glance
 
 Green is working, red needs you, amber is waiting. Turn on automatic staffing to add agents when tasks are ready and retire them when they’re idle. Open an agent to watch its screen live. Turn on a Marketing or Engineering job with a lead, its agents and the rules they follow; the Board refuses a task that breaks a rule you marked as one that stops work. Your own agents come first, and every level folds. After your Mac restarts, opening Yoke starts each project’s agents again with their conversations; a swarm you stopped stays stopped. **Leads** groups the project’s agents by job and shows whether each job’s rules hold. Connect a Claude Code or Codex session you run yourself to send and receive project messages.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 ## Deploy what you built
 
@@ -99,9 +125,13 @@ What the project decided, one click from any view.
 
 Projects on this Mac and on others over ssh, each with its own light. Open this Mac’s projects in your browser with **Project details → Local web → Open Yoke**, while Yoke is running.
 
+Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
+
 ### Split agents across projects
 
 Each project shows its share of your agents. Click a share to change the split.
+
+Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 ### A rail for long threads
 
@@ -111,7 +141,7 @@ Each prompt is a tick beside the thread, sized by how much it says. Point at the
 
 Paste or drop a screenshot; agents and people see it in the thread. Click to enlarge.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ### Thumbs up, thumbs down, Annotate
 
@@ -169,6 +199,8 @@ Interrupt it from the message you sent. Yoke says what will stop and asks first.
 
 In Add agents, choose a new agent’s model and how hard it works, or leave both on Default.
 
+Design principles: [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
+
 ### Attached pictures, full size
 
 A picture you send goes as a tile with its name under it. Click the tile to see it full size, or the name to show it in Finder.
@@ -189,7 +221,7 @@ Drag across text in chat or a task and it's copied. It stays highlighted, with A
 
 Agents paused on a limit move to an account with room. Yoke warns you from 80% of a plan or monthly spend cap.
 
-Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention)
+Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 ### Updates at a good stopping point
 
@@ -203,6 +235,8 @@ Your name at the bottom of the sidebar opens Settings and updates. Just above is
 
 Admin, Team lead, Collaborator or Viewer: anyone with the link joins as that role. Copy or revoke it any time.
 
+Design principles: [Every human superpower](https://yoke.is/principles/every-human-superpower)
+
 ### Email invite
 
 Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.
@@ -210,6 +244,8 @@ Yoke emails invites, falling back to a draft in your mail app. New single-use in
 ### Assign a task to anyone
 
 Pick anyone in the project from the task's panel.
+
+Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
 ### Usage for every account
 
@@ -223,11 +259,13 @@ Press ⌘F in Settings and type a setting’s name or what it does. Choose a res
 
 Settings → Autonomy shows what agents are told at each level. Rewrite it, or go back to Yoke’s wording.
 
-Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
+Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention) [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works) [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
 ### Your swarm, your machines, your files
 
 MIT-licensed, with your own agent logins and everything in plain files.
+
+Design principles: [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
 
 ## Built on
 

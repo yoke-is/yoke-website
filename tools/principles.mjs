@@ -3,8 +3,8 @@
 // pills under each feature on /features; run `node tools/llms.mjs` after it and commit the output.
 // test/principles.test.mjs fails when the committed files differ from a fresh build.
 //
-// To give another principle a page: add it to PRINCIPLES, name it in the `serves` of the features that
-// serve it, and link its heading on the home page.
+// To add a principle: add it to PRINCIPLES, name it in the `serves` of the features that serve it, and
+// list it on the home page.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { SITE_NAV } from "../src/site-nav.js";
@@ -39,29 +39,96 @@ export const PRINCIPLES = [
       ["How Yoke protects it", "It asks a person last. An agent first looks for an answer the team already gave, then asks another agent, then takes a step that can be undone. What still needs you waits in one Inbox, and each item says what it needs and why. You choose how much agents do before they ask."],
     ],
   },
+  {
+    slug: "every-human-superpower",
+    name: "Every human superpower",
+    accent: "superpower",
+    description: "Everyone is good at something different. Yoke lets people of every skill and technical depth work together with swarms of agents.",
+    lead: "Everyone is good at something different. Yoke lets all of those people work together, with swarms of agents beside them.",
+    body: [
+      ["If you’ve never opened a terminal", "You don’t need to be technical, and you don’t need to install anything. Open an invite link in your browser, sign in, and you’re in the project: read along, ask for what you want, or draw it with everyone else. You can see the work move across the board without reading any code."],
+      ["If you live in a terminal", "Bring your own agents. As an Admin you can add agents that run on your Mac, on your own accounts, and they work beside everyone else’s. You can watch an agent’s screen live and steer it while it works."],
+      ["The mix is the point", "The person who knows the customer, the one who can draw and the one who can read a stack trace are in the same thread. Each of them can move the work forward."],
+    ],
+  },
+  {
+    slug: "it-just-works",
+    name: "It just works, and it’s yours to change",
+    accent: "change",
+    description: "Proven practices from the start, and settings or code you can change when your team works differently.",
+    lead: "Yoke comes with working habits that hold up. When yours are better, use yours.",
+    body: [
+      ["On the first day", "Each project has a Concierge that takes what you ask for and hands out the work. Agents start at the Teammate level: they go ahead with work that can be undone, and ask before high-risk steps. Tasks go on a board that agents keep up to date."],
+      ["When you want it your way", "Change how much agents do before they ask, and rewrite what they’re told at each level. Choose an agent’s model and how hard it works. Give a job its own lead and rules."],
+      ["When a setting isn’t enough", "Yoke is open source, under the MIT license. Change the code, and keep your version or send us the improvement."],
+    ],
+  },
+  {
+    slug: "humans-retain-accountability",
+    name: "Humans retain accountability",
+    accent: "accountability",
+    description: "Every agent action traces back to a person. How Yoke uses ARCI to keep one person accountable for each task.",
+    lead: "Agents do a lot of the work. A person still answers for it.",
+    body: [
+      ["Four roles, called ARCI", "Every task names who is involved. One person is <strong>Accountable</strong>: they answer for how it turns out. Someone is <strong>Responsible</strong> for doing it, usually an agent. Others are <strong>Consulted</strong> before a decision, or <strong>Informed</strong> as it goes."],
+      ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, Yoke starts with the person who asked for the task, or the project’s Owner."],
+      ["You can look it up", "The project’s audit log, on the Owner’s Mac, says who asked, which agent acted, whose agent it is, whether it was approved, and who is Accountable. “The AI did it” is never the end of the story."],
+    ],
+  },
+  {
+    slug: "small-teams-large-swarms",
+    name: "Small teams, large swarms",
+    accent: "swarms",
+    description: "Yoke is built for a few people leading many agents, with management practices for both.",
+    lead: "We think the most productive companies will be small teams leading large swarms of agents. Yoke is built for them.",
+    body: [
+      ["Fewer meetings, more hands", "Work that took a department of hundreds is moving to teams of about two to ten people, who work with dozens of agents, then hundreds, then thousands. A team that small can fit in one conversation."],
+      ["Many agents still need managing", "Good management didn’t stop being useful when the team stopped being all human. Yoke builds in practices that already work: a Kanban board, ARCI roles, a lead for each job, and rules the board can enforce."],
+      ["Room to grow", "Run agents on more than one Mac and see them in one place. Split them across projects, and spread the work over your accounts."],
+    ],
+  },
 ];
 
 // Each feature by its id on /features, in that page's order, with what it does for each principle.
 // Its name is the heading the page gives it.
 export const FEATURES = [
+  { id: "swarm", serves: {
+    "small-teams-large-swarms": "One lead for each project hands out the work, so no person is the bottleneck." } },
+  { id: "trace", serves: {
+    "humans-retain-accountability": "Every agent belongs to a person, and each project names one person who answers for it." } },
+  { id: "arci", serves: {
+    "humans-retain-accountability": "Each task names one person who answers for it, and who does the work.",
+    "small-teams-large-swarms": "The same four roles work for people and agents." } },
   { id: "concierge", serves: {
     "humans-and-agents": "Say what you want once, and a team of agents gets to work on it.",
-    "protect-human-attention": "You talk to one Concierge. It hands out the work and reports back." } },
+    "protect-human-attention": "You talk to one Concierge. It hands out the work and reports back.",
+    "it-just-works": "It’s there from the start, ready to hand out work." } },
   { id: "board", serves: {
-    "humans-and-agents": "People and agents share channels, beside a board the agents keep up to date." } },
+    "humans-and-agents": "People and agents share channels, beside a board the agents keep up to date.",
+    "every-human-superpower": "See where the work stands without reading any code.",
+    "small-teams-large-swarms": "A Kanban board for people and agents." } },
   { id: "voice", serves: {
-    "humans-and-agents": "Think out loud, and your agents hear it." } },
+    "humans-and-agents": "Think out loud, and your agents hear it.",
+    "every-human-superpower": "Say it, if you’d rather not type it." } },
   { id: "attention", serves: {
     "protect-human-attention": "A banner when a person or an answer needs you. The rest waits in one Inbox." } },
   { id: "rooms", serves: {
-    "humans-and-agents": "Bring in the people whose ideas and taste you want." } },
+    "humans-and-agents": "Bring in the people whose ideas and taste you want.",
+    "every-human-superpower": "Teammates can join in a browser. Admins can bring their own agents." } },
   { id: "canvas", serves: {
-    "humans-and-agents": "People draw the idea together, then hand it to agents to build." } },
+    "humans-and-agents": "People draw the idea together, then hand it to agents to build.",
+    "every-human-superpower": "Draw it, if that’s how you think." } },
   { id: "agents", serves: {
     "humans-and-agents": "With automatic staffing on, agents join when tasks are ready.",
-    "protect-human-attention": "Look for red. That’s where you’re needed." } },
+    "protect-human-attention": "Look for red. That’s where you’re needed.",
+    "small-teams-large-swarms": "Every agent in one list, grouped by the job it does." } },
+  { id: "projects", serves: {
+    "small-teams-large-swarms": "Run agents on your other Macs, and see every project in one place." } },
+  { id: "shares", serves: {
+    "small-teams-large-swarms": "Decide how much of the swarm each project gets." } },
   { id: "images", serves: {
-    "humans-and-agents": "Paste a picture, and people and agents both see it." } },
+    "humans-and-agents": "Paste a picture, and people and agents both see it.",
+    "every-human-superpower": "Show what you mean with a picture." } },
   { id: "reactions", serves: {
     "humans-and-agents": "Draw on a picture, and the agent sees what you mean." } },
   { id: "reply", serves: {
@@ -70,11 +137,22 @@ export const FEATURES = [
     "protect-human-attention": "See a task’s status, priority and size without opening it." } },
   { id: "steer", serves: {
     "humans-and-agents": "Add a thought while an agent works, without stopping it." } },
+  { id: "model-effort", serves: {
+    "it-just-works": "Leave both on Default, or choose them for each agent." } },
   { id: "limits", serves: {
     "humans-and-agents": "Agents paused on a plan limit move to an account with room and carry on.",
-    "protect-human-attention": "Yoke moves paused agents to an account with room, so you don’t have to watch each plan." } },
+    "protect-human-attention": "Yoke moves paused agents to an account with room, so you don’t have to watch each plan.",
+    "small-teams-large-swarms": "The swarm keeps going when one account runs out." } },
+  { id: "roles", serves: {
+    "every-human-superpower": "Give each person the role that fits: Admin, Team lead, Collaborator or Viewer." } },
+  { id: "assignee", serves: {
+    "humans-retain-accountability": "Pick the person or agent who is Responsible." } },
   { id: "autonomy", serves: {
-    "protect-human-attention": "Choose how much agents do before they ask you." } },
+    "protect-human-attention": "Choose how much agents do before they ask you.",
+    "it-just-works": "Start at Teammate. Pick another level, or put it in your own words.",
+    "humans-retain-accountability": "A person decides how far agents can go alone." } },
+  { id: "local", serves: {
+    "it-just-works": "The code is MIT-licensed, so you can change that too." } },
 ];
 
 const fail = (msg) => { throw new Error(`tools/principles.mjs: ${msg}`); };

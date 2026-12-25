@@ -40,6 +40,14 @@
 .trace-who { font-size: .9375rem; }
 .trace-link { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
+/* ARCI: the app's own screens, in two columns; one on a phone. */
+.arci-shots, .arci-shots > div { display: grid; align-content: start; gap: 24px clamp(24px, 3vw, 40px); }
+.arci-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.arci-shots figure { margin: 0; }
+.arci-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.arci-shots figcaption { margin-top: 8px; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+@media (max-width: 720px) { .arci-shots { grid-template-columns: minmax(0, 1fr); } }
+
 /* Sparkle: moments pulled from chat, filed in Memory, on a pale panel. */
 .meaning { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 28px); background: var(--panel); }
 .moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
