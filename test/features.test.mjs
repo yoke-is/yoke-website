@@ -216,9 +216,9 @@ test("hero demo slot: hidden while empty, full width when filled", async () => {
   assert.match(css, /^\.hero-demo \{ grid-column: 1 \/ -1;/m);
 });
 
-test("features: everything traces back to a person, shown as an owned agent and an attributed memory", () => {
+test("features: every agent belongs to a person, shown as an owned agent and an attributed memory", () => {
   const trace = html.match(/<section class="fband wrap trace-band" id="trace"[\s\S]*?<\/section>/)[0];
-  assert.match(trace, /<h2 id="f-trace">Everything traces back to a <span class="accent">person<\/span>/);
+  assert.match(trace, /<h2 id="f-trace">Every agent belongs to a <span class="accent">person<\/span>/);
   assert.equal((trace.match(/<p>/g) || []).length, 1, "one line of copy");
   assert.match(trace, /<span class="trace-owner">DROdio’s agent<\/span>/);
   assert.match(trace, /<span class="trace-who">Priya Raman said it · [^<]+<span class="trace-link">Open message →<\/span><\/span>/);
