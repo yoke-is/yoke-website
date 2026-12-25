@@ -285,7 +285,7 @@ Added in v0.1.25: the project's **Accountable** person, in Project details.
 
 *For newcomers:*
 
-**Accountable**, in **Project details**, names the one person who answers for everything done in the project, agents' work included. It's you unless you pick someone else: an Admin, Team lead or Collaborator you've let in. **Undo** puts it back. People you invited see who it is but can't change it.
+**Accountable**, in **Project details**, names the one person who answers for everything done in the project, agents' work included. It's you unless you pick someone else: an Admin, Team lead or Collaborator you've let in. **Undo** puts it back. People you invited see who it is in Yoke for Mac, but can't change it.
 
 *For builders and engineers:*
 
@@ -357,7 +357,7 @@ A task's details say who's on it, in four roles:
 - **Consulted**: who should have a say in it.
 - **Informed**: who should hear how it goes.
 
-Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on becomes blocked, it waits in your Inbox until you open it or it's unblocked. If Yoke is in the background when one becomes blocked or done, you also get a notification.
+Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on becomes blocked, it waits in your Inbox. If Yoke is in the background when one becomes blocked or done, you also get a notification.
 
 In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says which of the four that person or agent is.
 
@@ -365,7 +365,7 @@ In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says w
 
 **Accountable** is the Owner, or an Admin, Team lead or Collaborator you've let into the project's room. Until you pick someone, Yoke works it out and says how: "(from the epic)" when the epic has its own, "(created it)" for the person who filed the task, "(asked in chat)" for whoever wrote the message it came from, "(Accountable for the project)" for the person you picked in [Project details](https://yoke.is/docs/chat-and-board#project-facts), or "(project owner)". **Responsible** is the task's assignee in `bd`: pick a person, an agent or **Nobody**. While you're the only person in the project, **+ Invite people** is there too.
 
-**Consulted** and **Informed** are lists in Details, of people and agents. Someone you've let in is told once when you put them on either list of a task or epic: that you're consulting them, or keeping them informed. Yoke doesn't tell an agent it is Consulted. When a task you're Accountable for or Informed on becomes blocked or done while Yoke is in the background, you get a notification. A blocked one also waits in your Inbox until you open it or it's unblocked. The people you've let in are told about theirs too, by a notification, or a notice in the window while Yoke is in front; in a browser, that's while they're at Yoke's tab. When a task is blocked or done, Yoke also tells the agents on its Informed list, in the project's chat. It doesn't tell the Concierge. The Informed row shows who won't be told. Nobody is told when an epic is blocked or done.
+**Consulted** and **Informed** are lists in Details, of people and agents. Someone you've let in is told once when you put them on either list of a task or epic: that you're consulting them, or keeping them informed. Yoke doesn't tell an agent it is Consulted. When a task you're Accountable for or Informed on becomes blocked or done while Yoke is in the background, you get a notification. A blocked one also waits in your Inbox. The people you've let in are told about theirs too, by a notification, or a notice in the window while Yoke is in front; in a browser, that's while they're at Yoke's tab. So is anyone you've let in whose chat message is linked in a comment on the task. When a task is blocked or done, Yoke also tells the agents on its Informed list, in the project's chat. It doesn't tell the Concierge. The Informed row shows who won't be told. Nobody is told when an epic is blocked or done.
 
 A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. Invited people see who is Accountable and Responsible, not who is Consulted or Informed, though their Yoke is sent who is Informed on the latest tasks that were blocked or done, and whom you last put on either list, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). Admins, Team leads and Collaborators can change who is Accountable. In a browser, Yoke doesn't show who is Accountable yet. When nobody has been picked and Yoke works it out from a chat message, invited people see the name the Owner's Mac worked out, such as "Ana (asked in chat)". Until that Mac has sent one, they see "Default (Dan's Mac works it out)", with the Owner's name.
 
