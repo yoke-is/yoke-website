@@ -175,7 +175,17 @@ test('changelog: headings that Show older or a filter brings in get their button
       await until(b, `location.search.startsWith('?item=')&&!!document.querySelector('.section-copy')`);
       const lands = `(()=>{let li=document.querySelector('.cl-entry[id^="${from.sha}"]');while(li&&!li.matches('.cl-section'))li=li.previousElementSibling;const r=li?.getBoundingClientRect();return !!r&&r.top>=0&&r.top<60&&li.textContent.startsWith(${JSON.stringify(from.label)});})()`;
       await until(b, lands);
+      // Followed from the changelog itself, only the hash changes: no page load.
+      await open(b, '/changelog');
+      await b.evaluate(`location.href=${JSON.stringify(from.url)}`);
+      await until(b, `location.search.startsWith('?item=')&&!!document.querySelector('.section-copy')`);
+      await until(b, lands);
     }
+    // To a heading already on the page, it goes there without a load.
+    await open(b, '/changelog');
+    const here = await b.evaluate(`[...document.querySelectorAll('.cl-section h2')].at(-1).id`);
+    await b.evaluate(`location.hash=${JSON.stringify(here)}`);
+    await until(b, `location.search===''&&(r=>r.top>=0&&r.top<60)(document.getElementById(${JSON.stringify(here)}).getBoundingClientRect())`);
     assert.deepEqual(b.errors, []);
   }, serve);
 });
