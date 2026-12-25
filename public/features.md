@@ -31,7 +31,7 @@ Design principles: [Small teams, large swarms](https://yoke.is/principles/small-
 
 ## Everything traces back to a person
 
-Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps who did what, which agent, who asked and whether it was approved.
+Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps its messages, answers and approvals: who acted, and for an agent’s work, whose agent it is and who asked, when Yoke knows. Merges and pushes aren’t in it yet.
 
 Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
