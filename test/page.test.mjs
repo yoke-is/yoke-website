@@ -138,7 +138,7 @@ test("design principles: six, in order; no trailing periods on their headings", 
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
   assert.deepEqual(lines, ["People bring ideas and taste; agents never tire.", "Every feature must mean fewer interruptions.",
     "People of every skill and technical depth, building together.", "Proven practices from the start. Change the settings, or the code.",
-    "Every agent action traces back to a person.", "Built for a few people leading many agents."]);
+    "Every agent belongs to a person who answers for it.", "Built for a few people leading many agents."]);
 });
 
 test("teams collaborate shows a shared canvas between Memory and principles", () => {
