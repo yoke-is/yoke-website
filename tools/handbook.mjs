@@ -10,7 +10,8 @@ import { SITE_NAV } from "../src/site-nav.js";
 const DIR = new URL("../public/handbook/", import.meta.url);
 const read = (slug) => readFileSync(new URL(`${slug}.html`, DIR), "utf8");
 
-// The six principles in reading order, each with the line that sums it up and its chapters.
+// The six principles in reading order, each with the line that sums it up and its chapters. `id` is
+// also the principle's page, public/principles/<id>.html.
 export const PARTS = [
   { id: "it-just-works", name: "It just works, and it’s yours to change", line: "Let work move without you, and choose how far.", chapters: ["traffic-circles"] },
   { id: "humans-retain-accountability", name: "Humans retain accountability", line: "Agents do the work. A person answers for it.", chapters: ["know-your-waterline", "one-name", "open-inside"] },
@@ -132,7 +133,7 @@ export function indexPage() {
   const parts = PARTS.map((p) => `      <section class="part wrap" aria-labelledby="${p.id}">
         <div class="part-head">
           <h2 id="${p.id}">${p.name}</h2>
-          <p>${p.line}</p>
+          <p>${p.line} <a href="/principles/${p.id}">Read the principle</a></p>
         </div>
         <ul class="cards cards-${p.chapters.length}">
 ${p.chapters.map((slug) => card(opening(slug), ++n)).join("\n")}

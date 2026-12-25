@@ -64,6 +64,6 @@ Open your list of work in progress. Next to each item, write the one person whoâ
 
 Works with any agents, with or without Yoke.
 
-From the principle **Humans retain accountability**
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
 Source: https://yoke.is/handbook/one-name

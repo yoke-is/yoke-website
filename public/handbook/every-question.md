@@ -50,6 +50,6 @@ For one day, write down every question an agent asks you. In the evening, mark t
 
 Works with any agents, with or without Yoke.
 
-From the principle **Protect human attention**
+From the principle [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
 Source: https://yoke.is/handbook/every-question

@@ -54,6 +54,6 @@ Pick the biggest job you’re about to hand over. Before it starts, ask for thre
 
 Works with any agents, with or without Yoke.
 
-From the principle **Every human superpower**
+From the principle [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 Source: https://yoke.is/handbook/say-it-back

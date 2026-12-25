@@ -46,6 +46,6 @@ Take the next thing you were about to ask for. Delete the fix. Write down what h
 
 Works with any agents, with or without Yoke.
 
-From the principle **Humans and agents, each at their best**
+From the principle [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
 Source: https://yoke.is/handbook/bring-the-pain

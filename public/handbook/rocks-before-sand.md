@@ -46,6 +46,6 @@ Take everything your agents finished last week. Sort it into two piles: “someb
 
 Works with any agents, with or without Yoke.
 
-From the principle **Protect human attention**
+From the principle [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
 Source: https://yoke.is/handbook/rocks-before-sand

@@ -77,6 +77,6 @@ Find the last ten things an agent stopped to ask you. Cross out every one you co
 
 Works with any agents, with or without Yoke.
 
-From the principle **It just works, and it’s yours to change**
+From the principle [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
 
 Source: https://yoke.is/handbook/traffic-circles

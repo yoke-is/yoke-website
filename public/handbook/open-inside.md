@@ -48,6 +48,6 @@ Think of the last decision your team made in a private message. Post it where ev
 
 Works with any agents, with or without Yoke.
 
-From the principle **Humans retain accountability**
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
 Source: https://yoke.is/handbook/open-inside

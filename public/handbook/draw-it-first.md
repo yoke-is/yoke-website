@@ -52,6 +52,6 @@ Before your next big job, draw it on one sheet of paper and show it to someone w
 
 Works with any agents, with or without Yoke.
 
-From the principle **Humans and agents, each at their best**
+From the principle [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
 Source: https://yoke.is/handbook/draw-it-first

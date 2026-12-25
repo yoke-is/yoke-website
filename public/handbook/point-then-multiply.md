@@ -50,6 +50,6 @@ Look at everything your agents are working on. For each piece, say in one senten
 
 Works with any agents, with or without Yoke.
 
-From the principle **Small teams, large swarms**
+From the principle [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 Source: https://yoke.is/handbook/point-then-multiply

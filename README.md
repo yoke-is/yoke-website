@@ -15,6 +15,7 @@ migrations/     the D1 (SQLite) schema
 test/           node --test test/*.test.mjs, with no dependencies to install
 tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.txt and the .md copies),
                 handbook.mjs (the Handbook's index and its links between chapters),
+                principles.mjs (the design principles' pages, and the pills on /features that open them),
                 app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
 blog/           blog post sources
 wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
@@ -34,7 +35,7 @@ Start with `YOKE_SKIP_DRIFT=1`. The app-drift checks rebuild `public/app-ui.css`
 
 Any static file server also shows the pages (`python3 -m http.server -d public`), but only Wrangler applies `public/_headers` and runs the Worker.
 
-The generated files are committed. After you edit their sources, rebuild them with `node tools/blog.mjs`, `node tools/handbook.mjs` (before `llms.mjs`), `node tools/llms.mjs` or `node tools/app-ui.mjs` (`YOKE_APP_DIR=../yoke` reads a local checkout of the app). The tests fail when a generated file is out of date.
+The generated files are committed. After you edit their sources, rebuild them with `node tools/blog.mjs`, `node tools/principles.mjs` (before `llms.mjs`, which copies the pills it writes), `node tools/handbook.mjs` (also before `llms.mjs`), `node tools/llms.mjs` or `node tools/app-ui.mjs` (`YOKE_APP_DIR=../yoke` reads a local checkout of the app). The tests fail when a generated file is out of date.
 
 ## Host your own copy
 

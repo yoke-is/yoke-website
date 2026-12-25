@@ -56,6 +56,6 @@ Find something you’ve corrected more than once. Write it down where every agen
 
 Works with any agents, with or without Yoke.
 
-From the principle **Small teams, large swarms**
+From the principle [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
 Source: https://yoke.is/handbook/correct-once

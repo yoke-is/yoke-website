@@ -1,3 +1,4 @@
+import { CHAPTERS } from "../tools/handbook.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,11 +13,11 @@ test("llms: the committed llms.txt, llms-full.txt and Markdown pages match a fre
   for (const [path, text] of Object.entries(built)) assert.equal(read(path), text, path);
 });
 
-test("llms: llms.txt follows llmstxt.org and links a Markdown copy of every docs page, /features and every blog post", () => {
+test("llms: llms.txt follows llmstxt.org and links a Markdown copy of every docs page, /features, every Handbook chapter and every blog post", () => {
   const txt = built["llms.txt"];
   assert.match(txt, /^# Yoke\n\n> [^\n]+\n\n[^\n]+\n\n## Docs\n\n/);
   const docsNav = [...read("docs.html").match(/<nav class="docs-nav"[\s\S]*?<\/nav>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  const expected = [...docsNav, "/features", ...loadPosts().map((p) => `/blog/${p.slug}`)];
+  const expected = [...docsNav, "/features", ...CHAPTERS.map((slug) => `/handbook/${slug}`), ...loadPosts().map((p) => `/blog/${p.slug}`)];
   const linked = [...txt.matchAll(/^- \[[^\]]+\]\(https:\/\/yoke\.is(\/[^)]*)\.md\): \S/gm)].map((m) => m[1]);
   assert.deepEqual(linked, expected);
   for (const p of expected) assert.ok(built[`${p.slice(1)}.md`], `${p}.md is built`);

@@ -68,6 +68,6 @@ Write two lists on one page: “safe to try here” and “ask first here”. Fi
 
 Works with any agents, with or without Yoke.
 
-From the principle **Humans retain accountability**
+From the principle [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 
 Source: https://yoke.is/handbook/know-your-waterline

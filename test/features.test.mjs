@@ -234,7 +234,7 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
   assert.match(html, /You don’t have to be technical to use Yoke\. Invite anyone/);
   assert.match(html, /<h2 id="f-canvas">Humans sketch\. Agents <span class="accent">build<\/span><\/h2>/);
   const order = [...html.matchAll(/<section class="fband wrap[\w -]*" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ["swarm", "trace", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
+  assert.deepEqual(order, ["swarm", "trace", "arci", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
 });
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
