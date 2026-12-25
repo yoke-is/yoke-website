@@ -419,6 +419,16 @@ test("the Features page gains v0.1.28's main features", async () => {
  }
 });
 
+test("privacy says where the link of a ticket filed from Help is kept since v0.1.36", async () => {
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const text = (await read(page)).replace(/<\/?(?:strong|code)>|\*\*|`/g, '');
+  assert.match(text, /When you press File on a ticket Help wrote, Yoke keeps the link on that Mac and shows it to you under Help's reply\. The project's chat says only that the ticket was filed\./, page);
+  assert.match(text, /Versions before v0\.1\.36 put the link in the chat itself, where anyone who could read the chat could open it/, page);
+  assert.match(text, /help-tickets\.json \(the private link of each ticket filed from a chat with Help\)/, page);
+  assert.doesNotMatch(text, /the link is also saved in that project's chat/, page);
+ }
+});
+
 test("the docs follow what v0.1.36 changed", async () => {
  const says = {
   "features.html": [/Threads, above your channels, lists every one you’re in/, /Yoke v0\.1\.36 is ready/],
