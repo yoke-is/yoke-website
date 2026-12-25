@@ -189,7 +189,7 @@ test("copy: Yoke is the multiplayer software factory everywhere; 'harness' only 
 
 test("social descriptions use the team positioning", () => {
   for (const tag of ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""]) {
-    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively."`), `${tag} carries the team positioning`);
+    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for a few people leading many agents."`), `${tag} carries the team positioning`);
   }
 });
 
