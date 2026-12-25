@@ -92,6 +92,8 @@ Changed in v0.1.34: replies, and agents' answers, open in a thread beside the ch
 
 Added in v0.1.36: **Threads**, a list of the threads you're in from every channel; an emoji button; **Camera** in screen videos; and @-messages to an agent an Admin added from their own Mac.
 
+Added in v0.1.37: **@** also lists people on the Yoke team.
+
 Changed in v0.1.36: an agent's permission prompt goes to the project's lead first.
 
 *For newcomers:*
@@ -107,6 +109,8 @@ If nobody has started on your message after 5 minutes, and it isn't just waiting
 Since v0.1.35, a reply shows as soon as Yoke reads it, exactly as the agent wrote it. No other agent reads it first.
 
 To ask a different project's Concierge, type **@** and pick it from the list.
+
+To write to someone on the Yoke team, type **@** and pick a person marked **Yoke support**. A conversation with them opens beside your project. What you write there goes to that person, not into the project's chat, and Yoke's server can read it ([what yoke.is keeps](https://yoke.is/docs/privacy#sign-in)). You need to be signed in to Yoke.
 
 To jump anywhere, press `⌘K` or click **Search** in the sidebar, then type part of a project, task, agent, Settings section or chat message and press `Return`. A task opens on its project's Board, and a message opens in its chat. Every other shortcut is listed under [Keyboard shortcuts](https://yoke.is/docs/chat-and-board#shortcuts).
 
