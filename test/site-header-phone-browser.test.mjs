@@ -93,7 +93,9 @@ test('the header offers Sign in and Sign up, and Open Yoke once Clerk says the v
   });
 });
 
-// Arial Black stands in for the widest fonts a visitor may have; without it here, a stretched font does.
+// The font is spaced until the nav's links are as wide together as in Arial Black, one of the widest a visitor may
+// have, so the test measures the same on a computer without it.
+const ARIAL_BLACK_LINKS = 715;
 test('the home header keeps one row, inside the screen, in a very wide font', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async ({ origin, send, evaluate, sleep }) => {
     await send('Page.navigate', { url: origin + '/' });
@@ -102,11 +104,13 @@ test('the home header keeps one row, inside the screen, in a very wide font', { 
     assert.equal(await evaluate('document.documentElement.clientWidth'), 320);
     const lines = await evaluate(`(() => { const r = document.createRange(); r.selectNodeContents([...document.querySelector('.site-header > nav .nav-cta').childNodes].at(-1)); return new Set([...r.getClientRects()].map(b => b.top)).size; })()`);
     assert.equal(lines, 1, 'the download link keeps one line on the narrowest phone in the usual font');
-    await evaluate(`(() => { const s = document.documentElement.style;
-      for (const v of ['--text', '--display']) s.setProperty(v, '"Arial Black", "DejaVu Sans"');
-      const c = document.createElement('canvas').getContext('2d'), width = f => { c.font = '500 15px ' + f; return c.measureText('Get Yoke for Mac').width; };
-      const short = 145 - width('"Arial Black", "DejaVu Sans"');
-      if (short > 0) document.querySelector('.site-header').style.letterSpacing = short / 16 + 'px'; })()`);
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false });
+    const total = await evaluate(`(() => { const s = document.documentElement.style, header = document.querySelector('.site-header');
+      for (const v of ['--text', '--display']) s.setProperty(v, '"Arial Black", sans-serif');
+      const links = px => { header.style.letterSpacing = px + 'px'; return [...header.querySelectorAll('.site-header > nav > a')].reduce((sum, a) => sum + a.getBoundingClientRect().width, 0); };
+      const plain = links(0);
+      return links((${ARIAL_BLACK_LINKS} - plain) / (links(1) - plain)); })()`);
+    assert.ok(Math.abs(total - ARIAL_BLACK_LINKS) < 3, `the links are ${total}px wide together`);
     const wrong = [];
     for (const width of [320, 340, 360, 390, 720, 1024, 1159, 1160, 1199, 1200, 1280, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 500 });
