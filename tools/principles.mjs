@@ -71,7 +71,7 @@ export const PRINCIPLES = [
     lead: "Agents do a lot of the work. A person still answers for it.",
     body: [
       ["Four roles, called ARCI", "Every task names who is involved. One person is <strong>Accountable</strong>: they answer for how it turns out. Someone is <strong>Responsible</strong> for doing it, usually an agent. Others are <strong>Consulted</strong> before a decision, or <strong>Informed</strong> as it goes."],
-      ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, Yoke starts with the person who asked for the task, or the project’s Owner."],
+      ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, a task takes its epic’s Accountable person. Without one, it’s whoever asked for the task, or the project’s Owner."],
       ["You can look it up", "The project’s audit log, on the Owner’s Mac, says who asked, which agent acted, whose agent it is, whether it was approved, and who is Accountable. “The AI did it” is never the end of the story."],
     ],
   },
@@ -82,7 +82,7 @@ export const PRINCIPLES = [
     description: "Yoke is built for a few people leading many agents, with management practices for both.",
     lead: "We think the most productive companies will be small teams leading large swarms of agents. Yoke is built for them.",
     body: [
-      ["Fewer meetings, more hands", "Work that took a department of hundreds is moving to teams of about two to ten people, who work with dozens of agents, then hundreds, then thousands. A team that small can fit in one conversation."],
+      ["Fewer meetings, more hands", "Where this is heading, we think: work that took a department of hundreds goes to a team of about two to ten people. They start with dozens of agents, and one day lead hundreds, even thousands. A team that small can fit in one conversation."],
       ["Many agents still need managing", "Good management didn’t stop being useful when the team stopped being all human. Yoke builds in practices that already work: a Kanban board, ARCI roles, a lead for each job, and rules the board can enforce."],
       ["Room to grow", "Run agents on more than one Mac and see them in one place. Split them across projects, and spread the work over your accounts."],
     ],
