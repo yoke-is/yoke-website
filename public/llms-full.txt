@@ -816,7 +816,7 @@ To show an agent something on your screen, click the screenshot button next to t
 
 You don't have to be in Yoke to take one: press `⌘⇧2` in any app, drag over the part you want, and it's attached to the project open in Yoke, ready to send. `Esc` takes nothing.
 
-To make a video instead, drag over part of Yoke's window and press **Video**. Tick **Camera** to appear in a round bubble in the video. You can turn the camera off and on while you record, and it goes off when the video ends. The first time, macOS asks whether Yoke may use your camera; if you say no, the video is made without it.
+To make a video instead, drag over part of Yoke's window and press **Video**. Tick **Camera** to appear in a round bubble in the video. You can turn the camera off and on while you record, and it goes off when the video ends. The first time, macOS asks whether Yoke may use your camera; if you say no, the video is made without it. Screen videos need macOS 15 or later.
 
 A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
 
@@ -838,7 +838,7 @@ To answer one message in particular, point at it and click **Reply in thread**, 
 
 To add an emoji, press the smiley at the right of the message box's tools and pick one, or type a colon and the start of its name, such as `:hap`.
 
-You can type **@** and the name of an agent an Admin added from their own Mac, too. The message box says whose agent it is. That person approves or denies your message, unless they let people task their agents without asking. These messages are words only: no pictures, files or quotes.
+You can type **@** and the name of an agent an Admin added from their own Mac, too. The message box says whose agent it is. That person approves or denies your message, unless they let people task their agents without asking. If you added an agent of your own before v0.1.36, press **Add** beside it once so it can take messages. These messages are words only: no pictures, files or quotes.
 
 An image in chat has three buttons: thumbs up, thumbs down and **Annotate** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Annotate** opens the image on the canvas so you can draw on it and send it back.
 

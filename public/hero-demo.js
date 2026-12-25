@@ -40,6 +40,8 @@
     // The app's beadChip/markIcon/chiclet structure, with made-up P2 tasks for this story.
     const taskLabel = (id) => `task-${id.slice(id.lastIndexOf("-") + 1)}`;
     const taskPill = (id) => `<button type="button" class="chip bead-pill" tabindex="-1" data-bead="${id}"><i class="dot" aria-hidden="true"></i>${taskLabel(id)}<span class="prio" aria-hidden="true">P2</span></button>`;
+    // The picture beside a Claude agent's message, as the app draws it.
+    const FACE = `<span class="kind msg-face" aria-hidden="true">${PRODUCT.Cl}</span>`;
     // The app's priority chiclets (board.ts PRIORITIES): colour and name per level.
     const PRIO = { 0: ["var(--bad, #a61b1b)", "Urgent"], 1: ["#7c3aed", "High"], 2: ["#2563eb", "Medium"], 3: ["#6f6d66", "Low"], 4: ["", "Someday"] };
     // Colours go on through the CSSOM (paint()), since the page's CSP blocks style attributes.
@@ -99,7 +101,7 @@
         <section class="view view-chat">
           <div class="sub-bar build-bar"><div class="sub-seg discuss-views" role="group" aria-label="Discuss views"><button type="button" tabindex="-1" aria-pressed="true">${icon("chat")}Chat</button><button type="button" tabindex="-1" aria-pressed="false">${icon("sketch")}Sketch</button></div></div>
           <div class="thread"><div class="col" data-thread>
-            <div class="msg"><div class="who"><b>Concierge</b><span>9:02</span></div><p>Morning. Overnight, crawler finished the news-site list and review approved two fixes. Nothing needs you.</p></div>
+            <div class="msg spoken"><div class="who">${FACE}<b>Concierge</b><span class="who-at">9:02</span></div><p>Morning. Overnight, crawler finished the news-site list and review approved two fixes. Nothing needs you.</p></div>
           </div></div>
           <div class="col composer-wrap">
             <div class="vc"><div class="vc-listen" data-listen hidden><span class="vc-level">${METER}</span><span class="vc-state"><span class="vc-dot"></span><span data-caption>Listening</span></span></div><div class="vc-box">
@@ -330,8 +332,8 @@
     const STEPS = [
       [0, () => chapter(0)],
       [600, () => aim(["[data-thread]"])],
-      [1100, () => add("[data-thread]", '<div class="msg them is-new" data-lena><div class="who"><b>Lena Ortiz</b><span>human, 10:36</span></div><div class="bubble">The news vertical launches Thursday. Tests before anything ships.</div></div>')],
-      [2600, () => add("[data-thread]", '<div class="msg them is-new" data-marcus><div class="who"><b>Marcus Webb</b><span>human, 10:38</span></div><div class="bubble">I’ll watch crawl errors this week.</div></div>')],
+      [1100, () => add("[data-thread]", '<div class="msg spoken them is-new" data-lena><div class="who"><span class="member-avatar msg-face" aria-hidden="true">LO</span><b>Lena Ortiz</b><span class="who-at">human, 10:36</span></div><div class="bubble">The news vertical launches Thursday. Tests before anything ships.</div></div>')],
+      [2600, () => add("[data-thread]", '<div class="msg spoken them is-new" data-marcus><div class="who"><span class="member-avatar msg-face" aria-hidden="true">MW</span><b>Marcus Webb</b><span class="who-at">human, 10:38</span></div><div class="bubble">I’ll watch crawl errors this week.</div></div>')],
       [3700, () => aim(["[data-lena]", "[data-marcus]"])],
       [5000, () => { chapter(1); mode("speak"); hear("live", "Listening"); aim(["[data-marcus]", ".composer-wrap"]); }],
       [5900, () => hear("hearing", "Hearing you")],
@@ -339,12 +341,12 @@
       [8500, () => hear("live", "Listening")],
       [9300, () => {
         draft("");
-        add("[data-thread]", `<div class="msg me is-new"><div class="bubble">${ASK}</div></div><div class="working is-new" data-working><span class="dots"><i></i><i></i><i></i></span><span>Concierge is working on it</span></div>`);
+        add("[data-thread]", `<div class="msg spoken me is-new"><div class="who mine"><span class="member-avatar msg-face" aria-hidden="true">AL</span><b>Ana Lee</b><span>you</span><span class="who-at">10:40</span></div><div class="bubble">${ASK}</div></div><div class="working is-new" data-working><span class="dots"><i></i><i></i><i></i></span><span>Concierge is working on it</span></div>`);
       }],
       [10600, () => {
         chapter(2);
         $("[data-working]").remove();
-        add("[data-thread]", `<div class="msg is-new" data-reply><div class="who"><b>Concierge</b><span>10:41</span></div><p>On it. Two agents, working at the same time:</p><ul><li><b>ranker</b> (Claude Code) boosts fresh pages, behind <span class="chip">fresh_first</span></li><li><b>tests</b> (Codex) writes the tests for the flag</li></ul><p>On the board: ${taskPill("srch-42")} and ${taskPill("srch-43")}.</p></div>`);
+        add("[data-thread]", `<div class="msg spoken is-new" data-reply><div class="who">${FACE}<b>Concierge</b><span class="who-at">10:41</span></div><p>On it. Two agents, working at the same time:</p><ul><li><b>ranker</b> (Claude Code) boosts fresh pages, behind <span class="chip">fresh_first</span></li><li><b>tests</b> (Codex) writes the tests for the flag</li></ul><p>On the board: ${taskPill("srch-42")} and ${taskPill("srch-43")}.</p></div>`);
         aim(["[data-reply]"]);
       }],
       [11600, () => add("[data-agents]", AGENT("ranker", "Cl", "ranker", "Claude Code"))],
@@ -373,7 +375,7 @@
       [32800, () => { chapter(6); wide(); tab("deploy"); }],
       [33500, () => aim([".deploy-title", ".deploy-methods"])],
       [35500, () => aim(["[data-note]"])],
-      [37800, () => { wide(); tab("chat"); add("[data-thread]", `<div class="msg is-new" data-final><div class="who"><b>Concierge</b><span>10:58</span></div><p>Done: ${taskPill("srch-42")} is in, behind the flag, with 52 tests passing. Merging to main ships it; then turn <span class="chip">fresh_first</span> on for 5% of searches.</p></div>`); for (const a of ["ranker", "tests"]) now(a, "Done, idle", true); }],
+      [37800, () => { wide(); tab("chat"); add("[data-thread]", `<div class="msg spoken is-new" data-final><div class="who">${FACE}<b>Concierge</b><span class="who-at">10:58</span></div><p>Done: ${taskPill("srch-42")} is in, behind the flag, with 52 tests passing. Merging to main ships it; then turn <span class="chip">fresh_first</span> on for 5% of searches.</p></div>`); for (const a of ["ranker", "tests"]) now(a, "Done, idle", true); }],
       [38600, () => aim(["[data-final]"])],
       [42200, () => wide()],
     ];
