@@ -53,7 +53,10 @@ export function installSectionLinks(document, location, clipboard) {
     status.className = 'section-copy-status';
     status.setAttribute('role', 'status');
     button.addEventListener('click', () => copySectionLink(location.href, id, clipboard, status));
-    heading.append(button, status);
+    const at = document.createElement('span');
+    at.className = 'section-copy-at';
+    at.append('\u2060', button);   // a word joiner: it keeps the mark on the last word's line
+    heading.append(at, status);
   }
 }
 

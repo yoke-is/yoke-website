@@ -121,6 +121,20 @@ test('every heading has a button that copies a link to it, and the button never 
   }, serve);
 });
 
+test('at any width, even narrower than a word, the button sits after the last word and adds no line', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (b) => {
+    for (const path of ['/', '/features', '/docs/chat-and-board']) {
+      await open(b, path);
+      const wrong = await b.evaluate(`(()=>{const wrong=[];for(const h of ${PLACES}){const button=h.querySelector('.section-copy'),words=document.createRange();words.selectNodeContents(h.firstElementChild);
+        for(let w=60;w<700;w+=16){h.style.width=w+'px';const on=h.getBoundingClientRect().height,last=[...words.getClientRects()].at(-1),r=button.getBoundingClientRect();
+          button.style.display='none';const off=h.getBoundingClientRect().height;button.style.display='';
+          if(Math.abs(on-off)>.5||Math.abs(r.left-last.right)>2||Math.abs(r.top+r.height/2-last.top-last.height/2)>2)wrong.push([h.id,w,on-off,r.left-last.right]);}
+        h.style.width='';}return wrong.slice(0,5);})()`);
+      assert.deepEqual(wrong, [], path);
+    }
+  }, serve);
+});
+
 test('pointing at a heading shows its button, pressing it copies the link, and the keyboard reaches it', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async (b) => {
     for (const [path, id, link] of [['/docs', 'levels', '/docs#levels'], ['/', 'beads', '/#beads'], ['/features', 'f-voice', '/features#voice']]) {

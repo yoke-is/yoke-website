@@ -210,7 +210,7 @@ test("page: an entry has its date, type and area badges, and a title that expand
   assert.match(html, /<li class="cl-entry" id="aaaaaaa-pick-an-agent-from-your-chats" data-type="feature" data-cats="agents">/);
   assert.match(html, /<time datetime="2026-12-12T18:40:00.000Z">Dec 12, 2026<\/time> <span>10:40 AM PST<\/span>/);
   assert.match(html, /class="cl-type cl-feature" data-type="feature"[^>]*>Feature<\/button><span class="cl-in">in<\/span><button type="button" class="cl-cat" data-cat="agents"[^>]*>AI agents</);
-  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats<a class="section-copy" href="\/changelog\?item=aaaaaaa-pick-an-agent-from-your-chats" [^>]*>.*?<\/a><\/summary><span [^>]*><\/span>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
+  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats<span class="section-copy-at">&#8288;<a class="section-copy" href="\/changelog\?item=aaaaaaa-pick-an-agent-from-your-chats" [^>]*>.*?<\/a><\/span><\/summary><span [^>]*><\/span>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
 });
 
 test("page: releases are milestones placed by publish time, above the changes they shipped", () => {
