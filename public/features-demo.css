@@ -140,6 +140,10 @@
 
 .yk.frame-reply { height: auto; min-height: 230px; }
 .frame-reply .msg-pill { cursor: default; }
+/* On a phone the line under a message breaks between its parts, never inside one. */
+.frame-reply .thread-bar { flex-wrap: wrap; row-gap: 2px; }
+.frame-reply .thread-bar > * { white-space: nowrap; }
+@media (max-width: 720px) { .frame-reply .col { width: 100%; } }
 
 /* One card of Share this Project, on a dimmed window. */
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
