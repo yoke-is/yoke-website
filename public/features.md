@@ -103,7 +103,7 @@ React to a picture in chat, or draw on it. Each answer quotes the image, so the 
 
 ### Replies in threads
 
-Replies and agents’ answers open in a thread beside the chat. One line counts them, and says in red when an agent needs you.
+Replies and agents’ answers open in a thread beside the chat. Threads, above your channels, lists every one you’re in.
 
 ### Tasks, epics and PRs as pills
 
@@ -171,7 +171,7 @@ A new version waits until you say so, or restarts itself when agents are at a go
 
 ### Your account, one click away
 
-Your name at the bottom of the sidebar opens Settings, updates and Help, where you can write to the Yoke team.
+Your name at the bottom of the sidebar opens Settings and updates. Just above is Help, where you can write to the Yoke team.
 
 ### A secret link for each role
 

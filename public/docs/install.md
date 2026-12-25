@@ -74,6 +74,8 @@ Required on the Owner: `kitchen`, `bd` and `ssh`; `plow` is optional. Codex or `
 
 Changed in v0.1.21: Yoke's version and **Check for updates** are in the account menu at the bottom of the sidebar.
 
+Added in v0.1.36: a dark theme. Yoke follows your Mac's light or dark setting; to pick one yourself, choose **Light** or **Dark** under **Appearance** in Settings. In a project someone shared with you, the choice is **Theme**, in the account menu.
+
 *For newcomers:*
 
 Yoke checks for new versions by itself. When one is ready a small box says **Yoke vX is ready. It installs when Yoke restarts.** Click **Update now** when it suits you, or the X in its corner to put it away until later.
