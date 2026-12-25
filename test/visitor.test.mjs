@@ -44,9 +44,25 @@ test("both the day's secret and IP_SALT are needed to make an id", async () => {
   assert.equal((await ask(makeEnv({ IP_SALT: undefined }))).status, 503);
 });
 
-test("no id with Do Not Track, without an address, or when the database fails", async () => {
+test("an id comes with the time left of its Pacific day, also when the clocks change", async () => {
+  const HOUR = 3600_000;
+  const left = async (at) => {
+    const res = await handleVisitor(new Request("https://yoke.is/ph/visitor", { headers: { "cf-connecting-ip": "203.0.113.7" } }), makeEnv(), new Date(at));
+    return (await res.json()).ms_left;
+  };
+  assert.equal(await left("2026-12-11T20:00:00Z"), 12 * HOUR);
+  assert.equal(await left("2026-12-12T07:59:59Z"), 1000);
+  assert.equal(await left("2026-12-12T08:00:00Z"), 24 * HOUR);
+  assert.equal(await left("2026-07-02T06:59:59Z"), 1000);
+  assert.equal(await left("2026-07-02T07:00:00Z"), 24 * HOUR);
+  assert.equal(await left("2026-03-08T08:00:00Z"), 23 * HOUR, "the day daylight time starts");
+  assert.equal(await left("2026-11-01T07:00:00Z"), 25 * HOUR, "the day it ends");
+});
+
+test("no id with Do Not Track or Global Privacy Control, without an address, or when the database fails", async () => {
   const env = makeEnv();
   assert.equal((await ask(env, { dnt: "1" })).status, 204);
+  assert.equal((await ask(env, { "sec-gpc": "1" })).status, 204);
   assert.equal((await ask(env, { ip: null })).status, 503);
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM visitor_days").get().n, 0);
   assert.equal((await ask(makeEnv({ DB: { prepare() { throw new Error("down"); } } }))).status, 503);
@@ -70,11 +86,13 @@ test("the Worker serves the id itself, and its cron deletes past days", async ()
   }
 });
 
-// Loads the page twice and returns each page view's distinct_id, as PostHog would receive it.
-async function pageViews(visitor, { asks = "" } = {}) {
+// Loads the page twice and returns each page view's distinct_id, as PostHog would receive it, and every event.
+// `between`, if given, runs in the page after the first load's view has arrived.
+async function pageViews(visitor, { asks = "", between } = {}) {
+  const events = [];
   const seen = [];
   let asked = 0;
-  await withBrowser(async ({ origin, send, sleep }) => {
+  await withBrowser(async ({ origin, send, evaluate, sleep }) => {
     // PostHog sends nothing from a browser that says it is headless or automated, as a bot.
     await send("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator, 'webdriver', { get: () => false })" });
     await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" });
@@ -82,6 +100,7 @@ async function pageViews(visitor, { asks = "" } = {}) {
     for (let load = 1; load <= 2; load++) {
       await send("Page.navigate", { url: `${origin}/terms` });
       for (let i = 0; i < (asks ? 20 : 80) && seen.length < load; i++) await sleep(100);
+      if (load === 1 && between) await between({ send, evaluate, sleep, events });
     }
   }, async (request) => {
     const path = new URL(request.url).pathname;
@@ -90,17 +109,43 @@ async function pageViews(visitor, { asks = "" } = {}) {
       const raw = Buffer.from(await request.arrayBuffer());
       const text = raw[0] === 0x1f ? gunzipSync(raw).toString() : raw.toString();
       const body = JSON.parse(text.startsWith("data=") ? Buffer.from(decodeURIComponent(text.slice(5)), "base64").toString() : text);
-      for (const e of [body.batch ?? body].flat()) if (e.event === "$pageview") seen.push(e.properties.distinct_id);
+      for (const e of [body.batch ?? body].flat()) {
+        events.push({ event: e.event, id: e.properties.distinct_id });
+        if (e.event === "$pageview") seen.push(e.properties.distinct_id);
+      }
       return Response.json({ status: 1 });
     }
     return new Response(null, { status: 404 });
   });
-  return { seen, asked };
+  return { seen, asked, events };
 }
 
 test("in a browser, two page loads send the day's id", { skip: !chromePath, timeout: 60000 }, async () => {
-  const { seen } = await pageViews(() => Response.json({ id: "day-abc" }));
+  const { seen } = await pageViews(() => Response.json({ id: "day-abc", ms_left: 3600_000 }));
   assert.deepEqual(seen, ["day-abc", "day-abc"]);
+});
+
+test("in a browser, an open page stops sending the day's id when the day ends", { skip: !chromePath, timeout: 60000 }, async () => {
+  // A click that would be sent, on a button of its own so that nothing navigates.
+  const click = `(() => { const b = document.createElement("button"); b.textContent = "Probe"; document.body.append(b); b.click(); })()`;
+  const ids = ["day-one", "day-two"];
+  let before;
+  const { events } = await pageViews(() => Response.json({ id: ids.shift(), ms_left: 60_000 }), {
+    between: async ({ evaluate, sleep, events }) => {
+      await evaluate(click);
+      for (let i = 0; i < 80 && !events.some((e) => e.event === "$autocapture"); i++) await sleep(100);
+      before = events.length;
+      // The computer wakes a minute later: no timer in the page has run.
+      await evaluate(`(() => { const now = Date.now; Date.now = () => now() + 60_000; })()`);
+      await evaluate(click);
+      // What the browser tells a page that is being left, sent here because a real one's last request can get lost.
+      await evaluate(`dispatchEvent(new PageTransitionEvent("pagehide"))`);
+      await sleep(4000); // PostHog sends what it holds every 3 seconds.
+    },
+  });
+  assert.deepEqual(events.slice(0, before), [{ event: "$pageview", id: "day-one" }, { event: "$autocapture", id: "day-one" }]);
+  // Neither the click nor leaving the page; then the next page has the new day's id.
+  assert.deepEqual(events.slice(before), [{ event: "$pageview", id: "day-two" }]);
 });
 
 test("in a browser, a page without an id still sends its view, under a random one", { skip: !chromePath, timeout: 60000 }, async () => {
@@ -113,6 +158,6 @@ test("in a browser, a page without an id still sends its view, under a random on
 for (const [name, signal] of [["doNotTrack", "'1'"], ["globalPrivacyControl", "true"]]) {
   test(`in a browser, ${name} asks for no id and sends nothing`, { skip: !chromePath, timeout: 60000 }, async () => {
     const asks = `Object.defineProperty(navigator, '${name}', { get: () => ${signal} })`;
-    assert.deepEqual(await pageViews(() => Response.json({ id: "day-abc" }), { asks }), { seen: [], asked: 0 });
+    assert.deepEqual(await pageViews(() => Response.json({ id: "day-abc", ms_left: 3600_000 }), { asks }), { seen: [], asked: 0, events: [] });
   });
 }

@@ -1,6 +1,7 @@
 // A visitor's id for one Pacific day, so PostHog can count unique visitors with nothing kept in the
 // browser: a keyed hash of the address and browser name. The key is that day's random secret with
-// IP_SALT, so once the day's secret is deleted the id can't be linked to an address or to another day's id.
+// IP_SALT, so once the day's secret is deleted the id can't be worked out from an address or
+// matched to another day's id.
 
 import { json } from "./worker.js";
 import { laDate } from "./digest.js";
@@ -31,13 +32,21 @@ export async function visitorId(request, env, now = new Date()) {
   return DAY_ID + hex(mac).slice(0, 32);
 }
 
+/** Milliseconds until the next Pacific midnight, which is 07:00 or 08:00 UTC with and without daylight time. */
+export function msLeft(now) {
+  const next = new Date(`${laDate(now)}T07:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  if (laDate(next) === laDate(now)) next.setUTCHours(8);
+  return next - now;
+}
+
 /** GET /ph/visitor, asked by public/analytics.js before PostHog starts. */
-export async function handleVisitor(request, env, now) {
+export async function handleVisitor(request, env, now = new Date()) {
   if (request.method !== "GET") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
-  if (request.headers.get("dnt") === "1") return new Response(null, { status: 204 });
+  if (["dnt", "sec-gpc"].some((h) => request.headers.get(h) === "1")) return new Response(null, { status: 204 });
   try {
     const id = await visitorId(request, env, now);
-    if (id) return json(200, { id });
+    if (id) return json(200, { id, ms_left: msLeft(now) });
   } catch (err) {
     console.error("visitor id failed:", err?.message ?? err);
   }

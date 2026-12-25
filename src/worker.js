@@ -224,7 +224,7 @@ export async function handleWaitlist(request, env, ctx) {
 // Only an allowlist of request headers is forwarded, so cookies and credentials never reach PostHog.
 // Ingestion also gets the visitor's IP, as X-Forwarded-For built from CF-Connecting-IP (a client-sent
 // X-Forwarded-For is never passed on), so PostHog's GeoIP sees the visitor rather than Cloudflare. The
-// project has "Discard client IP data" on, so the IP is used for GeoIP and then dropped, not stored.
+// project's "Discard client IP data" setting decides whether PostHog then stores it; nothing here checks it.
 const POSTHOG_INGEST = "us.i.posthog.com";
 const POSTHOG_ASSETS = "us-assets.i.posthog.com";
 const POSTHOG_PATHS = /^\/(e|i|batch|flags|decide|static|array)(\/|$)/;
