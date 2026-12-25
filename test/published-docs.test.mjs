@@ -1,3 +1,4 @@
+import { FEATURES } from '../src/app-events.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -530,12 +531,26 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
  }
 });
 
+// Counting something new in the app starts with a word on the Worker's list, so a word new there needs its words here.
+test('the privacy page names each feature the Worker takes from the Mac app, or the app does not send it', async () => {
+ const usage = (await read('docs/privacy.html')).split('<h2 id="usage">')[1].split('<h2 ')[0];
+ const said = {
+  chat: 'Chat, ', board: 'Board, ', library: 'Library, ', memory: 'Memory, ', deploy: 'Ship, ', shipped: 'Use, ', inbox: 'Inbox, ', people: 'People and ', settings: 'and Settings',
+  message_sent: 'sent a message', direct_message_sent: 'or a direct message', voice_used: 'used voice', sketch_attached: 'attached a sketch', screenshot_taken: 'took a screenshot', short_recorded: 'recorded a short',
+  project_added: 'added a project', agent_added: 'added or retired an agent', agent_retired: 'added or retired an agent', autonomy_changed: "an agent's autonomy", job_changed: 'or a job', task_moved: 'moved or changed a task', task_changed: 'moved or changed a task',
+  library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', stop_used: 'resumed after stopping everything',
+ };
+ const notSent = ['task_created', 'inbox_item_answered', 'search', 'call', 'page_made_public'];
+ assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent.sort());
+ for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && usage.includes(words), word);
+});
+
 test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
  const page = await read('docs/privacy.html');
  const usage = page.split('<h2 id="usage">')[1]?.split('<h2 ')[0] ?? '';
  const tier = level => usage.split(new RegExp(`<div class="doc-level" data-level="${level}">`))[1]?.split('<div class="doc-level"')[0] ?? '';
  for (const words of [/It's on unless you turn it off/, /Before anything is counted, Yoke shows you a note, once/, /<strong>Turn off<\/strong> beside <strong>OK<\/strong>/, /nothing is sent until the note has been up for 10 minutes/, /PostHog doesn't get your network address/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/, /Since v0\.1\.36/, /Earlier versions never send usage counts/, /Memory, Ship, Use, Inbox/, /sharing started where Yoke was already in use/, /invited someone or made an invite link/]) assert.match(tier('novice builder'), words);
- for (const words of [/On by default, but nothing is counted until the one-time note has been on screen/, /yoke\.is\/ph\/app/, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Added in v0\.1\.36; earlier versions send none of this/, /<code>app_installed<\/code>, <code>app_first_counted<\/code>/, /<code>app_day<\/code>/, /<code>app_feature_used<\/code>/, /with no answer nothing is sent until it has been up 10 minutes/, /PostHog gets the Worker's address and not yours/, /stores only a salted hash of your address/, /words for things the app doesn't send/]) assert.match(tier('engineer'), words);
+ for (const words of [/On by default, but nothing is counted until the one-time note has been on screen/, /yoke\.is\/ph\/app/, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Added in v0\.1\.36; earlier versions send none of this/, /<code>app_installed<\/code>, <code>app_first_counted<\/code>/, /<code>app_day<\/code>/, /<code>app_feature_used<\/code>/, /with no answer nothing is sent until it has been up 10 minutes/, /PostHog gets the Worker's address and not yours/, /stores only a salted hash of your address/, /Everything the app sends is listed here/, /refuses a whole batch if anything in it is off its list\. A batch it takes goes on to PostHog/]) assert.match(tier('engineer'), words);
  const local = page.split('<h2 id="local">')[1].split('<h2 ')[0];
  for (const words of [/Since v0\.1\.36, Yoke counts which features you use unless you turn that off/, /you can turn usage counts off/, /<code>usage-sent\.jsonl<\/code>/]) assert.match(local, words);
  assert.match(page, /Since v0\.1\.36, unless you turn off anonymous usage/);

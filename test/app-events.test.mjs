@@ -10,7 +10,7 @@ const AT = "2026-12-24T17:00:00Z";
 const ID = "5f0c1b7e-3a52-4c1d-9e0b-2d6f8a714c90";
 const ADDRESS = "203.0.113.7";
 
-/** One batch with every event and field, as the Mac app sends it. */
+/** One batch with every event and field, as the Mac app may send it. */
 const example = () => ({
   v: 1, source: "mac", id: ID, app: "0.1.36", os: "27", chip: "arm64",
   events: [
@@ -74,7 +74,7 @@ test("a batch with every event reaches PostHog whole, with the site's key and no
   assert.deepEqual(logged, []);
 });
 
-// Written out here, not read from the code: each app sends these words, and one that isn't taken costs it the batch.
+// Written out here, not read from the code: each app may send these words, and one that isn't taken costs it the batch.
 const COUNTED = {
   mac: `
     chat board library memory deploy shipped inbox people settings
