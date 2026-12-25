@@ -8,6 +8,8 @@
 // Without this script the filters do nothing, the titles still expand, and Show older is a link.
 (() => {
   let list = document.querySelector(".cl-timeline");
+  // Section headings brought in later get their copy-link button too.
+  const headingLinks = () => import("/heading-links.mjs").then((m) => m.installSectionLinks(document, location, navigator.clipboard)).catch(() => {});
   if (!list) return;
   const active = document.querySelector(".cl-active");
   const pills = document.querySelector(".cl-pills");
@@ -89,6 +91,7 @@
       if (n !== asked) return;
       const next = document.importNode(doc.querySelector(".cl-timeline"), true);
       list.replaceWith(next);
+      headingLinks();
       list = next;
       for (const sel of [".cl-pages", ".cl-none"]) document.querySelector(sel)?.replaceWith(document.importNode(doc.querySelector(sel), true));
       showTotals(doc);
@@ -142,6 +145,7 @@
       if (servedFor(doc) !== person) { wanted = servedFor(doc); void refilter(); return; }
       const items = [...doc.querySelector(".cl-timeline").children].map((li) => document.importNode(li, true));
       list.append(...items);
+      headingLinks();
       list.dataset.page = doc.querySelector(".cl-timeline").dataset.page;
       const next = doc.querySelector(".cl-pages .cl-older");
       if (next) link.replaceWith(document.importNode(next, true)); else link.remove();
@@ -157,22 +161,31 @@
   };
 
   show();
-  let hash = location.hash.slice(1);
-  try { hash = decodeURIComponent(hash); } catch { /* a malformed hash is used as is */ }
-  const slug = item || hash;
-  const target = slug && document.getElementById(slug);
-  if (target && target.classList.contains("cl-entry")) {
-    target.querySelector("details").open = true;
-    target.classList.add("lit");
-    target.scrollIntoView({ block: "center" });
-    setTimeout(() => target.classList.remove("lit"), 2600);
-  } else if (target && target.classList.contains("cl-milestone")) {
-    // A release can be taller than the window, so its heading goes at the top.
-    target.scrollIntoView({ block: "start" });
-  } else if (!target && !item && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*)$/.test(hash)) {
-    // An entry's slug or a release's tag on another page: the server serves the page that holds it.
-    location.replace(`/changelog?item=${encodeURIComponent(hash)}`);
-  }
+  // Goes to the change, release or section the address names. A link followed from this page changes only the hash.
+  const land = (named) => {
+    let hash = location.hash.slice(1);
+    try { hash = decodeURIComponent(hash); } catch { /* a malformed hash is used as is */ }
+    const slug = named || hash;
+    // A section's id names its oldest change; when the list has regrouped, the heading that change is under now.
+    const sha = slug.match(/^[a-z]+-([0-9a-f]{7})$/)?.[1];
+    let under = sha && list.querySelector(`.cl-entry[id^="${sha}"]`);
+    while (under && !under.classList.contains("cl-section")) under = under.previousElementSibling;
+    const target = slug ? document.getElementById(slug) || under : null;
+    if (target && target.classList.contains("cl-entry")) {
+      target.querySelector("details").open = true;
+      target.classList.add("lit");
+      target.scrollIntoView({ block: "center" });
+      setTimeout(() => target.classList.remove("lit"), 2600);
+    } else if (target?.closest(".cl-timeline")) {
+      // A release or a section can be taller than the window, so its heading goes at the top.
+      target.scrollIntoView({ block: "start" });
+    } else if (!target && !named && /^(?:[0-9a-f]{7,40}(?:-[a-z0-9-]+)?|v\d+(?:\.\d+)*|[a-z]+-[0-9a-f]{7})$/.test(hash)) {
+      // An entry's slug, a release's tag or a section's heading on another page: the server serves the page that holds it.
+      location.replace(`/changelog?item=${encodeURIComponent(hash)}`);
+    }
+  };
+  land(item);
+  addEventListener("hashchange", () => land(""));
 })();
 
 // Each change's picture opens larger in a dialog; Esc, the close button and a click on the backdrop close

@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { SITE_NAV } from "../src/site-nav.js";
+import { slugOf } from "./blog.mjs";
 import { find, parse, plain } from "./llms.mjs";
 
 const SITE = "https://yoke.is";
@@ -67,12 +68,12 @@ export const PRINCIPLES = [
     slug: "humans-retain-accountability",
     name: "Humans retain accountability",
     accent: "accountability",
-    description: "Every agent action traces back to a person. How Yoke uses ARCI to keep one person accountable for each task.",
+    description: "Every agent belongs to a person who answers for it. How Yoke uses ARCI to keep one person accountable for each task.",
     lead: "Agents do a lot of the work. A person still answers for it.",
     body: [
       ["Four roles, called ARCI", "Every task names who is involved. One person is <strong>Accountable</strong>: they answer for how it turns out. Someone is <strong>Responsible</strong> for doing it, usually an agent. Others are <strong>Consulted</strong> before a decision, or <strong>Informed</strong> as it goes."],
       ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, a task takes its epic’s Accountable person, unless the epic only has the project’s default. Next is the person who created the task, then the person who asked for it in chat. If there’s neither, it’s the project’s Accountable person: the Owner, unless someone else was chosen."],
-      ["You can look it up", "The project’s audit log, on the Owner’s Mac, keeps the messages, answers and approvals in the project. Each entry says who acted, and names the project’s Accountable person. For an agent’s work, it also says whose agent it is and who asked, when Yoke knows. Merges and pushes aren’t in it yet."],
+      ["You can look it up", "The project’s audit log, on the Owner’s Mac, records the messages, answers and approvals in the project. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet."],
     ],
   },
   {
@@ -209,6 +210,7 @@ function page(p) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -224,14 +226,14 @@ function page(p) {
       <h1>${title}</h1>
       <div class="body principle">
         <p class="big">${p.lead}</p>
-${p.body.map(([h, text]) => `        <h2>${h}</h2>\n        <p>${text}</p>`).join("\n")}
+${p.body.map(([h, text]) => `        <h2 id="${slugOf(h)}">${h}</h2>\n        <p>${text}</p>`).join("\n")}
       </div>
     </section>
 
     <section class="band wrap grid" aria-labelledby="features-title">
       <h2 id="features-title">Features that <span class="accent">serve</span> it</h2>
       <ul class="promises body">
-${FEATURES.filter((f) => p.slug in f.serves).map((f) => `        <li><h3><a href="/features#${f.id}">${esc(featureName(f.id, tree))}</a></h3><p>${esc(f.serves[p.slug])}</p></li>`).join("\n")}
+${FEATURES.filter((f) => p.slug in f.serves).map((f) => `        <li><h3 id="${f.id}"><a href="/features#${f.id}">${esc(featureName(f.id, tree))}</a></h3><p>${esc(f.serves[p.slug])}</p></li>`).join("\n")}
       </ul>
     </section>
 

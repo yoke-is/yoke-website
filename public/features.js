@@ -226,10 +226,6 @@
   }
 })();
 
-import('/feature-links.mjs').then(({ installSectionLinks }) => {
-  installSectionLinks(document, location, navigator.clipboard);
-}).catch((error) => console.error('Feature section links', error));
-
 import('/voice-chapters.mjs').then(({ installVoiceChapters }) => {
   installVoiceChapters(document);
 }).catch((error) => console.error('Voice demo chapters', error));

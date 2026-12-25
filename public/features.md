@@ -4,7 +4,7 @@ Swarm scale, human focus. The people and projects here are from Hooli, a made-up
 
 [App screenshots](https://yoke.is/app-tour)
 
-## Built for teams of 2–100 people and 2–100 agents to swarm together effectively.
+## Built for a few people leading many agents.
 
 You and your team. Everyone’s agents swarming. One software factory to build together.
 
@@ -31,7 +31,7 @@ Design principles: [Small teams, large swarms](https://yoke.is/principles/small-
 
 ## Everything traces back to a person
 
-Every agent belongs to a human, and every action, memory and decision names who’s responsible. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, keeps its messages, answers and approvals: who acted, and for an agent’s work, whose agent it is and who asked, when Yoke knows. Merges and pushes aren’t in it yet.
+Every agent belongs to a human, and memories and decisions name who said them, when Yoke knows. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, records its messages, answers and approvals. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet.
 
 Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 

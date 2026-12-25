@@ -251,6 +251,7 @@ function page(content, card = PAGE_CARD) {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
   <script src="/changelog.js" defer></script>
 </head>
@@ -339,7 +340,11 @@ function milestoneHtml(r, items = []) {
 const sectionOf = (e) => (e.changeType === "bug_fix" ? "fixes" : e.categories[0] || "more");
 const SECTION_LABEL = { ...CATEGORY_LABEL, more: "More", fixes: "Fixes" };
 
-const sectionHtml = (key) => `      <li class="cl-section" data-section="${esc(key)}"><h2>${esc(SECTION_LABEL[key])}</h2></li>`;
+// A section heading's id names the oldest change under it (board-3f2a1bc): newer changes, a release above
+// it, a filter or another page can regroup the list, and the link still finds the heading that change is under.
+const SECTION_ID = /^[a-z]+-([0-9a-f]{7})$/;
+const sectionId = (key, entries) => `${key}-${entries.at(-1).sha.slice(0, 7)}`;
+const sectionHtml = (key, id) => `      <li class="cl-section" data-section="${esc(key)}"><h2 id="${esc(id)}">${esc(SECTION_LABEL[key])}</h2></li>`;
 
 // Entries and release milestones in one list, newest first; a release sorts above the changes it shipped.
 function merged(entries, releases) {
@@ -379,14 +384,15 @@ export function queryOf({ types = [], cats = [], contributor = null, page = 1 })
 // release milestones among them. A page starts right after the last change of the page before, so a
 // release between two pages heads the later one, above the changes it shipped; the first page also
 // holds releases newer than every change, and the last those older. An item the view names (with no
-// filters) picks the page that holds it.
+// filters) picks the page that holds it; a section heading's id picks the page of the change it names.
 export function pageOf(entries, releases, view) {
   const shown = view.item ? entries : entries.filter((e) => matches(e, view));
   const items = merged(shown, releases);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   let page = Math.min(view.page, pages);
   if (view.item) {
-    const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item);
+    const sha = view.item.match(SECTION_ID)?.[1];
+    const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item || (sha && i.entry?.sha.startsWith(sha)));
     if (at >= 0) page = Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
   }
   const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
@@ -413,7 +419,7 @@ function sections(items, news = new Map()) {
     const groups = new Map();
     for (const e of run) groups.set(sectionOf(e), [...(groups.get(sectionOf(e)) || []), e]);
     const keys = [...groups.keys()].sort((a, b) => Number(a === "fixes") - Number(b === "fixes"));
-    for (const k of keys) out.push(sectionHtml(k), ...groups.get(k).map(entryHtml));
+    for (const k of keys) out.push(sectionHtml(k, sectionId(k, groups.get(k))), ...groups.get(k).map(entryHtml));
     run = [];
   };
   for (const i of items) {
