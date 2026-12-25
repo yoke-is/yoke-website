@@ -14,6 +14,7 @@ src/            the Worker: worker.js routes requests to the other modules
 migrations/     the D1 (SQLite) schema
 test/           node --test test/*.test.mjs, with no dependencies to install
 tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.txt and the .md copies),
+                principles.mjs (the design principles' pages, and the pills on /features that open them),
                 app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
 blog/           blog post sources
 wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
