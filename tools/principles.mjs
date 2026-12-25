@@ -72,7 +72,7 @@ export const PRINCIPLES = [
     body: [
       ["Four roles, called ARCI", "Every task names who is involved. One person is <strong>Accountable</strong>: they answer for how it turns out. Someone is <strong>Responsible</strong> for doing it, usually an agent. Others are <strong>Consulted</strong> before a decision, or <strong>Informed</strong> as it goes."],
       ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, a task takes its epic’s Accountable person, unless the epic only has the project’s default. Next is the person who created the task, then the person who asked for it in chat. If there’s neither, it’s the project’s Accountable person: the Owner, unless someone else was chosen."],
-      ["You can look it up", "The project’s audit log, on the Owner’s Mac, says who asked, which agent acted, whose agent it is, whether it was approved, and who is Accountable. “The AI did it” is never the end of the story."],
+      ["You can look it up", "The project’s audit log, on the Owner’s Mac, keeps the messages, answers and approvals in the project. Each entry says who acted, and names the project’s Accountable person. For an agent, it also says whose agent it is and, when it’s known, who asked. Merges and pushes aren’t in it yet."],
     ],
   },
   {

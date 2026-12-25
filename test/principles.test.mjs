@@ -40,3 +40,8 @@ test("principles: a feature or principle that doesn't exist stops the build", ()
   assert.throws(() => withPills(read("features.html"), [{ id: "nowhere", serves: { "humans-and-agents": "x" } }]), /no "nowhere"/);
   assert.throws(() => withPills(read("features.html"), [{ id: "voice", serves: { nothing: "x" } }]), /no principle "nothing"/);
 });
+
+test("principles: the accountability page says what the audit log leaves out", () => {
+  const page = read("principles/humans-retain-accountability.html");
+  assert.match(page, /audit log[^<]*messages, answers and approvals[^<]*Merges and pushes aren’t in it yet\./);
+});
