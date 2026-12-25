@@ -34,7 +34,7 @@ Start with `YOKE_SKIP_DRIFT=1`. The app-drift checks rebuild `public/app-ui.css`
 
 Any static file server also shows the pages (`python3 -m http.server -d public`), but only Wrangler applies `public/_headers` and runs the Worker.
 
-The generated files are committed. After you edit their sources, rebuild them with `node tools/blog.mjs`, `node tools/llms.mjs` or `node tools/app-ui.mjs` (`YOKE_APP_DIR=../yoke` reads a local checkout of the app). The tests fail when a generated file is out of date.
+The generated files are committed. After you edit their sources, rebuild them with `node tools/blog.mjs`, `node tools/principles.mjs` (before `llms.mjs`, which copies the pills it writes), `node tools/llms.mjs` or `node tools/app-ui.mjs` (`YOKE_APP_DIR=../yoke` reads a local checkout of the app). The tests fail when a generated file is out of date.
 
 ## Host your own copy
 
