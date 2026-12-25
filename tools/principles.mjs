@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { SITE_NAV } from "../src/site-nav.js";
+import { slugOf } from "./blog.mjs";
 import { find, parse, plain } from "./llms.mjs";
 
 const SITE = "https://yoke.is";
@@ -209,6 +210,7 @@ function page(p) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -224,14 +226,14 @@ function page(p) {
       <h1>${title}</h1>
       <div class="body principle">
         <p class="big">${p.lead}</p>
-${p.body.map(([h, text]) => `        <h2>${h}</h2>\n        <p>${text}</p>`).join("\n")}
+${p.body.map(([h, text]) => `        <h2 id="${slugOf(h)}">${h}</h2>\n        <p>${text}</p>`).join("\n")}
       </div>
     </section>
 
     <section class="band wrap grid" aria-labelledby="features-title">
       <h2 id="features-title">Features that <span class="accent">serve</span> it</h2>
       <ul class="promises body">
-${FEATURES.filter((f) => p.slug in f.serves).map((f) => `        <li><h3><a href="/features#${f.id}">${esc(featureName(f.id, tree))}</a></h3><p>${esc(f.serves[p.slug])}</p></li>`).join("\n")}
+${FEATURES.filter((f) => p.slug in f.serves).map((f) => `        <li><h3 id="${f.id}"><a href="/features#${f.id}">${esc(featureName(f.id, tree))}</a></h3><p>${esc(f.serves[p.slug])}</p></li>`).join("\n")}
       </ul>
     </section>
 

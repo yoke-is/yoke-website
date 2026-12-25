@@ -25,6 +25,7 @@
   <script src="/hero-demo.js" defer></script>
   <link rel="preload" href="/hero-demo.css" as="style">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -74,12 +75,12 @@
         <p class="serves"><span class="visually-hidden">Design principles: </span><a href="/principles/small-teams-large-swarms">Small teams, large swarms</a></p>
       </div>
       <ul class="swarm-grid">
-        <li><h3>A team per project</h3><p>Each project gets its own lead and its own agents.</p></li>
-        <li><h3>One lead dispatches</h3><p>The Concierge hands work to each project’s lead, so no person is the bottleneck.</p></li>
-        <li><h3>Every subscription pulls weight</h3><p>Work spreads across your Claude and Codex accounts before one hits its limit.</p></li>
-        <li><h3>A shared build cache</h3><p>A hundred agents build once, not a hundred times.</p></li>
-        <li><h3>Multiplayer</h3><p>Everyone in the same rooms, with everyone’s agents.</p></li>
-        <li><h3>Decisions are kept</h3><p>Team memory is the harness that keeps decisions: answered once, used by every agent.</p></li>
+        <li><h3 id="a-team-per-project">A team per project</h3><p>Each project gets its own lead and its own agents.</p></li>
+        <li><h3 id="one-lead-dispatches">One lead dispatches</h3><p>The Concierge hands work to each project’s lead, so no person is the bottleneck.</p></li>
+        <li><h3 id="every-subscription-pulls-weight">Every subscription pulls weight</h3><p>Work spreads across your Claude and Codex accounts before one hits its limit.</p></li>
+        <li><h3 id="a-shared-build-cache">A shared build cache</h3><p>A hundred agents build once, not a hundred times.</p></li>
+        <li><h3 id="multiplayer">Multiplayer</h3><p>Everyone in the same rooms, with everyone’s agents.</p></li>
+        <li><h3 id="decisions-are-kept">Decisions are kept</h3><p>Team memory is the harness that keeps decisions: answered once, used by every agent.</p></li>
       </ul>
     </section>
 
