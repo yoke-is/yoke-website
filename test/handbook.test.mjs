@@ -4,9 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const dir = new URL("../public/handbook/", import.meta.url);
-const chapters = readdirSync(dir).filter((f) => f.endsWith(".html"));
+const chapters = readdirSync(dir).filter((f) => f.endsWith(".html") && f !== "index.html");
 const read = (f) => readFileSync(new URL(f, dir), "utf8");
-const features = readFileSync(new URL("../public/features.html", import.meta.url), "utf8");
 
 test("handbook: every heading under the title can be linked to, and no id repeats", () => {
   assert.ok(chapters.length);
@@ -16,7 +15,7 @@ test("handbook: every heading under the title can be linked to, and no id repeat
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(ids, [...new Set(ids)], f);
     for (const [, refs] of html.matchAll(/aria-labelledby="([^"]+)"/g)) for (const id of refs.split(" ")) assert.ok(ids.includes(id), `${f}: ${id}`);
-    for (const [, id] of html.matchAll(/href="\/features#([^"]+)"/g)) assert.match(features, new RegExp(` id="${id}"`), `${f}: /features#${id}`);
+    for (const [, page, id] of html.match(/<article class="chapter">[\s\S]*<\/article>/)[0].matchAll(/href="\/((?:docs\/)?[a-z-]+)#([^"]+)"/g)) assert.match(readFileSync(new URL(`../${page}.html`, dir), "utf8"), new RegExp(` id="${id}"`), `${f}: /${page}#${id}`);
   }
 });
 

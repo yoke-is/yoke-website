@@ -53,7 +53,7 @@ a:hover { text-decoration-color: var(--amber); }
 /* Below the width the full nav fits on one row (phones and tablets) the nav keeps only Get Yoke and
    the menu button holds the rest (src/site-nav.js). */
 .nav-menu { display: none; position: relative; }
-@media (max-width: 1023px) {
+@media (max-width: 1079px) {
   .site-header { flex-wrap: nowrap; gap: 8px; padding-block: 16px; }
   .site-header > nav { margin-left: auto; flex-wrap: nowrap; }
   .site-header > nav a:not(.nav-cta) { display: none; }
