@@ -57,6 +57,56 @@ test('the middle mode button reads "[Fn] to talk" in every demo, with the key as
   });
 });
 
+test('in Push to talk, the voice demo\'s status line reads "[Fn] to talk" with the key as a pill, before and after a hold', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (page) => {
+    for (const width of [1440, 390]) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await open(page, width);
+      const lines = await page.evaluate(`(() => {
+        const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), bar = f.querySelector('.vc-listen');
+        const line = () => { const c = f.querySelector('.vc-caption'), key = c.querySelector('kbd.talk-key'), r = c.getBoundingClientRect(), box = bar.getBoundingClientRect();
+          return { words: c.textContent, key: key?.textContent, pill: key && getComputedStyle(key).borderRadius, fits: r.width > 0 && r.left >= box.left && r.right <= box.right }; };
+        b.click();
+        const chosen = line();
+        b.dispatchEvent(new PointerEvent('pointerdown'));
+        const holding = f.querySelector('.vc-caption').textContent;
+        b.dispatchEvent(new PointerEvent('pointerup'));
+        return { chosen, holding, after: line() };
+      })()`);
+      const idle = { words: 'Fn to talk', key: 'Fn', pill: '4px', fits: true };
+      assert.deepEqual(lines, { chosen: idle, holding: 'Hearing you', after: idle }, `at ${width}px`);
+    }
+  });
+});
+
+test('in the voice demo, a press on the talk button shorter than the app\'s 300 ms sends nothing', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async (page) => {
+    for (const width of [1440, 390]) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await open(page, width);
+      // The page's clock is set by hand, so a slow machine can't turn a short press into a long one.
+      const sent = await page.evaluate(`(() => {
+        const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), real = Date.now;
+        let now = real();
+        Date.now = () => now;
+        b.click();
+        const press = (ms) => {
+          const before = f.querySelectorAll('.voice-thread .msg.me').length;
+          b.dispatchEvent(new PointerEvent('pointerdown'));
+          now += ms;
+          b.dispatchEvent(new PointerEvent('pointerup'));
+          return { ms, sent: f.querySelectorAll('.voice-thread .msg.me').length - before, draft: f.querySelector('.vc-text').textContent, mic: b.dataset.mic ?? 'off' };
+        };
+        const presses = [press(60), press(299), press(300)];
+        Date.now = real;
+        return presses;
+      })()`);
+      const after = { draft: '', mic: 'off' };
+      assert.deepEqual(sent, [{ ms: 60, sent: 0, ...after }, { ms: 299, sent: 0, ...after }, { ms: 300, sent: 1, ...after }], `at ${width}px`);
+    }
+  });
+});
+
 test('on a phone, the line under a message with replies takes at most two lines', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async (page) => {
     await open(page, 390);
