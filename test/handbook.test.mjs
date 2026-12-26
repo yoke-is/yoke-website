@@ -17,7 +17,6 @@ test("handbook: every heading under the title can be linked to, and no id repeat
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(ids, [...new Set(ids)], f);
     for (const [, refs] of html.matchAll(/aria-labelledby="([^"]+)"/g)) for (const id of refs.split(" ")) assert.ok(ids.includes(id), `${f}: ${id}`);
-    for (const [, page, id] of html.match(/<article class="chapter">[\s\S]*<\/article>/)[0].matchAll(/href="\/((?:docs\/)?[a-z-]+)#([^"]+)"/g)) assert.match(readFileSync(new URL(`../${page}.html`, dir), "utf8"), new RegExp(` id="${id}"`), `${f}: /${page}#${id}`);
   }
 });
 
@@ -40,6 +39,11 @@ test("handbook: the index and the links between chapters match a fresh build, an
   assert.deepEqual([...index.matchAll(/<h3 id="[^"]+"><a href="\/handbook\/([^"]+)"/g)].map((m) => m[1]), CHAPTERS);
   CHAPTERS.forEach((slug, i) => assert.ok(read(`${slug}.html`).includes(`<span>Chapter ${i + 1}</span>`), `${slug} is chapter ${i + 1}`));
   for (const p of PARTS) for (const slug of p.chapters) assert.match(read(`${slug}.html`), new RegExp(`class="principle-line wrap">From the principle <a href="/principles/${p.id}">${p.name}</a>`), slug);
+  for (const p of PARTS) {
+    const heading = index.match(new RegExp(`<h2 id="${p.id}">(.*?)</h2>`))[1];
+    assert.equal(heading.replace(/<[^>]+>/g, ""), p.name);
+    assert.ok(heading.includes(`<span class="accent">${p.accent}</span>`), `${p.name}: ${p.accent} is amber`);
+  }
   const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [...new Set(ids)]);
 });
@@ -49,9 +53,10 @@ test("handbook: its principles are the site's, and its links lead to pages that 
   assert.deepEqual(byName(PARTS, "id"), byName(PRINCIPLES, "slug"));
   for (const f of [...chapters, "index.html"]) {
     const main = read(f).match(/<main[\s\S]*<\/main>/)[0];
-    for (const [, path] of main.matchAll(/href="\/([^"#]*)/g)) {
-      const file = path.endsWith("/") ? `${path}index.html` : `${path}.html`;
-      assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), `${f}: /${path}`);
+    for (const [, path, id] of main.matchAll(/href="\/([^"#]*)(?:#([^"]+))?/g)) {
+      const file = new URL(`../public/${path.endsWith("/") ? `${path}index.html` : `${path}.html`}`, import.meta.url);
+      assert.ok(existsSync(file), `${f}: /${path}`);
+      if (id) assert.match(readFileSync(file, "utf8"), new RegExp(` id="${id}"`), `${f}: /${path}#${id}`);
     }
   }
 });

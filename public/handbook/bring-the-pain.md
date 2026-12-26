@@ -1,8 +1,8 @@
 # Bring the pain, not the fix
 
-Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+You know what hurts. Agents are good at finding the way out. Give them the problem, as clearly as you can, and leave the solution open.
 
-You asked for a faster horse. What hurt was the long way round.
+You know where it hurts. They find the way out.
 
 ## You’re the one asking for a faster horse
 
@@ -20,11 +20,9 @@ So bring the pain. Say who is stuck, what they were trying to do, and what happe
 
 Leave the how open. Offer your own idea if you have one, and call it an idea: “I wondered about a button, but I’m not attached to it.” An agent with a problem can look around. It may come back with something you’d never have thought to ask for.
 
-## How Yoke does this
+## Your words stay with the work
 
-The [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
-
-Every epic has a [Discussion](https://yoke.is/features#board). Talk the problem through there, and the tasks it leads to are filed under it.
+In Yoke, the [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
 
 A done task says how far its change got. It doesn’t say whether it helped. That part is yours to ask.
 
@@ -37,6 +35,22 @@ A good ask fits on a sticky note. It has three things on it, and none of them is
 - What better looks like
 
 If you can’t fill in the last one, you’re not ready for an agent yet. Go and watch somebody struggle for ten minutes first.
+
+## Let them interview you
+
+You don’t have to get the problem straight on your own. Some agents have a skill for it, often called something like “grill me”. The agent asks you one question after another, and doesn’t build anything until you’ve both got it. Ten minutes of that beats an hour of writing a brief.
+
+If yours doesn’t have one, a sentence will do: “Ask me questions, a few at a time, until you could explain this problem to somebody else. Don’t suggest a fix yet.”
+
+It’s tiring, and it’s meant to be. The question you can’t answer is the one that would have cost you a week.
+
+## How Yoke does this
+
+Every epic and task on the Board has a [Discussion](https://yoke.is/docs/chat-and-board#board). Write “grill me” there, and the agent is told to use its own grilling skill. If it has none, it’s told to ask a few questions at a time, each with the answer it would suggest, until nothing is left open.
+
+Not that far yet? “Brainstorm this” works the same way: its own skill, or two or three ways to go.
+
+It’s told to file no tasks until you confirm what you decided.
 
 ## Merged isn’t a win
 

@@ -1,20 +1,20 @@
-# Every question is a meeting
+# Let what matters rise to the top
 
-Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+A swarm has far more to say than you have time to hear. Filter out what agents can settle themselves, and put the most urgent of the rest in front of you first.
 
 Forty questions set off. Two needed a person. (Your numbers will vary.)
 
-## Forty agents, one calendar
+## Forty agents, one of you
 
-Meetings cost the most to the people who make things. An hour in the middle of the afternoon doesn’t take an hour. It takes the afternoon.
+Every question from an agent is a small meeting you didn’t schedule. It’s only ten seconds, but you had to leave what you were thinking about and find your way back. Forty agents can give anybody the calendar of a chief executive, without the salary.
 
-A question from an agent does the same in miniature. It’s only ten seconds, but you had to leave what you were thinking about and find your way back. Forty agents can give anybody the calendar of a chief executive, without the salary.
+The noise isn’t the worst of it. Somewhere in there is the one thing that can’t wait, and it looks exactly like the other thirty-nine.
 
 Same questions, different day.
 
 Agents can swarm. Your attention can’t.
 
-## Three things to try before a person
+## First, filter
 
 Agents should ask you last, not first. Give them three gates to go through.
 
@@ -28,17 +28,17 @@ What gets past all three is worth your time. It’s usually a matter of taste, m
 
 You talk to one [Concierge](https://yoke.is/features#concierge), not to every agent.
 
-What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects.
+What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects. In each list there, the highest priority comes first.
 
 When all an agent needs is your go-ahead, the answer is one click on **Approve**.
 
 A project turns red when it needs you. If it isn’t red, let it be.
 
-## Take the rest in one sitting
+## Then, most urgent first
 
-What’s waiting for you is the agenda. Pick a time or two in the day, start with what matters most, and clear it.
+What gets through still isn’t equal. A customer who can’t sign in shouldn’t arrive looking like a question about a shade of gray. Put first whatever gets worse while it waits.
 
-Nothing terrible happens in between. The agents that are waiting can pick up something else, and most of what looked urgent at ten has answered itself by two.
+A real emergency should interrupt you. There are few of them, and they’re easy to spot once nothing else is allowed to shout. Everything else can wait for one sitting, once or twice a day. Start at the top and work down.
 
 Each item should arrive ready: what’s needed, why, and what the agent would do. If you have to ask “sorry, what’s this about?”, send it back. The next one will be better.
 
@@ -50,7 +50,7 @@ The why is what lets an agent settle the next ten things without you.
 
 ## On Monday
 
-For one day, write down every question an agent asks you. In the evening, mark the ones it could have looked up, asked around about or simply tried. Turn those into an instruction.
+For one day, write down every question an agent asks you. Mark the ones it could have looked up, asked around about or simply tried, and turn those into an instruction. Then put the rest in order. Did the top one reach you first?
 
 Works with any agents, with or without Yoke.
 

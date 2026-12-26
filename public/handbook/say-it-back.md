@@ -1,34 +1,27 @@
-# Say it back
+# Find out what you want
 
-Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+People often don’t know what they want until somebody asks. Get clear with each other, then with your agents. Only then send the swarm.
 
-Better to find out now, with twenty more waiting to start.
+It starts as a scribble. Good questions turn it into a house.
 
-## “Got it” tells you nothing
+## It’s blurrier than you think
 
-Ask a new colleague to do something hard, and you can usually tell whether it landed. There’s a pause, or a frown, or a question. An agent gives you none of that. It says “Got it” just as brightly when it’s about to spend the night on something else.
+Ask people what they want and they’ll usually tell you something. Ask two more questions and it changes. That isn’t a failing. Most of us find out what we want by talking, by drawing, and by seeing a version we don’t like.
 
-So asking “do you understand?” is a waste of breath. Have it say the job back to you.
+Building used to be slow enough for that to sort itself out along the way. A swarm is quick enough to finish the first thing you said. So do the finding out before you start. Defining the problem is now most of the job, and a swarm can’t do it without you.
 
-All three said “Got it”.
+- Who is this for?
+- What changes if it works?
+- What would you give up for it?
+- How will you know?
 
-Don’t ask if they understood. Ask what they heard.
+You can’t aim a swarm at a blur.
 
-## Three lines
+## First, people with people
 
-Keep it short enough to read standing up. Before any big job, ask for these.
+Start with whoever the work touches. The person who answers the support email, the one who designed the screen and the one who pays the bill will describe three different problems. You want to hear that before anything is built, not after.
 
-- What I’ll build
-- What I won’t build
-- What I’m guessing
-
-The third line is the one that pays. A guess you can see takes a moment to answer. A guess you can’t see is tomorrow’s surprise. When all three make you say “yes, exactly”, let the swarm go.
-
-## Do it with people first
-
-A swarm has no slow middle. A colleague who’d missed the plan used to catch up while the thing was being built. Now it can be finished before they hear it was planned. Agents don’t mind being left out. People do, and they often know the thing you’ve missed.
-
-So talk to whoever the work touches before it starts, and say back what they tell you. Two people with two versions in their heads is an ordinary Tuesday. Add a swarm and it’s two products.
+Listen for the gap between what they ask for and what they need, and keep going until you’d all describe it the same way. Two people with two versions in their heads is an ordinary Tuesday. Add a swarm and it’s two products.
 
 ## How Yoke does this
 
@@ -36,7 +29,15 @@ When two people in a [shared project](https://yoke.is/features#rooms) ask for th
 
 Put a teammate on a task as Consulted, and their Yoke tells them you’re consulting them about it. The talking is still up to you.
 
-Yoke doesn’t make agents say a job back. Add the three lines to your Guidelines, which go with every message you send from your Mac.
+Want every big job to start with what an agent is guessing? Yoke doesn’t do that by itself. Add it to your Guidelines, which go with every message you send from your Mac.
+
+## Then, people with agents
+
+Agents make good interviewers, if you let them ask. They don’t get bored, and they aren’t embarrassed to ask the obvious question. [Have one interview you](https://yoke.is/handbook/bring-the-pain#grill-me) before it builds anything.
+
+What an agent won’t do is look puzzled. It says “Got it” just as brightly when it’s about to spend the night on something else. So before a big job, have it tell you what it will build, what it won’t, and what it’s guessing. The guesses are the part to read. One you can see takes a moment to answer. One you can’t see is tomorrow’s surprise.
+
+All three said “Got it”.
 
 ## Say when something looks odd
 
@@ -54,7 +55,7 @@ No agents at this table.
 
 ## On Monday
 
-Pick the biggest job you’re about to hand over. Before it starts, ask for three lines: what I’ll build, what I won’t, what I’m guessing. Then answer the third.
+Take the biggest job you’re about to hand over. Ask two people and one agent what problem it solves. If you get three answers, talk before you build.
 
 Works with any agents, with or without Yoke.
 

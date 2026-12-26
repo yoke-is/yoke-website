@@ -2312,23 +2312,23 @@ Source: https://yoke.is/handbook/open-inside
 
 ---
 
-# Every question is a meeting
+# Let what matters rise to the top
 
-Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
+A swarm has far more to say than you have time to hear. Filter out what agents can settle themselves, and put the most urgent of the rest in front of you first.
 
 Forty questions set off. Two needed a person. (Your numbers will vary.)
 
-## Forty agents, one calendar
+## Forty agents, one of you
 
-Meetings cost the most to the people who make things. An hour in the middle of the afternoon doesn’t take an hour. It takes the afternoon.
+Every question from an agent is a small meeting you didn’t schedule. It’s only ten seconds, but you had to leave what you were thinking about and find your way back. Forty agents can give anybody the calendar of a chief executive, without the salary.
 
-A question from an agent does the same in miniature. It’s only ten seconds, but you had to leave what you were thinking about and find your way back. Forty agents can give anybody the calendar of a chief executive, without the salary.
+The noise isn’t the worst of it. Somewhere in there is the one thing that can’t wait, and it looks exactly like the other thirty-nine.
 
 Same questions, different day.
 
 Agents can swarm. Your attention can’t.
 
-## Three things to try before a person
+## First, filter
 
 Agents should ask you last, not first. Give them three gates to go through.
 
@@ -2342,17 +2342,17 @@ What gets past all three is worth your time. It’s usually a matter of taste, m
 
 You talk to one [Concierge](https://yoke.is/features#concierge), not to every agent.
 
-What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects.
+What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects. In each list there, the highest priority comes first.
 
 When all an agent needs is your go-ahead, the answer is one click on **Approve**.
 
 A project turns red when it needs you. If it isn’t red, let it be.
 
-## Take the rest in one sitting
+## Then, most urgent first
 
-What’s waiting for you is the agenda. Pick a time or two in the day, start with what matters most, and clear it.
+What gets through still isn’t equal. A customer who can’t sign in shouldn’t arrive looking like a question about a shade of gray. Put first whatever gets worse while it waits.
 
-Nothing terrible happens in between. The agents that are waiting can pick up something else, and most of what looked urgent at ten has answered itself by two.
+A real emergency should interrupt you. There are few of them, and they’re easy to spot once nothing else is allowed to shout. Everything else can wait for one sitting, once or twice a day. Start at the top and work down.
 
 Each item should arrive ready: what’s needed, why, and what the agent would do. If you have to ask “sorry, what’s this about?”, send it back. The next one will be better.
 
@@ -2364,7 +2364,7 @@ The why is what lets an agent settle the next ten things without you.
 
 ## On Monday
 
-For one day, write down every question an agent asks you. In the evening, mark the ones it could have looked up, asked around about or simply tried. Turn those into an instruction.
+For one day, write down every question an agent asks you. Mark the ones it could have looked up, asked around about or simply tried, and turn those into an instruction. Then put the rest in order. Did the top one reach you first?
 
 Works with any agents, with or without Yoke.
 
@@ -2374,19 +2374,19 @@ Source: https://yoke.is/handbook/every-question
 
 ---
 
-# Rocks before sand
+# Rocks and sand, one jar
 
-A swarm brings its own sand. It finds small things to fix faster than anyone can want them. Put the big things people asked for in first.
+You have a few big goals and a hundred small jobs, and they share the same week. Put the big ones in first, pour the small ones around them, and both fit.
 
 Same jar. Different order.
 
-## The swarm brings its own sand
+## Both have to fit
 
-You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps.
+You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps. Nothing gets left out. Only the order changed.
 
-With people, sand arrives from outside: messages, requests, “while you’re in there”. A swarm makes its own. Every agent that finishes a task has noticed three little things on the way. Each one is reasonable. Together they fill the week.
+Rocks are the few things that change where you’re going: the launch, the new price, the thing customers keep asking for. Sand is what keeps the place running: the typo, the invoice, the broken link. A team that only moves rocks trips over its own mess. A team that only sweeps sand never goes anywhere.
 
-And the jar isn’t the agents’ time, because they have plenty. It’s what you and your team can check, and what your customers can take in.
+A swarm makes the order matter more, because it brings its own sand. Every agent that finishes a task has noticed three little things on the way. And the jar isn’t the agents’ time, because they have plenty. It’s what you and your team can check, and what your customers can take in.
 
 ## How Yoke does this
 
@@ -2406,13 +2406,13 @@ It loses its meaning in a predictable way. If normal work never seems to get don
 
 The top row has no priorities at all.
 
-## Sand is fine, second
+## Pour the sand around the rocks
 
-Small fixes are good. A hundred of them can make something feel looked after. They just go in after the rocks, around them.
+Big work stops and starts. It waits for a decision, a price, somebody’s holiday. Those gaps are where the sand goes: small, clear jobs that agents can finish while a rock waits for you.
 
-It helps to say so out loud. Tell your agents that noticing things is welcome, that a note is enough, and that nobody starts on the notes while a rock is still outside the jar.
+They help each other, too. Five small complaints about one screen may be a rock in pieces. And when a rock lands, it leaves dust, so sweep up around it before you move the next one.
 
-And be ready to tip some out. A tidy list of four hundred small ideas isn’t a plan. If nobody has missed it in a month, let it go.
+Be ready to tip some sand out. A tidy list of four hundred small ideas isn’t a plan. If nobody has missed it in a month, let it go.
 
 ## What size means now
 
@@ -2422,7 +2422,7 @@ Split work until each piece can be judged at a glance.
 
 ## On Monday
 
-Take everything your agents finished last week. Sort it into two piles: “somebody asked for this” and “an agent thought of it”. If the second pile is bigger, pick your three rocks before you start anything else.
+Write down your three rocks and start them. Then go through the small jobs and mark the ones agents could finish while a rock waits for you. Pour those in.
 
 Works with any agents, with or without Yoke.
 
@@ -2434,9 +2434,9 @@ Source: https://yoke.is/handbook/rocks-before-sand
 
 # Bring the pain, not the fix
 
-Hand an agent a fix and you’ll have that fix by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+You know what hurts. Agents are good at finding the way out. Give them the problem, as clearly as you can, and leave the solution open.
 
-You asked for a faster horse. What hurt was the long way round.
+You know where it hurts. They find the way out.
 
 ## You’re the one asking for a faster horse
 
@@ -2454,11 +2454,9 @@ So bring the pain. Say who is stuck, what they were trying to do, and what happe
 
 Leave the how open. Offer your own idea if you have one, and call it an idea: “I wondered about a button, but I’m not attached to it.” An agent with a problem can look around. It may come back with something you’d never have thought to ask for.
 
-## How Yoke does this
+## Your words stay with the work
 
-The [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
-
-Every epic has a [Discussion](https://yoke.is/features#board). Talk the problem through there, and the tasks it leads to are filed under it.
+In Yoke, the [Concierge](https://yoke.is/features#concierge) turns your message into tasks that link back to your own words, so the reason stays with the work.
 
 A done task says how far its change got. It doesn’t say whether it helped. That part is yours to ask.
 
@@ -2471,6 +2469,22 @@ A good ask fits on a sticky note. It has three things on it, and none of them is
 - What better looks like
 
 If you can’t fill in the last one, you’re not ready for an agent yet. Go and watch somebody struggle for ten minutes first.
+
+## Let them interview you
+
+You don’t have to get the problem straight on your own. Some agents have a skill for it, often called something like “grill me”. The agent asks you one question after another, and doesn’t build anything until you’ve both got it. Ten minutes of that beats an hour of writing a brief.
+
+If yours doesn’t have one, a sentence will do: “Ask me questions, a few at a time, until you could explain this problem to somebody else. Don’t suggest a fix yet.”
+
+It’s tiring, and it’s meant to be. The question you can’t answer is the one that would have cost you a week.
+
+## How Yoke does this
+
+Every epic and task on the Board has a [Discussion](https://yoke.is/docs/chat-and-board#board). Write “grill me” there, and the agent is told to use its own grilling skill. If it has none, it’s told to ask a few questions at a time, each with the answer it would suggest, until nothing is left open.
+
+Not that far yet? “Brainstorm this” works the same way: its own skill, or two or three ways to go.
+
+It’s told to file no tasks until you confirm what you decided.
 
 ## Merged isn’t a win
 
@@ -2554,37 +2568,30 @@ Source: https://yoke.is/handbook/draw-it-first
 
 ---
 
-# Say it back
+# Find out what you want
 
-Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
+People often don’t know what they want until somebody asks. Get clear with each other, then with your agents. Only then send the swarm.
 
-Better to find out now, with twenty more waiting to start.
+It starts as a scribble. Good questions turn it into a house.
 
-## “Got it” tells you nothing
+## It’s blurrier than you think
 
-Ask a new colleague to do something hard, and you can usually tell whether it landed. There’s a pause, or a frown, or a question. An agent gives you none of that. It says “Got it” just as brightly when it’s about to spend the night on something else.
+Ask people what they want and they’ll usually tell you something. Ask two more questions and it changes. That isn’t a failing. Most of us find out what we want by talking, by drawing, and by seeing a version we don’t like.
 
-So asking “do you understand?” is a waste of breath. Have it say the job back to you.
+Building used to be slow enough for that to sort itself out along the way. A swarm is quick enough to finish the first thing you said. So do the finding out before you start. Defining the problem is now most of the job, and a swarm can’t do it without you.
 
-All three said “Got it”.
+- Who is this for?
+- What changes if it works?
+- What would you give up for it?
+- How will you know?
 
-Don’t ask if they understood. Ask what they heard.
+You can’t aim a swarm at a blur.
 
-## Three lines
+## First, people with people
 
-Keep it short enough to read standing up. Before any big job, ask for these.
+Start with whoever the work touches. The person who answers the support email, the one who designed the screen and the one who pays the bill will describe three different problems. You want to hear that before anything is built, not after.
 
-- What I’ll build
-- What I won’t build
-- What I’m guessing
-
-The third line is the one that pays. A guess you can see takes a moment to answer. A guess you can’t see is tomorrow’s surprise. When all three make you say “yes, exactly”, let the swarm go.
-
-## Do it with people first
-
-A swarm has no slow middle. A colleague who’d missed the plan used to catch up while the thing was being built. Now it can be finished before they hear it was planned. Agents don’t mind being left out. People do, and they often know the thing you’ve missed.
-
-So talk to whoever the work touches before it starts, and say back what they tell you. Two people with two versions in their heads is an ordinary Tuesday. Add a swarm and it’s two products.
+Listen for the gap between what they ask for and what they need, and keep going until you’d all describe it the same way. Two people with two versions in their heads is an ordinary Tuesday. Add a swarm and it’s two products.
 
 ## How Yoke does this
 
@@ -2592,7 +2599,15 @@ When two people in a [shared project](https://yoke.is/features#rooms) ask for th
 
 Put a teammate on a task as Consulted, and their Yoke tells them you’re consulting them about it. The talking is still up to you.
 
-Yoke doesn’t make agents say a job back. Add the three lines to your Guidelines, which go with every message you send from your Mac.
+Want every big job to start with what an agent is guessing? Yoke doesn’t do that by itself. Add it to your Guidelines, which go with every message you send from your Mac.
+
+## Then, people with agents
+
+Agents make good interviewers, if you let them ask. They don’t get bored, and they aren’t embarrassed to ask the obvious question. [Have one interview you](https://yoke.is/handbook/bring-the-pain#grill-me) before it builds anything.
+
+What an agent won’t do is look puzzled. It says “Got it” just as brightly when it’s about to spend the night on something else. So before a big job, have it tell you what it will build, what it won’t, and what it’s guessing. The guesses are the part to read. One you can see takes a moment to answer. One you can’t see is tomorrow’s surprise.
+
+All three said “Got it”.
 
 ## Say when something looks odd
 
@@ -2610,7 +2625,7 @@ No agents at this table.
 
 ## On Monday
 
-Pick the biggest job you’re about to hand over. Before it starts, ask for three lines: what I’ll build, what I won’t, what I’m guessing. Then answer the third.
+Take the biggest job you’re about to hand over. Ask two people and one agent what problem it solves. If you get three answers, talk before you build.
 
 Works with any agents, with or without Yoke.
 
@@ -2620,25 +2635,25 @@ Source: https://yoke.is/handbook/say-it-back
 
 ---
 
-# Correct once
+# Give the swarm one memory
 
-Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+An agent starts its day knowing nothing you told the last one. Keep what your team knows in one shared memory, and every agent starts from the same place.
 
 One new line. Everyone reads it.
 
-## The telling-off nobody remembers
+## Every morning is its first day
 
-A colleague makes a mistake. You talk, it’s a bit awkward, and next week they do it differently. The talk worked because they remember it.
+A colleague who’s been with you a year carries the place around in their head: what was tried, what was promised, why the button is blue. You never had to hand it over. It built up.
 
-An agent says sorry very nicely. Then its session ends, and tomorrow a fresh one makes the same mistake with the same good manners. You can have that talk every day for a year. Or you can have it once, in writing, where every agent will read it.
+An agent starts each session with none of that. Explain something to one, and the next one hasn’t heard it. You can give the same explanation every day for a year. Or you can give it once, where every agent will read it.
 
-New agent. Same talk.
+New agent. Same explanation.
 
-A correction only counts if the next agent hears it too.
+What one agent learns, the next one should already know.
 
 ## Write it where they all read
 
-Write it the day it happens, and keep it short: what to do, and why.
+Shared memory is what you decided, what you learned and what went wrong. Write it the day it happens, and keep it short: what, and why.
 
 The why does more work than you’d think, because the next case won’t look quite like this one. “Ask before you change a price” is a rule. “We promise customers a month’s notice” is what lets an agent work out that ending a discount counts too.
 
@@ -2646,7 +2661,7 @@ Put it where agents already look. A perfect rule in a document nobody opens is a
 
 ## How Yoke does this
 
-Ask an agent to remember something and it’s saved to the project’s [memory](https://yoke.is/features#memory-sidebar), with who said it.
+Ask an agent to remember something and it’s saved to the project’s [Memory](https://yoke.is/docs/chat-and-board#memory). Your agents read what’s saved there before they work, and you can edit or delete any of it.
 
 Guidelines say how you like your Concierges to work. Yoke adds them to every message you send from your Mac.
 
@@ -2654,7 +2669,9 @@ You can rewrite what agents are told at each [Autonomy](https://yoke.is/features
 
 Keeping it all short is still your job. It’s ours too, and we find it hard.
 
-## Three agents, one mistake
+## A mistake is a missing memory
+
+When an agent gets something wrong, it’s tempting to put that one right and move on. Then its session ends, and the lesson goes with it. Save the lesson where they all read, with the reason, and the next agent starts out knowing it.
 
 When one agent gets something wrong, it may be the agent. When three do, it’s you. The ask was unclear, or the rule was never written down, or it was and nobody could find it.
 
@@ -2666,19 +2683,19 @@ Check the page before you blame the reader.
 
 A new fish joins two old ones. “Bit salty in here,” it says. The old fish look at each other. “Salty?”
 
-You stopped noticing your own habits long ago. A swarm is an endless line of newcomers, each reading your rules for the first time. Where they stumble, you’ve found a rule that only lives in your head.
+You stopped noticing your own habits long ago. A swarm is an endless line of newcomers, each reading your memory for the first time. Where they stumble, you’ve found something that only lives in your head.
 
 “Salty compared to what?”
 
 ## Then prune
 
-Rules only ever get added. Each one made sense on the day. Together they make a book that nobody finishes, and the line that matters gets lost in the middle. So when you add a rule, try to take one out. Drop what’s out of date, what’s said twice, and anything you can no longer give a reason for.
+A shared memory only ever grows. Each line made sense on the day. Together they make a book that nobody finishes, and the line that matters gets lost in the middle. So when you add one, try to take one out. Drop what’s out of date, what’s said twice, and anything you can no longer give a reason for.
 
 One in, four out.
 
 ## On Monday
 
-Find something you’ve corrected more than once. Write it down where every agent reads it, with the reason. Then delete one old rule.
+Find something you’ve explained to an agent more than once. Save it where every agent reads it, with the reason. Then delete one old line.
 
 Works with any agents, with or without Yoke.
 
