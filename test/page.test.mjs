@@ -138,7 +138,7 @@ test("design principles: six, in order; no trailing periods on their headings", 
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
   assert.deepEqual(lines, ["People bring ideas and taste; agents never tire.", "Every feature must mean fewer interruptions.",
     "People of every skill and technical depth, building together.", "Proven practices from the start. Change the settings, or the code.",
-    "Every agent action traces back to a person.", "Built for a few people leading many agents."]);
+    "Every agent belongs to a person who answers for it.", "Built for a few people leading many agents."]);
 });
 
 test("teams collaborate shows a shared canvas between Memory and principles", () => {
@@ -189,7 +189,7 @@ test("copy: Yoke is the multiplayer software factory everywhere; 'harness' only 
 
 test("social descriptions use the team positioning", () => {
   for (const tag of ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""]) {
-    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively."`), `${tag} carries the team positioning`);
+    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for a few people leading many agents."`), `${tag} carries the team positioning`);
   }
 });
 

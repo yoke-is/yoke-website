@@ -68,12 +68,12 @@ export const PRINCIPLES = [
     slug: "humans-retain-accountability",
     name: "Humans retain accountability",
     accent: "accountability",
-    description: "Every agent action traces back to a person. How Yoke uses ARCI to keep one person accountable for each task.",
+    description: "Every agent belongs to a person who answers for it. How Yoke uses ARCI to keep one person accountable for each task.",
     lead: "Agents do a lot of the work. A person still answers for it.",
     body: [
       ["Four roles, called ARCI", "Every task names who is involved. One person is <strong>Accountable</strong>: they answer for how it turns out. Someone is <strong>Responsible</strong> for doing it, usually an agent. Others are <strong>Consulted</strong> before a decision, or <strong>Informed</strong> as it goes."],
       ["Accountable is always a person", "An agent can’t hold that role, and can’t change who does. If nobody has picked someone, a task takes its epic’s Accountable person, unless the epic only has the project’s default. Next is the person who created the task, then the person who asked for it in chat. If there’s neither, it’s the project’s Accountable person: the Owner, unless someone else was chosen."],
-      ["You can look it up", "The project’s audit log, on the Owner’s Mac, says who asked, which agent acted, whose agent it is, whether it was approved, and who is Accountable. “The AI did it” is never the end of the story."],
+      ["You can look it up", "The project’s audit log, on the Owner’s Mac, records the messages, answers and approvals in the project. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet."],
     ],
   },
   {
@@ -96,7 +96,7 @@ export const FEATURES = [
   { id: "swarm", serves: {
     "small-teams-large-swarms": "One lead for each project hands out the work, so no person is the bottleneck." } },
   { id: "trace", serves: {
-    "humans-retain-accountability": "Every agent belongs to a person, and each project names one person who answers for it." } },
+    "humans-retain-accountability": "Each project names one person who answers for everything done in it." } },
   { id: "arci", serves: {
     "humans-retain-accountability": "Each task names one person who answers for it, and who does the work.",
     "small-teams-large-swarms": "The same four roles work for people and agents." } },
