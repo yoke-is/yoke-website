@@ -27,12 +27,12 @@ How a small team runs a large swarm of agents.
 - [Know your waterline](https://yoke.is/handbook/know-your-waterline.md): A hole above the waterline is a repair. A hole below it can sink you. Write the line down once, in words people and agents both read.
 - [One name on every task](https://yoke.is/handbook/one-name.md): An agent can do the work, but it can’t answer for it. Put one person’s name on every task, however many agents pass it along.
 - [Open inside, closed outside](https://yoke.is/handbook/open-inside.md): An agent knows only what it can read, so work in the open. What leaves the team is the opposite: closed until a person opens it.
-- [Every question is a meeting](https://yoke.is/handbook/every-question.md): Each question from an agent is a small meeting you didn’t schedule. Have agents look, ask around and try first. Then take what’s left in one sitting.
-- [Rocks before sand](https://yoke.is/handbook/rocks-before-sand.md): A swarm brings its own sand: it finds small things to fix faster than anyone can want them. Put in what people asked for first.
-- [Bring the pain, not the fix](https://yoke.is/handbook/bring-the-pain.md): Hand an agent a fix and you’ll have it by lunch, even if it’s the wrong one. Hand it what hurts, and what better would look like.
+- [Let what matters rise to the top](https://yoke.is/handbook/every-question.md): A swarm has far more to say than you have time to hear. Filter out what agents can settle themselves, and put the most urgent of the rest in front of you first.
+- [Rocks and sand, one jar](https://yoke.is/handbook/rocks-before-sand.md): You have a few big goals and a hundred small jobs, and they share the same week. Put the big ones in first, pour the small ones around them, and both fit.
+- [Bring the pain, not the fix](https://yoke.is/handbook/bring-the-pain.md): You know what hurts. Agents are good at finding the way out. Give them the problem, as clearly as you can, and leave the solution open.
 - [Draw it before you multiply it](https://yoke.is/handbook/draw-it-first.md): Building is nearly free now. Undoing isn’t. Make one sketch first, then send for the forty agents.
-- [Say it back](https://yoke.is/handbook/say-it-back.md): Agents always sound as if they understood. Before a big job, ask for three lines: what I’ll build, what I won’t, and what I’m guessing.
-- [Correct once](https://yoke.is/handbook/correct-once.md): Telling an agent off changes nothing, because it forgets by the next session. Change what every agent reads, and you change them all.
+- [Find out what you want](https://yoke.is/handbook/say-it-back.md): People often don’t know what they want until somebody asks. Get clear with each other, then with your agents. Only then send the swarm.
+- [Give the swarm one memory](https://yoke.is/handbook/correct-once.md): An agent starts its day knowing nothing you told the last one. Keep what your team knows in one shared memory, and every agent starts from the same place.
 - [Point, then multiply](https://yoke.is/handbook/point-then-multiply.md): A swarm multiplies whatever you give it, mistakes included. A question needs one person, one agent and a drawing. An answer gets the swarm.
 
 ## Blog

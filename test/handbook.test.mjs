@@ -40,6 +40,11 @@ test("handbook: the index and the links between chapters match a fresh build, an
   assert.deepEqual([...index.matchAll(/<h3 id="[^"]+"><a href="\/handbook\/([^"]+)"/g)].map((m) => m[1]), CHAPTERS);
   CHAPTERS.forEach((slug, i) => assert.ok(read(`${slug}.html`).includes(`<span>Chapter ${i + 1}</span>`), `${slug} is chapter ${i + 1}`));
   for (const p of PARTS) for (const slug of p.chapters) assert.match(read(`${slug}.html`), new RegExp(`class="principle-line wrap">From the principle <a href="/principles/${p.id}">${p.name}</a>`), slug);
+  for (const p of PARTS) {
+    const heading = index.match(new RegExp(`<h2 id="${p.id}">(.*?)</h2>`))[1];
+    assert.equal(heading.replace(/<[^>]+>/g, ""), p.name);
+    assert.ok(heading.includes(`<span class="accent">${p.accent}</span>`), `${p.name}: ${p.accent} is amber`);
+  }
   const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [...new Set(ids)]);
 });

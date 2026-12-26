@@ -1,16 +1,16 @@
-# Rocks before sand
+# Rocks and sand, one jar
 
-A swarm brings its own sand. It finds small things to fix faster than anyone can want them. Put the big things people asked for in first.
+You have a few big goals and a hundred small jobs, and they share the same week. Put the big ones in first, pour the small ones around them, and both fit.
 
 Same jar. Different order.
 
-## The swarm brings its own sand
+## Both have to fit
 
-You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps.
+You know the one about the jar. Pour the sand in first and the rocks won’t fit. Put the rocks in first and the sand runs into the gaps. Nothing gets left out. Only the order changed.
 
-With people, sand arrives from outside: messages, requests, “while you’re in there”. A swarm makes its own. Every agent that finishes a task has noticed three little things on the way. Each one is reasonable. Together they fill the week.
+Rocks are the few things that change where you’re going: the launch, the new price, the thing customers keep asking for. Sand is what keeps the place running: the typo, the invoice, the broken link. A team that only moves rocks trips over its own mess. A team that only sweeps sand never goes anywhere.
 
-And the jar isn’t the agents’ time, because they have plenty. It’s what you and your team can check, and what your customers can take in.
+A swarm makes the order matter more, because it brings its own sand. Every agent that finishes a task has noticed three little things on the way. And the jar isn’t the agents’ time, because they have plenty. It’s what you and your team can check, and what your customers can take in.
 
 ## How Yoke does this
 
@@ -30,13 +30,13 @@ It loses its meaning in a predictable way. If normal work never seems to get don
 
 The top row has no priorities at all.
 
-## Sand is fine, second
+## Pour the sand around the rocks
 
-Small fixes are good. A hundred of them can make something feel looked after. They just go in after the rocks, around them.
+Big work stops and starts. It waits for a decision, a price, somebody’s holiday. Those gaps are where the sand goes: small, clear jobs that agents can finish while a rock waits for you.
 
-It helps to say so out loud. Tell your agents that noticing things is welcome, that a note is enough, and that nobody starts on the notes while a rock is still outside the jar.
+They help each other, too. Five small complaints about one screen may be a rock in pieces. And when a rock lands, it leaves dust, so sweep up around it before you move the next one.
 
-And be ready to tip some out. A tidy list of four hundred small ideas isn’t a plan. If nobody has missed it in a month, let it go.
+Be ready to tip some sand out. A tidy list of four hundred small ideas isn’t a plan. If nobody has missed it in a month, let it go.
 
 ## What size means now
 
@@ -46,7 +46,7 @@ Split work until each piece can be judged at a glance.
 
 ## On Monday
 
-Take everything your agents finished last week. Sort it into two piles: “somebody asked for this” and “an agent thought of it”. If the second pile is bigger, pick your three rocks before you start anything else.
+Write down your three rocks and start them. Then go through the small jobs and mark the ones agents could finish while a rock waits for you. Pour those in.
 
 Works with any agents, with or without Yoke.
 

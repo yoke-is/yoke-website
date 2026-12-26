@@ -10,15 +10,16 @@ import { SITE_NAV } from "../src/site-nav.js";
 const DIR = new URL("../public/handbook/", import.meta.url);
 const read = (slug) => readFileSync(new URL(`${slug}.html`, DIR), "utf8");
 
-// The six principles in reading order, each with the line that sums it up and its chapters. `id` is
-// also the principle's page, public/principles/<id>.html.
+// The six principles in reading order, each with the words of its name set in amber, the line that sums
+// it up and its chapters. `id` is also the principle's page,
+// public/principles/<id>.html.
 export const PARTS = [
-  { id: "it-just-works", name: "It just works, and it’s yours to change", line: "Let work move without you, and choose how far.", chapters: ["traffic-circles"] },
-  { id: "humans-retain-accountability", name: "Humans retain accountability", line: "Agents do the work. A person answers for it.", chapters: ["know-your-waterline", "one-name", "open-inside"] },
-  { id: "protect-human-attention", name: "Protect human attention", line: "Your attention is the one thing you can’t get more of.", chapters: ["every-question", "rocks-before-sand"] },
-  { id: "humans-and-agents", name: "Humans and agents, each at their best", line: "You bring the reason. They bring the hands.", chapters: ["bring-the-pain", "draw-it-first"] },
-  { id: "every-human-superpower", name: "Every human superpower", line: "Agree with each other before you ask a swarm.", chapters: ["say-it-back"] },
-  { id: "small-teams-large-swarms", name: "Small teams, large swarms", line: "Teach it once. Aim it well. Then add more.", chapters: ["correct-once", "point-then-multiply"] },
+  { id: "it-just-works", name: "It just works, and it’s yours to change", accent: "just works", line: "Let work move without you, and choose how far.", chapters: ["traffic-circles"] },
+  { id: "humans-retain-accountability", name: "Humans retain accountability", accent: "accountability", line: "Agents do the work. A person answers for it.", chapters: ["know-your-waterline", "one-name", "open-inside"] },
+  { id: "protect-human-attention", name: "Protect human attention", accent: "attention", line: "Your attention is the one thing you can’t get more of.", chapters: ["every-question", "rocks-before-sand"] },
+  { id: "humans-and-agents", name: "Humans and agents, each at their best", accent: "each at their best", line: "You bring the reason. They bring the hands.", chapters: ["bring-the-pain", "draw-it-first"] },
+  { id: "every-human-superpower", name: "Every human superpower", accent: "superpower", line: "Every skill your people have, technical or not, goes further with a swarm behind it.", chapters: ["say-it-back"] },
+  { id: "small-teams-large-swarms", name: "Small teams, large swarms", accent: "large swarms", line: "Share what you know. Aim it well. Then add more agents.", chapters: ["correct-once", "point-then-multiply"] },
 ];
 export const CHAPTERS = PARTS.flatMap((p) => p.chapters);
 
@@ -28,6 +29,7 @@ const opening = (slug) => {
   return {
     slug,
     title: one(html, /<h1>([\s\S]*?)<\/h1>/, "h1", slug).replace(/<[^>]+>/g, ""),
+    heading: one(html, /<h1>([\s\S]*?)<\/h1>/, "h1", slug),
     line: one(html, /<meta name="description" content="([^"]*)"/, "description", slug),
     // Beside its title the drawing is decoration, so it loses its name, description and their ids.
     drawing: one(html, /<figure class="plate">\s*(<svg[\s\S]*?<\/svg>)/, "drawing", slug)
@@ -38,7 +40,7 @@ const opening = (slug) => {
 const card = (c, n) => `          <li class="card">
             <a class="card-art" href="/handbook/${c.slug}" tabindex="-1" aria-hidden="true">${c.drawing.replace(/\n\s*/g, "")}</a>
             <p class="card-n">Chapter ${n}</p>
-            <h3 id="${c.slug}"><a href="/handbook/${c.slug}">${c.title}</a></h3>
+            <h3 id="${c.slug}"><a href="/handbook/${c.slug}">${c.heading}</a></h3>
             <p>${c.line}</p>
           </li>`;
 
@@ -132,7 +134,7 @@ export function indexPage() {
   let n = 0;
   const parts = PARTS.map((p) => `      <section class="part wrap" aria-labelledby="${p.id}">
         <div class="part-head">
-          <h2 id="${p.id}">${p.name}</h2>
+          <h2 id="${p.id}">${p.name.replace(p.accent, `<span class="accent">${p.accent}</span>`)}</h2>
           <p>${p.line} <a href="/principles/${p.id}">Read the principle</a></p>
         </div>
         <ul class="cards cards-${p.chapters.length}">
@@ -185,9 +187,26 @@ ${COVER}
     <section class="already wrap" aria-labelledby="you-already-know">
       <h2 id="you-already-know">You already know how to do this</h2>
       <div>
-        <p>Good managers say what they want, put one name on it, let people work and look at the result. Agents need the same four things.</p>
-        <p>What changes is where it hurts. A company slows down when people wait for each other. A swarm rarely waits. It goes fast in whatever direction you gave it, right or wrong. So this handbook spends little time on speed, and a lot on direction, ownership and your attention.</p>
-        <p>The docs tell you which button to press. This tells you how we think you should work, and it takes sides. Most of it holds whichever agents you use.</p>
+        <p>Good companies run on a few shared principles, written down or not. People say what they want, and why. One person is responsible and accountable for the outcome, and that person runs with it, and often surprises the team with the result.</p>
+        <p>When everyone in the company is a person, you can leave a lot of that vague. People ask over lunch, notice a frown and go home at six. The slow pace catches most mistakes before they spread.</p>
+        <p>Agents take away the slack. They never sleep, and one becomes forty, then thousands. More and more, they work from what you meant rather than a list of steps. A fully empowered swarm rarely waits. It goes fast in whatever direction you gave it, right or wrong.</p>
+        <p>So the hard part moves to the people. You have to understand what each other want before you can ask for it clearly. When two people pull different ways, a team has an awkward week. A swarm has built both by morning, and now they have to be untangled.</p>
+        <p>That’s what this handbook is for. It spends little time on speed, and a lot on direction, ownership and your attention. The docs tell you which button to press. This tells you how we think you should work, and it takes sides. Most of it holds whichever agents you use.</p>
+      </div>
+    </section>
+
+    <section class="already wrap" aria-labelledby="just-works">
+      <h2 id="just-works">With Yoke, it <span class="accent">just works</span></h2>
+      <div>
+        <p>You shouldn’t have to invent a way of working before you can start. Yoke has opinions about how a swarm should run, and they’re there from the first day.</p>
+        <dl class="opinions">
+          <div><dt>One place to ask</dt><dd>Each project has a <a href="/features#concierge">Concierge</a>. Say what you want in plain words, and it hands out the work.</dd></div>
+          <div><dt>Freedom, with a limit</dt><dd>Agents start at <a href="/features#autonomy">Teammate</a>. They’re told to go ahead with work that can be undone, and to ask before high-risk steps.</dd></div>
+          <div><dt>One person answers for it</dt><dd>Every task shows <a href="/docs/chat-and-board#people">who is Accountable</a>. It’s always a person, never an agent.</dd></div>
+          <div><dt>One list of what needs you</dt><dd>It waits in your <a href="/docs/chat-and-board#inbox">Inbox</a>, from all your projects, most urgent first.</dd></div>
+          <div><dt>One memory</dt><dd>What you ask agents to remember stays with the project, in <a href="/docs/chat-and-board#memory">Memory</a>, and your agents read it before they work.</dd></div>
+        </dl>
+        <p>These are opinions, not walls. When yours are better, change the settings, rewrite what agents are told, or change the code.</p>
       </div>
     </section>
 
