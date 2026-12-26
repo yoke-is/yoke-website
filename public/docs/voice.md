@@ -86,7 +86,7 @@ Nothing is lost: hold `Fn` (or the key you chose) to talk, or click **Speak** wh
 
 *For engineers:*
 
-Since v0.1.4. An agent marks a reply as room conversation by starting it with `<!-- yoke:room-conversation -->`; Yoke hides those replies. Only final replies to your own messages count (another person's mic in a shared room isn't yours). Two within a 10-minute window while in Speak set the mode to Push to talk, and the notice replaces "Hold Fn to talk" (or the chosen key) in the bar until the next mode change, which also resets the count.
+Since v0.1.4. An agent marks a reply as room conversation by starting it with `<!-- yoke:room-conversation -->`; Yoke hides those replies. Only final replies to your own messages count (another person's mic in a shared room isn't yours). Two within a 10-minute window while in Speak set the mode to Push to talk, and the notice replaces "\[Fn\] to talk" (or the chosen key) in the bar until the next mode change, which also resets the count.
 
 ## Focus pause
 
