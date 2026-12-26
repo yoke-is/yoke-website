@@ -139,7 +139,7 @@ Each prompt is a tick beside the thread, sized by how much it says. Point at the
 
 ### Pictures in chat
 
-Paste or drop a screenshot; agents and people see it in the thread. Click to enlarge.
+Agents and people see pictures in the thread. Click one to enlarge it, zoom in, or go to the next with the arrows.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 

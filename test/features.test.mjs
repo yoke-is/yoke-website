@@ -330,9 +330,15 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const roles = mini("roles");
-  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Admin", "Team lead", "Collaborator", "Viewer"]);
-  assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2", "3"]);
-  assert.match(roles, /class="share-role has-link open"[\s\S]*class="share-copy" aria-label="Copy Collaborator secret link"[\s\S]*>Revoke</);
+  const picker = roles.match(/<select class="share-link-role"[\s\S]*?<\/select>/)?.[0] ?? "";
+  assert.deepEqual([...picker.matchAll(/<option[^>]*>([\w ]+)</g)].map((m) => m[1]).sort(), ["Admin", "Collaborator", "Team lead", "Viewer"]);
+  assert.match(roles, /<label class="share-lasts-row">Expiry <select class="share-lasts"/);
+  assert.match(roles, /Invite history \(1\)<\/summary>[\s\S]*aria-label="Copy Collaborator secret link"[\s\S]*aria-label="Revoke Collaborator secret link"/);
+  // A demo drawn with a class the release dropped loses its styling without any error.
+  for (const c of ["share-link-form", "share-link-role", "share-create", "share-invites", "share-invite-head", "share-invite-row", "share-invite-people"]) {
+    assert.ok(roles.includes(c), `the demo lacks ${c}`);
+    assert.ok(css.includes(`.${c}`), `app-ui.css no longer styles ${c}`);
+  }
   const email = mini("email-invite");
   assert.match(email, /<form class="room-email-form"><input type="email" class="room-email"[^>]*> <button[^>]*class="link"[^>]*>Email invite<\/button><\/form>/);
   assert.match(email, /<div class="room-note">Invite for (\S+) is open in your mail app\. They join as Collaborator\. Whoever opens it first can join, so send it only to them\.<\/div>/);

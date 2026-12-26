@@ -171,9 +171,6 @@
 .frame-assignee .board-view .drawer { width: auto; left: 0; border-left: 0; box-shadow: none; }
 .frame-assignee .assignee-pick { cursor: default; }
 
-/* The share dialog's role buttons wrap in a phone-width card; the app's window is never that narrow. */
-.frame-share .share-role button { white-space: normal; }
-
 /* Settings → Accounts; the app sets each bar's width inline from its reading. */
 .yk.frame-usage { height: auto; min-height: 230px; }
 .frame-usage .settings { padding: 16px; }
