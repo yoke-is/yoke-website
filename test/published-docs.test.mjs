@@ -458,7 +458,7 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
   assert.match(text, /help-tickets\.json \(the private link of each ticket filed from a chat with Help\)/, page);
   assert.doesNotMatch(text, /the link is also saved in that project's chat/, page);
  }
- });
+});
 
 test("the docs follow what v0.1.38 changed", async () => {
  const says = {
