@@ -46,9 +46,9 @@ It’s tiring, and it’s meant to be. The question you can’t answer is the on
 
 ## How Yoke does this
 
-Every epic and task on the Board has a [Discussion](https://yoke.is/docs/chat-and-board#board). Write “grill me” there, and the agent is told to ask a few questions at a time, each with the answer it would suggest, until nothing is left open.
+Every epic and task on the Board has a [Discussion](https://yoke.is/docs/chat-and-board#board). Write “grill me” there, and the agent is told to use its own grilling skill. If it has none, it’s told to ask a few questions at a time, each with the answer it would suggest, until nothing is left open.
 
-Not that far yet? Write “brainstorm this”, and it’s told to offer two or three ways to go.
+Not that far yet? “Brainstorm this” works the same way: its own skill, or two or three ways to go.
 
 It’s told to file no tasks until you confirm what you decided.
 
