@@ -131,3 +131,21 @@ test('changelog: a link to a release lands on its heading, with its pictures as 
   assert.deepEqual(errors,[]);
  });
 });
+
+test('changelog: a link to a change inside a release\'s item opens and lights it there, and its own copy link stays on the page',{skip:!chromePath,timeout:30000},async()=>{
+ const {readFileSync}=await import('node:fs');
+ const data=JSON.parse(readFileSync(new URL('../public/release-visuals/v0.1.37.json',import.meta.url),'utf8'));
+ const repeated={...entries[0],sha:'d39b2324a2e1'+'0'.repeat(28),slug:'d39b232-several-projects',title:'Several projects',shippedAt:'2026-12-13T11:00:00Z'};
+ const html=`<main class="wrap changelog">${renderPage([repeated,...entries],[{tag:'v0.1.37',date:'2026-12-13T12:00:00Z'}],Date.now(),undefined,[],new Map([['v0.1.37',picturedItems(data)]]))}<div style="height:2000px"></div></main>`;
+ // The change's own link, and one to the heading it was under before the release showed it.
+ for(const hash of ['d39b232-several-projects','voice-d39b232'])await withBrowser(async({origin,send,evaluate,sleep,errors})=>{
+  await send('Page.navigate',{url:`${origin}/#${hash}`});
+  for(let n=0;n<200;n++){if(await evaluate(`document.readyState==='complete'&&!!document.querySelector('link[href="/styles.css"]')?.sheet`))break;await sleep(30);}
+  await evaluate(`document.body.innerHTML=${JSON.stringify(html)};new Promise(r=>{const s=document.createElement('script');s.src='/changelog.js';s.onload=r;document.head.append(s)})`);
+  const part=()=>evaluate(`(()=>{const p=document.querySelector('.cl-news .cl-part');return {lit:p.classList.contains('lit'),open:p.querySelector('details').open,path:location.pathname+location.search}})()`);
+  assert.deepEqual(await part(),{lit:true,open:true,path:'/'});
+  await evaluate(`document.querySelector('.cl-part.lit').classList.remove('lit');document.querySelector('.cl-part .section-copy').click()`);
+  assert.deepEqual(await part(),{lit:true,open:true,path:'/changelog?item=d39b232-several-projects'});
+  assert.deepEqual(errors,[]);
+ });
+});

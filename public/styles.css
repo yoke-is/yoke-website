@@ -40,7 +40,7 @@ h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 .section-copy-status { position: absolute; z-index: 1; top: 100%; left: 0; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: var(--white); font: 400 .875rem/1.5 var(--text); letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
 .section-copy-status:empty { display: none; }
 /* A change's is outside its title, where a click would fold the change, and shows right below it. */
-.cl-entry .section-copy-status { top: auto; left: auto; }
+.cl-entry .section-copy-status, .cl-part .section-copy-status { top: auto; left: auto; }
 /* A linked title that wraps keeps the taps on its own words, over the button's box. */
 :is(h2, h3, h4, summary):has(.section-copy) a:not(.section-copy) { position: relative; z-index: 1; }
 /* On a touch or narrow screen it always shows, and has room of its own; only its empty edge hangs over. */
@@ -314,8 +314,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-count { margin-left: auto; color: var(--muted); font-size: .8125rem; }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px solid var(--rule); }
 .cl-entry, .cl-milestone { position: relative; padding-bottom: 32px; scroll-margin-top: 24px; }
+.cl-part { margin-top: 10px; scroll-margin-top: 24px; }
 .cl-entry::before { content: ""; position: absolute; left: -36px; top: .35em; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px var(--white); }
-.cl-entry.lit { background: #FFF6DE; border-radius: 12px; box-shadow: 0 0 0 10px #FFF6DE; }
+:is(.cl-entry, .cl-part).lit { background: #FFF6DE; border-radius: 12px; box-shadow: 0 0 0 10px #FFF6DE; }
 .cl-entry[hidden], .cl-active[hidden], .cl-none[hidden] { display: none; }
 .cl-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 32px; }
 .cl-pages[hidden] { display: none; }
@@ -325,10 +326,10 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-when { color: var(--muted); font-size: .875rem; }
 .cl-when time { color: var(--ink); font-weight: 600; }
 .cl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.cl-entry summary { cursor: pointer; list-style: none; position: relative; padding-left: 20px; font-weight: 700; font-size: 1.0625rem; line-height: 1.4; }
-.cl-entry summary::-webkit-details-marker { display: none; }
-.cl-entry summary::before { content: "▸"; position: absolute; left: 0; color: var(--muted); transition: transform .15s; }
-.cl-entry details[open] summary::before { transform: rotate(90deg); }
+:is(.cl-entry, .cl-part) summary { cursor: pointer; list-style: none; position: relative; padding-left: 20px; font-weight: 700; font-size: 1.0625rem; line-height: 1.4; }
+:is(.cl-entry, .cl-part) summary::-webkit-details-marker { display: none; }
+:is(.cl-entry, .cl-part) summary::before { content: "▸"; position: absolute; left: 0; color: var(--muted); transition: transform .15s; }
+:is(.cl-entry, .cl-part) details[open] summary::before { transform: rotate(90deg); }
 .cl-body { padding-left: 20px; color: var(--muted); font-size: .9375rem; }
 .cl-body p { margin: 8px 0 0; }
 .cl-body ul { margin: 8px 0 0; padding-left: 1.2em; }
@@ -338,8 +339,10 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-milestone p { margin: 6px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .cl-milestone .version { margin-right: 6px; vertical-align: 2px; }
 .cl-news { list-style: none; margin: 0; padding: 0; }
-.cl-news li + li { margin-top: 28px; }
+.cl-news > li + li { margin-top: 28px; }
 .cl-news p { margin: 0; font: inherit; font-size: .9375rem; color: var(--muted); }
+.cl-news .cl-body p { margin-top: 8px; }
+.cl-part summary { font-size: .9375rem; }
 /* A section's heading, and each change's picture, which public/changelog.js opens larger */
 .cl-section { padding-bottom: 20px; }
 .cl-section[hidden] { display: none; }
@@ -368,7 +371,7 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-modal-foot { flex: none; margin: 12px 4px 0; font-weight: 600; }
 .version { padding: 1px 10px; border: 1.5px solid var(--amber); border-radius: 4px; color: var(--ink); font-weight: 600; font-size: .8125rem; text-decoration: none; font-family: var(--text); }
 .version:hover { background: var(--amber); }
-@media (prefers-reduced-motion: reduce) { .cl-entry summary::before { transition: none; } .cl-modal[open], .cl-modal[open]::backdrop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.cl-entry, .cl-part) summary::before { transition: none; } .cl-modal[open], .cl-modal[open]::backdrop { animation: none; } }
 @media (max-width: 640px) {
   .cl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cl-follow, .cl-subscribe { align-items: stretch; width: 100%; }
