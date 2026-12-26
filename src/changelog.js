@@ -397,28 +397,33 @@ export function queryOf({ types = [], cats = [], contributor = null, page = 1 })
 // release milestones among them. A page starts right after the last change of the page before, so a
 // release between two pages heads the later one, above the changes it shipped; the first page also
 // holds releases newer than every change, and the last those older. An item the view names (with no
-// filters) picks the page that holds it, a release's for a change shown inside one; a section heading's id
-// picks the page of the change it names.
-export function pageOf(entries, releases, view) {
+// filters) picks the page that holds it, a release's for a change shown inside one (`news`, loadNews); a
+// section heading's id picks the page of the change it names, or that release's once the heading is gone.
+export function pageOf(entries, releases, view, news = new Map()) {
   const shown = view.item ? entries : entries.filter((e) => matches(e, view));
   const items = merged(shown, releases);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const pageAt = (at) => Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
+  const on = (page) => {
+    const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
+    let before = 0;
+    return items.filter((i) => {
+      if (!i.entry) return before >= from && (before < to || page === pages);
+      before++;
+      return before > from && before <= to;
+    });
+  };
   let page = Math.min(view.page, pages);
   if (view.item) {
     const sha = view.item.match(SECTION_ID)?.[1];
-    const named = entries.find((e) => e.slug === view.item);
-    const home = named && homeOf(named, releases)?.tag;
-    const at = items.findIndex((i) => (home ? i.release === home : i.entry?.slug === view.item) || i.release === view.item || (sha && i.entry?.sha.startsWith(sha)));
-    if (at >= 0) page = Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
+    const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item || (sha && i.entry?.sha.startsWith(sha)));
+    if (at >= 0) page = pageAt(at);
+    const home = items[at]?.entry && shownIn(items[at].entry, releases, news);
+    if (home && !(sha && sections(on(page), news, insideReleases(entries, releases, news)).some((li) => li.includes(`<h2 id="${view.item}">`)))) {
+      page = pageAt(items.findIndex((i) => i.release === home.tag));
+    }
   }
-  const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
-  let before = 0;
-  const part = items.filter((i) => {
-    if (!i.entry) return before >= from && (before < to || page === pages);
-    before++;
-    return before > from && before <= to;
-  });
-  return { items: part, page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
+  return { items: on(page), page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
 }
 
 // Between two releases the changes are grouped into sections, each under its heading: the section with the
@@ -433,13 +438,18 @@ function homeOf(e, releases) {
   return home && releases.some((r) => r.tag === home.tag && !Number.isNaN(Date.parse(shownDate(r)))) ? home : null;
 }
 
-// The changes shown inside a release's items, by tag and then item. One whose item has no picture to
-// show stays an entry of its own.
+// The same, once the item has a picture to show; a change whose item has none stays an entry of its own.
+function shownIn(e, releases, news) {
+  const home = homeOf(e, releases);
+  return home && news.get(home.tag)?.some((i) => i.id === home.id) ? home : null;
+}
+
+// The changes shown inside a release's items, by tag and then item.
 function insideReleases(entries, releases, news) {
   const inside = new Map();
   for (const e of entries) {
-    const home = homeOf(e, releases);
-    if (!home || !news.get(home.tag)?.some((i) => i.id === home.id)) continue;
+    const home = shownIn(e, releases, news);
+    if (!home) continue;
     if (!inside.has(home.tag)) inside.set(home.tag, new Map());
     const items = inside.get(home.tag);
     items.set(home.id, [...(items.get(home.id) ?? []), e]);
@@ -473,10 +483,16 @@ function sections(items, news = new Map(), inside = new Map()) {
 // The pictured items of each release on the page a view shows, by tag, and of any release that shows a
 // change of this page inside one of its items. A filtered page has none: they aren't changes a filter can match. A release with no export, or one that can't be read, is left out.
 export async function loadNews(env, entries, releases, view) {
-  const shown = pageOf(entries, releases, view);
-  if (shown.view.types.length || shown.view.cats.length || shown.view.contributor) return new Map();
-  const tags = [...new Set(shown.items.map((i) => i.release ?? homeOf(i.entry, releases)?.tag).filter(Boolean))];
-  return new Map(await Promise.all(tags.map(async (tag) => [tag, picturedItems(await loadReleaseVisuals(env, tag))])));
+  let news = new Map();
+  const { types, cats, contributor } = pageOf(entries, releases, view).view;
+  if (types.length || cats.length || contributor) return news;
+  // What a named change's own page says can send the link on to its release's page, which is then read too.
+  for (let pass = 0; pass < (view.item ? 2 : 1); pass++) {
+    const { items } = pageOf(entries, releases, view, news);
+    const tags = [...new Set(items.map((i) => i.release ?? homeOf(i.entry, releases)?.tag))].filter((tag) => tag && !news.has(tag));
+    news = new Map([...news, ...await Promise.all(tags.map(async (tag) => [tag, picturedItems(await loadReleaseVisuals(env, tag))]))]);
+  }
+  return news;
 }
 
 // Links to the pages either side; with the script, Show older adds the next page below instead.
@@ -495,7 +511,7 @@ function contributorHtml(people, chosen) {
 
 export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }, people = [], news = new Map()) {
   if (!entries.length && !releases.length) return `    <p class="changelog-error">No entries yet. Check back soon as we ship.</p>`;
-  const shown = pageOf(entries, releases, view);
+  const shown = pageOf(entries, releases, view, news);
   const { contributor } = shown.view;
   const theirs = entries.filter((e) => isBy(e, contributor));
   const windows = Object.fromEntries(Object.keys(PERIOD_DAYS).map((period) => [period, stats(theirs, now, period)]));

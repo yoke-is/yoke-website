@@ -776,12 +776,21 @@ test("release pictures: a change repeated by a release on another page isn't on 
   const releases = [{ tag: "v0.1.37", date: "2026-12-25T19:45:17Z" }];
   const others = Array.from({ length: 70 }, (_, k) => ({ ...entry({ sha: k.toString(16).padStart(40, "e") }), slug: `e-${k}`, shippedAt: new Date(Date.UTC(2026, 11, 25, 18, -k)).toISOString() }));
   const entries = [...others, { ...entry(repeat), slug: "d39b232-x" }].sort((a, b) => b.shippedAt.localeCompare(a.shippedAt));
-  const show = async (q) => renderPage(entries, releases, Date.now(), view(q), [], await loadNews({ ASSETS: siteAssets() }, entries, releases, view(q)));
+  const show = async (q, ASSETS = siteAssets(), all = entries) => renderPage(all, releases, Date.now(), view(q), [], await loadNews({ ASSETS }, all, releases, view(q)));
   assert.match(inRelease(await show("page=1")), /id="d39b232-x"/);
   assert.doesNotMatch(await show("page=2"), /d39b232-x/);
   const linked = await show("item=d39b232-x");
   assert.match(linked, /data-page="1"/);
   assert.match(inRelease(linked), /id="d39b232-x"/);
+  // Its section had no other change, so a link to that heading opens the release's page too.
+  assert.match(inRelease(await show("item=teams-d39b232")), /id="d39b232-x"/);
+  // With another change left under the heading, the link still opens the heading.
+  const kept = [...entries.slice(0, -1), { ...entry({ sha: sha("c"), categories: ["teams"] }), slug: "c-x", shippedAt: "2026-12-25T14:59:00.000Z" }, entries.at(-1)];
+  assert.match(await show("item=teams-d39b232", siteAssets(), kept), /data-page="2"[\s\S]*<h2 id="teams-d39b232">/);
+  // With the release's pictures unreadable the change is an entry, on its own page.
+  const unread = await show("item=d39b232-x", { fetch: async () => new Response(null, { status: 404 }) });
+  assert.match(unread, /data-page="2"/);
+  assert.ok(idsIn(unread, "cl-entry").includes("d39b232-x"));
 });
 
 test("release pictures: every pictured item has its list of changes, and no change is listed twice", () => {
