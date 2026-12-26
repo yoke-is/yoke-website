@@ -328,7 +328,7 @@ Each card in **In progress** says when it last changed, like "Last update 3 hour
 
 Empty Board? Ask the Concierge for something and it shows up here.
 
-To deploy what an epic made, open the epic and find **Deploy**. Choose one of the project's previews, see who can open it and what it costs, then press the deploy button. Yoke remembers the choice for each epic. You see this only in your own projects on this Mac.
+To deploy what an epic made, open the epic and find **Deploy**. Choose one of the project's previews, see who can open it and what it costs, then press the deploy button. Yoke remembers the choice for each epic. You see this only in your own projects on this Mac, and for now only people Yoke has invited to try deploys can use it.
 
 *For newcomers, builders and engineers:*
 

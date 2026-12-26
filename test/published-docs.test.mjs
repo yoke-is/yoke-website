@@ -424,10 +424,11 @@ test("the docs follow what v0.1.38 changed", async () => {
   "features.html": [/Yoke v0\.1\.38 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.38</, /the next agent goes to the one you've been most active in/, /find Deploy to put it online/],
   "docs/projects.html": [/agents go to the projects you're active in/, /Paired Macs \(added in v0\.1\.38\) lists each Mac paired with your Yoke account/],
   "docs/chat-and-board.html": [/point at the one you want and press the check mark/, /open the epic and find Deploy/],
-  "docs/privacy.html": [/If you pair this Mac in Settings → Paired Macs/],
+  "docs/privacy.html": [/If you pair this Mac in Settings → Paired Macs: its name/, /api\/nodes<\/code> gets its name/, /or the deploy button in an epic's details on the Board/, /the details of an epic with a Deploy section/],
+  "docs/agents.html": [],
   "docs.html": [/the current release, v0\.1\.38\./],
  };
- const gone = /Split agents across projects|alloc-badge|0% pauses a project/;
+ const gone = /Split agents across projects|share of agents|alloc-badge|0% pauses a project/;
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
