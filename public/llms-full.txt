@@ -1385,8 +1385,6 @@ To invite one person instead, use **Invite by email**: pick the role, type their
 
 A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Admin added. An **Admin** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, sharing the project (see below), and seeing its [People](https://yoke.is/docs/multiplayer#people) and what your [Memory](https://yoke.is/docs/chat-and-board#memory) found in the chat. Since v0.1.34, an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval. You can remove any of them in the agents panel. Admins, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Use](https://yoke.is/docs/chat-and-board#views).
 
-Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored. If yours go past that, Yoke emails you a note ([what it counts](https://yoke.is/docs/privacy#fair-use)). Nothing stops, and nothing is charged.
-
 Each project you share gets a room on Yoke's relay, and you can share up to 50. **Settings → Shared projects** lists them, oldest first, with a count like "3 of 50 shared projects". Each is named after its project, or shows "Not open on this Mac" if you shared it from another Mac. To stop sharing one, click **Stop sharing…**, then **Stop sharing** to confirm: "Stop sharing for good? Everyone who joined is disconnected, and its links stop working." You can share it again later. If you're already at 50, Share this Project says so and asks you to stop sharing one first. Your iPhone's link isn't listed and doesn't count.
 
 A message to your agents from someone you invited waits until you press **Approve** or **Deny**, in Share this Project or the [Inbox](https://yoke.is/docs/chat-and-board#inbox), unless the agent it's for [takes their messages without Approve](https://yoke.is/docs/agents#autonomy). To cap how many requests from other people each agent takes in a day, open **Settings → Autonomy** and, under **Requests from others per agent per day**, pick the project and type a number for each role. An empty box means no limit. Requests over a limit wait until the next day, or until you change it. (Before v0.1.36 this was one limit, in Project details.)
@@ -1410,6 +1408,10 @@ Shared projects lists the rooms you created on the relay (`GET /api/rooms`) with
 The Owner and the invited person both sign in with Yoke's account sign-in (Clerk, in the system browser). Every relay call and socket carries a fresh access token; the relay checks it and the Owner's membership in the room's organization (and, in a room made before v0.1.17, each invited person's; see below), and the creator is the only Owner. A token goes only to Yoke's relays (yoke.is, relay-staging.yoke.is, or `YOKE_RELAY`): an invite link naming another host is refused before any token is fetched, and a saved room on a relay the app no longer uses is set aside, never reconnected. The relay speaks protocol 2. Rooms v2 also authenticates whether each encrypted frame came from the Owner or an invited person; older sealed frames are refused, so every Mac in a room must update together.
 
 A shared project belongs to the Owner's own organization, made on first use if they have none. The people invited to it don't need to be members: the room admits them by their invite. That holds for rooms created with `guest_scope: "project"`, which Yoke has sent since v0.1.17; the relay sets it only when a room is created, so a room made by an older Yoke still checks each invited person's membership until it is stopped and shared again.
+
+*For newcomers, builders and engineers:*
+
+Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored. If yours go past that, Yoke emails you a note ([what it counts](https://yoke.is/docs/privacy#fair-use)). Nothing stops, and nothing is charged.
 
 ## Who's who: the People page
 
@@ -1642,7 +1644,7 @@ In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's se
 
 *For newcomers and builders:*
 
-Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. If yours use much more than most, Yoke emails you a note. Nothing stops, and nothing is charged.
+Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. Past 1,000 active hours a month or 1 GB stored, added up across your projects, Yoke emails you a note. Nothing stops, and nothing is charged.
 
 *For engineers:*
 

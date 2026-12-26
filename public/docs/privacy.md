@@ -112,7 +112,7 @@ In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's se
 
 *For newcomers and builders:*
 
-Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. If yours use much more than most, Yoke emails you a note. Nothing stops, and nothing is charged.
+Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. Past 1,000 active hours a month or 1 GB stored, added up across your projects, Yoke emails you a note. Nothing stops, and nothing is charged.
 
 *For engineers:*
 
