@@ -70,7 +70,7 @@ function personHtml(p, days) {
   }).join("");
   return `      <li class="contributor" id="${esc(p.id)}">
         <span class="contributor-rank"><span class="visually-hidden">Number </span>${p.rank}</span>
-        <div class="contributor-who"><h2><a href="https://github.com/${esc(p.login)}">${esc(p.login)}</a></h2><a href="${link(p)}">${changes(p.total)} shipped${by}</a></div>
+        <div class="contributor-who"><h2 id="contributor-${esc(p.login.toLowerCase())}"><a href="https://github.com/${esc(p.login)}">${esc(p.login)}</a></h2><a href="${link(p)}">${changes(p.total)} shipped${by}</a></div>
         <ul class="contributor-counts">${counts}</ul>
         ${heatmap(p, days)}
       </li>`;
@@ -101,6 +101,7 @@ function page(content) {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
