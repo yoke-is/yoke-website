@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.38\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.40\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -228,7 +228,7 @@ test('multiplayer docs describe Share this Project, not the old invite dialog', 
  };
  const host = after(page, '<h2 id="host">').split('<h2 id="join">')[0];
  const novice = after(host, 'data-level="novice builder">').split('<div class="doc-level"')[0];
- for (const word of ['Invite people', 'Create secret link', 'Copy', 'Revoke', 'Invite by email', 'People']) assert.ok(novice.includes(`<strong>${word}</strong>`), `host steps lack ${word}`);
+ for (const word of ['Invite people', 'Create secret link', 'Expiry', 'Invite history', 'Invite by email', 'People']) assert.ok(novice.includes(`<strong>${word}</strong>`), `host steps lack ${word}`);
  assert.match(after(host, 'data-level="engineer">'), /reusable invite/);
  assert.doesNotMatch(await read('docs/chat-and-board.html'), /opens Invite people for this card/);
 });
@@ -460,14 +460,28 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.39 and v0.1.40 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.40 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.40</, /Click one to enlarge it, zoom in, or go to the next with the arrows/],
+  "docs/chat-and-board.html": [/go through them with the arrows at the sides/, /a PDF scrolls and doesn't zoom/, /is asked again after 10 minutes/, /Rest the pointer on it to read the newest replies/],
+  "docs/multiplayer.html": [/Invite history, below, lists each link with the people who joined through it/, /ask an agent for a secret link to a message, task or epic in a project you own/],
+  "docs.html": [/the current release, v0\.1\.40\./],
+ };
+ const gone = /headings as bold|hasn't answered in 10 minutes|after 10 minutes with no answer|the role's card says/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+});
+
 test("the docs follow what v0.1.38 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.38 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.38</, /the next agent goes to the one you've been most active in/, /find Deploy to put it online/],
+  "features.html": [/the next agent goes to the one you've been most active in/, /find Deploy to put it online/],
   "docs/projects.html": [/agents go to the projects you're active in/, /Paired Macs \(added in v0\.1\.38\) lists each Mac paired with your Yoke account/],
   "docs/chat-and-board.html": [/point at the one you want and press the check mark/, /open the epic and find Deploy/],
   "docs/privacy.html": [/If you pair this Mac in Settings → Paired Macs: its name/, /api\/nodes<\/code> gets its name/, /or the deploy button in an epic's details on the Board/, /the details of an epic with a Deploy section/],
   "docs/agents.html": [],
-  "docs.html": [/the current release, v0\.1\.38\./],
  };
  const gone = /Split agents across projects|share of agents|alloc-badge|0% pauses a project/;
  for (const [page, words] of Object.entries(says)) {
@@ -562,7 +576,7 @@ test("the docs follow what v0.1.33 changed", async () => {
  const says = {
   agents: [/Emergency Stop….{0,30} in the Yoke menu/],
   "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
-  multiplayer: [/how long under .{0,20}New links last/, /until it expires or the Owner revokes it/, /keeps working until it expires or you click/],
+  multiplayer: [/how long under .{0,20}Expiry/, /until it expires or the Owner revokes it/, /keeps working until it expires or you revoke it/],
   privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
   projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/],
  };
