@@ -100,6 +100,11 @@
       if (tone) listen.dataset.tone = tone;
       caption.textContent = words ?? "";
     };
+    // The key drawn as a pill, as on the button.
+    const idle = () => {
+      state("idle", " to talk");
+      caption.prepend(Object.assign(document.createElement("kbd"), { className: "talk-key", textContent: "Fn" }));
+    };
     const draft = (done, interim = "") => {
       text.replaceChildren();
       if (done) text.append(Object.assign(document.createElement("span"), { textContent: done }));
@@ -176,7 +181,7 @@
         state(null);
         text.dataset.placeholder = "Message Concierge — @ to ask another";
       } else if (m === "ptt") {
-        state("idle", "Hold Fn to talk");
+        idle();
         text.dataset.placeholder = "Hold the button and speak";
       } else {
         voice.querySelector('[data-mode="speak"]').dataset.mic = "live";
@@ -188,6 +193,8 @@
     };
     for (const b of buttons) b.addEventListener("click", () => b.dataset.mode !== mode && setMode(b.dataset.mode));
     // Push to talk: hold the button (the app also takes a held Fn, or the key chosen in Settings).
+    // A press shorter than this is a click, not talk, as in the app.
+    const MIN_HOLD_MS = 300;
     let held = null;
     ptt.addEventListener("pointerdown", (e) => {
       if (mode !== "ptt") return;
@@ -200,7 +207,7 @@
       ptt.dataset.mic = "live";
       const id = ++run;
       const [said, reply] = LINES[line++ % LINES.length];
-      held = { said, reply };
+      held = { said, reply, at: Date.now() };
       hear(said, id).catch(() => {});
     });
     const release = () => {
@@ -208,10 +215,10 @@
       run++;
       talking(false);
       ptt.removeAttribute("data-mic");
-      state("idle", "Hold Fn to talk");
+      idle();
       draft("");
-      // Only what was heard goes out; a release before any words sends nothing, as in the app.
-      if (heard) post(heard, heard === held.said ? held.reply : "Got it.");
+      // Only what was heard goes out; a click, or a release before any words, sends nothing, as in the app.
+      if (heard && Date.now() - held.at >= MIN_HOLD_MS) post(heard, heard === held.said ? held.reply : "Got it.");
       held = null;
     };
     ptt.addEventListener("pointerup", release);
