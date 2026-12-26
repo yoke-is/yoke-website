@@ -302,12 +302,12 @@ test("mini demos: copy-on-drag shows the app's copy bar, Copied and Ask about th
   assert.match(css, /\.yk \.yk-copy \{/, "app-ui.css carries the app's copy bar");
 });
 
-test("mini demos: v0.1.17's shares, image feedback, reply quotes and limit banner, in the app's markup", async () => {
+test("mini demos: agents by activity, image feedback, reply quotes and limit banner, in the app's markup", async () => {
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const shares = mini("shares");
-  assert.deepEqual([...shares.matchAll(/<\/span><span class="alloc-badge">(\d+%)<\/span><\/li>/g)].map((m) => m[1]), ["60%", "30%", "10%"]);
-  assert.match(css, /\.yk \.projects li > \.alloc-badge \{/);
+  assert.match(shares, /the next agent goes to the one you've been most active in/);
+  assert.doesNotMatch(shares, /alloc-badge|\d+%/);
   const reactions = mini("reactions");
   assert.match(reactions, /<div class="message-media">[\s\S]*<div class="image-feedback"><div class="image-tools" role="toolbar"/);
   assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Annotate"]);

@@ -109,7 +109,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online.
 
 ## More features
 
@@ -127,9 +127,9 @@ Projects on this Mac and on others over ssh, each with its own light. Open this 
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
-### Split agents across projects
+### Agents go where you're active
 
-Each project shows its share of your agents. Click a share to change the split.
+When several projects have work waiting, the next agent goes to the one you've been most active in. Quieter ones still get a turn.
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
