@@ -248,6 +248,7 @@ test("blog Markdown: fenced code is escaped text, kept as written", () => {
 test("blog Markdown: quotes, numbered lists, _italics_ and pictures from yoke.is", () => {
   assert.equal(markdown("> One\n> two.\n>\n> 1. A\n> 2. B"), "<blockquote>\n<p>One two.</p>\n<ol>\n  <li>A</li>\n  <li>B</li>\n</ol>\n</blockquote>");
   assert.equal(markdown("3. Three\n4. Four"), '<ol start="3">\n  <li>Three</li>\n  <li>Four</li>\n</ol>');
+  assert.equal(markdown("1. One\n\n1. Two\n\n~~~\nx\n~~~\n\n3. Three"), '<ol>\n  <li>One</li>\n  <li>Two</li>\n</ol>\n<pre tabindex="0"><code>x\n</code></pre>\n<ol start="3">\n  <li>Three</li>\n</ol>');
   assert.equal(markdown('An _italic_, "_quoted_", snake_case_name, `_code_` and [_link_](/a_b_c).'),
     '<p>An <em>italic</em>, &quot;<em>quoted</em>&quot;, snake_case_name, <code>_code_</code> and <a href="/a_b_c"><em>link</em></a>.</p>');
   assert.equal(markdown('![A "cart" of *blocks*](/changelog-art/a_b_c.webp)'), '<p><img src="/changelog-art/a_b_c.webp" alt="A &quot;cart&quot; of *blocks*" loading="lazy"></p>');

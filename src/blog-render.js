@@ -60,12 +60,21 @@ export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.te
 /** A heading's id, from its words. */
 export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+const NUMBERED = /^(\d{1,9})[.)] (.*)$/;
+const isNumbered = (lines) => lines.every((l) => NUMBERED.test(l));
+
 // The body as blocks: { code, lang } for a fenced code block, whose text may hold blank lines, and
 // { text } for each run of lines between blank ones.
 function blocks(body) {
   const out = [];
   let run = [], fence = null;
-  const flush = () => { if (run.length) out.push({ text: run.join("\n") }); run = []; };
+  const flush = () => {
+    if (!run.length) return;
+    // Numbered items with blank lines between them are one list, so repeated 1.s still count up.
+    if (isNumbered(run) && out.at(-1)?.text && isNumbered(out.at(-1).text.split("\n"))) out.at(-1).text += `\n${run.join("\n")}`;
+    else out.push({ text: run.join("\n") });
+    run = [];
+  };
   for (const line of body.split("\n")) {
     if (fence) {
       const end = line.match(/^ {0,3}(`{3,}|~{3,})\s*$/)?.[1];
@@ -116,8 +125,8 @@ export function markdown(body, figures = {}) {
     if (block.startsWith("#")) throw new Error(`only single-line ## and ### headings are supported: ${lines[0]}`);
     const list = (tag, items) => `<${tag}>\n${items.map((l) => `  <li>${inline(l)}</li>`).join("\n")}\n</${tag.split(" ")[0]}>`;
     if (lines.every((l) => l.startsWith("- "))) return list("ul", lines.map((l) => l.slice(2)));
-    const numbered = lines.map((l) => l.match(/^(\d{1,9})[.)] (.*)$/));
-    if (numbered.every(Boolean)) return list(Number(numbered[0][1]) === 1 ? "ol" : `ol start="${Number(numbered[0][1])}"`, numbered.map((m) => m[2]));
+    const numbered = lines.map((l) => l.match(NUMBERED));
+    if (isNumbered(lines)) return list(Number(numbered[0][1]) === 1 ? "ol" : `ol start="${Number(numbered[0][1])}"`, numbered.map((m) => m[2]));
     if (lines.some((l) => LIST_LINE.test(l))) throw new Error(`start each list item with "- " or "1. ", on one line, with a blank line around the list: ${lines.find((l) => LIST_LINE.test(l))}`);
     return `<p>${inline(lines.map((l) => l.trim()).join(" "))}</p>`;
   }).join("\n");
