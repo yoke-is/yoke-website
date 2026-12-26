@@ -718,7 +718,7 @@ When a task needs you, the [Inbox](https://yoke.is/docs/chat-and-board#inbox) li
 
 In a project on your Mac, **Ship** can also put the project's website at a preview address. For now, only people Yoke has invited to try deploys can do this. Only signed-in people in the project, and anyone you give a one-time link from Use, can open the address, until you change **Access** from **Permissioned** to **Public**: then anyone who has it can. When an agent shows you a page that runs only on your Mac, its card has **Deploy preview** too: it puts the built site at the preview address, and the card then opens that for everyone in the project.
 
-One project can publish more than one site. In Ship, press **Add a product**, give it a name and choose its folder inside the project. It gets its own preview address, with its own Access, history and **Take down**, and its own tile in Use. Each live preview costs Yoke credits for every 30 days it's up.
+One project can publish more than one site. In Ship, press **Add a product**, give it a name and choose its folder inside the project. It gets its own preview address, with its own Access, history and **Take down**, and its own tile in Use. Each live preview costs 5 Yoke credits for every 30 days it's up.
 
 The [Inbox](https://yoke.is/docs/chat-and-board#inbox), [People](https://yoke.is/docs/multiplayer#people), [Library](https://yoke.is/docs/chat-and-board#library) and [Memory](https://yoke.is/docs/chat-and-board#memory) are rows in the sidebar, just above **Search**.
 
@@ -1193,7 +1193,7 @@ Changed in v0.1.14: credits have their own **Credits** section near the top of S
 
 *For newcomers:*
 
-**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Your agents keep using their own Claude, Codex and other accounts.
+**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#sharing-cost)). Your agents keep using their own Claude, Codex and other accounts.
 
 If you run out, credit-based AI pauses and picks up again when credits are added. If you turn the switch off, it stays off, even when credits come back.
 
@@ -1414,6 +1414,10 @@ Shared projects lists the rooms you created on the relay (`GET /api/rooms`) with
 The Owner and the invited person both sign in with Yoke's account sign-in (Clerk, in the system browser). Every relay call and socket carries a fresh access token; the relay checks it and the Owner's membership in the room's organization (and, in a room made before v0.1.17, each invited person's; see below), and the creator is the only Owner. A token goes only to Yoke's relays (yoke.is, relay-staging.yoke.is, or `YOKE_RELAY`): an invite link naming another host is refused before any token is fetched, and a saved room on a relay the app no longer uses is set aside, never reconnected. The relay speaks protocol 2. Rooms v2 also authenticates whether each encrypted frame came from the Owner or an invited person; older sealed frames are refused, so every Mac in a room must update together.
 
 A shared project belongs to the Owner's own organization, made on first use if they have none. The people invited to it don't need to be members: the room admits them by their invite. That holds for rooms created with `guest_scope: "project"`, which Yoke has sent since v0.1.17; the relay sets it only when a room is created, so a room made by an older Yoke still checks each invited person's membership until it is stopped and shared again.
+
+*For newcomers, builders and engineers:*
+
+Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored on yoke.is. Today, going past that stops nothing and costs nothing.
 
 ## Who's who: the People page
 

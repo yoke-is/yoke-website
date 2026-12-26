@@ -76,6 +76,10 @@ The Owner and the invited person both sign in with Yoke's account sign-in (Clerk
 
 A shared project belongs to the Owner's own organization, made on first use if they have none. The people invited to it don't need to be members: the room admits them by their invite. That holds for rooms created with `guest_scope: "project"`, which Yoke has sent since v0.1.17; the relay sets it only when a room is created, so a room made by an older Yoke still checks each invited person's membership until it is stopped and shared again.
 
+*For newcomers, builders and engineers:*
+
+Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored on yoke.is. Today, going past that stops nothing and costs nothing.
+
 ## Who's who: the People page
 
 Added in v0.1.22.
