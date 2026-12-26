@@ -116,7 +116,7 @@ Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts h
 
 *For engineers:*
 
-Each shared project counts the time its room on the relay is awake in the UTC month, and reports it with its stored size to a record kept for your account, at most once an hour. Past 1,000 hours or 1 GB, added up across your projects, the relay sends one plain-text email a month for each to your account address through [Resend](https://resend.com). It gives the limits and what was used, and names no project. Deleting your account deletes the counts. A server you run yourself counts nothing.
+Sharing projects on yoke.is is free. Each shared project counts the time its room on the relay is awake in the UTC month, and reports it with its stored size to a record kept for your account, at most once an hour. Past 1,000 hours or 1 GB, added up across your projects, the relay sends one plain-text email a month for each to your account address through [Resend](https://resend.com). It gives the limits and what was used, and names no project. Nothing stops, and nothing is charged. Deleting your account deletes the counts. A server you run yourself counts nothing.
 
 ## Problem reports and tickets
 
