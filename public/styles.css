@@ -410,6 +410,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 }
 
 /* Support tickets (/support, /support/t/) */
+.ticket-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; overflow-wrap: anywhere; }
+.ticket-link[hidden] { display: none; }
+.ticket-link .button { min-height: 44px; padding: 0 18px; font-size: 1rem; }
 .ticket-form { display: grid; gap: 16px; margin-top: 24px; }
 .ticket-form[hidden] { display: none; }
 .ticket-form label { display: grid; gap: 6px; font-weight: 600; }
