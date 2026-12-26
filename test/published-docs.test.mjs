@@ -534,7 +534,7 @@ test('since v0.1.25, Push to talk holds Fn unless Settings names another key', a
   assert.doesNotMatch(page, /⌘[^.\n]{0,30}(to talk|while you talk)/, file);
   assert.doesNotMatch(page, /⌘(<\/kbd>|`)? can.t start talking/, file);
  }
- assert.match(await read('features.js'), /Hold Fn to talk/);
+ assert.match(await read('features.js'), /hold Fn to talk/);
  assert.match(await read('hero-demo.js'), /Hold Fn to talk/);
  assert.match(await read('voice-chapters.mjs'), /Hold Fn while you talk/);
  for (const file of ['docs/voice.html', 'docs/voice.md', 'llms-full.txt']) {
