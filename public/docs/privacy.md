@@ -108,6 +108,16 @@ The relay retains send timestamps to enforce limits of 10 an hour and 30 a day p
 
 In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which [normally keeps the email, including the address, for 30 days](https://resend.com/security/gdpr).
 
+## How much your shared projects use
+
+*For newcomers and builders:*
+
+Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. If yours use much more than most, Yoke emails you a note. Nothing stops, and nothing is charged.
+
+*For engineers:*
+
+Each shared project counts the time its room on the relay is awake in the UTC month, and reports it with its stored size to a record kept for your account, at most once an hour. Past 1,000 hours or 1 GB, added up across your projects, the relay sends one plain-text email a month for each to your account address through [Resend](https://resend.com). It gives the limits and what was used, and names no project. Deleting your account deletes the counts. A server you run yourself counts nothing.
+
 ## Problem reports and tickets
 
 *For newcomers and builders:*

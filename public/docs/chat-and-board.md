@@ -24,7 +24,7 @@ When a task needs you, the [Inbox](https://yoke.is/docs/chat-and-board#inbox) li
 
 In a project on your Mac, **Ship** can also put the project's website at a preview address. For now, only people Yoke has invited to try deploys can do this. Only signed-in people in the project, and anyone you give a one-time link from Use, can open the address, until you change **Access** from **Permissioned** to **Public**: then anyone who has it can. When an agent shows you a page that runs only on your Mac, its card has **Deploy preview** too: it puts the built site at the preview address, and the card then opens that for everyone in the project.
 
-One project can publish more than one site. In Ship, press **Add a product**, give it a name and choose its folder inside the project. It gets its own preview address, with its own Access, history and **Take down**, and its own tile in Use. Each live preview costs Yoke credits for every 30 days it's up.
+One project can publish more than one site. In Ship, press **Add a product**, give it a name and choose its folder inside the project. It gets its own preview address, with its own Access, history and **Take down**, and its own tile in Use. Each live preview costs 5 Yoke credits for every 30 days it's up.
 
 The [Inbox](https://yoke.is/docs/chat-and-board#inbox), [People](https://yoke.is/docs/multiplayer#people), [Library](https://yoke.is/docs/chat-and-board#library) and [Memory](https://yoke.is/docs/chat-and-board#memory) are rows in the sidebar, just above **Search**.
 
@@ -495,7 +495,7 @@ Changed in v0.1.14: credits have their own **Credits** section near the top of S
 
 *For newcomers:*
 
-**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Your agents keep using their own Claude, Codex and other accounts.
+**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#host)). Your agents keep using their own Claude, Codex and other accounts.
 
 If you run out, credit-based AI pauses and picks up again when credits are added. If you turn the switch off, it stays off, even when credits come back.
 

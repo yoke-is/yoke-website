@@ -194,6 +194,14 @@
           <p>In a project <a href="#hosted">hosted on yoke.is</a>, Yoke's server keeps the address you invited until the person joins, the invite is withdrawn or 30 days pass. Whichever kind of project it is, an invite Yoke emails goes through Resend, which <a href="https://resend.com/security/gdpr">normally keeps the email, including the address, for 30 days</a>.</p>
         </div>
 
+        <h2 id="fair-use">How much your shared projects use</h2>
+        <div class="doc-level" data-level="novice builder">
+          <p>Sharing projects on yoke.is is free. To keep it that way, Yoke's server counts how many hours your shared projects are active each month and how much they store, never what's in them. If yours use much more than most, Yoke emails you a note. Nothing stops, and nothing is charged.</p>
+        </div>
+        <div class="doc-level" data-level="engineer">
+          <p>Each shared project counts the time its room on the relay is awake in the UTC month, and reports it with its stored size to a record kept for your account, at most once an hour. Past 1,000 hours or 1 GB, added up across your projects, the relay sends one plain-text email a month for each to your account address through <a href="https://resend.com">Resend</a>. It gives the limits and what was used, and names no project. Deleting your account deletes the counts. A server you run yourself counts nothing.</p>
+        </div>
+
         <h2 id="support">Problem reports and tickets</h2>
         <div class="doc-level" data-level="novice builder">
           <p>When you press <strong>Send report</strong> in <strong>Report a problem</strong>, or <strong>File</strong> on a ticket Help wrote for you, Yoke sends your email address, the subject, the message and your Yoke version to Yoke's support team at yoke.is. None of it goes to Yoke before you press the button. The ticket Help writes is written by your project's Concierge, so what you ask Help also goes to that agent's AI service.</p>
