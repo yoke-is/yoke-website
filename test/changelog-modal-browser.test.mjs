@@ -116,9 +116,10 @@ test('changelog: a link to a release lands on its heading, with its pictures as 
   await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile});
   await send('Page.navigate',{url:origin+'/#v0.1.37'});
   for(let n=0;n<200;n++){if(await evaluate(`document.readyState==='complete'&&!!document.querySelector('link[href="/styles.css"]')?.sheet`))break;await sleep(30);}
-  await evaluate(`document.body.innerHTML=${JSON.stringify(html)};new Promise(r=>{const s=document.createElement('script');s.src='/changelog.js';s.onload=r;document.head.append(s)})`);
-  // The site scrolls smoothly, so wait until the page has moved and stopped.
-  for(let n=0,was=0;n<100;n++){await sleep(60);const y=await evaluate('scrollY');if(y>0&&y===was)break;was=y;}
+  await evaluate(`document.body.innerHTML=${JSON.stringify(html)};document.addEventListener('scrollend',()=>{window.landed=true},{once:true});new Promise(r=>{const s=document.createElement('script');s.src='/changelog.js';s.onload=r;document.head.append(s)})`);
+  // The site scrolls smoothly, and a busy machine can go several readings without drawing a frame, so an
+  // unchanged scrollY doesn't mean it has stopped. The browser says when it has.
+  for(let n=0;n<200;n++){if(await evaluate('!!window.landed'))break;await sleep(60);}
   const at=await evaluate(`(()=>{const w=s=>document.querySelector(s).getBoundingClientRect();return {top:w('.cl-milestone p').top,tall:w('.cl-milestone').height,news:w('.cl-news .cl-shot').width,change:w('.cl-entry .cl-shot').width,page:document.documentElement.scrollWidth}})()`);
   if(!mobile)assert.ok(at.tall>800,`the release is taller than the window: ${at.tall}`);
   assert.ok(at.top>=0&&at.top<200,`its heading is in view: ${at.top}`);
