@@ -14,7 +14,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.36\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.38\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -104,12 +104,12 @@ test("privacy says, at every reading level, that Help's Create ticket sends your
  has('network', 'novice builder', /in Help, to Yoke's support team at yoke\.is: your Yoke sign-in, your message and your Yoke version, and later your answers/);
  has('network', 'engineer', /with your access token, when you press <strong>Create ticket<\/strong> there, <code>yoke\.is\/api\/tickets\/thread<\/code>/, /<code>yoke\.is\/api\/support\/messages<\/code> about every 30 seconds while you're signed in/, /the same address when you write to that team \(your access token and the message; yoke\.is has the relay read your name and verified email addresses from Clerk, and keeps the name, not the addresses, with your Clerk issuer and user id\), <code>yoke\.is\/api\/support\/team<\/code>/);
  has('network', 'novice builder', /While you're signed in, a check about every 30 seconds for messages from Yoke's support team, to yoke\.is, carrying your sign-in, and the messages you write to that team/);
- has('support', 'novice builder', /it needs your Yoke sign-in and sends it to yoke\.is/, /with your message, a subject made from its first line, and your Yoke version\. It sends no diagnostics\. Nothing goes until you press/, /Until you close the ticket's panel, Yoke checks for answers about every 30 seconds/, /takes your email address from your Yoke account, and keeps the address and your account ID/, /use the ticket's private link and not your sign-in\. Picking someone from Yoke's support team in the message box's @ menu opens the same kind of ticket/);
+ has('support', 'novice builder', /it needs your Yoke sign-in and sends it to yoke\.is/, /with your message, a subject made from its first line, and your Yoke version\. It sends no diagnostics\. Nothing goes until you press/, /Until you close the ticket's panel, Yoke checks for answers about every 30 seconds/, /takes your email address from your Yoke account, and keeps the address and your account ID/, /use the ticket's private link and not your sign-in\. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0\.1\.37, kept as <a href="#sign-in">messages with that team<\/a> are/);
  has('support', 'engineer', /<strong>Send report<\/strong> and <strong>File<\/strong> call/, /These two send no sign-in/, /calls the same address with your access token as a Bearer, and sends only <code>subject<\/code>/, /\(mode 0600\)\. Until you close the ticket's panel, the app reads it from <code>yoke\.is\/api\/tickets\/thread<\/code> about every 30 seconds/, /stores one of those addresses and your Clerk issuer and user id/);
  has('support', 'novice builder engineer', /deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved\. Until it's resolved, all of it is kept/, /the link goes to your Yoke account's email address, and your account lists the ticket/);
  has('sign-in', 'engineer', /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you write to Yoke with <strong>Create ticket<\/strong> or <strong>Send DM<\/strong> in Help, to make a secret link to your logs, or to check for messages from Yoke's support team, which it does about every 30 seconds while you're signed in/);
  // The one-year rule is for direct messages: a ticket nobody resolved is kept.
- has('sign-in', 'novice builder engineer', /through <strong>Send DM<\/strong> in Help, and can read them\. It keeps your name and account ID with the conversation, and the team member sees your name\. Each conversation is deleted after a year.*A ticket is kept differently: see <a href="#support">/s);
+ has('sign-in', 'novice builder engineer', /through <strong>Send DM<\/strong> in Help or by picking one of them after <strong>@<\/strong> in the message box, and can read them\. It keeps your name and account ID with the conversation, and the team member sees your name\. Each conversation is deleted after a year.*A ticket is kept differently: see <a href="#support">/s);
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\.|your conversations with its support team/, page);
 });
 
@@ -184,7 +184,7 @@ test('Chat and Board lists every keyboard shortcut Yoke 0.1.22 ships, and ⌘K o
  assert.match(await read('features.html'), /⌘\/ lists every <a href="\/docs\/chat-and-board#shortcuts">keyboard shortcut<\/a>/);
 });
 
-test('v0.1.17 account moves, spend cap and project shares are documented at every level', async () => {
+test('v0.1.17 account moves and spend cap, and which project gets the next agent, are documented at every level', async () => {
  const tiers = (page, id) => {
   const section = page.split(`<h2 id="${id}">`)[1]?.split('<h2 ')[0] ?? '';
   assert.match(section, /Added in v0\.1\.17/, id);
@@ -194,7 +194,7 @@ test('v0.1.17 account moves, spend cap and project shares are documented at ever
  for (const [level, body] of tiers(agents, 'account-moves')) assert.match(body, /Move back|limit-moves\.jsonl/, `account-moves ${level}`);
  assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, or, last, one whose usage isn't known yet/, 'limit_move::pick takes an unread account last');
  for (const [level, body] of tiers(agents, 'spend-cap')) assert.match(body, /spend|extra_usage/, `spend-cap ${level}`);
- for (const [level, body] of tiers(await read('docs/projects.html'), 'shares')) assert.match(body, /share/, `shares ${level}`);
+ for (const [level, body] of tiers(await read('docs/projects.html'), 'shares')) assert.match(body, /no longer|most active|Each action counts half/, `shares ${level}`);
 });
 
 test('read-aloud copy matches the shipped charge and invited-people rules', async () => {
@@ -349,8 +349,39 @@ test("the agents' chat log opens beside the Agents heading, not from the chat", 
 
 test('who is on a task: the page says once what invited people see and can change', async () => {
  const people = (await read('docs/chat-and-board.html')).split('<h2 id="people">')[1].split('<h2 ')[0];
- assert.match(people, /Invited people see who is Accountable and Responsible, not who is Consulted or Informed/);
+ assert.match(people, /In Yoke for Mac, invited people see who is Accountable and Responsible, not who is Consulted or Informed/);
+ assert.match(people, /In a browser, they see only who is Responsible/);
  assert.doesNotMatch(people, /not the other three|can't change any/);
+});
+
+test('who is on a task: whom it falls to, who is told, and what everyone let in receives', async () => {
+ const text = async (page) => (await read(page)).replace(/<[^>]+>/g, '').replace(/\*\*|`|\]\([^)]*\)|\[/g, '');
+ for (const page of ['docs/chat-and-board.html', 'docs/chat-and-board.md', 'llms-full.txt']) {
+  const board = await text(page);
+  for (const words of [
+   /"\(Accountable for the project\)" for the person you picked in Project details/,
+   /then the person picked for the project, while they may be Accountable; then the Owner/,
+   /an Admin, Team lead or Collaborator you've let in/,
+   /Someone you've let in is told once when you put them on either list/,
+   /Yoke also tells the agents on its Informed list, in the project's chat/,
+   /So is anyone you've let in whose chat message is linked in a comment on the task/,
+   /In a browser, people are told any of this only while they're at Yoke's tab/,
+  ]) assert.match(board, words, page);
+  assert.doesNotMatch(board, /Yoke itself asks no one|Agents on the Informed list aren't told yet|doesn't change any task's own Accountable|you get a notification, or a notice in the window|an Admin or Collaborator you've let in|the Owner's Mac works it out/, page);
+ }
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const privacy = await text(page);
+  for (const words of [
+   /up to 20 of the latest times you put someone you've let in on a task's or epic's Consulted or Informed list/,
+   /who is Accountable and Responsible for each, and who created it/,
+   /changes: for each of up to 20.{0,300}asked \(their chat message is cited/,
+   /added: up to 20 entries/,
+   /a separate accountable field: the Owner's name, who can be Accountable/,
+   /assignee and created_by can name an agent/,
+  ]) assert.match(privacy, words, page);
+  assert.doesNotMatch(privacy, /Agents, and people who aren't in the project, are left out/, page);
+ }
+ for (const page of ['features.html', 'features.md', 'llms-full.txt']) assert.match(await text(page), /unless you choose an Admin, Team lead or Collaborator in/, page);
 });
 
 test('Library and Autonomy are documented at every level', async () => {
@@ -400,7 +431,7 @@ test("the Features page gains v0.1.26's main features", async () => {
 test("the Features page gains v0.1.27's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/Add channels beside .{0,10}General/, /PR open.{0,15}, .{0,10}Merged.{0,10} or .{0,10}In production/, /Merge approvals.{0,10} lists the pull requests waiting for your yes/, /Search the Inbox, or filter it by priority or project/, /Autonomy.{0,10} and requests go straight to your agents/, /audit log, on your Mac, keeps who did what/, /Leads.{0,10} groups the project’s agents by job/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/Add channels beside .{0,10}General/, /PR open.{0,15}, .{0,10}Merged.{0,10} or .{0,10}In production/, /Merge approvals.{0,10} lists the pull requests waiting for your yes/, /Search the Inbox, or filter it by priority or project/, /Autonomy.{0,10} and requests go straight to your agents/, /audit log, on your Mac, records its messages, answers and approvals/, /Leads.{0,10} groups the project’s agents by job/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -420,14 +451,54 @@ test("the Features page gains v0.1.28's main features", async () => {
  }
 });
 
+test("privacy says where the link of a ticket filed from Help is kept since v0.1.36", async () => {
+ for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const text = (await read(page)).replace(/<\/?(?:strong|code)>|\*\*|`/g, '');
+  assert.match(text, /When you press File on a ticket Help wrote, Yoke keeps the link on that Mac and shows it to you under Help's reply\. The project's chat gets only a line saying the ticket was filed\./, page);
+  assert.match(text, /Versions before v0\.1\.36 put the link in the chat itself, where anyone who could read the chat could open it, and anyone who still has one, in an older version of Yoke or copied elsewhere, may be able to use it\./, page);
+  assert.match(text, /help-tickets\.json \(the private link of each ticket filed from a chat with Help\)/, page);
+  assert.doesNotMatch(text, /the link is also saved in that project's chat/, page);
+ }
+});
+
+test("the docs follow what v0.1.38 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.38 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.38</, /the next agent goes to the one you've been most active in/, /find Deploy to put it online/],
+  "docs/projects.html": [/agents go to the projects you're active in/, /Paired Macs \(added in v0\.1\.38\) lists each Mac paired with your Yoke account/],
+  "docs/chat-and-board.html": [/point at the one you want and press the check mark/, /open the epic and find Deploy/],
+  "docs/privacy.html": [/If you pair this Mac in Settings → Paired Macs: its name/, /api\/nodes<\/code> gets its name/, /or the deploy button in an epic's details on the Board/, /the details of an epic with a Deploy section/],
+  "docs/agents.html": [],
+  "docs.html": [/the current release, v0\.1\.38\./],
+ };
+ const gone = /Split agents across projects|share of agents|alloc-badge|0% pauses a project/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+});
+
+test("the docs follow what v0.1.37 changed", async () => {
+ const says = {
+  "features.html": [/Join several shared projects and stay in all of them\. Type @ to write to someone on the Yoke team/],
+  "docs/chat-and-board.html": [/pick a person marked Yoke support\. A conversation with them opens beside your project/],
+  "docs/agents.html": [/a text that covers several updates says what each one is about and what it asks of you/],
+  "docs/multiplayer.html": [/You can be in several shared projects at once/, /In a browser, you can have one shared project open at a time/],
+  "docs/privacy.html": [/guest-rooms\/<\/code> \(each project you joined, with its room key\)/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
 test("the docs follow what v0.1.36 changed", async () => {
  const says = {
-  "features.html": [/Threads, above your channels, lists every one you’re in/, /Yoke v0\.1\.36 is ready/],
+  "features.html": [/Threads, above your channels, lists every one you’re in/],
   "docs/chat-and-board.html": [/lists every thread you started, replied to or were mentioned in/, /press the smiley/, /appear in a round bubble in the video/, /the project's lead sees that first/, /an agent an Admin added from their own Mac/],
   "docs/agents.html": [/Agents already paused on a limit stay paused, unless you press/, /The project's lead stays on its account/, /ends with a link that opens the message in Yoke on your Mac/],
   "docs/multiplayer.html": [/type a number for each role/],
   "docs/install.html": [/a dark theme\. Yoke follows your Mac's light or dark setting/],
-  "docs.html": [/the current release, v0\.1\.36\./],
  };
  const gone = /When a Claude agent pauses because its account hit a limit, Yoke moves it|untick No limit/;
  for (const [page, words] of Object.entries(says)) {
@@ -494,7 +565,7 @@ test("the docs follow what v0.1.33 changed", async () => {
   "chat-and-board": [/in your own project, Yoke asks the agent again by itself/, /A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again\./, /opens with its newest 30 messages/, /opens with its newest 30 turns/],
   multiplayer: [/how long under .{0,20}New links last/, /until it expires or the Owner revokes it/, /keeps working until it expires or you click/],
   privacy: [/until it expires or is revoked/, /hasn't expired or been revoked/],
-  projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/, /badge beside each one in the project menu/],
+  projects: [/Click the project's name in the sidebar, then the .{0,10}\+/, /Open the project menu from the project's name/],
  };
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {
@@ -535,7 +606,7 @@ test('since v0.1.25, Push to talk holds Fn unless Settings names another key', a
   assert.doesNotMatch(page, /⌘[^.\n]{0,30}(to talk|while you talk)/, file);
   assert.doesNotMatch(page, /⌘(<\/kbd>|`)? can.t start talking/, file);
  }
- assert.match(await read('features.js'), /Hold Fn to talk/);
+ assert.match(await read('features.js'), /hold Fn to talk/);
  assert.match(await read('hero-demo.js'), /Hold Fn to talk/);
  assert.match(await read('voice-chapters.mjs'), /Hold Fn while you talk/);
  for (const file of ['docs/voice.html', 'docs/voice.md', 'llms-full.txt']) {

@@ -40,6 +40,8 @@
 .view-chat .thread { display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 0 4px; overflow: hidden; }
 .view-chat .col { width: calc(100% - 56px); }
 .view-chat .composer-wrap { flex: none; padding-bottom: 16px; }
+/* The window is narrower than the app's: closer together, the tools and Send share a row while Auto-send shows. */
+.view-chat .vc-row { column-gap: 8px; }
 .vc-send { transition: transform .15s, background-color .15s; }
 .vc-send.press { transform: scale(.94); background: var(--amber); color: var(--ink); }
 .is-new { animation: hd-in .45s ease-out both; }

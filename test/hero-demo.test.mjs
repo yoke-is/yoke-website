@@ -106,7 +106,7 @@ test("hero demo: chapters in DROdio's order, each linking to its section on /fea
 });
 
 test("hero demo: Talk to your swarm is voice first, like the app's composer", () => {
-  assert.match(js, /data-mode="send"[^>]*>Send<\/button><button[^>]*data-mode="ptt"[^>]*>Push to talk<\/button><button[^>]*data-mode="speak"[^>]*>Speak<\/button>/);
+  assert.match(js, /data-mode="send"[^>]*>Send<\/button><button[^>]*data-mode="ptt"[^>]*><kbd class="talk-key">Fn<\/kbd> to talk<\/button><button[^>]*data-mode="speak"[^>]*>Speak<\/button>/);
   assert.match(js, /<div class="vc-listen" data-listen hidden><span class="vc-level">\$\{METER\}<\/span>/);
   assert.match(js, /const METER = "<i><\/i>"\.repeat\(32\);/, "the app's 32-bar meter");
   assert.match(js, /if \(b\.dataset\.mode === "speak" && m === "speak"\) b\.dataset\.mic = "live";/, "Speak lights amber while the mic is live");

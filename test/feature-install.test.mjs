@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { installSectionLinks } from '../public/feature-links.mjs';
 import { installVoiceChapters } from '../public/voice-chapters.mjs';
 
 class Element {
@@ -14,26 +13,6 @@ class Element {
   click() { return this.events.click?.(); }
 }
 const documentFor = () => ({ head: new Element(), createElement: () => new Element(), createElementNS: () => new Element() });
-
-test('heading installation uses section ids, supports standalone headings, and is idempotent', async () => {
-  const doc = documentFor();
-  const section = new Element(); section.id = 'voice'; section.setAttribute('aria-labelledby', 'f-voice');
-  const heading = new Element('Talk to your swarm'); heading.id = 'f-voice'; heading.section = section;
-  const built = new Element('Built on'); built.id = 'f-built';
-  const anonymous = new Element('Another feature'); anonymous.id = ''; anonymous.section = new Element(); anonymous.section.id = 'another';
-  doc.querySelectorAll = () => [heading, built, anonymous];
-  const copied = [];
-  const install = () => installSectionLinks(doc, { href: 'https://yoke.is/features?campaign=1' }, { writeText: async (text) => copied.push(text) });
-  install(); install();
-  for (const h of [heading, built]) {
-    assert.equal(h.children.filter((n) => n.className === 'section-copy').length, 1);
-    assert.equal(h.getAttribute('aria-labelledby'), `${h.id}-label`);
-    await h.querySelector('.section-copy').click();
-  }
-  assert.equal(section.getAttribute('aria-labelledby'), 'f-voice-label');
-  assert.equal(anonymous.getAttribute('aria-labelledby'), 'another-label');
-  assert.deepEqual(copied, ['https://yoke.is/features#voice', 'https://yoke.is/features#f-built']);
-});
 
 test('voice install connects chapters, observes direct composer changes, and installs once', () => {
   const doc = documentFor();

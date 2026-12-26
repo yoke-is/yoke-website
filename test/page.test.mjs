@@ -62,7 +62,7 @@ test("built in the open: a carousel right after the agents band, swarm runtime f
   assert.deepEqual(order.slice(0, 3), ["hero", "agents", "built"]);
   const track = html.slice(html.indexOf('<ul class="track"'), html.indexOf("</ul>", html.indexOf('<ul class="track"')));
   assert.match(track, /<ul class="track"[^>]*tabindex="0"/);
-  const names = [...track.matchAll(/<li class="slide"><h3>(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
+  const names = [...track.matchAll(/<li class="slide"><h3 id="[^"]+">(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
   assert.deepEqual(names.slice(0, 2), ["Swarm runtime", "Beads"]);
   assert.match(track, /The open-source engine that runs teams of coding agents and passes work between them\./);
   assert.match(html, /<button [^>]*data-dir="-1"[^>]*>[\s\S]*?<\/button>\s*<ul class="track"/, "previous sits left of the row");
@@ -107,7 +107,7 @@ test("copy: current wording", () => {
   const stepsAt = html.indexOf('<ol class="steps">');
   assert.ok(stepsAt >= 0, "the ladder's steps");
   const steps = html.slice(stepsAt, html.indexOf("</ol>", stepsAt));
-  assert.deepEqual([...steps.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
+  assert.deepEqual([...steps.matchAll(/<h3 id="[^"]+">([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
   assert.match(html, /Questions arrive in chat/);
   assert.match(html, /<h2 id="memory-title">Memory powered by <a class="accent" href="https:\/\/sparkle\.ai">Sparkle<\/a><\/h2>/);
   assert.match(html, /The first software factory with a memory for decisions: your team’s decisions become standing answers the whole swarm uses\./);
@@ -130,17 +130,15 @@ test("copy: current wording", () => {
   }
 });
 
-test("design principles: six, without the two the ladder already says; no trailing periods on their headings", () => {
+test("design principles: six, in order; no trailing periods on their headings", () => {
   const list = html.slice(html.indexOf('<ul class="promises body">'), html.indexOf("</ul>", html.indexOf('<ul class="promises body">')));
-  const heads = [...list.matchAll(/<li><h3>([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(heads, ["Protect human attention first", "Ask only what only a person can decide",
-    "Ask the owner, not whoever started it", "Evidence, not claims",
-    "People grant autonomy, agents never take it", "The team owns the record"]);
+  const heads = [...list.matchAll(/<li><h3 id="[^"]+">(?:<a [^>]+>)?([^<]+)(?:<\/a>)?<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["Humans and agents, each at their best", "Protect human attention", "Every human superpower",
+    "It just works, and it’s yours to change", "Humans retain accountability", "Small teams, large swarms"]);
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
-  assert.deepEqual(lines, ["Every feature must mean fewer interruptions.",
-    "Irreversible steps, big spends, taste and legal calls.", "Questions go to whoever owns the area, within their budget.",
-    "Done means proof, reviewed by another vendor where possible.",
-    "Everything done for you is logged and undoable.", "Plain files on your machine. Nothing locked in."]);
+  assert.deepEqual(lines, ["People bring ideas and taste; agents never tire.", "Every feature must mean fewer interruptions.",
+    "People of every skill and technical depth, building together.", "Proven practices from the start. Change the settings, or the code.",
+    "Every agent belongs to a person who answers for it.", "Built for a few people leading many agents."]);
 });
 
 test("teams collaborate shows a shared canvas between Memory and principles", () => {
@@ -191,7 +189,7 @@ test("copy: Yoke is the multiplayer software factory everywhere; 'harness' only 
 
 test("social descriptions use the team positioning", () => {
   for (const tag of ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""]) {
-    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively."`), `${tag} carries the team positioning`);
+    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for a few people leading many agents."`), `${tag} carries the team positioning`);
   }
 });
 
