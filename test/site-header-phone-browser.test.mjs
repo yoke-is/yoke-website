@@ -48,7 +48,7 @@ test('the header is one row of 44px targets on a phone, with every link in its m
         for (const name of ['Features', 'Docs', 'Handbook', 'Blog', 'GitHub', 'Changelog', 'Sign in', 'Sign up']) if (!reach.has(name)) wrong.push(`${at}: no ${name}`);
       }
       // Tablet widths keep one row too: the menu until the full nav fits beside the logo.
-      for (const width of [720, 820, 1024, 1160]) {
+      for (const width of [720, 820, 1024, 1200]) {
         await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
         const middles = (await evaluate(MEASURE)).targets.map(t => (t.top + t.bottom) / 2);
         if (Math.max(...middles) - Math.min(...middles) > 4) wrong.push(`${page} at ${width}: the header takes more than one row`);
@@ -90,5 +90,37 @@ test('the header offers Sign in and Sign up, and Open Yoke once Clerk says the v
       assert.deepEqual(await look(1280, false), { wide: links, menu: [] }, `wide, __client_uat=${cookie}`);
       assert.deepEqual(await look(390, true), { wide: [], menu: links }, `phone, __client_uat=${cookie}`);
     }
+  });
+});
+
+// Arial Black is one of the widest fonts a visitor may have. Whatever font this computer has instead is spaced until this
+// text is as wide as Arial Black makes it, so the header measures the same everywhere, and a longer header measures longer.
+const SAMPLE = 'Features Docs Handbook Blog GitHub Get Yoke for Mac Changelog Sign in Sign up', ARIAL_BLACK_WIDTH = 673;
+test('the home header keeps one row, inside the screen, in a very wide font', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async ({ origin, send, evaluate, sleep }) => {
+    await send('Page.navigate', { url: origin + '/' });
+    for (let i = 0; i < 100 && !await evaluate(`location.pathname === '/' && document.readyState === 'complete'`); i++) await sleep(50);
+    await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
+    assert.equal(await evaluate('document.documentElement.clientWidth'), 320);
+    const lines = await evaluate(`(() => { const r = document.createRange(); r.selectNodeContents([...document.querySelector('.site-header > nav .nav-cta').childNodes].at(-1)); return new Set([...r.getClientRects()].map(b => b.top)).size; })()`);
+    assert.equal(lines, 1, 'the download link keeps one line on the narrowest phone in the usual font');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false });
+    const sample = await evaluate(`(() => { const s = document.documentElement.style, header = document.querySelector('.site-header');
+      for (const v of ['--text', '--display']) s.setProperty(v, '"Arial Black", sans-serif');
+      const probe = document.createElement('span'); probe.textContent = ${JSON.stringify(SAMPLE)};
+      probe.style.cssText = 'position:absolute;white-space:nowrap;font-size:15px;font-weight:500'; header.append(probe);
+      const width = px => { header.style.letterSpacing = px + 'px'; return probe.getBoundingClientRect().width; };
+      const plain = width(0), spaced = width((${ARIAL_BLACK_WIDTH} - plain) / (width(1) - plain));
+      probe.remove(); return { plain, spaced }; })()`);
+    assert.ok(Math.abs(sample.spaced - ARIAL_BLACK_WIDTH) < 3, `the sample is ${sample.spaced}px wide`);
+    const wrong = [];
+    for (const width of [320, 340, 360, 390, 720, 1024, 1159, 1160, 1199, 1200, 1280, 1440]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 500 });
+      const { targets } = await evaluate(MEASURE), edge = await evaluate('document.documentElement.clientWidth');
+      const middles = targets.map(t => (t.top + t.bottom) / 2);
+      if (Math.max(...middles) - Math.min(...middles) > 4) wrong.push(`${width}: more than one row`);
+      for (const t of targets) if (t.right > edge || t.left < 0) wrong.push(`${width}: ${t.name} is off the screen`);
+    }
+    assert.deepEqual(wrong, []);
   });
 });
