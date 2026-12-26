@@ -52,9 +52,17 @@ const NO_STYLE = {
   "limit-back": "limits",
   "assignee-label": "assignee",
   accounts: "usage",
+  "card-discussion": "board",
+  reply: "board",
   "autonomy-instructions": "autonomy",
   "autonomy-instructions-default": "autonomy",
   "frame-local": "local",
+};
+
+/** The classes public/features.js adds to a demo while it runs: an opened card, a voice chat. */
+const ADDED = {
+  board: "drawer-head close task-section card-discussion discussion-list discussion-line reply who text muted task-panel-content",
+  voice: "on talk-key vc-interim msg me bubble who",
 };
 
 const SITE = new Set(["app-ui.css", "features-demo.css", "deploy-demo.css"]);
@@ -111,7 +119,8 @@ test("features: every demo's classes are styled by its stylesheets, or known to 
     assert.ok(demo, "a demo has no article or section with an id around it");
     const files = [...markup.matchAll(/<link rel="stylesheet" href="\/([^"]+)">/g)].map((m) => m[1]);
     assert.ok(files.length && files.every((f) => SITE.has(f)), `${demo}: unexpected stylesheets ${files}`);
-    for (const c of unstyled(markup, files.flatMap((f) => sheets[f]))) {
+    const all = `${markup}<i class="${ADDED[demo] ?? ""}"></i>`;
+    for (const c of unstyled(all, files.flatMap((f) => sheets[f]))) {
       seen.add(`${demo} ${c}`);
       if (!NO_STYLE[c]?.split(" ").includes(demo)) wrong.push(`the "${demo}" demo uses .${c}, which ${files.join(", ")} don't style there. Redraw it with the release's markup; add it to NO_STYLE only if the app has no style for it either`);
     }
@@ -121,6 +130,17 @@ test("features: every demo's classes are styled by its stylesheets, or known to 
     for (const demo of demos.split(" ")) if (!seen.has(`${demo} ${c}`)) wrong.push(`the "${demo}" demo's .${c} has a style now, or is gone: take it off NO_STYLE`);
   }
   assert.ok(!wrong.length, `\n- ${wrong.join("\n- ")}`);
+});
+
+test("features.js: every class it adds to a demo is listed, so its style is checked too", async () => {
+  const js = await read("features.js");
+  const found = [...js.matchAll(/\bel\("\w+", [^",()]*"([^"]+)"|\bclassName(?: =|:) "([^"]+)"|\bclassList\.(?:add|toggle)\("([^"]+)"/g)];
+  const adds = new Set(found.flatMap((m) => (m[1] ?? m[2] ?? m[3]).split(" ")));
+  assert.ok(adds.has("discussion-line") && adds.has("bubble") && adds.has("on"), "features.js adds classes another way: update this test");
+  const listed = new Set(Object.values(ADDED).flatMap((names) => names.split(" ")));
+  assert.deepEqual([...adds].filter((c) => !listed.has(c)), [], "add these to ADDED, under the demo they are used in");
+  // A message's own kind ("reply") is data in features.js, not a class written in place.
+  assert.deepEqual([...listed].filter((c) => !adds.has(c) && !js.includes(`"${c}"`)), [], "features.js no longer adds these: take them off ADDED");
 });
 
 test("a class counts as styled only where a rule could apply", () => {
