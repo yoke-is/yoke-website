@@ -78,6 +78,7 @@
     const thread = voice.querySelector(".voice-thread");
     const buttons = [...voice.querySelectorAll(".vc-modes button")];
     const toggle = voice.querySelector(".vc-toggle");
+    const ptt = voice.querySelector('[data-mode="ptt"]');
     const LINES = [
       ["Ask tests to cover the empty query too.", "Done: tests now covers the empty query, 3 new cases passing."],
       ["What's blocking the crawl change?", "It needs an owner's go on production load. Marcus said yes up to 4x."],
@@ -168,6 +169,7 @@
         b.setAttribute("aria-pressed", String(b.dataset.mode === m));
         b.removeAttribute("data-mic");
       }
+      ptt.setAttribute("aria-label", m === "ptt" ? "Push to talk: hold Fn to talk" : "Push to talk: choose it, then hold Fn to talk");
       toggle.hidden = m !== "speak";
       draft("");
       if (m === "send") {
@@ -175,7 +177,7 @@
         text.dataset.placeholder = "Message Concierge — @ to ask another";
       } else if (m === "ptt") {
         state("idle", "Hold Fn to talk");
-        text.dataset.placeholder = "Hold Push to talk and speak";
+        text.dataset.placeholder = "Hold the button and speak";
       } else {
         voice.querySelector('[data-mode="speak"]').dataset.mic = "live";
         if (still) {
@@ -186,7 +188,6 @@
     };
     for (const b of buttons) b.addEventListener("click", () => b.dataset.mode !== mode && setMode(b.dataset.mode));
     // Push to talk: hold the button (the app also takes a held Fn, or the key chosen in Settings).
-    const ptt = voice.querySelector('[data-mode="ptt"]');
     let held = null;
     ptt.addEventListener("pointerdown", (e) => {
       if (mode !== "ptt") return;
