@@ -108,6 +108,9 @@
     }
   };
 
+  // An entry, or a change shown inside a release's item.
+  const CHANGE = ".cl-entry, .cl-part";
+
   // Opens an entry's words, brings it on screen and flashes it.
   let flashed, unlit;
   const flash = (entry) => {
@@ -122,14 +125,14 @@
 
   const toggle = (set, v) => (set.has(v) ? set.delete(v) : set.add(v));
   document.addEventListener("click", (ev) => {
-    const older = ev.target.closest("a.cl-older"), link = ev.target.closest(".cl-entry a.section-copy");
+    const older = ev.target.closest("a.cl-older"), link = ev.target.closest(CHANGE) && ev.target.closest("a.section-copy");
     // A click to open the link elsewhere (a new tab or window) is left to the browser.
     if ((older || link) && !(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) {
       ev.preventDefault();
       if (older) { void showOlder(older); return; }
       // The entry is on this page already: only the address changes, so the filters and older pages stay.
       history.replaceState(null, "", link.href);
-      flash(link.closest(".cl-entry"));
+      flash(link.closest(CHANGE));
       return;
     }
     const b = ev.target.closest("button");
@@ -185,12 +188,13 @@
     let hash = location.hash.slice(1);
     try { hash = decodeURIComponent(hash); } catch { /* a malformed hash is used as is */ }
     const slug = named || hash;
-    // A section's id names its oldest change; when the list has regrouped, the heading that change is under now.
+    // A section's id names its oldest change; when the list has regrouped, the heading that change is under now,
+    // or the change itself inside a release's item.
     const sha = slug.match(/^[a-z]+-([0-9a-f]{7})$/)?.[1];
-    let under = sha && list.querySelector(`.cl-entry[id^="${sha}"]`);
-    while (under && !under.classList.contains("cl-section")) under = under.previousElementSibling;
+    let under = sha && list.querySelector(`:is(${CHANGE})[id^="${sha}"]`);
+    while (under && !under.matches(".cl-section, .cl-part")) under = under.previousElementSibling;
     const target = slug ? document.getElementById(slug) || under : null;
-    if (target && target.classList.contains("cl-entry")) {
+    if (target?.matches(CHANGE)) {
       flash(target);
     } else if (target?.closest(".cl-timeline")) {
       // A release or a section can be taller than the window, so its heading goes at the top.

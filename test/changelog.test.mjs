@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { loadNews, renderPage, slugFor, stats, timeline, validEntry, viewOf } from "../src/changelog.js";
 import { CATEGORIES } from "../src/changelog-taxonomy.js";
 import { AREA_PICTURES, PICTURES, pictureFor } from "../src/changelog-pictures.js";
+import { changesOf, releaseItemOf } from "../src/release-changes.js";
 import { picturedItems } from "../src/release-visuals.js";
 // An Atom <entry> as github.com/<repo>/releases.atom serves it.
 const release = (tag, updated) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><updated>${updated}</updated><title>Yoke ${tag}</title></entry>`;
@@ -727,6 +728,80 @@ test("release pictures: every part of a picture is escaped where it is drawn", (
   const html = renderPage([], [{ tag: "v1.0.0", date: "2026-12-20T00:00:00Z" }], Date.now(), undefined, [], new Map([["v1.0.0", [{ text: "x", picture }]]]));
   assert.equal(html.match(/&quot; onload=&quot;/g).length, 5);
   assert.doesNotMatch(html, /" onload="/);
+});
+
+// v0.1.37's first item and the change it repeats, with changes around it.
+const REPEATED = `d39b2324a2e1${"0".repeat(28)}`;
+const repeat = { sha: REPEATED, title: "Several projects at once", shippedAt: "2026-12-25T14:58:00Z", categories: ["teams"] };
+const around = [
+  entry({ sha: sha("b"), title: "Newer than the release", shippedAt: "2026-12-26T01:00:00Z" }),
+  entry(repeat),
+  entry({ sha: sha("c"), title: "Same section", shippedAt: "2026-12-25T15:58:00Z", categories: ["teams"] }),
+];
+const inRelease = (html) => milestoneIn(html, "v0.1.37");
+const count = (html, text) => html.split(text).length - 1;
+
+test("release pictures: a change a pictured item repeats shows once, folded inside that item", async () => {
+  const env = await withReleases({ "v0.1.37": "2026-12-25T19:45:17Z" }, siteAssets());
+  await post(env, { entries: around });
+  const html = await (await call(env, "/changelog")).text(), slug = "d39b232-several-projects-at-once";
+  assert.equal(count(html, `id="${slug}"`), 1);
+  assert.match(inRelease(html), new RegExp(`Be in several shared projects at once\\.[^<]*</p><div class="cl-part" id="${slug}"><details>\\s*<summary aria-label="Several projects at once">[\\s\\S]*?<p>Adding an agent is now one click\\.</p>`));
+  assert.deepEqual(idsIn(html, "cl-entry").map((s) => s.slice(0, 7)).sort(), ["aaaaaaa", "bbbbbbb", "ccccccc"]);
+  assert.match(html, /<h2 id="teams-d39b232">/, "an older link to the heading still finds it");
+  assert.match(html, /data-matching="4" data-total="4"/, "it still counts");
+  const filtered = await (await call(env, "/changelog?area=teams")).text();
+  assert.deepEqual(idsIn(filtered, "cl-entry").map((s) => s.slice(0, 7)).sort(), ["ccccccc", "d39b232"], "a filtered page lists it as an entry");
+  assert.match(await (await call(env, "/changelog/rss.xml")).text(), /Several projects at once/);
+});
+
+test("release pictures: a section left with no change of its own has no heading", () => {
+  const news = new Map([["v0.1.37", picturedItems(exported("v0.1.37"))]]);
+  const entries = [{ ...entry(repeat), slug: "d39b232-x" }];
+  assert.doesNotMatch(renderPage(entries, [{ tag: "v0.1.37", date: "2026-12-25T19:45:17Z" }], Date.now(), undefined, [], news), /cl-section|class="cl-entry"/);
+});
+
+test("release pictures: a repeated change stays an entry when its release or its picture isn't there", async () => {
+  const gone = { fetch: async () => new Response(null, { status: 404 }) };
+  for (const [pubs, assets] of [[{ "v0.1.37": "2026-12-25T19:45:17Z" }, gone], [{ "v0.1.36": "2026-12-25T13:15:28Z" }, siteAssets()]]) {
+    const env = await withReleases(pubs, assets);
+    await post(env, { entries: around });
+    const html = await (await call(env, "/changelog")).text();
+    assert.ok(idsIn(html, "cl-entry").includes("d39b232-several-projects-at-once"));
+    assert.doesNotMatch(html, /cl-part/);
+  }
+});
+
+test("release pictures: a change repeated by a release on another page isn't on its own page, and its link opens the release's", async () => {
+  const releases = [{ tag: "v0.1.37", date: "2026-12-25T19:45:17Z" }];
+  const others = Array.from({ length: 70 }, (_, k) => ({ ...entry({ sha: k.toString(16).padStart(40, "e") }), slug: `e-${k}`, shippedAt: new Date(Date.UTC(2026, 11, 25, 18, -k)).toISOString() }));
+  const entries = [...others, { ...entry(repeat), slug: "d39b232-x" }].sort((a, b) => b.shippedAt.localeCompare(a.shippedAt));
+  const show = async (q, ASSETS = siteAssets(), all = entries) => renderPage(all, releases, Date.now(), view(q), [], await loadNews({ ASSETS }, all, releases, view(q)));
+  assert.match(inRelease(await show("page=1")), /id="d39b232-x"/);
+  assert.doesNotMatch(await show("page=2"), /d39b232-x/);
+  const linked = await show("item=d39b232-x");
+  assert.match(linked, /data-page="1"/);
+  assert.match(inRelease(linked), /id="d39b232-x"/);
+  // Its section had no other change, so a link to that heading opens the release's page too.
+  assert.match(inRelease(await show("item=teams-d39b232")), /id="d39b232-x"/);
+  // With another change left under the heading, the link still opens the heading.
+  const kept = [...entries.slice(0, -1), { ...entry({ sha: sha("c"), categories: ["teams"] }), slug: "c-x", shippedAt: "2026-12-25T14:59:00.000Z" }, entries.at(-1)];
+  assert.match(await show("item=teams-d39b232", siteAssets(), kept), /data-page="2"[\s\S]*<h2 id="teams-d39b232">/);
+  // With the release's pictures unreadable the change is an entry, on its own page.
+  const unread = await show("item=d39b232-x", { fetch: async () => new Response(null, { status: 404 }) });
+  assert.match(unread, /data-page="2"/);
+  assert.ok(idsIn(unread, "cl-entry").includes("d39b232-x"));
+});
+
+test("release pictures: every pictured item has its list of changes, and no change is listed twice", () => {
+  const tags = readdirSync(new URL("../public/release-visuals/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  const items = new Map(tags.map((t) => [t, picturedItems(exported(t)).map((i) => i.id)]));
+  const unlisted = [...items].flatMap(([t, ids]) => ids.filter((id) => !changesOf(t, id)).map((id) => `${t} ${id}`));
+  assert.deepEqual(unlisted, [], "add these to src/release-changes.js, with the changes that tell of the same feature, or an empty list");
+  for (const [t, ids] of items) for (const id of ids) for (const c of changesOf(t, id)) {
+    assert.match(c, /^[0-9a-f]{12}$/);
+    assert.deepEqual(releaseItemOf(c + "0".repeat(28)), { tag: t, id }, `${c} is listed once`);
+  }
 });
 
 test("release pictures: only the releases on the page are read, and none on a filtered page", async () => {

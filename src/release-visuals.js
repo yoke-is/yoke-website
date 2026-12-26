@@ -16,10 +16,10 @@ export async function loadReleaseVisuals(env, tag) {
 // v0.1.10's export is line drawings and mock-ups, made before the app exported screenshots.
 const DRAWN = new Set(["v0.1.10"]);
 
-/** An export's items that have a screenshot, for /changelog: `{ text, picture }`, in the notes' order. */
+/** An export's items that have a screenshot, for /changelog: `{ id, text, picture }`, in the notes' order. */
 export function picturedItems(data) {
   if (!data || DRAWN.has(data.tag)) return [];
-  return data.sections.flatMap((s) => s.bullets).map((b) => ({ text: b.text, picture: stillImage(b.demo) })).filter((i) => i.picture);
+  return data.sections.flatMap((s) => s.bullets).map((b) => ({ id: b.demo?.id, text: b.text, picture: stillImage(b.demo) })).filter((i) => i.picture);
 }
 
 /** Whether email can use an export. Email leaves out a picture it can't show, and keeps the rest. */

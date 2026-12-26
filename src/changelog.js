@@ -7,6 +7,7 @@
 import { CATEGORIES, CATEGORY_ABOUT, CATEGORY_LABEL, CHANGE_TYPES, TYPE_LABEL } from "./changelog-taxonomy.js";
 import { pictureFor } from "./changelog-pictures.js";
 import { loadReleaseVisuals, picturedItems } from "./release-visuals.js";
+import { releaseItemOf } from "./release-changes.js";
 import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
@@ -309,6 +310,18 @@ const areaTip = (c) => `${CATEGORY_ABOUT[c]}. Click to see only these changes.`;
 // The icon heading-links.mjs draws beside a heading.
 const CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>';
 
+// A change's title, which folds its words, and the link to it.
+function wordsHtml(e, open) {
+  const bullets = e.bullets.length ? `<ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
+  return `<details${open ? " open" : ""}>
+          <summary aria-label="${esc(e.title)}">${esc(e.title)}<span class="section-copy-at">&#8288;<a class="section-copy" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Copy link to this change" aria-label="Copy link to ${esc(e.title)}">${CHAIN}</a></span></summary><span class="section-copy-status" role="status"></span>
+          <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
+        </details>`;
+}
+
+// A change inside the release item that tells of the same feature.
+const partHtml = (e) => `<div class="cl-part" id="${esc(e.slug)}">${wordsHtml(e, false)}</div>`;
+
 function entryHtml(e) {
   const slug = esc(e.slug);
   const badges = [
@@ -316,22 +329,19 @@ function entryHtml(e) {
     ...(e.categories.length ? [`<span class="cl-in">in</span>`] : []),
     ...e.categories.map((c) => `<button type="button" class="cl-cat" data-cat="${esc(c)}" title="${esc(areaTip(c))}">${esc(CATEGORY_LABEL[c])}</button>`),
   ].join("");
-  const bullets = e.bullets.length ? `<ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
   const picture = pictureHtml(pictureFor(e));
   return `      <li class="cl-entry" id="${slug}" data-type="${esc(e.changeType)}" data-cats="${esc(e.categories.join(" "))}">
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
         <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
-        <details open>
-          <summary aria-label="${esc(e.title)}">${esc(e.title)}<span class="section-copy-at">&#8288;<a class="section-copy" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Copy link to this change" aria-label="Copy link to ${esc(e.title)}">${CHAIN}</a></span></summary><span class="section-copy-status" role="status"></span>
-          <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
-        </details>
+        ${wordsHtml(e, true)}
       </li>`;
 }
 
-// `items`: what the release's own notes picture (picturedItems), each under its picture.
-function milestoneHtml(r, items = []) {
+// `items`: what the release's own notes picture (picturedItems), each under its picture, with the changes
+// `inside` it.
+function milestoneHtml(r, items = [], inside = new Map()) {
   const when = shownDate(r), id = esc(r.tag);
-  const news = items.map((i) => `<li>${pictureHtml(i.picture)}<p>${esc(i.text)}</p></li>`).join("");
+  const news = items.map((i) => `<li>${pictureHtml(i.picture)}<p>${esc(i.text)}</p>${(inside.get(i.id) ?? []).map(partHtml).join("")}</li>`).join("");
   return `      <li class="cl-milestone" id="${id}">
         <div class="cl-when"><time datetime="${esc(when)}">${fmtDate(when)}</time> <span>${fmtTime(when)}</span></div>
         <p><a class="version" href="${RELEASES_PAGE}/tag/${esc(encodeURIComponent(r.tag))}">${id}</a> released</p>${news ? `\n        <ul class="cl-news">${news}</ul>` : ""}
@@ -387,25 +397,33 @@ export function queryOf({ types = [], cats = [], contributor = null, page = 1 })
 // release milestones among them. A page starts right after the last change of the page before, so a
 // release between two pages heads the later one, above the changes it shipped; the first page also
 // holds releases newer than every change, and the last those older. An item the view names (with no
-// filters) picks the page that holds it; a section heading's id picks the page of the change it names.
-export function pageOf(entries, releases, view) {
+// filters) picks the page that holds it, a release's for a change shown inside one (`news`, loadNews); a
+// section heading's id picks the page of the change it names, or that release's once the heading is gone.
+export function pageOf(entries, releases, view, news = new Map()) {
   const shown = view.item ? entries : entries.filter((e) => matches(e, view));
   const items = merged(shown, releases);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const pageAt = (at) => Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
+  const on = (page) => {
+    const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
+    let before = 0;
+    return items.filter((i) => {
+      if (!i.entry) return before >= from && (before < to || page === pages);
+      before++;
+      return before > from && before <= to;
+    });
+  };
   let page = Math.min(view.page, pages);
   if (view.item) {
     const sha = view.item.match(SECTION_ID)?.[1];
     const at = items.findIndex((i) => i.entry?.slug === view.item || i.release === view.item || (sha && i.entry?.sha.startsWith(sha)));
-    if (at >= 0) page = Math.min(pages, Math.floor(items.slice(0, at).filter((i) => i.entry).length / PAGE_SIZE) + 1);
+    if (at >= 0) page = pageAt(at);
+    const home = items[at]?.entry && shownIn(items[at].entry, releases, news);
+    if (home && !(sha && sections(on(page), news, insideReleases(entries, releases, news)).some((li) => li.includes(`<h2 id="${view.item}">`)))) {
+      page = pageAt(items.findIndex((i) => i.release === home.tag));
+    }
   }
-  const from = (page - 1) * PAGE_SIZE, to = page * PAGE_SIZE;
-  let before = 0;
-  const part = items.filter((i) => {
-    if (!i.entry) return before >= from && (before < to || page === pages);
-    before++;
-    return before > from && before <= to;
-  });
-  return { items: part, page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
+  return { items: on(page), page, pages, matching: shown.length, view: view.item ? { types: [], cats: [], page } : { ...view, page } };
 }
 
 // Between two releases the changes are grouped into sections, each under its heading: the section with the
@@ -414,31 +432,67 @@ export function timeline(entries, releases) {
   return sections(merged(entries, releases));
 }
 
-// `news`: each release's pictured items, by tag.
-function sections(items, news = new Map()) {
+// The release item a change is shown inside, when that release is on the timeline.
+function homeOf(e, releases) {
+  const home = releaseItemOf(e.sha);
+  return home && releases.some((r) => r.tag === home.tag && !Number.isNaN(Date.parse(shownDate(r)))) ? home : null;
+}
+
+// The same, once the item has a picture to show; a change whose item has none stays an entry of its own.
+function shownIn(e, releases, news) {
+  const home = homeOf(e, releases);
+  return home && news.get(home.tag)?.some((i) => i.id === home.id) ? home : null;
+}
+
+// The changes shown inside a release's items, by tag and then item.
+function insideReleases(entries, releases, news) {
+  const inside = new Map();
+  for (const e of entries) {
+    const home = shownIn(e, releases, news);
+    if (!home) continue;
+    if (!inside.has(home.tag)) inside.set(home.tag, new Map());
+    const items = inside.get(home.tag);
+    items.set(home.id, [...(items.get(home.id) ?? []), e]);
+  }
+  return inside;
+}
+
+// `news`: each release's pictured items, by tag; `inside`: insideReleases.
+function sections(items, news = new Map(), inside = new Map()) {
+  const moved = new Set([...inside.values()].flatMap((m) => [...m.values()].flat()));
   const out = [];
   let run = [];
   const flush = () => {
     const groups = new Map();
     for (const e of run) groups.set(sectionOf(e), [...(groups.get(sectionOf(e)) || []), e]);
     const keys = [...groups.keys()].sort((a, b) => Number(a === "fixes") - Number(b === "fixes"));
-    for (const k of keys) out.push(sectionHtml(k, sectionId(k, groups.get(k))), ...groups.get(k).map(entryHtml));
+    for (const k of keys) {
+      const own = groups.get(k).filter((e) => !moved.has(e));
+      // The id counts the moved ones, so a link to this heading from before they moved still finds it.
+      if (own.length) out.push(sectionHtml(k, sectionId(k, groups.get(k))), ...own.map(entryHtml));
+    }
     run = [];
   };
   for (const i of items) {
-    if (i.release) { flush(); out.push(milestoneHtml(i.milestone, news.get(i.release))); } else run.push(i.entry);
+    if (i.release) { flush(); out.push(milestoneHtml(i.milestone, news.get(i.release), inside.get(i.release))); } else run.push(i.entry);
   }
   flush();
   return out;
 }
 
-// The pictured items of each release on the page a view shows, by tag. A filtered page has none: they
-// aren't changes a filter can match. A release with no export, or one that can't be read, is left out.
+// The pictured items of each release on the page a view shows, by tag, and of any release that shows a
+// change of this page inside one of its items. A filtered page has none: they aren't changes a filter can match. A release with no export, or one that can't be read, is left out.
 export async function loadNews(env, entries, releases, view) {
-  const shown = pageOf(entries, releases, view);
-  if (shown.view.types.length || shown.view.cats.length || shown.view.contributor) return new Map();
-  const tags = shown.items.filter((i) => i.release).map((i) => i.release);
-  return new Map(await Promise.all(tags.map(async (tag) => [tag, picturedItems(await loadReleaseVisuals(env, tag))])));
+  let news = new Map();
+  const { types, cats, contributor } = pageOf(entries, releases, view).view;
+  if (types.length || cats.length || contributor) return news;
+  // What a named change's own page says can send the link on to its release's page, which is then read too.
+  for (let pass = 0; pass < (view.item ? 2 : 1); pass++) {
+    const { items } = pageOf(entries, releases, view, news);
+    const tags = [...new Set(items.map((i) => i.release ?? homeOf(i.entry, releases)?.tag))].filter((tag) => tag && !news.has(tag));
+    news = new Map([...news, ...await Promise.all(tags.map(async (tag) => [tag, picturedItems(await loadReleaseVisuals(env, tag))]))]);
+  }
+  return news;
 }
 
 // Links to the pages either side; with the script, Show older adds the next page below instead.
@@ -457,7 +511,7 @@ function contributorHtml(people, chosen) {
 
 export function renderPage(entries, releases, now = Date.now(), view = { types: [], cats: [], page: 1, item: null }, people = [], news = new Map()) {
   if (!entries.length && !releases.length) return `    <p class="changelog-error">No entries yet. Check back soon as we ship.</p>`;
-  const shown = pageOf(entries, releases, view);
+  const shown = pageOf(entries, releases, view, news);
   const { contributor } = shown.view;
   const theirs = entries.filter((e) => isBy(e, contributor));
   const windows = Object.fromEntries(Object.keys(PERIOD_DAYS).map((period) => [period, stats(theirs, now, period)]));
@@ -467,7 +521,7 @@ export function renderPage(entries, releases, now = Date.now(), view = { types: 
   for (const e of entries) for (const c of e.categories) counts.set(c, (counts.get(c) || 0) + 1);
   const areas = CATEGORIES.filter(([c]) => counts.has(c)).sort((a, b) => counts.get(b[0]) - counts.get(a[0]))
     .map(([c, label]) => `<button type="button" class="cl-cat" data-cat="${c}" aria-pressed="false" title="${esc(areaTip(c))}">${esc(label)}</button>`).join("");
-  const items = sections(shown.items, news);
+  const items = sections(shown.items, news, insideReleases(entries, releases, news));
   const types = CHANGE_TYPES.map(([t, label]) => `<button type="button" class="cl-type-filter cl-${t}" data-type="${t}" aria-pressed="false">${label}</button>`).join("");
   return `    <div class="cl-scope">${contributorHtml(people, contributor)}<div class="cl-period-controls" hidden><button type="button" data-stat-period aria-label="Past day. Show next statistics period">Past day</button><button type="button" data-stat-pause aria-label="Pause statistics cycle" aria-pressed="false">Pause</button></div></div>
     <div class="cl-stats">${statBox("Total changes", s.total, "")}${statBox("Features shipped", s.feature, "feature", velocityCounts("feature"))}${statBox("Enhancements shipped", s.enhancement, "enhancement", velocityCounts("enhancement"))}${statBox("Bugs fixed", s.bug_fix, "bug_fix", velocityCounts("bug_fix"))}</div>
