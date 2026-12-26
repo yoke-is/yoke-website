@@ -22,7 +22,7 @@ test("ticket pages: older messages left out are said to be, and a full ticket sa
   add(THREAD_MAX - 1);
 
   await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: CLERK });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: `${CLERK}; const every = setInterval; window.setInterval = (f, ms) => (window.readAgain = f, every(f, ms));` });
     const shown = async (url) => {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: origin + url });
@@ -62,11 +62,34 @@ test("ticket pages: older messages left out are said to be, and a full ticket sa
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "no sideways scroll at 390px");
 
+    // Copy link gives the ticket's own link, says so, and shows the link when the browser refuses.
+    const copyRow = () => evaluate(`document.getElementById("ticket-link").checkVisibility()`);
+    const copied = async () => {
+      await evaluate(`document.getElementById("copy-ticket-link").click()`);
+      for (let n = 0; n < 250 && !(await evaluate(`document.getElementById("copy-status").textContent`)); n++) await sleep(20);
+      return evaluate(`document.getElementById("copy-status").textContent`);
+    };
+    assert.equal(await copyRow(), true);
+    await evaluate(`void (window.copied = [], navigator.clipboard.writeText = async (t) => { copied.push(t); })`);
+    assert.equal(await copied(), "Link copied");
+    assert.deepEqual(await evaluate(`copied`), [`${origin}/support/t/#${token}`]);
+    await evaluate(`void (navigator.clipboard.writeText = async () => { throw new Error("refused"); })`);
+    assert.equal(await copied(), `Copy this link: ${origin}/support/t/#${token}`);
+    assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "a long link wraps at 390px");
+
     // Pasted over the old link in the same tab, a ticket's new link opens the ticket.
     const fresh = "f".repeat(48);
     s.db.prepare("UPDATE tickets SET token = ?1 WHERE id = ?2").run(fresh, id);
+    // The page was open when its link was replaced: the next read, or a reply, stops offering it to copy.
+    const gone = async () => { for (let n = 0; n < 250 && await copyRow(); n++) await sleep(20); return !(await copyRow()); };
+    assert.equal(await copyRow(), true);
+    await evaluate(`readAgain()`);
+    assert.equal(await gone(), true, "after a read");
+    await evaluate(`document.getElementById("ticket-link").hidden = false; document.querySelector("#reply-form textarea").value = "Any news?"; document.getElementById("reply-form").requestSubmit()`);
+    assert.equal(await gone(), true, "after a reply");
     assert.deepEqual((await shown(pages[0])).messages, 0);
     assert.match(await evaluate(`document.getElementById("ticket-meta").textContent`), /If it was replaced, use the new one/);
+    assert.equal(await copyRow(), false, "a link that doesn't work isn't offered to copy");
     await evaluate(`void (location.hash = "${fresh}")`);
     for (let n = 0; n < 250 && !(await evaluate(`document.querySelectorAll("#ticket-thread li").length`)); n++) await sleep(20);
     assert.equal(await evaluate(`document.querySelectorAll("#ticket-thread li").length`), THREAD_MAX);
