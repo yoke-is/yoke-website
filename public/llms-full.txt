@@ -1193,7 +1193,7 @@ Changed in v0.1.14: credits have their own **Credits** section near the top of S
 
 *For newcomers:*
 
-**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#host)). Your agents keep using their own Claude, Codex and other accounts.
+**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#sharing-cost)). Your agents keep using their own Claude, Codex and other accounts.
 
 If you run out, credit-based AI pauses and picks up again when credits are added. If you turn the switch off, it stays off, even when credits come back.
 
@@ -1417,7 +1417,7 @@ A shared project belongs to the Owner's own organization, made on first use if t
 
 *For newcomers, builders and engineers:*
 
-Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored. Past that, nothing stops and nothing is charged.
+Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored on yoke.is. Today, going past that stops nothing and costs nothing.
 
 ## Who's who: the People page
 

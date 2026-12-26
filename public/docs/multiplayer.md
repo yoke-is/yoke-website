@@ -78,7 +78,7 @@ A shared project belongs to the Owner's own organization, made on first use if t
 
 *For newcomers, builders and engineers:*
 
-Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored. Past that, nothing stops and nothing is charged.
+Sharing projects on yoke.is is free. [Credits](https://yoke.is/docs/chat-and-board#credits) pay for AI features, and for a site you put up with **Deploy preview**. Fair use is about 1,000 hours a month that your shared projects are active, added up, and 1 GB stored on yoke.is. Today, going past that stops nothing and costs nothing.
 
 ## Who's who: the People page
 

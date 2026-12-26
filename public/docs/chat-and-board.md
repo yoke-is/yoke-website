@@ -499,7 +499,7 @@ Changed in v0.1.14: credits have their own **Credits** section near the top of S
 
 *For newcomers:*
 
-**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#host)). Your agents keep using their own Claude, Codex and other accounts.
+**Settings → Credits** shows how many credits your Yoke account has (1 credit is $0.01) first, then a line saying whether credit-based AI is available, then a switch, **AI Enabled**, which is on unless you turn it off. Credits pay for [Memory](https://yoke.is/docs/chat-and-board#memory); the page lists its price, 3 credits per minute of Sparkle's measured chat use. Sharing projects is free ([fair use](https://yoke.is/docs/multiplayer#sharing-cost)). Your agents keep using their own Claude, Codex and other accounts.
 
 If you run out, credit-based AI pauses and picks up again when credits are added. If you turn the switch off, it stays off, even when credits come back.
 
