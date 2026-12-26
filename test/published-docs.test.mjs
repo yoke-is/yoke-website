@@ -464,7 +464,7 @@ test("the docs follow what v0.1.39 and v0.1.40 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.40 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.40</, /Click one to enlarge it, zoom in, or go to the next with the arrows/],
   "docs/chat-and-board.html": [/go through them with the arrows at the sides/, /a PDF scrolls and doesn't zoom/, /is asked again after 10 minutes/, /Rest the pointer on it to read the newest replies/],
-  "docs/multiplayer.html": [/Invite history, below, lists each link with the people who joined through it/, /ask an agent for a secret link to a message, task or epic in a project you own/],
+  "docs/multiplayer.html": [/Invite history, below, lists every secret link and single-use invite/, /Invite history still lists each invite, by its role and without the address/, /ask an agent for a secret link to a message, task or epic in a project you own/],
   "docs.html": [/the current release, v0\.1\.40\./],
  };
  const gone = /headings as bold|hasn't answered in 10 minutes|after 10 minutes with no answer|the role's card says/;
