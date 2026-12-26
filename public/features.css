@@ -11,6 +11,12 @@
 .feature-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; margin-bottom: clamp(24px, 3vw, 40px); }
 .feature-head h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; padding-right: 48px; }
 .feature-head p { margin: 0; max-width: 34rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.5; }
+/* The design principles a feature serves; each opens that principle's page (tools/principles.mjs). */
+.serves { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.feature-head .serves { grid-column: 2; margin-top: 16px; }
+.mini > .serves { margin: -6px 0 16px; }
+.serves a { display: inline-flex; align-items: center; padding: 1px 10px; border: 1.5px solid var(--amber); color: var(--ink); font: 600 .8125rem/1.6 var(--text); text-decoration: none; }
+.serves a:hover { background: var(--amber); }
 .demo { margin: 0; }
 .demo-host { display: block; }
 
@@ -34,6 +40,14 @@
 .trace-who { font-size: .9375rem; }
 .trace-link { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
+/* ARCI: the app's own screens, in two columns; one on a phone. */
+.arci-shots, .arci-shots > div { display: grid; align-content: start; gap: 24px clamp(24px, 3vw, 40px); }
+.arci-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.arci-shots figure { margin: 0; }
+.arci-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.arci-shots figcaption { margin-top: 8px; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+@media (max-width: 720px) { .arci-shots { grid-template-columns: minmax(0, 1fr); } }
+
 /* Sparkle: moments pulled from chat, filed in Memory, on a pale panel. */
 .meaning { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 28px); background: var(--panel); }
 .moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -46,6 +60,8 @@
 /* Built on: one quiet row of names. */
 .built-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding-block: 32px; border-top: 1px solid var(--rule); }
 .built-on h2 { font: 600 .875rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* Room for the heading's copy-link button above the names. */
+@media (max-width: 799px), (hover: none) { .built-on { row-gap: 20px; } }
 .built-on ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
 
 /* Canvas: a dotted whiteboard where three teammates sketch at once, each stroke in progress under
@@ -88,6 +104,8 @@
 @media (max-width: 899px) {
   .feature-head { grid-template-columns: 1fr; }
   .feature-head h2 { padding: 0 0 12px; }
+  .feature-head .serves { grid-column: 1; }
+  .serves a { min-height: 44px; }
   .demo .demo-host { overflow-x: auto; }
   .mini-grid { grid-template-columns: minmax(0, 1fr); }
   .swarm-grid { grid-template-columns: 1fr; }

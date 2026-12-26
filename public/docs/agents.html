@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/docs.css">
   <script src="/docs.js"></script>
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
     <nav aria-label="Site">
       <a href="/features">Features</a>
       <a href="/docs">Docs</a>
+      <a href="/handbook/">Handbook</a>
       <a href="/blog">Blog</a>
       <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
       <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
@@ -44,6 +46,7 @@
       <nav aria-label="Site menu">
         <a href="/features">Features</a>
         <a href="/docs">Docs</a>
+        <a href="/handbook/">Handbook</a>
         <a href="/blog">Blog</a>
         <a href="/changelog">Changelog</a>
         <a href="https://github.com/yoke-is">GitHub</a>
@@ -265,7 +268,7 @@
         <div class="doc-level" data-level="novice builder">
           <p>Tick <strong>Keep improving this project</strong> at the top of a project's agents panel and your agents end each task with a short look back, filing the lessons worth keeping as tasks.</p>
 
-          <p>Stepping away? Click <strong>Away</strong> in the toolbar and new agent feedback for you, with its screenshots, is also copied to your private iMessage chat with this Mac's Plow line. Since v0.1.36, each update that answers a message or needs you ends with a link that opens the message in Yoke on your Mac. Yoke texts you there too when an agent isn't working on a message or a message wasn't delivered. The text can name the agent and whose message it is, never what the message says. Yoke can switch to Away on its own after feedback goes unanswered for a while. <strong>Here</strong> and Stop end the copies; a sent iMessage can't be recalled. <strong>Here</strong> keeps everything in Yoke. Keep Yoke running while you're Away.</p>
+          <p>Stepping away? Click <strong>Away</strong> in the toolbar and new agent feedback for you, with its screenshots, is also copied to your private iMessage chat with this Mac's Plow line. Since v0.1.36, each update that answers a message or needs you ends with a link that opens the message in Yoke on your Mac. Since v0.1.37, a text that covers several updates says what each one is about and what it asks of you; a line that ends <strong>There's more: open Yoke.</strong> leaves something out. Yoke texts you there too when an agent isn't working on a message or a message wasn't delivered. The text can name the agent and whose message it is, never what the message says. Yoke can switch to Away on its own after feedback goes unanswered for a while. <strong>Here</strong> and Stop end the copies; a sent iMessage can't be recalled. <strong>Here</strong> keeps everything in Yoke. Keep Yoke running while you're Away.</p>
 
           <p>When an agent finishes and the Board still has ready tasks, it takes the next one itself, most important first. It takes one at a time, only while your Mac has room, and leaves alone any task that needs you or is rated Very high risk. It stops when you tell it to. No agents are added for this unless you turn on <a href="#staffing">automatic staffing</a>.</p>
 
@@ -278,7 +281,7 @@
 
           <p>Yoke looks for changed blocked or <code>needs-you</code> tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.</p>
 
-          <p>With <strong>Review blocked tasks and assign ready work</strong> on, a project with <strong>Keep improving this project</strong> ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled <code>needs-you</code>, <code>blocked</code> or <code>risk:very-high</code>. It hands nothing out when Autonomy asks before low-risk actions (as at Intern), when the project shares its swarm with another, or when its share of agents is 0. A pass with nothing to review or hand out sends the Concierge nothing.</p>
+          <p>With <strong>Review blocked tasks and assign ready work</strong> on, a project with <strong>Keep improving this project</strong> ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled <code>needs-you</code>, <code>blocked</code> or <code>risk:very-high</code>. It hands nothing out when Autonomy asks before low-risk actions (as at Intern) or when the project shares its swarm with another. A pass with nothing to review or hand out sends the Concierge nothing.</p>
 
           <p>Here or Away is also written to <code>~/.yoke/presence.json</code> on each Mac that runs your agents (<code>mode</code>, and <code>automatic</code> when Yoke's timer set Away), so agents can tell whether an update reaches your phone. Yoke writes it again every 30 s, except while everything is stopped, and agents take you as Here once it's over 2 minutes old.</p>
         </div>

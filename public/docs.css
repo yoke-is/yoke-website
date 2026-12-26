@@ -42,7 +42,6 @@
 .docs-prose h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 20px; }
 .docs-prose h2 { font-size: 1.625rem; line-height: 1.2; margin: 48px 0 14px; letter-spacing: -0.01em; }
 .docs-prose h3 { font-size: 1.25rem; margin: 32px 0 10px; }
-.docs-prose h2, .docs-prose h3 { position: relative; scroll-margin-top: 24px; }
 .docs-prose ul, .docs-prose ol { padding-left: 1.4em; margin: 0 0 1em; }
 .docs-prose li { margin-bottom: .4em; }
 .docs-prose code { font: .9em/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: #F3F2EE; padding: .12em .35em; border-radius: 6px; }
@@ -55,14 +54,6 @@
 .callout { background: #FFFBEF; padding: 14px 18px; border-radius: 12px; margin: 0 0 1.2em; }
 .callout > :last-child { margin-bottom: 0; }
 .soon-banner { display: inline-block; font: 700 .875rem/1 var(--display); background: var(--amber); padding: 8px 14px; border-radius: 6px; margin-bottom: 16px; }
-
-.heading-link {
-  position: absolute; left: -1.3em; top: 50%; transform: translateY(-50%);
-  font: 600 1rem/1 var(--display); color: var(--muted); background: none; border: 0; padding: 4px; cursor: pointer;
-  opacity: 0; transition: opacity .15s;
-}
-.docs-prose h2:hover .heading-link, .docs-prose h3:hover .heading-link, .heading-link:focus-visible { opacity: 1; }
-.heading-link.copied { color: var(--amber-press); opacity: 1; }
 
 .docs-next { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-weight: 600; }
 
@@ -80,11 +71,8 @@
   .docs-nav ul::-webkit-scrollbar { display: none; }
   .docs-nav li { flex: none; }
   .docs-nav a { white-space: nowrap; }
-  .heading-link { position: static; transform: none; opacity: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -10px 0 -10px -4px; vertical-align: middle; }
   .docs-prose code { overflow-wrap: anywhere; }
 }
-/* On a touch screen the 44px box starts after the heading's own link, with the # where it was. */
-@media (max-width: 799px) and (hover: none) { .heading-link { padding-right: 12px; margin-inline: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) {
   .level-label, .level-pill, .level-notice:not(:empty), .doc-switching .doc-level { animation: none; }
 }

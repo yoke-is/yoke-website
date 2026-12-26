@@ -42,6 +42,8 @@ Changed in v0.1.21: **Settings → Macs** replaces the Swarms page.
 
 A swarm is a project's Concierge and agents, working together on one Mac. **Settings → Macs** lists the other Macs your projects run on, and says **Can't reach** under one that doesn't answer. Open its project to see why and to try again.
 
+In **Settings**, **Paired Macs** (added in v0.1.38) lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. You can't unpair another Mac from here. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
+
 To have agents work on another Mac, click **Add a Mac**. Pick it from the Macs Yoke finds on your network, or click **Type its address instead**. Choose the project's folder on that Mac, name its swarm and click **Check this Mac**. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.
 
 Yoke doesn't find it? On that Mac, open **System Settings → General → Sharing** and turn on **Remote Login**, then click **Look again**. There's more under [Projects on another Mac](https://yoke.is/docs/projects#remote).
@@ -50,23 +52,23 @@ Yoke doesn't find it? On that Mac, open **System Settings → General → Sharin
 
 While Settings is open, `kitchens_overview` reads `kitchen ls` on this Mac and every host a project names, and `kitchen status --kitchen-id` for each running swarm, in parallel, every 10 s and never two reads at once. Macs lists only the other hosts. A failed read says "Couldn't check the other Macs" instead of leaving the last list up, since it may no longer be true.
 
-## Splitting agents across projects
+## Which project gets the next agent
 
-Added in v0.1.17.
+Added in v0.1.17, as a split you set by percentage.
 
-Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set only the split.
+Changed in v0.1.38: agents go to the projects you're active in. The percentages, and the box that set them, are gone.
 
 *For newcomers:*
 
-Every project has its own swarm. With two or more projects, a small badge beside each one in the project menu shows its share of the agents, like **50%**. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.
+Every project has its own swarm. When several projects on a Mac have work waiting, the next agent goes to the one you've been most active in. The quieter ones still get a turn, so none waits forever. There's nothing to set.
 
 *For builders:*
 
-The badge opens **Split agents across projects**. Drag a divider, or focus it and use the arrow keys (Shift moves 5 points), or click a percentage and type a share from 0 to 100. Each project shows its share and about how many agents that is, out of Yoke's own estimate: "Your Macs can run ~N agents at once". Changes save as you make them; there's no Save button. The split starts equal and goes back to equal when you add or remove a project. Yoke tells each project's Concierge to keep within about its share once it has an estimate.
+Your activity is your messages in any channel, steering or interrupting an agent, approving or denying, and the changes you make to tasks on the Board. What agents and other people do doesn't count, though Yoke still answers their requests. After 7 days with nothing from you, Yoke starts no new build agents in a project unless **Keep improving** is on; a message from you ends that at once. Nothing that is running is stopped. A project that was paused at 0% is no longer paused.
 
 *For engineers:*
 
-The split is kept in the window's local storage and sent to the core, which updates each Concierge's preamble 3 s after the split stops changing, and not while Stop is on. The estimate is read each time the dialog opens; a Mac that doesn't answer keeps its last one. A project counts as idle when it has no ready unassigned task and nothing in progress, read within the last 30 minutes; idle projects' shares go to busy ones in proportion to their shares. A 0% project neither lends nor borrows. Remote Plow-agent projects get no badge and don't count toward the two-project minimum.
+Each action counts half as much for every 24 hours since. A quieter project goes next once it has been passed over three times for each other project waiting on that Mac, so the quieter ones together get about every fourth place. How many agents a Mac has room for, the CPU check and the wait between changes are as before. The idle check on each Mac still hands ready tasks to agents already running in a quiet project. Each Concierge that was told a share is told once that it no longer applies. `allocation.json` stays on disk for an older Yoke.
 
 ## Giving a project its own swarm
 

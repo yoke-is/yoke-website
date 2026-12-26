@@ -27,6 +27,24 @@ body {
 }
 img, svg { display: block; }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+:is(h2, h3, h4)[id] { scroll-margin-top: 24px; }
+/* The copy-link button after each heading (heading-links.mjs) and change title, 44px square. Where it shows only on hover it
+   is out of the flow, held by a zero-width mark joined to the last word, so the heading wraps as it would without it. */
+.section-copy-at { position: relative; }
+:is(h2, h3, h4, summary):has(.section-copy) { position: relative; }
+.section-copy { position: absolute; top: calc(50% - 22px); left: 0; display: inline-flex; box-sizing: border-box; width: 44px; height: 44px; margin: 0; vertical-align: middle; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: currentColor; cursor: pointer; opacity: 0; }
+.section-copy svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:is(h2, h3, h4, summary):hover .section-copy, :is(h2, h3, h4, summary):focus-within .section-copy { opacity: 1; }
+.section-copy:hover svg { color: var(--ink); background: var(--amber); box-shadow: 0 0 0 5px var(--amber); border-radius: 2px; }
+.section-copy:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.section-copy-status { position: absolute; z-index: 1; top: 100%; left: 0; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: var(--white); font: 400 .875rem/1.5 var(--text); letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
+.section-copy-status:empty { display: none; }
+/* A change's is outside its title, where a click would fold the change, and shows right below it. */
+.cl-entry .section-copy-status, .cl-part .section-copy-status { top: auto; left: auto; }
+/* A linked title that wraps keeps the taps on its own words, over the button's box. */
+:is(h2, h3, h4, summary):has(.section-copy) a:not(.section-copy) { position: relative; z-index: 1; }
+/* On a touch or narrow screen it always shows, and has room of its own; only its empty edge hangs over. */
+@media (max-width: 799px), (hover: none) { .section-copy { position: static; opacity: 1; margin: -20px -12px -20px 0; } }
 p { margin: 0 0 1em; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-color: var(--amber); }
@@ -50,14 +68,14 @@ a:hover { text-decoration-color: var(--amber); }
 .site-header .nav-button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; background: var(--amber); color: var(--ink); font-weight: 600; }
 .site-header nav a.nav-button:hover { background: var(--amber-press); text-decoration: none; }
 .site-header [hidden] { display: none !important; }
-/* Below the width the full nav fits on one row (phones and tablets) the nav keeps only Get Yoke and
+/* Below the width the full nav fits on one row in a wide fallback font too (phones and tablets) the nav keeps only Get Yoke and
    the menu button holds the rest (src/site-nav.js). */
 .nav-menu { display: none; position: relative; }
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .site-header { flex-wrap: nowrap; gap: 8px; padding-block: 16px; }
   .site-header > nav { margin-left: auto; flex-wrap: nowrap; }
   .site-header > nav a:not(.nav-cta) { display: none; }
-  .site-header > nav .nav-cta { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-header > nav .nav-cta { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.3; white-space: normal; }   /* two lines only where one does not fit */
   .nav-menu { display: block; }
   .nav-menu summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border-radius: 8px; }
   .nav-menu summary::-webkit-details-marker { display: none; }
@@ -71,6 +89,7 @@ a:hover { text-decoration-color: var(--amber); }
   .nav-menu nav a.nav-button { justify-content: center; margin-top: 4px; min-height: 44px; }
   .nav-menu nav a.nav-button:hover { background: var(--amber-press); }
 }
+@media (max-width: 339px) { .nav-menu { margin-left: -10px; } }   /* over the button's own blank side, so the link beside it keeps one line */
 .octocat { width: 1.15em; height: 1.15em; flex: none; }
 .with-mark { display: inline-flex; align-items: center; gap: 8px; }
 
@@ -183,6 +202,11 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .promises li { border-top: 2px solid var(--ink); padding-top: 18px; }
 .promises h3 { font-size: 1.1875rem; line-height: 1.3; font-weight: 650; margin-bottom: 8px; }
 .promises p { color: var(--muted); font-size: 1rem; margin: 0; }
+.promises h3 a { text-decoration-color: var(--amber); text-decoration-thickness: 2px; }
+
+/* A design principle's own page: the text beside its title. */
+.band .principle h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 650; letter-spacing: normal; margin: 28px 0 6px; padding: 0; }
+.principle p { margin: 0; }
 
 /* Built on open source: a row of cards that scrolls sideways (scroll-snap). Never auto-advances. */
 .carousel { max-width: none; min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
@@ -290,8 +314,9 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-count { margin-left: auto; color: var(--muted); font-size: .8125rem; }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px solid var(--rule); }
 .cl-entry, .cl-milestone { position: relative; padding-bottom: 32px; scroll-margin-top: 24px; }
+.cl-part { margin-top: 10px; scroll-margin-top: 24px; }
 .cl-entry::before { content: ""; position: absolute; left: -36px; top: .35em; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px var(--white); }
-.cl-entry.lit { background: #FFF6DE; border-radius: 12px; box-shadow: 0 0 0 10px #FFF6DE; }
+:is(.cl-entry, .cl-part).lit { background: #FFF6DE; border-radius: 12px; box-shadow: 0 0 0 10px #FFF6DE; }
 .cl-entry[hidden], .cl-active[hidden], .cl-none[hidden] { display: none; }
 .cl-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 32px; }
 .cl-pages[hidden] { display: none; }
@@ -301,10 +326,10 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-when { color: var(--muted); font-size: .875rem; }
 .cl-when time { color: var(--ink); font-weight: 600; }
 .cl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.cl-entry summary { cursor: pointer; list-style: none; position: relative; padding-left: 20px; font-weight: 700; font-size: 1.0625rem; line-height: 1.4; }
-.cl-entry summary::-webkit-details-marker { display: none; }
-.cl-entry summary::before { content: "▸"; position: absolute; left: 0; color: var(--muted); transition: transform .15s; }
-.cl-entry details[open] summary::before { transform: rotate(90deg); }
+:is(.cl-entry, .cl-part) summary { cursor: pointer; list-style: none; position: relative; padding-left: 20px; font-weight: 700; font-size: 1.0625rem; line-height: 1.4; }
+:is(.cl-entry, .cl-part) summary::-webkit-details-marker { display: none; }
+:is(.cl-entry, .cl-part) summary::before { content: "▸"; position: absolute; left: 0; color: var(--muted); transition: transform .15s; }
+:is(.cl-entry, .cl-part) details[open] summary::before { transform: rotate(90deg); }
 .cl-body { padding-left: 20px; color: var(--muted); font-size: .9375rem; }
 .cl-body p { margin: 8px 0 0; }
 .cl-body ul { margin: 8px 0 0; padding-left: 1.2em; }
@@ -313,6 +338,11 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-milestone::before { content: ""; position: absolute; left: -39px; top: .2em; width: 18px; height: 18px; background: var(--ink); transform: rotate(45deg); border-radius: 3px; box-shadow: 0 0 0 4px var(--white); }
 .cl-milestone p { margin: 6px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .cl-milestone .version { margin-right: 6px; vertical-align: 2px; }
+.cl-news { list-style: none; margin: 0; padding: 0; }
+.cl-news > li + li { margin-top: 28px; }
+.cl-news p { margin: 0; font: inherit; font-size: .9375rem; color: var(--muted); }
+.cl-news .cl-body p { margin-top: 8px; }
+.cl-part summary { font-size: .9375rem; }
 /* A section's heading, and each change's picture, which public/changelog.js opens larger */
 .cl-section { padding-bottom: 20px; }
 .cl-section[hidden] { display: none; }
@@ -341,7 +371,7 @@ kbd.key-main { background: var(--amber); border-color: var(--amber); color: var(
 .cl-modal-foot { flex: none; margin: 12px 4px 0; font-weight: 600; }
 .version { padding: 1px 10px; border: 1.5px solid var(--amber); border-radius: 4px; color: var(--ink); font-weight: 600; font-size: .8125rem; text-decoration: none; font-family: var(--text); }
 .version:hover { background: var(--amber); }
-@media (prefers-reduced-motion: reduce) { .cl-entry summary::before { transition: none; } .cl-modal[open], .cl-modal[open]::backdrop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.cl-entry, .cl-part) summary::before { transition: none; } .cl-modal[open], .cl-modal[open]::backdrop { animation: none; } }
 @media (max-width: 640px) {
   .cl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cl-follow, .cl-subscribe { align-items: stretch; width: 100%; }

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {withBrowser,chromePath} from './browser.mjs';
 import {renderPage,validEntry} from '../src/changelog.js';
+import {picturedItems} from '../src/release-visuals.js';
 
 if(process.env.CI&&!chromePath)throw new Error('CI requires Chrome for the changelog modal checks');
 
@@ -103,6 +104,49 @@ test('changelog: a picture is as wide as its entry, 16:9, at desktop and phone w
   assert.ok(phone.ratio>2&&phone.pan>300&&phone.footIn&&phone.page<=390,`a phone shows it larger, dragged sideways: ${JSON.stringify(phone)}`);
   await evaluate(`document.querySelector('.cl-shot[data-feature]').click()`);
   assert.equal(await evaluate(`document.querySelector('.cl-modal-foot').innerHTML`),'A project’s Board in Yoke, with its tasks in columns. <a href="/features#board">See it on the Features page →</a>');
+  assert.deepEqual(errors,[]);
+ });
+});
+
+test('changelog: a link to a release lands on its heading, with its pictures as wide as a change\'s, and one opens larger',{skip:!chromePath,timeout:30000},async()=>{
+ const {readFileSync}=await import('node:fs');
+ const data=JSON.parse(readFileSync(new URL('../public/release-visuals/v0.1.37.json',import.meta.url),'utf8'));
+ const html=`<main class="wrap changelog">${renderPage(entries,[{tag:'v0.1.37',date:'2026-12-13T12:00:00Z'}],Date.now(),undefined,[],new Map([['v0.1.37',picturedItems(data)]]))}<div style="height:2000px"></div></main>`;
+ for(const [width,mobile] of [[1280,false],[390,true]])await withBrowser(async({origin,send,evaluate,sleep,errors})=>{
+  await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile});
+  await send('Page.navigate',{url:origin+'/#v0.1.37'});
+  for(let n=0;n<200;n++){if(await evaluate(`document.readyState==='complete'&&!!document.querySelector('link[href="/styles.css"]')?.sheet`))break;await sleep(30);}
+  await evaluate(`document.body.innerHTML=${JSON.stringify(html)};document.addEventListener('scrollend',()=>{window.landed=true},{once:true});new Promise(r=>{const s=document.createElement('script');s.src='/changelog.js';s.onload=r;document.head.append(s)})`);
+  // The site scrolls smoothly, and a busy machine can go several readings without drawing a frame, so an
+  // unchanged scrollY doesn't mean it has stopped. The browser says when it has.
+  for(let n=0;n<200;n++){if(await evaluate('!!window.landed'))break;await sleep(60);}
+  const at=await evaluate(`(()=>{const w=s=>document.querySelector(s).getBoundingClientRect();return {top:w('.cl-milestone p').top,tall:w('.cl-milestone').height,news:w('.cl-news .cl-shot').width,change:w('.cl-entry .cl-shot').width,page:document.documentElement.scrollWidth}})()`);
+  if(!mobile)assert.ok(at.tall>800,`the release is taller than the window: ${at.tall}`);
+  assert.ok(at.top>=0&&at.top<200,`its heading is in view: ${at.top}`);
+  assert.equal(at.news,at.change);
+  assert.ok(at.page<=width,`fits ${width}: ${at.page}`);
+  await evaluate(`Promise.all([...document.querySelectorAll('.cl-news img')].map(n=>{n.loading='eager';return n.decode()}))`);
+  await evaluate(`document.querySelector('.cl-news .cl-shot').click()`);
+  assert.deepEqual(await evaluate(`(()=>{const d=document.querySelector('dialog.cl-modal');return [d.open,d.querySelector('.cl-modal-foot').textContent,d.querySelector('.cl-modal-body img').getAttribute('src').replace(location.origin,'')]})()`),
+   [true,data.sections[0].bullets[0].demo.alt,data.sections[0].bullets[0].demo.src]);
+  assert.deepEqual(errors,[]);
+ });
+});
+
+test('changelog: a link to a change inside a release\'s item opens and lights it there, and its own copy link stays on the page',{skip:!chromePath,timeout:30000},async()=>{
+ const {readFileSync}=await import('node:fs');
+ const data=JSON.parse(readFileSync(new URL('../public/release-visuals/v0.1.37.json',import.meta.url),'utf8'));
+ const repeated={...entries[0],sha:'d39b2324a2e1'+'0'.repeat(28),slug:'d39b232-several-projects',title:'Several projects',shippedAt:'2026-12-13T11:00:00Z'};
+ const html=`<main class="wrap changelog">${renderPage([repeated,...entries],[{tag:'v0.1.37',date:'2026-12-13T12:00:00Z'}],Date.now(),undefined,[],new Map([['v0.1.37',picturedItems(data)]]))}<div style="height:2000px"></div></main>`;
+ // The change's own link, and one to the heading it was under before the release showed it.
+ for(const hash of ['d39b232-several-projects','voice-d39b232'])await withBrowser(async({origin,send,evaluate,sleep,errors})=>{
+  await send('Page.navigate',{url:`${origin}/#${hash}`});
+  for(let n=0;n<200;n++){if(await evaluate(`document.readyState==='complete'&&!!document.querySelector('link[href="/styles.css"]')?.sheet`))break;await sleep(30);}
+  await evaluate(`document.body.innerHTML=${JSON.stringify(html)};new Promise(r=>{const s=document.createElement('script');s.src='/changelog.js';s.onload=r;document.head.append(s)})`);
+  const part=()=>evaluate(`(()=>{const p=document.querySelector('.cl-news .cl-part');return {lit:p.classList.contains('lit'),open:p.querySelector('details').open,path:location.pathname+location.search}})()`);
+  assert.deepEqual(await part(),{lit:true,open:true,path:'/'});
+  await evaluate(`document.querySelector('.cl-part.lit').classList.remove('lit');document.querySelector('.cl-part .section-copy').click()`);
+  assert.deepEqual(await part(),{lit:true,open:true,path:'/changelog?item=d39b232-several-projects'});
   assert.deepEqual(errors,[]);
  });
 });
