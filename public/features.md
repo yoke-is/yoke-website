@@ -31,7 +31,7 @@ Design principles: [Small teams, large swarms](https://yoke.is/principles/small-
 
 ## Every agent belongs to a person
 
-Memories and decisions name who said them, when Yoke knows. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin or Collaborator in **Project details**. The project’s audit log, on your Mac, records its messages, answers and approvals. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet.
+Memories and decisions name who said them, when Yoke knows. Each project names one person Accountable for everything done in it, agents’ work included: you, unless you choose an Admin, Team lead or Collaborator in **Project details**. The project’s audit log, on your Mac, records its messages, answers and approvals. An entry says who acted, when Yoke knows, and for an agent, whose agent it is. A message or request to an agent also says who asked. Merges and pushes aren’t in it yet.
 
 Design principles: [Humans retain accountability](https://yoke.is/principles/humans-retain-accountability)
 

@@ -285,11 +285,11 @@ Added in v0.1.25: the project's **Accountable** person, in Project details.
 
 *For newcomers:*
 
-**Accountable**, in **Project details**, names the one person who answers for everything done in the project, agents' work included. It's you unless you pick someone else: an Admin or Collaborator you've let in. **Undo** puts it back. People you invited see who it is but can't change it.
+**Accountable**, in **Project details**, names the one person who answers for everything done in the project, agents' work included. It's you unless you pick someone else: an Admin, Team lead or Collaborator you've let in. **Undo** puts it back. People you invited see who it is in Yoke for Mac, but can't change it.
 
 *For builders and engineers:*
 
-Until you pick someone, the **Accountable** row in Project details reads "(project owner, by default)" after your name. You can pick yourself or any admitted Admin or Collaborator; a Viewer can't be picked. If the person you picked leaves or becomes a Viewer, it's you again until they're back as an Admin or Collaborator. Only the Owner's window can change it. It doesn't change any task's own Accountable person (see [Who's on a task](https://yoke.is/docs/chat-and-board#people)).
+Until you pick someone, the **Accountable** row in Project details reads "(project owner, by default)" after your name. You can pick yourself or any admitted Admin, Team lead or Collaborator; a Viewer can't be picked. If the person you picked leaves or becomes a Viewer, it's you again until they're back in one of those roles. Only the Owner's window can change it. The person you pick is also Accountable for any task that has no pick of its own and no epic, creator or chat message to take one from (see [Who's on a task](https://yoke.is/docs/chat-and-board#people)).
 
 *For engineers:*
 
@@ -352,28 +352,28 @@ Added in v0.1.23. Invited people hear when a task they're Accountable for or Inf
 
 A task's details say who's on it, in four roles:
 
-- **Accountable**: the person who answers for it. It's always a person, and agents can't change it. A task filed from a chat message starts with the person who wrote the message.
+- **Accountable**: the person who answers for it. It's always a person, and agents can't change it. Until someone picks one, Yoke works out who it is, often the person who filed the task or asked for it in chat.
 - **Responsible**: the person or agent who does the work.
 - **Consulted**: who should have a say in it.
 - **Informed**: who should hear how it goes.
 
-Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on is blocked or done, Yoke tells you.
+Change any of them there; **Undo** puts it back. A task needs someone Responsible before it goes In progress. Nobody yet? Pick someone, or click **Start now** to have the Concierge assign an agent. When a task you're Accountable for or Informed on becomes blocked while Yoke is open, it waits in your Inbox. If Yoke is in the background when one becomes blocked or done, you also get a notification. People you've let in are told about theirs too.
 
 In chat, a small coloured **A**, **R**, **C** or **I** in front of a name says which of the four that person or agent is.
 
 *For builders:*
 
-**Accountable** is the Owner, or an Admin or Collaborator you've let into the project's room. Until you pick someone, Yoke works it out and says how: "(from the epic)" when the epic has its own, "(created it)" for the person who filed the task, "(asked in chat)" for whoever wrote the message it came from, or "(project Owner)". **Responsible** is the task's assignee in `bd`: pick a person, an agent or **Nobody**. While you're the only person in the project, **+ Invite people** is there too.
+**Accountable** is the Owner, or an Admin, Team lead or Collaborator you've let into the project's room. Until you pick someone, Yoke works it out and shows the name. Point at it to see why: "(from the epic)" when the epic has its own, "(created it)" for the person who filed the task, "(asked in chat)" for whoever wrote the message it came from, "(Accountable for the project)" for the person you picked in [Project details](https://yoke.is/docs/chat-and-board#project-facts), or "(project owner)". **Responsible** is the task's assignee in `bd`: pick a person, an agent or **Nobody**. While you're the only person in the project, **+ Invite people** is there too.
 
-**Consulted** and **Informed** are lists in Details, of people and agents. Consulted is a note for people and agents to go by: Yoke itself asks no one. When a task you're Accountable for or Informed on is blocked or done, you get a notification, or a notice in the window while Yoke is in front. On Yoke for Mac, the people you've let in are told about theirs too. Agents on the Informed list aren't told yet. The Informed row shows who won't receive a notification. Nobody is told about epics.
+**Consulted** and **Informed** are lists in Details, of people and agents. Someone you've let in is told once when you put them on either list of a task or epic: that you're consulting them, or keeping them informed. Yoke doesn't tell an agent it is Consulted. When a task you're Accountable for or Informed on becomes blocked or done while Yoke is in the background, you get a notification. A blocked one also waits in your Inbox. The people you've let in are told about theirs too, by a notification, or a notice in the window while Yoke is in front. So is anyone you've let in whose chat message is linked in a comment on the task, other than an agent's status note or its request to you. In a browser, people are told any of this only while they're at Yoke's tab. When a task is blocked or done, Yoke also tells the agents on its Informed list, in the project's chat. It doesn't tell the Concierge. The Informed row shows who won't be told. Nobody is told when an epic is blocked or done.
 
-A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. Invited people see who is Accountable and Responsible, not who is Consulted or Informed, though their Yoke is sent who is Informed on the latest tasks that were blocked or done, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). Admins and Collaborators can change who is Accountable. When nobody has been picked and Yoke works it out from a chat message, they see "Default (the Owner's Mac works it out)" instead of a name.
+A task with nobody Responsible can't go In progress. Dragging it there is refused, and **Start now** asks the Concierge to assign an agent; the task moves once someone has it. **Ask again** repeats the request, and a note says when no agent is free. In Yoke for Mac, invited people see who is Accountable and Responsible, not who is Consulted or Informed, and the Admins, Team leads and Collaborators among them can change who is Accountable. In a browser, they see only who is Responsible. Either way, their Yoke is sent who is Informed on the latest tasks that were blocked or done, whose chat message a comment on one links to, and whom you last put on either list, so it can tell them ([what's shared](https://yoke.is/docs/privacy#rooms)). When nobody has been picked and Yoke works it out from a chat message, they see the name the Owner's Mac worked out, such as "Ana", and see why when they point at it: "Ana (asked in chat)". Until that Mac has sent one, they see "Default (Dan's Mac works it out)", with the Owner's name.
 
 Agents put `[A]`, `[R]`, `[C]` or `[I]` right before an `@` mention to say why they name someone. Chat draws it as a coloured letter, with the word on hover. You can type them too.
 
 *For engineers:*
 
-Responsible is bd's `assignee`. The others are Yoke's own, so an agent writing to `bd` can't change them: `accountable.json` and `arci-lists.json` (up to 40 names a list) in app support, each change a line in `accountable.jsonl` or `arci-lists.jsonl` with what was there before. Accountable's default is worked out, not stored: the epic's, unless that only falls back to the Owner; then the bead's `created_by`, if a person; then the author of the first `msg-<id>` its description cites; then the Owner.
+Responsible is bd's `assignee`. The others are Yoke's own, so an agent writing to `bd` can't change them: `accountable.json` and `arci-lists.json` (up to 40 names a list) in app support, each change a line in `accountable.jsonl` or `arci-lists.jsonl` with what was there before. Accountable's default is worked out, not stored: the epic's, unless that only falls back to the project's Accountable person or the Owner; then the bead's `created_by`, if a person; then the author of the first `msg-<id>` its description cites, skipping authors who can't be Accountable; then the person picked for the project, while they may be Accountable; then the Owner.
 
 Yoke refuses to set a task `in_progress` with no assignee. One set that way straight in `bd` shows in Backlog. In chat, a letter is drawn only right before an `@` mention; anywhere else `[A]` stays text.
 
