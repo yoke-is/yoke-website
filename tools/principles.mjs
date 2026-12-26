@@ -126,7 +126,7 @@ export const FEATURES = [
   { id: "projects", serves: {
     "small-teams-large-swarms": "Run agents on your other Macs, and see every project in one place." } },
   { id: "shares", serves: {
-    "small-teams-large-swarms": "Decide how much of the swarm each project gets." } },
+    "small-teams-large-swarms": "Agents go to the projects you're working on, with nothing to set." } },
   { id: "images", serves: {
     "humans-and-agents": "Paste a picture, and people and agents both see it.",
     "every-human-superpower": "Show what you mean with a picture." } },

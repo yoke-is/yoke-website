@@ -96,6 +96,8 @@ Added in v0.1.37: **@** also lists people on the Yoke team.
 
 Changed in v0.1.36: an agent's permission prompt goes to the project's lead first.
 
+Added in v0.1.38: choose an option by its picture, and screen videos up to 10 minutes long.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
@@ -127,6 +129,8 @@ To show an agent something on your screen, click the screenshot button next to t
 You don't have to be in Yoke to take one: press `⌘⇧2` in any app, drag over the part you want, and it's attached to the project open in Yoke, ready to send. `Esc` takes nothing.
 
 To make a video instead, drag over part of Yoke's window and press **Video**. Tick **Camera** to appear in a round bubble in the video. You can turn the camera off and on while you record, and it goes off when the video ends. The first time, macOS asks whether Yoke may use your camera; if you say no, the video is made without it. Screen videos need macOS 15 or later.
+
+When an agent shows you options as pictures, labelled **Option A**, **Option B** and so on, point at the one you want and press the check mark. Your choice goes back as a reply to that picture, and your latest choice stays marked.
 
 A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
 
@@ -305,6 +309,8 @@ Added in v0.1.25: each task in progress says when it was last updated, and **In 
 
 Changed in v0.1.30: each epic sits once, in the column its tasks put it in, and the separate Epics column is gone. The filters are buttons beside the Board tab. A task has the same **Discussion** as an epic, in place of its Comments list.
 
+Added in v0.1.38: **Deploy** in an epic's details. The Board also reopens the card you had open, and a message you typed on a card and didn't send is still there, even after you quit Yoke.
+
 *For newcomers:*
 
 The Board is the to-do list your agents keep for you. Every task the Concierge creates appears as a card in one of four columns:
@@ -321,6 +327,8 @@ Click any card to read its details and its **Discussion**: every chat message ab
 Each card in **In progress** says when it last changed, like "Last update 3 hours ago". To find work that has gone quiet, click **Not updated in** in the bar above the Board and pick a time: **Over 1 hour**, **Over 1 day**, **Over 1 week**, or **Over…** to type your own. The lane then keeps only the tasks that haven't changed for that long and says how many it hides. The **×** on the button shows them all again.
 
 Empty Board? Ask the Concierge for something and it shows up here.
+
+To deploy what an epic made, open the epic and find **Deploy**. Choose one of the project's previews, see who can open it and what it costs, then press the deploy button. Yoke remembers the choice for each epic. You see this only in your own projects on this Mac, and for now only people Yoke has invited to try deploys can use it.
 
 *For newcomers, builders and engineers:*
 

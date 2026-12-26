@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.37. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.38. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -388,7 +388,7 @@ Each message's preamble gives the Concierge the work order (priority, then the p
 
 Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.
 
-With **Review blocked tasks and assign ready work** on, a project with **Keep improving this project** ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled `needs-you`, `blocked` or `risk:very-high`. It hands nothing out when Autonomy asks before low-risk actions (as at Intern), when the project shares its swarm with another, or when its share of agents is 0. A pass with nothing to review or hand out sends the Concierge nothing.
+With **Review blocked tasks and assign ready work** on, a project with **Keep improving this project** ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled `needs-you`, `blocked` or `risk:very-high`. It hands nothing out when Autonomy asks before low-risk actions (as at Intern) or when the project shares its swarm with another. A pass with nothing to review or hand out sends the Concierge nothing.
 
 Here or Away is also written to `~/.yoke/presence.json` on each Mac that runs your agents (`mode`, and `automatic` when Yoke's timer set Away), so agents can tell whether an update reaches your phone. Yoke writes it again every 30 s, except while everything is stopped, and agents take you as Here once it's over 2 minutes old.
 
@@ -790,6 +790,8 @@ Added in v0.1.37: **@** also lists people on the Yoke team.
 
 Changed in v0.1.36: an agent's permission prompt goes to the project's lead first.
 
+Added in v0.1.38: choose an option by its picture, and screen videos up to 10 minutes long.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
@@ -821,6 +823,8 @@ To show an agent something on your screen, click the screenshot button next to t
 You don't have to be in Yoke to take one: press `⌘⇧2` in any app, drag over the part you want, and it's attached to the project open in Yoke, ready to send. `Esc` takes nothing.
 
 To make a video instead, drag over part of Yoke's window and press **Video**. Tick **Camera** to appear in a round bubble in the video. You can turn the camera off and on while you record, and it goes off when the video ends. The first time, macOS asks whether Yoke may use your camera; if you say no, the video is made without it. Screen videos need macOS 15 or later.
+
+When an agent shows you options as pictures, labelled **Option A**, **Option B** and so on, point at the one you want and press the check mark. Your choice goes back as a reply to that picture, and your latest choice stays marked.
 
 A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
 
@@ -999,6 +1003,8 @@ Added in v0.1.25: each task in progress says when it was last updated, and **In 
 
 Changed in v0.1.30: each epic sits once, in the column its tasks put it in, and the separate Epics column is gone. The filters are buttons beside the Board tab. A task has the same **Discussion** as an epic, in place of its Comments list.
 
+Added in v0.1.38: **Deploy** in an epic's details. The Board also reopens the card you had open, and a message you typed on a card and didn't send is still there, even after you quit Yoke.
+
 *For newcomers:*
 
 The Board is the to-do list your agents keep for you. Every task the Concierge creates appears as a card in one of four columns:
@@ -1015,6 +1021,8 @@ Click any card to read its details and its **Discussion**: every chat message ab
 Each card in **In progress** says when it last changed, like "Last update 3 hours ago". To find work that has gone quiet, click **Not updated in** in the bar above the Board and pick a time: **Over 1 hour**, **Over 1 day**, **Over 1 week**, or **Over…** to type your own. The lane then keeps only the tasks that haven't changed for that long and says how many it hides. The **×** on the button shows them all again.
 
 Empty Board? Ask the Concierge for something and it shows up here.
+
+To deploy what an epic made, open the epic and find **Deploy**. Choose one of the project's previews, see who can open it and what it costs, then press the deploy button. Yoke remembers the choice for each epic. You see this only in your own projects on this Mac, and for now only people Yoke has invited to try deploys can use it.
 
 *For newcomers, builders and engineers:*
 
@@ -1243,6 +1251,8 @@ Changed in v0.1.21: **Settings → Macs** replaces the Swarms page.
 
 A swarm is a project's Concierge and agents, working together on one Mac. **Settings → Macs** lists the other Macs your projects run on, and says **Can't reach** under one that doesn't answer. Open its project to see why and to try again.
 
+In **Settings**, **Paired Macs** (added in v0.1.38) lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. You can't unpair another Mac from here. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
+
 To have agents work on another Mac, click **Add a Mac**. Pick it from the Macs Yoke finds on your network, or click **Type its address instead**. Choose the project's folder on that Mac, name its swarm and click **Check this Mac**. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.
 
 Yoke doesn't find it? On that Mac, open **System Settings → General → Sharing** and turn on **Remote Login**, then click **Look again**. There's more under [Projects on another Mac](https://yoke.is/docs/projects#remote).
@@ -1251,23 +1261,23 @@ Yoke doesn't find it? On that Mac, open **System Settings → General → Sharin
 
 While Settings is open, `kitchens_overview` reads `kitchen ls` on this Mac and every host a project names, and `kitchen status --kitchen-id` for each running swarm, in parallel, every 10 s and never two reads at once. Macs lists only the other hosts. A failed read says "Couldn't check the other Macs" instead of leaving the last list up, since it may no longer be true.
 
-## Splitting agents across projects
+## Which project gets the next agent
 
-Added in v0.1.17.
+Added in v0.1.17, as a split you set by percentage.
 
-Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set only the split.
+Changed in v0.1.38: agents go to the projects you're active in. The percentages, and the box that set them, are gone.
 
 *For newcomers:*
 
-Every project has its own swarm. With two or more projects, a small badge beside each one in the project menu shows its share of the agents, like **50%**. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.
+Every project has its own swarm. When several projects on a Mac have work waiting, the next agent goes to the one you've been most active in. The quieter ones still get a turn, so none waits forever. There's nothing to set.
 
 *For builders:*
 
-The badge opens **Split agents across projects**. Drag a divider, or focus it and use the arrow keys (Shift moves 5 points), or click a percentage and type a share from 0 to 100. Each project shows its share and about how many agents that is, out of Yoke's own estimate: "Your Macs can run ~N agents at once". Changes save as you make them; there's no Save button. The split starts equal and goes back to equal when you add or remove a project. Yoke tells each project's Concierge to keep within about its share once it has an estimate.
+Your activity is your messages in any channel, steering or interrupting an agent, approving or denying, and the changes you make to tasks on the Board. What agents and other people do doesn't count, though Yoke still answers their requests. After 7 days with nothing from you, Yoke starts no new build agents in a project unless **Keep improving** is on; a message from you ends that at once. Nothing that is running is stopped. A project that was paused at 0% is no longer paused.
 
 *For engineers:*
 
-The split is kept in the window's local storage and sent to the core, which updates each Concierge's preamble 3 s after the split stops changing, and not while Stop is on. The estimate is read each time the dialog opens; a Mac that doesn't answer keeps its last one. A project counts as idle when it has no ready unassigned task and nothing in progress, read within the last 30 minutes; idle projects' shares go to busy ones in proportion to their shares. A 0% project neither lends nor borrows. Remote Plow-agent projects get no badge and don't count toward the two-project minimum.
+Each action counts half as much for every 24 hours since. A quieter project goes next once it has been passed over three times for each other project waiting on that Mac, so the quieter ones together get about every fourth place. How many agents a Mac has room for, the CPU check and the wait between changes are as before. The idle check on each Mac still hands ready tasks to agents already running in a quiet project. Each Concierge that was told a share is told once that it no longer applies. `allocation.json` stays on disk for an older Yoke.
 
 ## Giving a project its own swarm
 
@@ -1558,14 +1568,17 @@ App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `co
 - When a reply is read aloud, its length in characters and your sign-in, to Yoke's relay, to charge your credits. The reply's text stays on your Mac unless you turn on **Use Google natural voice** in **Settings → Read aloud**: then the relay passes Google the text being read, after Yoke takes out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is.
 - When you turn on **Away** in the toolbar, new agent feedback for you, with its screenshots, copied through this Mac's Plow line to your private iMessage chat with that line. Yoke's own notes go there too: that an agent isn't working on a message, or that a message wasn't delivered. They can name the agent and whose message it is, never what it says. **Here** and Stop end the copies; a sent iMessage can't be recalled.
 - A project's `.env` file, to your own 1Password account and the vault you chose in **Settings → 1Password**, only when you press **Back up** on it ([how it works](https://yoke.is/docs/projects#env-backup)). With it go its path in the project, a fingerprint of it (SHA-256), the project's name and Yoke's id for the project.
-- A project's built website files, to Yoke's relay, which publishes them on Cloudflare, only when you press **Deploy preview** in the Ship tab (for the project or a product you add there), or **Deploy preview** on a page's card and then **Deploy and share** (for now, only people Yoke has invited to try deploys can). Hidden files and ones named like keys or secrets are left out. Only signed-in people in the project can open the address, unless you set its **Access** to **Public** or give someone a one-time link to it ([how it works](https://yoke.is/docs/chat-and-board#views)). For a named product, the relay also gets a code made from the product's name, never the name or its folder, which stay on your Mac in `deploys.jsonl` in App support. To charge for a live preview, the relay keeps your account id with it and how far its 30-day credit charge is paid.
+- A project's built website files, to Yoke's relay, which publishes them on Cloudflare, only when you press **Deploy preview** in the Ship tab (for the project or a product you add there), or **Deploy preview** on a page's card and then **Deploy and share**, or the deploy button in an epic's details on the Board (for now, only people Yoke has invited to try deploys can). Hidden files and ones named like keys or secrets are left out. Only signed-in people in the project can open the address, unless you set its **Access** to **Public** or give someone a one-time link to it ([how it works](https://yoke.is/docs/chat-and-board#views)). For a named product, the relay also gets a code made from the product's name, never the name or its folder, which stay on your Mac in `deploys.jsonl` in App support. To charge for a live preview, the relay keeps your account id with it and how far its 30-day credit charge is paid.
 - A cleaned copy of Yoke's recent log, to yoke.is, when you press **Make a secret link** in **Copy logs**, after copying. Copying sends nothing. What goes is exactly the text the dialog shows: your Yoke version, your macOS version, your Mac's type of chip and the log, with everything Yoke doesn't know to be safe replaced by `[hidden]`. Anyone with the link can read it for 7 days, or until you press **Delete link** on the Mac that made it. yoke.is stores the text encrypted, but its server handles the readable text when the link is made and each time it's opened. You need to be signed in: yoke.is keeps which Yoke account made the link, and when, and doesn't show that to people who open the link. The log and that record are deleted when the link is deleted, or about 15 minutes after it expires. Cloudflare, which hosts yoke.is's database, keeps its history for up to 30 days, so whoever runs yoke.is could restore them in that time. The log would still need the link to open; the record of your account wouldn't. Whoever runs yoke.is can remove a link too. Signing out or deleting your Yoke account doesn't delete the link. The recent log also goes with a report or a ticket Help wrote, unless you leave diagnostics out ([what the log can hold there](https://yoke.is/docs/privacy#support)).
+- If you pair this Mac in **Settings → Paired Macs**: its name, the public half of a key made for it and an ID for the Mac, to Yoke's server, and when it was last connected. Until you unpair it, it keeps receiving the projects it hosts on Yoke's server, and can send what its agents write in them and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** pauses that. Unpairing keeps what was already saved.
 
 Your agents (Claude Code and others) talk to their own AI services. That's between you and those services, the same as when you use them without Yoke.
 
 *For engineers:*
 
-Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, write to Yoke with **Create ticket** or **Send DM** in Help or make a secret link to your logs, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)) and, with your access token, when you press **Create ticket** there, `yoke.is/api/tickets/thread` to read and answer the ticket that makes, `yoke.is/api/logs` when you make a secret link to your logs (`yoke.is/api/log-uploads` in versions that make the delete token on your Mac), and `yoke.is/logs/<token>` when you delete one (`yoke.is/api/log-uploads` for an upload your Mac couldn't confirm), `yoke.is/api/support/messages` about every 30 seconds while you're signed in, to check for messages from Yoke's support team (your access token and the number of the last message fetched), the same address when you write to that team (your access token and the message; yoke.is has the relay read your name and verified email addresses from Clerk, and keeps the name, not the addresses, with your Clerk issuer and user id), `yoke.is/api/support/team` for who is on it (your access token), `yoke.is/api/support/ticket-updates` about every 30 seconds while you're signed in, in versions that show support tickets in the Inbox (only your access token; it returns the number, subject, page address, time and first 300 characters of the newest message on each ticket made from your account, if that message is the team's answer from the last 30 days, and, for a member of that team, of the latest message from the person who asked on each ticket waiting for an answer, at most 100 of each; when there are any, yoke.is has the relay read your profile from Clerk to refuse a banned account), the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Ship tab or a page card's **Deploy preview** (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time model fetch (k2-fsa/sherpa-onnx releases), ssh to hosts you configure, the room relay if you use rooms (and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), Clerk sign-in if you use rooms or credits, write to Yoke with **Create ticket** or **Send DM** in Help or make a secret link to your logs, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)) and, with your access token, when you press **Create ticket** there, `yoke.is/api/tickets/thread` to read and answer the ticket that makes, `yoke.is/api/logs` when you make a secret link to your logs (`yoke.is/api/log-uploads` in versions that make the delete token on your Mac), and `yoke.is/logs/<token>` when you delete one (`yoke.is/api/log-uploads` for an upload your Mac couldn't confirm), `yoke.is/api/support/messages` about every 30 seconds while you're signed in, to check for messages from Yoke's support team (your access token and the number of the last message fetched), the same address when you write to that team (your access token and the message; yoke.is has the relay read your name and verified email addresses from Clerk, and keeps the name, not the addresses, with your Clerk issuer and user id), `yoke.is/api/support/team` for who is on it (your access token), `yoke.is/api/support/ticket-updates` about every 30 seconds while you're signed in, in versions that show support tickets in the Inbox (only your access token; it returns the number, subject, page address, time and first 300 characters of the newest message on each ticket made from your account, if that message is the team's answer from the last 30 days, and, for a member of that team, of the latest message from the person who asked on each ticket waiting for an answer, at most 100 of each; when there are any, yoke.is has the relay read your profile from Clerk to refuse a banned account), the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Ship tab, a page card's **Deploy preview** or the details of an epic with a **Deploy** section (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
+
+If you pair this Mac in **Settings → Paired Macs**, `/api/nodes` gets its name, the public half of its key, an ID for the Mac and a signature. Until you unpair it, the Mac keeps a connection to Yoke's server, which carries the projects it hosts there and can carry its agents' output and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** closes it until you resume. Unpairing revokes the key and keeps what was already saved.
 
 Secret links to your logs: **Copy logs** cleans the log on your Mac and puts it on the clipboard. Copying sends nothing. A line keeps its time, its level, the fixed words of the log call that wrote it, and only the fields known to be safe: counts, durations, status codes, Yoke's own ids, words the call itself chooses between, kinds of errors and, for a crash, the place in Yoke's own code. The rest reads `[hidden]`. **Make a secret link** posts that text, which starts with your Yoke version, macOS version and chip architecture, with your access token; yoke.is takes at most 64 KiB. yoke.is has the relay read your name and verified email addresses from Clerk, to refuse a banned account, and keeps neither. In versions that make the delete token on your Mac, the post also carries a SHA-256 hash of that token, which yoke.is keeps with the link. yoke.is encrypts it with AES-GCM under a key made from the link's token and stores neither the token nor the key, so the stored text can't be opened without the link. The server does handle the plain text when the link is made and each time it's opened. Anyone with the link can read it for 7 days. yoke.is keeps which account made the link (its Clerk issuer and user id), when, and when it expires, to cap an account at 10 live links and so whoever runs yoke.is can remove links, and stores no IP address with the link. An expired link stops working at once, and a job that runs every 15 minutes deletes its row. **Delete link** deletes the row at once, with a token kept only on the Mac that made the link. An upload can also be deleted with its delete token alone, without its link, at `yoke.is/api/log-uploads`: yoke.is then keeps a SHA-256 hash of that token for 7 days, without your account, so a copy that arrives late isn't stored. Cloudflare, which hosts the database, keeps its history for up to 30 days, so a deleted row could be restored in that time. Its text still needs the link to open; the account's issuer and user id aren't encrypted. Signing out or deleting your Yoke account doesn't delete the row.
 
@@ -1831,7 +1844,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online.
 
 ## More features
 
@@ -1849,9 +1862,9 @@ Projects on this Mac and on others over ssh, each with its own light. Open this 
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
-### Split agents across projects
+### Agents go where you're active
 
-Each project shows its share of your agents. Click a share to change the split.
+When several projects have work waiting, the next agent goes to the one you've been most active in. Quieter ones still get a turn.
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
