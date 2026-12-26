@@ -17,6 +17,10 @@ run_worker_first = [
   "/llms.txt", "/llms-full.txt", "/blog/rss.xml", "/docs.md", "/features.md",
   "/docs/agents.md", "/docs/chat-and-board.md", "/docs/install.md", "/docs/multiplayer.md",
   "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md", "/blog/why-im-building-yoke.md",
+  "/handbook/traffic-circles.md", "/handbook/know-your-waterline.md", "/handbook/one-name.md",
+  "/handbook/open-inside.md", "/handbook/every-question.md", "/handbook/rocks-before-sand.md",
+  "/handbook/bring-the-pain.md", "/handbook/draw-it-first.md", "/handbook/say-it-back.md",
+  "/handbook/correct-once.md", "/handbook/point-then-multiply.md",
 ]
 
 [[d1_databases]]
