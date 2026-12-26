@@ -1,3 +1,4 @@
+import { EVENTS, FEATURES } from '../src/app-events.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -670,4 +671,47 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
   assert.match(text, /through a relay \(default (<code>|`)https:\/\/yoke\.is(<\/code>|`)/, file);
   assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the Owner presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the Owner presses \*\*Move sharing to the live server\*\*/, file);
  }
+});
+
+// Counting something new in the app starts with a word on the Worker's list, so a word new there needs its words here.
+test('the privacy page names each feature the Worker takes from the Mac app, or the app does not send it', async () => {
+ const levels = (await read('docs/privacy.html')).split('<h2 id="usage">')[1].split('<h2 ')[0].split('<div class="doc-level"');
+ const [plain, engineer] = ['novice builder', 'engineer'].map(level => levels.find(part => part.startsWith(` data-level="${level}">`)));
+ const said = {
+  chat: 'Chat, ', board: 'Board, ', library: 'Library, ', memory: 'Memory, ', deploy: 'Ship, ', shipped: 'Use, ', inbox: 'Inbox, ', people: 'People and ', settings: 'and Settings',
+  message_sent: 'sent a message', direct_message_sent: 'or a direct message', voice_used: 'used voice', sketch_attached: 'attached a sketch', screenshot_taken: 'took a screenshot', short_recorded: 'recorded a short',
+  project_added: 'added a project', agent_added: 'added or retired an agent', agent_retired: 'added or retired an agent', autonomy_changed: "an agent's autonomy", job_changed: 'or a job', task_moved: 'moved or changed a task', task_changed: 'moved or changed a task',
+  library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', stop_used: 'resumed after stopping everything',
+ };
+ // Not sent: these, and which section of Settings was opened.
+ const notSent = ['call', 'inbox_item_answered', 'page_made_public', 'search', 'task_created'];
+ assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent);
+ for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && plain.includes(words) && engineer.includes(`<code>${word}</code>`), word);
+ // A new event or field fails here until the page has it. Not sent: app_problem, and app_day's hours and voice.
+ assert.deepEqual(Object.fromEntries(Object.entries(EVENTS.mac).map(([event, fields]) => [event, Object.keys(fields)])), {
+  app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
+  app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai'],
+  app_feature_used: ['feature', 'count'], app_problem: ['kind'],
+ });
+ for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
+});
+
+test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
+ const page = await read('docs/privacy.html');
+ const usage = page.split('<h2 id="usage">')[1]?.split('<h2 ')[0] ?? '';
+ const tier = level => usage.split(new RegExp(`<div class="doc-level" data-level="${level}">`))[1]?.split('<div class="doc-level"')[0] ?? '';
+ for (const words of [/It's on unless you turn it off/, /<strong>Show what was sent<\/strong> under <strong>Anonymous usage<\/strong>, in Settings or the menu at the bottom of the sidebar/, /Closing the note counts as <strong>OK<\/strong>/, /it has no Settings: choose <strong>Anonymous usage<\/strong> from the menu at the bottom of the sidebar/, /Before anything is counted, Yoke shows you a note that says what it sends/, /If you quit without answering, the note comes back the next time you open Yoke/, /<strong>Turn off<\/strong> beside <strong>OK<\/strong>/, /nothing is sent until the note has been up for 10 minutes/, /PostHog doesn't get your network address/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/, /In versions that have an <strong>Anonymous usage<\/strong> switch, Yoke for Mac shares anonymous usage/, /Earlier versions never send usage counts/, /Memory, Ship, Use, Inbox/, /sharing started where Yoke was already in use/, /invited someone or made an invite link/]) assert.match(tier('novice builder'), words);
+ for (const words of [/On by default, but nothing is counted until the note has been on screen \(again after each restart, until you answer it\)/, /closing it saves the same choice as <strong>OK<\/strong>/, /yoke\.is\/ph\/app/, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Only in versions that have the <strong>Anonymous usage<\/strong> switch; earlier versions send none of this/, /<code>v: 1<\/code>, its format, and <code>source: mac<\/code>/, /<code>app_installed<\/code>, <code>app_first_counted<\/code>/, /<code>app_day<\/code>/, /<code>app_feature_used<\/code>/, /with no answer nothing is sent until it has been up 10 minutes/, /PostHog gets the Worker's address and not yours/, /stores only a salted hash of your address/, /Everything the app sends is listed here/, /refuses a whole batch if anything in it is off its list\. A batch it takes goes on to PostHog/]) assert.match(tier('engineer'), words);
+ const local = page.split('<h2 id="local">')[1].split('<h2 ')[0];
+ for (const words of [/In versions that have an <strong>Anonymous usage<\/strong> switch, Yoke counts which features you use unless you turn that off/, /you can turn usage counts off/, /<code>usage-sent\.jsonl<\/code>/]) assert.match(local, words);
+ assert.match(page, /In versions that have an <strong>Anonymous usage<\/strong> switch, unless you turn it off: which features/);
+ assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /Yoke's usage endpoint \(<code>yoke\.is\/ph\/app<\/code>\)/);
+ for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics|us\.i\.posthog\.com\/batch|only if you share anonymous usage/, file);
+});
+
+test('the privacy page says how the hosted-page count uses an address, and which signals opt out', async () => {
+ const [plain, engineer] = (await read('docs/privacy.html')).split('<h2 id="visits">')[1].split('data-level="engineer"');
+ assert.match(plain, /The count uses your network address briefly, to limit requests and make the code, and leaves it out of what PostHog gets/);
+ assert.match(engineer, /uses the IP address briefly, to limit requests and make that HMAC, and leaves it out of the event/);
+ assert.match(engineer, /a request with <code>DNT: 1<\/code> or <code>Sec-GPC: 1<\/code> isn't counted/);
 });
