@@ -11,12 +11,13 @@ routes = [{ pattern = "yoke.is/*", zone_name = "yoke.is" }]   # your own domain 
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"   # unknown paths 404; never fall back to index.html (keeps /api honest)
-# The text files in src/text-assets.js go through the Worker too, for their charset.
+# The text files in src/text-assets.js go through the Worker too, for their charset, and the blog, for the
+# posts kept in the database (src/blog.js).
 run_worker_first = [
-  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/contributors", "/contributors/", "/app-images/*", "/join/*", "/admin", "/admin/", "/support/mine", "/support/mine/", "/logs/*",
-  "/llms.txt", "/llms-full.txt", "/blog/rss.xml", "/docs.md", "/features.md",
+  "/api/*", "/ph/*", "/changelog", "/changelog/*", "/contributors", "/contributors/", "/app-images/*", "/join/*", "/admin", "/admin/", "/support/mine", "/support/mine/", "/logs/*", "/blog", "/blog/*",
+  "/llms.txt", "/llms-full.txt", "/docs.md", "/features.md",
   "/docs/agents.md", "/docs/chat-and-board.md", "/docs/install.md", "/docs/multiplayer.md",
-  "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md", "/blog/why-im-building-yoke.md",
+  "/docs/privacy.md", "/docs/projects.md", "/docs/voice.md",
   "/handbook/traffic-circles.md", "/handbook/know-your-waterline.md", "/handbook/one-name.md",
   "/handbook/open-inside.md", "/handbook/every-question.md", "/handbook/rocks-before-sand.md",
   "/handbook/bring-the-pain.md", "/handbook/draw-it-first.md", "/handbook/say-it-back.md",

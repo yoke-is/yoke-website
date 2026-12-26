@@ -227,7 +227,7 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
   const root = new URL("../", import.meta.url);
   const pages = (await readdir(new URL("public/", root), { recursive: true }))
     .filter((f) => f.endsWith(".html") && !f.startsWith("vendor")).map((f) => `public/${f}`);
-  const sources = [...pages, "src/changelog.js", "src/contributors.js", "tools/blog.mjs"];
+  const sources = [...pages, "src/changelog.js", "src/contributors.js", "src/blog-render.js"];
   let footers = 0;
   for (const file of sources) {
     const text = await readFile(new URL(file, root), "utf8");
