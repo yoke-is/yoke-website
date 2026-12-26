@@ -100,7 +100,7 @@
       if (tone) listen.dataset.tone = tone;
       caption.textContent = words ?? "";
     };
-    // The key drawn as a pill, as on the button.
+    // Push to talk at rest: "[Fn] to talk", with the key as a pill.
     const idle = () => {
       state("idle", " to talk");
       caption.prepend(Object.assign(document.createElement("kbd"), { className: "talk-key", textContent: "Fn" }));
@@ -233,10 +233,6 @@
     } else setMode("speak");
   }
 })();
-
-import('/feature-links.mjs').then(({ installSectionLinks }) => {
-  installSectionLinks(document, location, navigator.clipboard);
-}).catch((error) => console.error('Feature section links', error));
 
 import('/voice-chapters.mjs').then(({ installVoiceChapters }) => {
   installVoiceChapters(document);

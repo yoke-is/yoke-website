@@ -49,10 +49,10 @@
 .yk .deploy-kw-probes { margin: 4px 0 0; padding-left: 18px; }
 .yk .deploy-preview { margin: 20px 0 0; max-width: 720px; }
 .yk .deploy-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.yk .deploy-site, .yk .deploy-take-down, .yk .deploy-roll-back { background: var(--ink); color: var(--white); padding: 7px 12px; border-radius: 6px; }
-.yk .deploy-site, .yk .deploy-document { background: var(--amber); color: var(--on-light); }
+.yk .deploy-site, .yk .deploy-take-down, .yk .deploy-roll-back, .yk .epic-deploy { background: var(--ink); color: var(--white); padding: 7px 12px; border-radius: 6px; }
+.yk .deploy-site, .yk .deploy-document, .yk .epic-deploy { background: var(--amber); color: var(--on-light); }
 .yk .deploy-take-down { background: var(--danger); }
-.yk .deploy-site:disabled, .yk .deploy-take-down:disabled, .yk .deploy-roll-back:disabled { opacity: 0.6; }
+.yk .deploy-site:disabled, .yk .deploy-take-down:disabled, .yk .deploy-roll-back:disabled, .yk .epic-deploy:disabled { opacity: 0.6; }
 .yk .deploy-live, .yk .deploy-skipped { overflow-wrap: anywhere; }
 .yk .deploy-preview h4 { margin: 18px 0 6px; font-size: 13px; }
 .yk .deploy-preview .ask-public { margin: 6px 0 12px; }
@@ -60,7 +60,7 @@
 .yk .deploy-add-product { margin-top: 14px; }
 .yk .deploy-product-form { max-width: 720px; }
 .yk .deploy-product-form label { display: grid; gap: 5px; max-width: 320px; }
-.yk .deploy-product-form input { min-width: 0; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; }
+.yk .deploy-product-form input, .yk .epic-deploy-target { min-width: 0; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; }
 .yk .deploy-product-folder { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; overflow-wrap: anywhere; }
 .yk .deploy-history { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: 12px; }
 .yk .deploy-history li { border-top: 1px solid var(--rule); padding: 6px 0; overflow-wrap: anywhere; }
@@ -104,6 +104,10 @@
 .yk .ship-legend { display: flex; gap: 3px; align-items: center; font-size: 11px; color: var(--muted); margin-top: 8px; }
 .yk .ship-legend .ship-day { margin: 0 1px; }
 .yk .ship-legend .ship-legend-gap { margin-left: 12px; }
+.yk .epic-deploy-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.yk .epic-deploy-target { max-width: 100%; background: var(--white); }
+.yk .epic-deploy-status { overflow-wrap: anywhere; white-space: pre-line; }
+.yk .epic-deploy-status:empty { display: none; }
 
 /* Site adjustments: the demo's Refresh is a span on /features, and the note has no browser margin. */
 .yk .deploy-refresh { background: #fff; }

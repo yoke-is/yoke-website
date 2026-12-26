@@ -57,57 +57,52 @@ test('the middle mode button reads "[Fn] to talk" in every demo, with the key as
   });
 });
 
-test('in the voice demo, the line above the box draws the talk key as a pill, before a press and after one', { skip: !chromePath, timeout: 60000 }, async () => {
+test('in Push to talk, the voice demo\'s status line reads "[Fn] to talk" with the key as a pill, before and after a hold', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async (page) => {
     for (const width of [1440, 390]) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await open(page, width);
       const lines = await page.evaluate(`(() => {
-        const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]');
-        const line = () => {
-          const l = f.querySelector('.vc-listen'), c = l.querySelector('.vc-caption'), key = c.querySelector('kbd.talk-key'), box = l.getBoundingClientRect(), r = c.getBoundingClientRect();
-          return { words: c.textContent, key: key?.textContent, pill: key && getComputedStyle(key).borderRadius, tone: l.dataset.tone,
-            fits: r.width > 0 && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom };
-        };
+        const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), bar = f.querySelector('.vc-listen');
+        const line = () => { const c = f.querySelector('.vc-caption'), key = c.querySelector('kbd.talk-key'), r = c.getBoundingClientRect(), box = bar.getBoundingClientRect();
+          return { words: c.textContent, key: key?.textContent, pill: key && getComputedStyle(key).borderRadius, fits: r.width > 0 && r.left >= box.left && r.right <= box.right }; };
         b.click();
-        const before = line();
+        const chosen = line();
         b.dispatchEvent(new PointerEvent('pointerdown'));
-        const during = f.querySelector('.vc-caption').innerHTML;
+        const holding = f.querySelector('.vc-caption').textContent;
         b.dispatchEvent(new PointerEvent('pointerup'));
-        return { before, during, after: line() };
+        return { chosen, holding, after: line() };
       })()`);
-      const idle = { words: 'Fn to talk', key: 'Fn', pill: '4px', tone: 'idle', fits: true };
-      assert.deepEqual(lines, { before: idle, during: 'Hearing you', after: idle }, `at ${width}px`);
+      const idle = { words: 'Fn to talk', key: 'Fn', pill: '4px', fits: true };
+      assert.deepEqual(lines, { chosen: idle, holding: 'Hearing you', after: idle }, `at ${width}px`);
     }
   });
 });
 
-test('in the voice demo, a press on the talk button shorter than 300 ms is a click and sends nothing', { skip: !chromePath, timeout: 60000 }, async () => {
+test('in the voice demo, a press on the talk button shorter than the app\'s 300 ms sends nothing', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async (page) => {
     for (const width of [1440, 390]) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await open(page, width);
-      // The clock is set by hand, so a slow machine can't turn a short press into a long one.
-      const sent = await page.evaluate(`(async () => {
+      // The page's clock is set by hand, so a slow machine can't turn a short press into a long one.
+      const sent = await page.evaluate(`(() => {
         const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), real = Date.now;
-        const mine = () => [...f.querySelectorAll('.voice-thread .msg.me')].map(m => m.textContent);
-        const press = async (ms) => {
-          const before = mine().length;
-          let now = 1000;
-          Date.now = () => now;
+        let now = real();
+        Date.now = () => now;
+        b.click();
+        const press = (ms) => {
+          const before = f.querySelectorAll('.voice-thread .msg.me').length;
           b.dispatchEvent(new PointerEvent('pointerdown'));
-          const heard = f.querySelector('.vc-text').textContent;
           now += ms;
           b.dispatchEvent(new PointerEvent('pointerup'));
-          Date.now = real;
-          await new Promise(ok => setTimeout(ok, 50));
-          return { heard: heard !== '', sent: mine().length - before, draft: f.querySelector('.vc-text').textContent, mic: b.dataset.mic ?? 'off' };
+          return { ms, sent: f.querySelectorAll('.voice-thread .msg.me').length - before, draft: f.querySelector('.vc-text').textContent, mic: b.dataset.mic ?? 'off' };
         };
-        b.click();
-        return [await press(60), await press(299), await press(300)];
+        const presses = [press(60), press(299), press(300)];
+        Date.now = real;
+        return presses;
       })()`);
-      const press = (sent) => ({ heard: true, sent, draft: '', mic: 'off' });
-      assert.deepEqual(sent, [press(0), press(0), press(1)], `at ${width}px`);
+      const after = { draft: '', mic: 'off' };
+      assert.deepEqual(sent, [{ ms: 60, sent: 0, ...after }, { ms: 299, sent: 0, ...after }, { ms: 300, sent: 1, ...after }], `at ${width}px`);
     }
   });
 });

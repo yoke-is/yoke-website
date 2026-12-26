@@ -216,9 +216,9 @@ test("hero demo slot: hidden while empty, full width when filled", async () => {
   assert.match(css, /^\.hero-demo \{ grid-column: 1 \/ -1;/m);
 });
 
-test("features: everything traces back to a person, shown as an owned agent and an attributed memory", () => {
+test("features: every agent belongs to a person, shown as an owned agent and an attributed memory", () => {
   const trace = html.match(/<section class="fband wrap trace-band" id="trace"[\s\S]*?<\/section>/)[0];
-  assert.match(trace, /<h2 id="f-trace">Everything traces back to a <span class="accent">person<\/span>/);
+  assert.match(trace, /<h2 id="f-trace">Every agent belongs to a <span class="accent">person<\/span>/);
   assert.equal((trace.match(/<p>/g) || []).length, 1, "one line of copy");
   assert.match(trace, /<span class="trace-owner">DROdio’s agent<\/span>/);
   assert.match(trace, /<span class="trace-who">Priya Raman said it · [^<]+<span class="trace-link">Open message →<\/span><\/span>/);
@@ -230,11 +230,11 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
   assert.match(html, /<h2 id="f-agents">See the whole swarm in one <span class="accent">glance<\/span><\/h2>/);
   assert.match(html, /<h3 id="f-local">Your swarm, your machines, your files<\/h3>/);
   for (const promise of [/no hosted service/i, /never leaves/i, /runs on your Mac/i]) assert.doesNotMatch(html, promise);
-  assert.match(html, /<h2 id="f-swarm">Built for teams of 2–100 people and 2–100 <span class="accent">agents<\/span> to swarm together effectively\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
+  assert.match(html, /<h2 id="f-swarm">Built for a few people leading many <span class="accent">agents<\/span>\.<\/h2>\s*<p>You and your team\. Everyone’s agents swarming\. One software factory to build together\.<\/p>/);
   assert.match(html, /You don’t have to be technical to use Yoke\. Invite anyone/);
   assert.match(html, /<h2 id="f-canvas">Humans sketch\. Agents <span class="accent">build<\/span><\/h2>/);
   const order = [...html.matchAll(/<section class="fband wrap[\w -]*" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ["swarm", "trace", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
+  assert.deepEqual(order, ["swarm", "trace", "arci", "concierge", "board", "voice", "read-aloud", "attention", "sparkle", "rooms", "canvas", "agents", "deploy"]);
 });
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
@@ -302,12 +302,12 @@ test("mini demos: copy-on-drag shows the app's copy bar, Copied and Ask about th
   assert.match(css, /\.yk \.yk-copy \{/, "app-ui.css carries the app's copy bar");
 });
 
-test("mini demos: v0.1.17's shares, image feedback, reply quotes and limit banner, in the app's markup", async () => {
+test("mini demos: agents by activity, image feedback, reply quotes and limit banner, in the app's markup", async () => {
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const shares = mini("shares");
-  assert.deepEqual([...shares.matchAll(/<\/span><span class="alloc-badge">(\d+%)<\/span><\/li>/g)].map((m) => m[1]), ["60%", "30%", "10%"]);
-  assert.match(css, /\.yk \.projects li > \.alloc-badge \{/);
+  assert.match(shares, /the next agent goes to the one you've been most active in/);
+  assert.doesNotMatch(shares, /alloc-badge|\d+%/);
   const reactions = mini("reactions");
   assert.match(reactions, /<div class="message-media">[\s\S]*<div class="image-feedback"><div class="image-tools" role="toolbar"/);
   assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Annotate"]);

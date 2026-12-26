@@ -90,6 +90,9 @@ ${html}
 // The post's text without figure blocks, for plain-text copies such as llms-full.txt.
 export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.test(b.trim())).join("\n\n");
 
+/** A heading's id, from its words. */
+export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 // The Markdown posts use: paragraphs, ## and ### headings, "- " lists, `code`, **bold**, *em*, [links](url)
 // and {{figure}} blocks. Anything else that would render wrongly (other headings, code fences, unsafe
 // links, unknown figures) throws.
@@ -98,7 +101,7 @@ export function markdown(body, figures = {}) {
   let headings = 0;
   const anchor = (text) => {
     headings++;
-    const base = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `section-${headings}`;
+    const base = slugOf(text) || `section-${headings}`;
     const n = (ids.get(base) || 0) + 1;
     ids.set(base, n);
     return n === 1 ? base : `${base}-${n}`;
@@ -165,6 +168,7 @@ function page({ title, description, path, type, main, image = "/og.png", image_a
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
   <script src="/blog-subscribe.js" defer></script>${script ? `
   <script src="${script}" defer></script>` : ""}
@@ -274,7 +278,7 @@ function indexPage(posts) {
     return `      <li class="blog-item${p.image ? " has-thumb" : ""}">${p.image ? `
         <a class="blog-thumb" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" width="${d.width}" height="${d.height}" loading="lazy"></a>` : ""}
         <div class="blog-item-text">
-          <h2><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
+          <h2 id="${p.slug}"><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
           ${byline(p)}
           <p>${esc(p.description)}</p>
           ${tags(p)}
