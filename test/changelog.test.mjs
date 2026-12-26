@@ -311,6 +311,12 @@ test("pictures: every file has a row and every row its file, at the size it says
   }
 });
 
+test("pictures: the two menus' descriptions name the groups their pictures show", () => {
+  const alt = (id) => PICTURES.find((p) => p.src === `/changelog-pictures/${id}.webp`).alt;
+  assert.equal(alt("mention-menu"), "The message box’s @ menu, with people, agents, chats and epics in groups");
+  assert.equal(alt("command-k"), "Command-K with results drawn like the @ menu: people, agents, settings and actions in groups");
+});
+
 test("pictures: an area's picture links to a section that is on the Features page", () => {
   const features = readFileSync(new URL("../public/features.html", import.meta.url), "utf8");
   assert.deepEqual(Object.keys(AREA_PICTURES), ["chat", "voice", "board", "agents", "teams", "setup", "security"]);
