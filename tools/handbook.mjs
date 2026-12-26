@@ -190,7 +190,7 @@ ${COVER}
         <p>Good companies run on a few shared principles, written down or not. People say what they want, and why. One person is responsible and accountable for the outcome, and that person runs with it, and often surprises the team with the result.</p>
         <p>When everyone in the company is a person, you can leave a lot of that vague. People ask over lunch, notice a frown and go home at six. The slow pace catches most mistakes before they spread.</p>
         <p>Agents take away the slack. They never sleep, and one becomes forty, then thousands. More and more, they work from what you meant rather than a list of steps. A fully empowered swarm rarely waits. It goes fast in whatever direction you gave it, right or wrong.</p>
-        <p>So the hard part moves to the people. You have to understand what each other want before you can ask for it clearly. When two people pull different ways, a team has an awkward week. A swarm has built both by morning, and now they have to be untangled.</p>
+        <p>So the hard part moves to the people. You have to understand what your teammates want before anyone can ask for it clearly. When two people pull different ways, a team has an awkward week. A swarm has built both by morning, and now they have to be untangled.</p>
         <p>That’s what this handbook is for. It spends little time on speed, and a lot on direction, ownership and your attention. The docs tell you which button to press. This tells you how we think you should work, and it takes sides. Most of it holds whichever agents you use.</p>
       </div>
     </section>
@@ -201,9 +201,9 @@ ${COVER}
         <p>You shouldn’t have to invent a way of working before you can start. Yoke has opinions about how a swarm should run, and they’re there from the first day.</p>
         <dl class="opinions">
           <div><dt>One place to ask</dt><dd>Each project has a <a href="/features#concierge">Concierge</a>. Say what you want in plain words, and it hands out the work.</dd></div>
-          <div><dt>Freedom, with a limit</dt><dd>Agents start at <a href="/features#autonomy">Teammate</a>. They’re told to go ahead with work that can be undone, and to ask before high-risk steps.</dd></div>
+          <div><dt>Freedom, with a limit</dt><dd>Agents start at <a href="/features#autonomy">Teammate</a>. They’re told to go ahead with work that can be undone, and to ask before high-risk steps and medium-risk merges.</dd></div>
           <div><dt>One person answers for it</dt><dd>Every task shows <a href="/docs/chat-and-board#people">who is Accountable</a>. It’s always a person, never an agent.</dd></div>
-          <div><dt>One list of what needs you</dt><dd>It waits in your <a href="/docs/chat-and-board#inbox">Inbox</a>, from all your projects, most urgent first.</dd></div>
+          <div><dt>One list of what needs you</dt><dd>It waits in your <a href="/docs/chat-and-board#inbox">Inbox</a>, from all your projects. In each list there, the highest priority comes first.</dd></div>
           <div><dt>One memory</dt><dd>What you ask agents to remember stays with the project, in <a href="/docs/chat-and-board#memory">Memory</a>, and your agents read it before they work.</dd></div>
         </dl>
         <p>These are opinions, not walls. When yours are better, change the settings, rewrite what agents are told, or change the code.</p>

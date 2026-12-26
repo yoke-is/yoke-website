@@ -2342,7 +2342,7 @@ What gets past all three is worth your time. It’s usually a matter of taste, m
 
 You talk to one [Concierge](https://yoke.is/features#concierge), not to every agent.
 
-What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects, with the most urgent at the top.
+What needs you waits in one [Inbox](https://yoke.is/docs/chat-and-board#inbox), across all your projects. In each list there, the highest priority comes first.
 
 When all an agent needs is your go-ahead, the answer is one click on **Approve**.
 
