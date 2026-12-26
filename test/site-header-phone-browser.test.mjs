@@ -93,9 +93,9 @@ test('the header offers Sign in and Sign up, and Open Yoke once Clerk says the v
   });
 });
 
-// The font is spaced until the nav's links are as wide together as in Arial Black, one of the widest a visitor may
-// have, so the test measures the same on a computer without it.
-const ARIAL_BLACK_LINKS = 715;
+// Arial Black is one of the widest fonts a visitor may have. Whatever font this computer has instead is spaced until this
+// text is as wide as Arial Black makes it, so the header measures the same everywhere, and a longer header measures longer.
+const SAMPLE = 'Features Docs Handbook Blog GitHub Get Yoke for Mac Changelog Sign in Sign up', ARIAL_BLACK_WIDTH = 673;
 test('the home header keeps one row, inside the screen, in a very wide font', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async ({ origin, send, evaluate, sleep }) => {
     await send('Page.navigate', { url: origin + '/' });
@@ -105,12 +105,14 @@ test('the home header keeps one row, inside the screen, in a very wide font', { 
     const lines = await evaluate(`(() => { const r = document.createRange(); r.selectNodeContents([...document.querySelector('.site-header > nav .nav-cta').childNodes].at(-1)); return new Set([...r.getClientRects()].map(b => b.top)).size; })()`);
     assert.equal(lines, 1, 'the download link keeps one line on the narrowest phone in the usual font');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false });
-    const total = await evaluate(`(() => { const s = document.documentElement.style, header = document.querySelector('.site-header');
+    const sample = await evaluate(`(() => { const s = document.documentElement.style, header = document.querySelector('.site-header');
       for (const v of ['--text', '--display']) s.setProperty(v, '"Arial Black", sans-serif');
-      const links = px => { header.style.letterSpacing = px + 'px'; return [...header.querySelectorAll('.site-header > nav > a')].reduce((sum, a) => sum + a.getBoundingClientRect().width, 0); };
-      const plain = links(0);
-      return links((${ARIAL_BLACK_LINKS} - plain) / (links(1) - plain)); })()`);
-    assert.ok(Math.abs(total - ARIAL_BLACK_LINKS) < 3, `the links are ${total}px wide together`);
+      const probe = document.createElement('span'); probe.textContent = ${JSON.stringify(SAMPLE)};
+      probe.style.cssText = 'position:absolute;white-space:nowrap;font-size:15px;font-weight:500'; header.append(probe);
+      const width = px => { header.style.letterSpacing = px + 'px'; return probe.getBoundingClientRect().width; };
+      const plain = width(0), spaced = width((${ARIAL_BLACK_WIDTH} - plain) / (width(1) - plain));
+      probe.remove(); return { plain, spaced }; })()`);
+    assert.ok(Math.abs(sample.spaced - ARIAL_BLACK_WIDTH) < 3, `the sample is ${sample.spaced}px wide`);
     const wrong = [];
     for (const width of [320, 340, 360, 390, 720, 1024, 1159, 1160, 1199, 1200, 1280, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 500 });
