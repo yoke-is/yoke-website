@@ -7,8 +7,9 @@ export function sectionLink(href, id) {
   return url.href;
 }
 
-export async function copySectionLink(href, id, clipboard, status) {
-  const url = sectionLink(href, id);
+export const copySectionLink = (href, id, clipboard, status) => copyLink(sectionLink(href, id), clipboard, status);
+
+async function copyLink(url, clipboard, status) {
   status.textContent = '';
   try {
     await clipboard.writeText(url);
@@ -52,8 +53,19 @@ export function installSectionLinks(document, location, clipboard) {
     status.className = 'section-copy-status';
     status.setAttribute('role', 'status');
     button.addEventListener('click', () => copySectionLink(location.href, id, clipboard, status));
-    heading.append(button, status);
+    const at = document.createElement('span');
+    at.className = 'section-copy-at';
+    at.append('\u2060', button);   // a word joiner: it keeps the mark on the last word's line
+    heading.append(at, status);
   }
 }
 
-if (globalThis.document) installSectionLinks(document, location, navigator.clipboard);
+if (globalThis.document) {
+  installSectionLinks(document, location, navigator.clipboard);
+  // A change on the changelog comes with its link in the page: pressing it copies its address too. A click
+  // that opens it elsewhere (a new tab or window) is left to the browser.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a.section-copy');
+    if (link && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) copyLink(link.href, navigator.clipboard, link.closest('details').querySelector('.section-copy-status'));
+  });
+}

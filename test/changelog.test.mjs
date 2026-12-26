@@ -210,7 +210,7 @@ test("page: an entry has its date, type and area badges, and a title that expand
   assert.match(html, /<li class="cl-entry" id="aaaaaaa-pick-an-agent-from-your-chats" data-type="feature" data-cats="agents">/);
   assert.match(html, /<time datetime="2026-12-12T18:40:00.000Z">Dec 12, 2026<\/time> <span>10:40 AM PST<\/span>/);
   assert.match(html, /class="cl-type cl-feature" data-type="feature"[^>]*>Feature<\/button><span class="cl-in">in<\/span><button type="button" class="cl-cat" data-cat="agents"[^>]*>AI agents</);
-  assert.match(html, /<details open>\s*<summary>Pick an agent from your chats<\/summary>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
+  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats<span class="section-copy-at">&#8288;<a class="section-copy" href="\/changelog\?item=aaaaaaa-pick-an-agent-from-your-chats" [^>]*>.*?<\/a><\/span><\/summary><span [^>]*><\/span>\s*<div class="cl-body"><p>Adding an agent is now one click.<\/p><ul><li>No chat IDs to paste<\/li><\/ul><\/div>/);
 });
 
 test("page: releases are milestones placed by publish time, above the changes they shipped", () => {
@@ -257,7 +257,7 @@ test("page: no section or entry shows a drawing", () => {
 
 test("page: an entry reads date, labels, picture, then its words, and the picture links to its full size", () => {
   const [html] = timeline([validEntry(entry({ title: "Reply threads open beside the chat", categories: ["chat", "design"] }))], []).filter((h) => h.includes("cl-entry"));
-  const order = ["cl-when", "cl-badges", "cl-shot", "<summary>", "cl-body"].map((c) => html.indexOf(c));
+  const order = ["cl-when", "cl-badges", "cl-shot", "<summary ", "cl-body"].map((c) => html.indexOf(c));
   assert.ok(order.every((at) => at > 0));
   assert.deepEqual(order, order.toSorted((a, b) => a - b));
   assert.match(html, /<a class="cl-shot" href="\/changelog-pictures\/reply\.webp" aria-label="Show larger: A message and its reply in a thread, open beside the chat"><img src="\/changelog-pictures\/reply\.webp" alt="A message and its reply in a thread, open beside the chat" width="1800" height="1012" loading="lazy"/);
@@ -664,7 +664,7 @@ test("changelog page: amber 'Change' in the title, no subtitle or email heading,
   assert.doesNotMatch(html, /<p>Everything we ship to Yoke, and why\.<\/p>|Get new changes by email/);
   assert.match(html, /<label for="cl-email" class="visually-hidden">/, "the email box keeps an accessible name");
   assert.match(html, /<p class="cl-subscribe-status visually-hidden" role="status" aria-live="polite"><\/p>/, "the live region is in the page, not hidden");
-  assert.match(html, /<details open>\s*<summary>Pick an agent from your chats/);
+  assert.match(html, /<details open>\s*<summary aria-label="Pick an agent from your chats">Pick an agent from your chats/);
 });
 
 // ---- A release's own pictures ----------------------------------------------------------------------------

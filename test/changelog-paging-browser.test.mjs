@@ -126,6 +126,74 @@ test('changelog paging: an ?item= page shows no filter the server didn\'t apply,
  },serve);
 });
 
+test('changelog paging: hovering a title shows its link, which goes to that change and keeps the filter on screen',{skip:!chromePath,timeout:60000},async()=>{
+ await withBrowser(async(b)=>{
+  const {evaluate,send,errors}=b;
+  await open(b,'/changelog?area=board');
+  await send('Emulation.setDeviceMetricsOverride',{width:1100,height:700,deviceScaleFactor:1,mobile:false});
+  const slug=entries[8].slug,entry=`document.getElementById(${JSON.stringify(slug)})`,href=`/changelog?item=${slug}`;
+  const at=(sel)=>evaluate(`(()=>{const r=${entry}.querySelector('${sel}').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+  const mouse=(type,p,more={})=>send('Input.dispatchMouseEvent',{type,...p,...more});
+  const shown=()=>evaluate(`[...document.querySelectorAll('a.section-copy')].filter(a=>getComputedStyle(a).opacity==='1').map(a=>a.closest('.cl-entry').id)`);
+  await evaluate(`window.copied=[];navigator.clipboard.writeText=async t=>{copied.push(t)};${entry}.scrollIntoView({block:'start',behavior:'instant'})`);
+  assert.deepEqual(await shown(),[],'no link shows until a title is pointed at');
+  await mouse('mouseMoved',await at('summary'));
+  assert.deepEqual(await shown(),[slug]);
+  const link=await at('a.section-copy');
+  await mouse('mouseMoved',link);
+  assert.deepEqual(await shown(),[slug],'it stays on the way to it');
+  assert.equal(await evaluate(`${entry}.querySelector('a.section-copy').getAttribute('href')`),href);
+  await evaluate(`${entry}.querySelector('details').open=false`);
+  // A click to open it in a new tab is left to the browser: this page stays as it was.
+  const left=await evaluate(`(()=>{let left;addEventListener('click',ev=>{left=!ev.defaultPrevented;ev.preventDefault();},{once:true});
+   ${entry}.querySelector('a.section-copy').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,metaKey:true}));return{left,url:location.search,lit:!!document.querySelector('.cl-entry.lit'),copied};})()`);
+  assert.deepEqual(left,{left:true,url:'?area=board',lit:false,copied:[]});
+  for(const type of ['mousePressed','mouseReleased'])await mouse(type,link,{button:'left',clickCount:1});
+  assert.deepEqual(await evaluate(`({url:location.pathname+location.search,lit:${entry}.classList.contains('lit'),open:${entry}.querySelector('details').open,n:document.querySelectorAll('.cl-entry').length})`),
+   {url:href,lit:true,open:true,n:30});
+  await until(b,`(()=>{const r=${entry}.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)<40;})()`);
+  assert.deepEqual(asked,['?area=board'],'without loading the page again');
+  assert.deepEqual(await evaluate(`({copied,said:${entry}.querySelector('.section-copy-status').textContent})`),{copied:[b.origin+href],said:'Link copied'});
+  // The note is just below the title, and a click on it (to select an address that couldn't be copied) folds nothing.
+  assert.deepEqual(await evaluate(`(()=>{const e=${entry},n=e.querySelector('.section-copy-status'),gap=n.getBoundingClientRect().top-e.querySelector('summary').getBoundingClientRect().bottom;n.click();
+   return{below:gap>=0&&gap<12,open:e.querySelector('details').open};})()`),{below:true,open:true});
+  // The title and its link are two controls to a screen reader, not one.
+  const {nodes}=await send('Accessibility.getFullAXTree');
+  const named=(role,name)=>nodes.filter(n=>!n.ignored&&n.role?.value===role&&n.name?.value===name).length;
+  assert.deepEqual([named('DisclosureTriangle','Change 8'),named('link','Copy link to Change 8')],[1,1]);
+  // Pressed again while it still flashes, it flashes its whole time again.
+  await b.sleep(1800);
+  await evaluate(`${entry}.querySelector('a.section-copy').click()`);
+  await b.sleep(1300);
+  const lit=`[...document.querySelectorAll('.cl-entry.lit')].map(e=>e.id)`;
+  assert.deepEqual(await evaluate(lit),[slug]);
+  // Another one pressed meanwhile takes the flash, and nothing stays lit.
+  await evaluate(`document.getElementById(${JSON.stringify(entries[0].slug)}).querySelector('a.section-copy').click()`);
+  assert.deepEqual(await evaluate(lit),[entries[0].slug]);
+  await until(b,`!document.querySelector('.cl-entry.lit')`);
+  await open(b,href);
+  assert.equal(await evaluate(`document.querySelector('.cl-entry.lit')?.id`),slug,'opened from its link');
+  // The keyboard reaches it right after its title.
+  await evaluate(`document.querySelector('.cl-entry.lit summary').focus()`);
+  await b.tab(1);
+  assert.deepEqual(await evaluate(`({name:document.activeElement.getAttribute('aria-label'),opacity:getComputedStyle(document.activeElement).opacity})`),{name:'Copy link to Change 8',opacity:'1'});
+  // Enter on it goes to the change, and doesn't fold its words.
+  for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':undefined,windowsVirtualKeyCode:13});
+  assert.deepEqual(await evaluate(`({open:document.activeElement.closest('details').open,lit:!!document.querySelector('.cl-entry.lit')})`),{open:true,lit:true});
+  assert.deepEqual(errors,[]);
+ },serve);
+});
+
+test('changelog paging: where nothing hovers, every title shows its link',{skip:!chromePath,timeout:30000},async()=>{
+ await withBrowser(async(b)=>{
+  await b.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await open(b);
+  assert.deepEqual(await b.evaluate(`({touch:matchMedia('(hover: none)').matches,shown:[...document.querySelectorAll('a.section-copy')].filter(a=>getComputedStyle(a).opacity==='1').length,over:document.documentElement.scrollWidth-innerWidth,
+   box:(r=>[r.width,r.height>=44,r.left>=0])(document.querySelector('a.section-copy').getBoundingClientRect())})`),
+   {touch:true,shown:50,over:0,box:[44,true,true]});
+ },serve);
+});
+
 const seen=`({n:document.querySelectorAll('.cl-entry').length,total:document.querySelector('.cl-stat[data-only-type=""] .cl-stat-n').textContent,
  features:document.querySelector('.cl-stat[data-only-type="feature"] .cl-stat-n').textContent,period:document.querySelector('[data-stat-period]').textContent,
  chosen:document.querySelector('.cl-contributor select').selectedOptions[0].textContent,pills:[...document.querySelectorAll('.cl-pill')].map(p=>p.firstChild.textContent),

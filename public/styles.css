@@ -28,20 +28,23 @@ body {
 img, svg { display: block; }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 :is(h2, h3, h4)[id] { scroll-margin-top: 24px; }
-/* The copy-link button after each heading (heading-links.mjs), 44px square. It takes no width where it shows
-   only on hover, so the heading wraps as it would without it. */
-:is(h2, h3, h4):has(> .section-copy) { position: relative; }
-.section-copy { display: inline-flex; box-sizing: border-box; width: 44px; height: 44px; margin: -20px -44px -20px 0; vertical-align: middle; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: currentColor; cursor: pointer; opacity: 0; }
+/* The copy-link button after each heading (heading-links.mjs) and change title, 44px square. Where it shows only on hover it
+   is out of the flow, held by a zero-width mark joined to the last word, so the heading wraps as it would without it. */
+.section-copy-at { position: relative; }
+:is(h2, h3, h4, summary):has(.section-copy) { position: relative; }
+.section-copy { position: absolute; top: calc(50% - 22px); left: 0; display: inline-flex; box-sizing: border-box; width: 44px; height: 44px; margin: 0; vertical-align: middle; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: currentColor; cursor: pointer; opacity: 0; }
 .section-copy svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-:is(h2, h3, h4):hover > .section-copy, :is(h2, h3, h4):focus-within > .section-copy { opacity: 1; }
+:is(h2, h3, h4, summary):hover .section-copy, :is(h2, h3, h4, summary):focus-within .section-copy { opacity: 1; }
 .section-copy:hover svg { color: var(--ink); background: var(--amber); box-shadow: 0 0 0 5px var(--amber); border-radius: 2px; }
 .section-copy:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .section-copy-status { position: absolute; z-index: 1; top: 100%; left: 0; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: var(--white); font: 400 .875rem/1.5 var(--text); letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
 .section-copy-status:empty { display: none; }
+/* A change's is outside its title, where a click would fold the change, and shows right below it. */
+.cl-entry .section-copy-status { top: auto; left: auto; }
 /* A linked title that wraps keeps the taps on its own words, over the button's box. */
-:is(h2, h3, h4):has(> .section-copy) a { position: relative; z-index: 1; }
+:is(h2, h3, h4, summary):has(.section-copy) a:not(.section-copy) { position: relative; z-index: 1; }
 /* On a touch or narrow screen it always shows, and has room of its own; only its empty edge hangs over. */
-@media (max-width: 799px), (hover: none) { .section-copy { opacity: 1; margin-right: -12px; } }
+@media (max-width: 799px), (hover: none) { .section-copy { position: static; opacity: 1; margin: -20px -12px -20px 0; } }
 p { margin: 0 0 1em; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-color: var(--amber); }

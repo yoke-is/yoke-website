@@ -3,7 +3,7 @@
 // and Total changes clears it. The Contributor menu shows one person's changes, and their totals. The page
 // holds one page of changes (src/changelog.js, PAGE_SIZE), so a filter asks the server for its first page
 // (?type=…&area=…&contributor=…) and swaps the timeline in, keeping the URL in step; Show older adds the
-// next page below. /changelog?item=<slug> (or #<slug>) opens that entry and flashes it; a #<slug> on
+// next page below. /changelog?item=<slug> (or #<slug>), the link beside a title, opens that entry and flashes it; a #<slug> on
 // another page reloads as ?item=<slug>, which the server serves on its page.
 // Without this script the filters do nothing, the titles still expand, and Show older is a link.
 (() => {
@@ -108,11 +108,30 @@
     }
   };
 
+  // Opens an entry's words, brings it on screen and flashes it.
+  let flashed, unlit;
+  const flash = (entry) => {
+    clearTimeout(unlit);
+    flashed?.classList.remove("lit");
+    flashed = entry;
+    entry.querySelector("details").open = true;
+    entry.classList.add("lit");
+    entry.scrollIntoView({ block: "center" });
+    unlit = setTimeout(() => entry.classList.remove("lit"), 2600);
+  };
+
   const toggle = (set, v) => (set.has(v) ? set.delete(v) : set.add(v));
   document.addEventListener("click", (ev) => {
-    const older = ev.target.closest("a.cl-older");
+    const older = ev.target.closest("a.cl-older"), link = ev.target.closest(".cl-entry a.section-copy");
     // A click to open the link elsewhere (a new tab or window) is left to the browser.
-    if (older && !(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) { ev.preventDefault(); void showOlder(older); return; }
+    if ((older || link) && !(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) {
+      ev.preventDefault();
+      if (older) { void showOlder(older); return; }
+      // The entry is on this page already: only the address changes, so the filters and older pages stay.
+      history.replaceState(null, "", link.href);
+      flash(link.closest(".cl-entry"));
+      return;
+    }
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.classList.contains("cl-stat")) {
@@ -172,10 +191,7 @@
     while (under && !under.classList.contains("cl-section")) under = under.previousElementSibling;
     const target = slug ? document.getElementById(slug) || under : null;
     if (target && target.classList.contains("cl-entry")) {
-      target.querySelector("details").open = true;
-      target.classList.add("lit");
-      target.scrollIntoView({ block: "center" });
-      setTimeout(() => target.classList.remove("lit"), 2600);
+      flash(target);
     } else if (target?.closest(".cl-timeline")) {
       // A release or a section can be taller than the window, so its heading goes at the top.
       target.scrollIntoView({ block: "start" });

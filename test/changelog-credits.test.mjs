@@ -135,7 +135,7 @@ async function creditedPage() {
   assert.equal((await send(env, { rule: "r1", credits })).status, 200);
   return env;
 }
-const titles = (html) => [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]).filter((t) => t.startsWith("Change")).sort();
+const titles = (html) => [...html.matchAll(/<summary aria-label="[^"]*">(.*?)<span /g)].map((m) => m[1]).filter((t) => t.startsWith("Change")).sort();
 const totalOf = (html) => html.match(/Total changes<\/span><span class="cl-stat-n">([\d,]+)</)[1];
 const countsOf = (html, type) => JSON.parse(html.match(new RegExp(`data-only-type="${type}"[^>]*data-counts="([^"]*)"`))[1].replaceAll("&quot;", '"'));
 const get = async (env, query = "") => (await call(env, `/changelog${query}`)).text();

@@ -306,6 +306,9 @@ function pictureHtml(p) {
 
 const areaTip = (c) => `${CATEGORY_ABOUT[c]}. Click to see only these changes.`;
 
+// The icon heading-links.mjs draws beside a heading.
+const CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>';
+
 function entryHtml(e) {
   const slug = esc(e.slug);
   const badges = [
@@ -319,7 +322,7 @@ function entryHtml(e) {
         <div class="cl-when"><time datetime="${esc(e.shippedAt)}">${fmtDate(e.shippedAt)}</time> <span>${fmtTime(e.shippedAt)}</span></div>
         <div class="cl-badges">${badges}</div>${picture ? `\n        ${picture}` : ""}
         <details open>
-          <summary>${esc(e.title)}</summary>
+          <summary aria-label="${esc(e.title)}">${esc(e.title)}<span class="section-copy-at">&#8288;<a class="section-copy" href="/changelog?item=${esc(encodeURIComponent(e.slug))}" title="Copy link to this change" aria-label="Copy link to ${esc(e.title)}">${CHAIN}</a></span></summary><span class="section-copy-status" role="status"></span>
           <div class="cl-body"><p>${esc(e.summary)}</p>${bullets}</div>
         </details>
       </li>`;
