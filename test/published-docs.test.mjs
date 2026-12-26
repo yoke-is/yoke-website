@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.40\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.41\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -460,12 +460,26 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.41 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.41 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.41</, /What's new in 0\.1\.41</],
+  "docs.html": [/the current release, v0\.1\.41\./],
+  "docs/chat-and-board.html": [/Sending to … until it has gone, in a project you own/, /the line says Not sent to …, with Ask again/, /your words stay in the message box/, /shows the picture too, or "This image can't be shown\."/, /they show at the top of the part you can see/, /one at <code>sending<\/code> becomes <code>unconfirmed<\/code>/],
+  "docs/voice.html": [/in the blank space beside a message's or a task's words, pressing selects text/, /but not on a line of text/],
+ };
+ const gone = /starting anywhere, even on text/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+});
+
 test("the docs follow what v0.1.39 and v0.1.40 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.40 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.40</, /Click one to enlarge it, zoom in, or go to the next with the arrows/],
+  "features.html": [/Click one to enlarge it, zoom in, or go to the next with the arrows/],
   "docs/chat-and-board.html": [/go through them with the arrows at the sides/, /a PDF scrolls and doesn't zoom/, /is asked again after 10 minutes/, /when the lead is the one asking, or when it needs more than a yes or no/, /resizes it, up to almost the full width of the view/, /Rest the pointer on it to read the newest replies/],
   "docs/multiplayer.html": [/Invite history, below, lists the project's secret links and single-use invites/, /Invite history still lists each invite you haven't withdrawn, until 30 days after it expires/, /ask an agent for a secret link to a message, task or epic in a project you own/],
-  "docs.html": [/the current release, v0\.1\.40\./],
  };
  const gone = /headings as bold|hasn't answered in 10 minutes|after 10 minutes with no answer|the role's card says|keeps at least 320 px/;
  for (const [page, words] of Object.entries(says)) {
