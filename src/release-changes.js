@@ -37,6 +37,12 @@ const CHANGES = {
     "several-shared-projects": ["d39b2324a2e1"],
     "yoke-team-mention": ["4348ac2f3ef7"],
   },
+  "v0.1.38": {
+    "choose-option": ["8238e1ee73ed"],
+    "keep-your-place": ["ab1bad92dfa3"],
+    "epic-deploy": ["2088d1e43a61"],
+    "paired-macs": ["0124ba76141a"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
