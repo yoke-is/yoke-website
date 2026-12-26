@@ -83,6 +83,40 @@ test('a timed-out Chrome that ignores SIGTERM is killed and its profile removed'
   }
 });
 
+// A busy runner can take seconds to finish off a killed browser. Nothing on the page is wrong then, so
+// closing waits, and a browser that still hasn't gone is reported without failing the test.
+for (const [name, lateBy, warned] of [
+  ['a browser that takes three seconds to die is waited for', 3000, 0],
+  ['a browser that never dies is reported, not thrown', Infinity, 1],
+]) test(name, {timeout: TEST_MS, skip: process.platform === 'win32'}, async t => {
+  const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/page/fixture'}]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const f = await fixture(`const fs=require('node:fs');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);fs.writeFileSync(process.argv[1]+'.json',JSON.stringify({pid:process.pid,profile:p}));fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')});setInterval(()=>{},100);`);
+  const warn = t.mock.method(console, 'warn', () => {});
+  let child, late;
+  // Stands in for a system slow to act on the signal: SIGTERM is lost, and SIGKILL lands late or never.
+  const kill = (pid, signal) => { if (signal === 'SIGKILL' && lateBy !== Infinity) late ??= setTimeout(() => process.kill(pid, signal), lateBy); };
+  try {
+    const chrome = await launchChrome({executable: f.executable, kill});
+    child = JSON.parse(await readFile(f.executable + '.json', 'utf8'));
+    await chrome.close();
+    assert.equal(warn.mock.callCount(), warned);
+    if (warned) assert.match(warn.mock.calls[0].arguments[0], new RegExp(`Chrome ${child.pid} was still running`));
+    else assert.throws(() => process.kill(child.pid, 0), {code: 'ESRCH'});
+    await assert.rejects(stat(child.profile), {code: 'ENOENT'});
+  } finally {
+    clearTimeout(late);
+    if (child) {
+      try { process.kill(child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      await rm(child.profile, {recursive: true, force: true});
+    }
+    server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true});
+  }
+});
+
 // macOS answers EPERM, not ESRCH, when every member of a process group has exited but Node has not
 // reaped it yet, which a loaded event loop makes likely. Hold the loop so the browser stays a zombie.
 // Only macOS reaches the EPERM path; Linux signals a zombie group without error.
