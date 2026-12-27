@@ -463,7 +463,7 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
 test("the docs follow what v0.1.42 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.42 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.42</, /What's new in 0\.1\.42</],
-  "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
+  "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you open it/, /when it asks one clear thing, Approve to answer it/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
