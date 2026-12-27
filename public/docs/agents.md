@@ -41,13 +41,15 @@ Point at the icon to see why it has that colour. Click an agent to open its row:
 
 If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
 
+If you have more than one Mac, the panel lists you, then **This Mac**, then your other Macs. Since v0.1.46 it keeps that order when a project's agents aren't running, with the message about it under **This Mac**. In a project with jobs turned on, press **All agents** to see that list.
+
 *For builders:*
 
 The **Agents in \<project>** panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: **red** when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled `needs-you`; **amber** when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); **green** working; **gray** idle. The tooltip names the reason, for example "working, waiting on your answer".
 
 The icon, arrow and name are one button that opens the row. In an open row, the icon or arrow closes it and the name renames the agent (up to 40 characters). Yoke remembers which rows you opened. A closed row shows the agent's role and, if the swarm holds it, why. An open one adds its model, its task's pill, its owner and the [line it's working on](https://yoke.is/docs/agents#live-view).
 
-The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.
+The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. Since v0.1.46, once you sign in Yoke asks whether those agents are yours. Until you say yes, it won't move them off a Claude account that has reached its limit. Your answer covers only the agents it asked about, and has an **Undo**. People invited to a room see the owners too.
 
 A project on another Mac can be listed with your agents instead of your projects: click **Show it under Remote** at the top of its agents panel. Its agents then show under **Remote** in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has **Rename** and **Forget**, and its name opens its chat.
 

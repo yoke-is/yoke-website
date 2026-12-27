@@ -166,11 +166,13 @@ As the Owner, you can cancel a request one of your agents sent another, or send 
 
 To see who wrote a message, rest your pointer on their name or picture. Since v0.1.45 a small card opens with a larger picture of them, their name and, when you can write to them, **Message**. Click the name to open their panel instead.
 
+A message that mentions you, by your name, `@all` or `@all-people`, is tinted light blue across its width since v0.1.46, and your name in it stands out. In your own messages only your own name counts. The tint stays once you've read the message.
+
 To write to someone privately, open **Help** and press **Send DM**. It starts on DROdio, Yoke's founder. Since v0.1.45, **To** at the top lets you pick someone else: the Yoke team, a person in one of your shared projects, or **Yourself**, for notes that stay on this Mac.
 
 To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices and highlights the word being read; **Stop** ends it. Choose **Speak** in the message box and each new reply is read to you as it finishes (see [Replies read aloud in Speak](https://yoke.is/docs/voice#reply-audio)). Pick the voice and speed in **Settings → Read aloud**; every agent's replies use them, and trying a voice is free. Reading aloud uses 1 credit per started 1,000 characters, at least 1 per reply, and needs AI Enabled on; with no credits, a reply isn't read. The speech is made on your Mac, so the reply's text isn't sent anywhere, unless you turn on **Use Google natural voice** in **Settings → Read aloud**. Then Yoke sends Google the text it reads, after taking out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is. That voice uses credits at its own rate.
 
-To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread.
+To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread. Since v0.1.46 that card scrolls, so you can read long replies in full and up to the newest 20.
 
 **Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red, and stays listed until you answer. Click one to open it beside the list and answer there.
 
@@ -453,6 +455,8 @@ Added in v0.1.21: invited people can use it, files have **Open** and **Download*
 
 Added in v0.1.22: keep a file you sent, or an agent's reply, from the chat; edit an item; and Admins you've invited can edit and remove items too.
 
+Added in v0.1.46: **labels** on items, with a filter.
+
 *For newcomers:*
 
 The Library is the project's shelf for things worth keeping: files, pasted text, web links and voice recordings. To open it, click **Library** in the sidebar, just above Memory.
@@ -463,11 +467,15 @@ To keep something from the chat, point at a file you sent or at an agent's reply
 
 Each item has a row of small buttons. The speech bubble puts the item in your next message as a pill, so an agent on this Mac can read it. The others copy a reference to it, open it, download it, edit it or remove it. The pencil renames an item and, for text, changes its words; **Undo** takes your last change back. Removed the wrong thing? **Undo** brings back the last one, then the one before it, for a day or until you quit Yoke.
 
-In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Admins can add, edit and remove items, Collaborators can add them, and Viewers can look. It's all kept on the Owner's Mac.
+Labels help you find things again. Yoke labels sketches, images and HTML pages by itself. To add your own, press the tag button on an item, type them with commas between, and press `Return`. Press a label on any item to see everything that has it, or press **Labels** to choose from the whole list.
+
+In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Admins can add, edit and remove items, Collaborators can add them, and Viewers can look. Everyone can filter by label; adding or changing labels takes the same role as editing the item. It's all kept on the Owner's Mac.
 
 *For builders:*
 
 Each project has its own Library: a count, **Search the Library** (titles, text and addresses), the four ways to add, and a view switch. **Compact** is a plain list, **Normal** adds the start of each text, and **Expanded** shows pictures, recordings, video and text in place. Each item says what it is, its size, who added it and when.
+
+An item can carry up to 20 labels of your own, each up to 40 characters, besides the ones Yoke gives by itself: Sketch, Image and HTML. **Labels** lists every label in use with how many items have it. Choose several to see only items that have all of them. The pencil there renames a label on every item, and the trash takes it off every item, each with one **Undo**. Search finds labels too. An invited person can change labels only once the Owner's Yoke has v0.1.46.
 
 The speech-bubble button adds the item to your message, and the copy button gives you the same reference to paste in a message or a memory; both show as a pill that opens the item. The agent gets a text item's words, a link's address or a file's path. That works in messages to agents on this Mac, from you or from another agent. An agent on another Mac, or one an invited person writes to, gets only the reference.
 

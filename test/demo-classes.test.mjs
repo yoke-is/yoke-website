@@ -47,7 +47,7 @@ const NO_STYLE = {
   "pr-state": "inbox-card",
   "command-close": "chat-search",
   primary: "library",
-  "lib-remove": "library library-undo library-open",
+  "lib-remove": "library library-labels library-undo library-open",
   "lib-undo": "library-undo",
   "frame-thread": "library-pills steer interrupt attachments",
   "frame-paste": "paste-pills screenshot",

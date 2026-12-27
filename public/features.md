@@ -187,6 +187,10 @@ Press ⌘K and type a few words someone said. Pick the message to open its chat 
 
 Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
 
+### Labels in the Library
+
+Label what you keep, then press a label to see everything that has it. Yoke labels sketches, images and HTML pages for you.
+
 ### Undo in the Library
 
 Undo brings back each removal from the last day. People you invite see the Library too.
