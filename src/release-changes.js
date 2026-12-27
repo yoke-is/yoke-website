@@ -44,6 +44,7 @@ const CHANGES = {
     "paired-macs": ["0124ba76141a"],
   },
   "v0.1.43": { "chat-voices": ["449e50f72cd7"] },
+  "v0.1.44": { "task-layers": ["7de1bc339809"], "inbox-card": ["6b651c54f9a2"] },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>

@@ -19,6 +19,7 @@ const ALLOWED = {
   "public/docs/chat-and-board.md": ["yoke-7k2"],
   "public/docs/chat-and-board.html": ["yoke-7k2"],
   "public/llms-full.txt": ["yoke-7k2"],
+  "public/release-visuals/v0.1.44.json": ["#12"],
 };
 // Product words that share the task-id shape; a new one is added here.
 const NOT_IDS = new Set(["yoke-app", "yoke-docs", "yoke-env", "yoke-team"]);
