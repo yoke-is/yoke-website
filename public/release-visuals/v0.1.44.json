@@ -1,0 +1,69 @@
+{
+  "tag": "v0.1.44",
+  "source": "daf85f2fdbdd706aacbd537cb2ad80ca0cdba234",
+  "sections": [
+    {
+      "title": "A clearer task page",
+      "bullets": [
+        {
+          "text": "A task reads from top to bottom. Its title is larger, on a line of its own, with what the task says right under it. Status, priority, size, risk, labels and who's on it sit in a quiet column on the right, and the chat is below. Epics open the same way. When the task's panel is narrow or the window is short, it keeps the layout it had.",
+          "demo": {
+            "id": "task-layers",
+            "src": "/release-visuals/daf85f2fdbdd706aacbd537cb2ad80ca0cdba234/demo-task-layers.png",
+            "alt": "A task’s page: a large title, its description under it, a quiet column of properties on the right, and the chat below",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Straight to what the Inbox needs",
+      "bullets": [
+        {
+          "text": "The first button is the step to take. Open a question or a blocked task from your Inbox, and it starts with Approve when that's all it needs, or with the place to go: Show in the chat, Open PR #12 · … or Open on the Board. Discuss is a link after it.",
+          "demo": {
+            "id": "inbox-card",
+            "src": "/release-visuals/daf85f2fdbdd706aacbd537cb2ad80ca0cdba234/demo-inbox-card.png",
+            "alt": "An Inbox question open as a card, with the recommendation and Approve",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "Settings keeps what you typed. Leave before you save, and your words are there when you come back, even after Yoke restarts. A box you can save says \"Not saved yet.\", with Discard to go back to what was saved. Passwords and keys are never kept.",
+          "demo": null
+        },
+        {
+          "text": "A question you didn't send comes back. Select something, start to ask about it, and close the window: your words are there when you open it on the same thing again, until you quit Yoke.",
+          "demo": null
+        },
+        {
+          "text": "Agent counts stay on their row. When you folded the agents panel, its counts jumped up into the top bar.",
+          "demo": null
+        },
+        {
+          "text": "Agents on your other Macs show their task more often, with its priority and size. When Yoke can't show the task of one that's working, its row says why.",
+          "demo": null
+        },
+        {
+          "text": "A closed shared project says why. If you were removed, or the owner stopped sharing it, the grayed message box now says so, such as \"Ana removed you from this project\".",
+          "demo": null
+        },
+        {
+          "text": "A paired iPhone asks you about a permission prompt only when it's yours to answer. Before, it could ask while the project's lead was already handling it.",
+          "demo": null
+        },
+        {
+          "text": "A support ticket's link that no longer works isn't offered to copy.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
