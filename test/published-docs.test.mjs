@@ -465,9 +465,9 @@ test("the docs follow what v0.1.41 changed", async () => {
   "features.html": [/Yoke v0\.1\.41 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.41</, /What's new in 0\.1\.41</],
   "docs.html": [/the current release, v0\.1\.41\./],
   "docs/chat-and-board.html": [/Sending to … until it has gone, in a project you own/, /the line says Not sent to …, with Ask again/, /your words stay in the message box/, /shows the picture too, or "This image can't be shown\."/, /they show at the top of the part you can see/, /one at <code>sending<\/code> becomes <code>unconfirmed<\/code>/],
-  "docs/voice.html": [/in the blank space beside a message's or a task's words, pressing selects text/, /but not on a line of text/],
+  "docs/voice.html": [/in the blank space beside a message's or a task's words, pressing selects text/, /but not on a line of text/, /titled Selection\. Nothing has been sent yet\. Click Chat to ask/, /viewer titled "Selection"; nothing is sent\. Chat there opens/, /If Chat is greyed out/],
  };
- const gone = /starting anywhere, even on text/;
+ const gone = /starting anywhere, even on text|Tell me about this\.("|) (straight away|at once)/;
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
