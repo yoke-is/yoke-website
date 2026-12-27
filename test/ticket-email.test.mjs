@@ -190,4 +190,21 @@ test("reads the From address only when there is one way to", () => {
   assert.equal(provenFrom([["authentication-results", "mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass"]], "example.com"), true);
   assert.equal(provenFrom([["authentication-results", `${PASS} header.from=evil.test`]], "example.com"), true);
   assert.equal(provenFrom([["authentication-results", PASS.replace("policy.dmarc=none", "header.from=evil.test")]], "example.com"), false);
+  // Exactly one result in the line as it came, and a comment parts the words around it.
+  assert.equal(provenFrom([["authentication-results", PASS.replace("policy.", "(p=none) policy.")]], "example.com"), true);
+  assert.equal(provenFrom([["authentication-results", `${PASS} (dmarc=none)`]], "example.com"), false);
+  assert.equal(provenFrom([["authentication-results", PASS.replace("dmarc=pass", "dmarc=pa(x)ss")]], "example.com"), false);
+});
+
+test("a long email is read in a few passes, however many lines end in wrote:", (t) => {
+  const lines = 300, read = t.mock.method(RegExp.prototype, "test");
+  const words = typedWords("she wrote:\n".repeat(lines));
+  const calls = read.mock.callCount();
+  read.mock.restore();
+  assert.equal(words.split("\n").length, lines);
+  assert.ok(calls < 50 * lines, `${calls} checks for ${lines} lines`);
+});
+
+test("a quote that starts on the last marked line is still cut there", () => {
+  assert.equal(typedWords("Thanks.\n> On Sun, Dec 27, 2026, Yoke <hello@yoke.is> wrote:\nTry the new build."), "Thanks.");
 });

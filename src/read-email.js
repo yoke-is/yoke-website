@@ -28,7 +28,7 @@ function split(raw) {
 const all = (headers, name) => headers.filter(([n]) => n === name).map(([, v]) => v);
 const first = (headers, name) => all(headers, name)[0] ?? "";
 
-/** `value` with its comments (nested ones too) taken out, or null when its quotes or parentheses don't close. */
+/** `value` with a space for each comment (nested ones too), or null when its quotes or parentheses don't close. */
 function withoutComments(value) {
   let out = "", depth = 0, quoted = false;
   for (let i = 0; i < value.length; i++) {
@@ -37,7 +37,7 @@ function withoutComments(value) {
       if (!depth) out += c + (value[i + 1] ?? "");
       i++;
     } else if (c === '"' && !depth) { quoted = !quoted; out += c; }
-    else if (c === "(" && !quoted) depth++;
+    else if (c === "(" && !quoted) { if (!depth++) out += " "; }
     else if (c === ")" && !quoted) { if (--depth < 0) return null; }
     else if (!depth) out += c;
   }
@@ -59,10 +59,10 @@ export function fromAddress(headers) {
 /** Whether Cloudflare, which took the mail in, found that `domain` stands behind the From address (DMARC: an
  *  SPF or DKIM pass for that same domain). Only the first Authentication-Results field is Cloudflare's; a
  *  sender can write any after it. Parts of it repeat what the sender chose, so anything but one plain DMARC
- *  result, for `domain` where it names one, is a no. */
+ *  result in the line as it came, comments and all, for `domain` where it names one, is a no. */
 export function provenFrom(headers, domain) {
-  const value = withoutComments(first(headers, "authentication-results"));
-  if (!value || /["\\]/.test(value)) return false;
+  const raw = first(headers, "authentication-results"), value = withoutComments(raw);
+  if (!value || /["\\]/.test(value) || raw.match(/(?<![\w.-])dmarc=/gi)?.length !== 1) return false;
   const [server, ...results] = value.split(";").map((s) => s.trim().toLowerCase());
   const dmarc = results.filter((r) => r.startsWith("dmarc="));
   if (!/^mx\.cloudflare\.net( 1)?$/.test(server) || dmarc.length !== 1) return false;
@@ -165,6 +165,7 @@ const labelled = (l) => /^\W*\p{L}[^:：@]{0,24}(?::\s|：)/u.test(l);
 
 /** Where a quote starts that no line of marks with ">", as Outlook writes it, or the end. */
 function unmarkedQuote(lines) {
+  const lastQuoted = lines.findLastIndex((l) => QUOTED.test(l));
   for (let i = 0; i < lines.length; i++) {
     if (/^\s*-{2,}\s*Original Message\s*-{2,}\s*$/i.test(lines[i])) return i;
     const next = lines.slice(i + 1, i + 6);
@@ -177,7 +178,7 @@ function unmarkedQuote(lines) {
       const above = lines[i - 1] ?? "", ruled = /^_{10,}\s*$/.test(above);
       if (ruled || /[<[](mailto:)?[^\s<>@]+@yoke\.is[>\]]/i.test(lines[i])) return ruled || /^-{3,}[^-].*-{3,}\s*$/.test(above) ? i - 1 : i;
     }
-    if (/\bwrote:$/.test(lines[i].trim()) && !lines.slice(i + 1).some((l) => QUOTED.test(l))) {
+    if (i >= lastQuoted && /\bwrote:$/.test(lines[i].trim())) {
       const n = introAt(lines, i);
       if (n) return i - n + 1;
     }
