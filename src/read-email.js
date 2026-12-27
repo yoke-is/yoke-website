@@ -174,8 +174,8 @@ function unmarkedQuote(lines) {
     // The same block in any language: three labelled lines, below a rule or first giving a yoke.is address
     // as a mail header does, <hello@yoke.is>.
     if ([0, 1, 2].every((n) => labelled(lines[i + n] ?? ""))) {
-      const ruled = /^(_{10,}|-{3,}[^-].*-{3,})\s*$/.test(lines[i - 1] ?? "");
-      if (ruled || /[<[](mailto:)?[^\s<>@]+@yoke\.is[>\]]/i.test(lines[i])) return ruled ? i - 1 : i;
+      const above = lines[i - 1] ?? "", ruled = /^_{10,}\s*$/.test(above);
+      if (ruled || /[<[](mailto:)?[^\s<>@]+@yoke\.is[>\]]/i.test(lines[i])) return ruled || /^-{3,}[^-].*-{3,}\s*$/.test(above) ? i - 1 : i;
     }
     if (/\bwrote:$/.test(lines[i].trim()) && !lines.slice(i + 1).some((l) => QUOTED.test(l))) {
       const n = introAt(lines, i);

@@ -169,6 +169,7 @@ test("keeps what the person typed and drops the quote and signature", () => {
     ["好的。\n\n发件人：Yoke <hello@yoke.is>\n发送时间：2026年12月27日\n收件人：Pat\n\nTry it.", "好的。"],
     ["Look:\nerror: yoke couldn't push to git@github.com\nhint: one\nhint: two", "Look:\nerror: yoke couldn't push to git@github.com\nhint: one\nhint: two"],
     ["Yoke account: pat@example.com\nMac: mini\nmacOS: 27", "Yoke account: pat@example.com\nMac: mini\nmacOS: 27"],
+    ["--- System info ---\nMac: mini\nmacOS: 27\nYoke: 0.1.45", "--- System info ---\nMac: mini\nmacOS: 27\nYoke: 0.1.45"],
     ["Email: pat@example.com\nYoke: 0.1.45\nMac: mini\nmacOS: 27", "Email: pat@example.com\nYoke: 0.1.45\nMac: mini\nmacOS: 27"],
     ["Yes.\n-- \nPat\nExample Inc", "Yes."],
     ["Yes.\n\nSent from my iPhone", "Yes."],
