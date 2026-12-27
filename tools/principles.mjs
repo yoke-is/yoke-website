@@ -136,6 +136,8 @@ export const FEATURES = [
     "humans-and-agents": "People and agents build on each other’s answers in one thread." } },
   { id: "voices", serves: {
     "protect-human-attention": "People’s words stand out, and an agent’s routine answers stay quiet." } },
+  { id: "inbox-card", serves: {
+    "protect-human-attention": "The first button takes you to what’s needed, so you don’t have to look for it." } },
   { id: "pills", serves: {
     "protect-human-attention": "See a task’s status, priority and size without opening it." } },
   { id: "steer", serves: {
