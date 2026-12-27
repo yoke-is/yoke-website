@@ -1,12 +1,12 @@
 // yoke.is/blog: the list, feed and posts.json, made from every public post, and the pages of posts kept
 // in the database (src/blog-posts.js). Everything else under /blog is a file in public/.
 
-import { indexPage, postPage, postsJson, rss } from "./blog-render.js";
+import { filtersOf, indexPage, postPage, postsJson, rss } from "./blog-render.js";
 import { SLUG_RE, publishedPost, publishedPosts } from "./blog-posts.js";
 import { siteHeaders, textAsset } from "./text-assets.js";
 
 const LISTS = {
-  "/blog": [indexPage, "text/html; charset=utf-8"],
+  "/blog": [(posts, url) => indexPage(posts, filtersOf(url.searchParams)), "text/html; charset=utf-8"],
   "/blog/rss.xml": [rss, "application/rss+xml; charset=utf-8"],
   "/blog/posts.json": [postsJson, "application/json"],
 };
@@ -27,7 +27,7 @@ export async function handleBlog(request, env, url) {
       console.error("blog list unavailable; served the deployed one:", err?.message ?? err);
       return file();
     }
-    return send(request, render(posts), type);
+    return send(request, render(posts, url), type);
   }
   const res = await file();
   const slug = path.slice("/blog/".length).replace(/\/$/, "");

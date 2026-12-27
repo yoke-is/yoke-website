@@ -12,6 +12,26 @@
 .blog-item h2 a:hover { text-decoration: underline; text-decoration-color: var(--amber); }
 .blog-item p:last-child { margin: 0; }
 
+/* What kind of post it is, above its title. */
+.blog-kind { margin: 0 0 6px; color: var(--muted); font-size: .9375rem; }
+.blog-kind a { text-decoration: none; }
+.blog-kind a:hover { text-decoration: underline; text-decoration-color: var(--amber); }
+.blog-live { padding: 1px 8px; border: 1px solid var(--amber); border-radius: 6px; background: #FFF6DE; color: var(--ink); font-size: .8125rem; font-weight: 600; }
+.blog-item .blog-latest { margin: 8px 0 0; color: var(--muted); font-size: .9375rem; }
+
+/* Filters: one row for the type and one for the category, as on the changelog. */
+.blog-filters { display: flex; flex-direction: column; gap: 10px; max-width: 52rem; margin: -16px 0 24px; }
+.blog-filters > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.blog-filter-label { min-width: 5.5rem; color: var(--muted); font-size: .875rem; }
+.blog-filters a { display: inline-flex; align-items: center; padding: 1px 10px; border: 1.5px solid var(--rule); border-radius: 4px; color: var(--muted); font-size: .875rem; font-weight: 600; text-decoration: none; }
+.blog-filters a:hover { color: var(--ink); border-color: var(--muted); }
+.blog-filters a[aria-current] { background: #FFF6DE; color: var(--ink); border-color: var(--amber); }
+.blog-none { max-width: 44rem; padding-block: 28px; border-top: 1px solid var(--rule); }
+@media (max-width: 799px) {
+  .blog-filters a { min-height: 44px; padding-inline: 14px; }
+  .blog-filter-label { flex-basis: 100%; }
+}
+
 .blog-byline { margin: 0 0 12px; color: var(--muted); font-size: .9375rem; }
 .blog-author { color: var(--ink); font-weight: 600; }
 
@@ -21,6 +41,7 @@
 .blog-back a { color: var(--muted); }
 .blog-back a::before { content: "← "; }
 .blog-post h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 16px; }
+.blog-post.is-short h1 { font-size: clamp(1.75rem, 4vw, 2.375rem); line-height: 1.15; }
 .blog-post > .blog-byline { padding-bottom: 28px; margin-bottom: 32px; border-bottom: 1px solid var(--rule); }
 .blog-prose h2 { font-size: 1.625rem; line-height: 1.2; margin: 48px 0 14px; letter-spacing: -0.01em; }
 .blog-prose h3 { font-size: 1.25rem; margin: 32px 0 10px; }
@@ -32,6 +53,15 @@
 .blog-prose blockquote { margin: 0 0 1.25em; padding: 16px 20px; background: var(--panel); border-radius: 8px; }
 .blog-prose blockquote > :last-child { margin-bottom: 0; }
 .blog-prose img { max-width: 100%; height: auto; border-radius: 8px; }
+
+/* A live log: its entries listed first, then each under its date. */
+.blog-entries { margin: 0 0 32px; padding: 14px 20px; background: var(--panel); border-radius: 8px; }
+.blog-entries summary { font-weight: 600; cursor: pointer; }
+.blog-entries ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.blog-entries li a { display: block; padding-block: 6px; line-height: 1.4; }
+.blog-prose .blog-entry { padding-top: 32px; border-top: 1px solid var(--rule); }
+.blog-prose > .blog-entry:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.blog-entry-date { display: block; margin-bottom: 6px; color: var(--muted); font: 600 .9375rem/1.4 var(--text); letter-spacing: normal; }
 
 .blog-hero { display: block; width: 100%; height: auto; margin: 0 0 32px; }
 

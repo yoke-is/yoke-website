@@ -2,13 +2,11 @@
 // those kept in the database (migrations/0030_posts.sql), drafts included. Nothing here checks who is
 // asking: callers do. A post's text is never logged.
 
-import { markdown } from "./blog-render.js";
+import { CATEGORIES, FORMATS, TYPES, latestEntry, markdown } from "./blog-render.js";
 import { webpDimensions } from "./webp.js";
 
 const SITE = "https://yoke.is";
-export const TYPES = ["short", "article"];
-export const FORMATS = ["post", "live-log"];
-export const CATEGORIES = ["Product", "Engineering", "Learnings", "Scaling", "Field notes", "Announcements"];
+export { CATEGORIES, FORMATS, TYPES };
 /** How long a newly published post stays out of lists, the feed, email and social posts. */
 export const WINDOW_MS = 10 * 60 * 1000;
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -33,9 +31,9 @@ async function filePosts(env) {
   return list;
 }
 
-const LISTED = "p.slug, p.published_at, r.type, r.format, r.category, r.title, r.description, r.author, r.role, r.image, r.image_alt, r.image_width, r.image_height, r.card";
+const LISTED = "p.slug, p.published_at, r.type, r.format, r.category, r.title, r.description, r.author, r.role, r.image, r.image_alt, r.image_width, r.image_height, r.card, CASE r.format WHEN 'live-log' THEN r.body END AS log";
 const PUBLIC = "FROM posts p JOIN post_revisions r ON r.post_id = p.id AND r.number = p.published_revision WHERE p.status = 'published'";
-const shown = (row) => ({ ...row, date: pacificDay.format(new Date(row.published_at)), tags: [row.category] });
+const shown = ({ log, ...row }) => ({ ...row, ...(log && { latest: latestEntry(log) }), date: pacificDay.format(new Date(row.published_at)), tags: [row.category] });
 
 /**
  * Every public post whose window has passed, newest first, without its text: what the blog's list, feed,

@@ -4,6 +4,8 @@ description: "Everyone building with agents is doing it alone. I'm building Yoke
 author: "DROdio"
 role: "Founder"
 date: 2026-12-15
+type: article
+category: "Announcements"
 image: "/changelog-art/pulling-together.webp"
 image_alt: "Graphite drawing of a person and a friendly robot pulling a wooden cart of building blocks together with a shared wooden yoke."
 tags: ["yoke", "agents", "software-factory", "multiplayer", "attention", "deployment", "founder"]

@@ -4,6 +4,11 @@ import { SITE_NAV } from "./site-nav.js";
 
 const SITE = "https://yoke.is";
 
+export const TYPES = ["short", "article"];
+export const FORMATS = ["post", "live-log"];
+export const CATEGORIES = ["Product", "Engineering", "Learnings", "Scaling", "Field notes", "Announcements"];
+const TYPE_LABELS = { short: ["Short", "Shorts"], article: ["Article", "Articles"] };
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const LINK = /^(\/|#|https?:|mailto:)/i;
@@ -60,6 +65,9 @@ export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.te
 /** A heading's id, from its words. */
 export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// A live log's entry: a ## heading that starts with its date, such as "December 26" or "December 26, part two: What broke".
+const ENTRY = /^((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?![\d\p{L}])[^:]*)(?:: (.+))?$/u;
+
 const NUMBERED = /^(\d{1,9})[.)] (.*)$/;
 const isNumbered = (lines) => lines.every((l) => NUMBERED.test(l));
 
@@ -89,12 +97,22 @@ function blocks(body) {
   return out;
 }
 
+/** The date of a live log's newest entry, which is its first, or null. */
+export function latestEntry(body) {
+  for (const { text } of blocks(body)) {
+    const m = text?.match(/^## (.+)$/)?.[1].match(ENTRY);
+    if (m) return m[1];
+  }
+  return null;
+}
+
 const LIST_LINE = /^\s*(?:[-*+]|\d{1,9}[.)])\s/;
 
 // The Markdown posts use: paragraphs, ## and ### headings, "- " and "1. " lists, "> " quotes, fenced code,
 // `code`, **bold**, *em* or _em_, [links](url), ![pictures](/path) and {{figure}} blocks. Anything else
 // that would render wrongly (other headings, nested lists, unsafe links, unknown figures) throws.
-export function markdown(body, figures = {}) {
+// With `entries`, a list to fill, the dated headings are a live log's entries.
+export function markdown(body, figures = {}, entries = null) {
   const ids = new Map();
   let headings = 0;
   const anchor = (text) => {
@@ -121,6 +139,12 @@ export function markdown(body, figures = {}) {
     }
     if (/^\s*(```|~~~)/m.test(block)) throw new Error(`a code fence must start at the beginning of its line: ${lines[0]}`);
     const h = block.match(/^(#{2,3}) (.+)$/);
+    const entry = entries && !quoted && h?.[1] === "##" && h[2].match(ENTRY);
+    if (entry) {
+      const id = anchor(h[2]);
+      entries.push({ id, heading: h[2] });
+      return `<h2 class="blog-entry" id="${id}">${entry[2] ? `<span class="blog-entry-date">${inline(entry[1])}<span class="visually-hidden">:</span></span> ${inline(entry[2])}` : inline(h[2])}</h2>`;
+    }
     if (h) return `<h${h[1].length} id="${anchor(h[2])}">${inline(h[2])}</h${h[1].length}>`;
     if (block.startsWith("#")) throw new Error(`only single-line ## and ### headings are supported: ${lines[0]}`);
     const list = (tag, items) => `<${tag}>\n${items.map((l) => `  <li>${inline(l)}</li>`).join("\n")}\n</${tag.split(" ")[0]}>`;
@@ -135,7 +159,18 @@ export function markdown(body, figures = {}) {
 
 const longDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const byline = (p) => `<p class="blog-byline"><span class="blog-author">${esc(p.author)}</span> · ${esc(p.role)} · <time datetime="${p.date}">${longDate(p.date)}</time></p>`;
-const tags = (p) => `<ul class="blog-tags" aria-label="Tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+// A post kept in the database has its category for its one tag, which kind() shows already.
+const tags = (p) => (p.tags.length === 1 && p.tags[0] === p.category ? "" : `<ul class="blog-tags" aria-label="Tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`);
+
+/** The blog's address with these filters. */
+const listPath = ({ type, category }) => {
+  const query = new URLSearchParams({ ...(type && { type }), ...(category && { category: slugOf(category) }) }).toString();
+  return `/blog${query && `?${query}`}`;
+};
+/** The filters an address asks for; one that names no type or category is left out. */
+export const filtersOf = (params) => ({ type: TYPES.find((t) => t === params.get("type")), category: CATEGORIES.find((c) => slugOf(c) === params.get("category")) });
+
+const kind = (p) => `<p class="blog-kind"><a href="${listPath({ category: p.category })}">${esc(p.category)}</a> · <a href="${listPath({ type: p.type })}">${TYPE_LABELS[p.type][0]}</a>${p.format === "live-log" ? ' · <span class="blog-live">Live log</span>' : ""}</p>`;
 
 // The email box at the top of every blog page. It posts natively (the server answers with a page);
 // public/blog-subscribe.js keeps the visitor on the page when JS runs.
@@ -208,21 +243,27 @@ ${SUBSCRIBE}${main}
 
 // `p.card` is the JPEG companion of the post's picture, which social crawlers get; the page and feed keep the WebP.
 export function postPage(p, figures) {
+  const entries = p.format === "live-log" ? [] : null;
   let prose;
   try {
-    prose = markdown(p.body, figures);
+    prose = markdown(p.body, figures, entries);
   } catch (e) {
     throw new Error(`${p.slug}: ${e.message}`);
   }
   return page({
     title: `${p.title} · Yoke blog`, description: p.description, path: `/blog/${p.slug}`, type: "article", image: p.card ?? undefined, image_alt: p.card ? p.image_alt : undefined,
     script: prose.includes('class="blog-modal"') ? "/blog.js" : undefined,
-    main: `    <article class="blog-post">
+    main: `    <article class="blog-post${p.type === "short" ? " is-short" : ""}">
       <p class="blog-back"><a href="/blog">Blog</a></p>
+      ${kind(p)}
       <h1>${esc(p.title)}</h1>
       ${byline(p)}
       ${tags(p)}${p.image ? `
-      <img class="blog-hero" src="${esc(p.image)}" alt="${esc(p.image_alt)}" width="${p.image_width}" height="${p.image_height}" fetchpriority="high">` : ""}
+      <img class="blog-hero" src="${esc(p.image)}" alt="${esc(p.image_alt)}" width="${p.image_width}" height="${p.image_height}" fetchpriority="high">` : ""}${entries?.length ? `
+      <details class="blog-entries"${entries.length > 6 ? "" : " open"}>
+        <summary>${entries.length === 1 ? "1 entry" : `${entries.length} entries, newest first`}</summary>
+        <ul>${entries.map((e) => `<li><a href="#${e.id}">${inline(e.heading)}</a></li>`).join("")}</ul>
+      </details>` : ""}
       <div class="blog-prose">
 ${prose}
       </div>
@@ -230,14 +271,32 @@ ${prose}
   });
 }
 
-export function indexPage(posts) {
+// Links, so filtering needs no script. Only what a post has is offered, and a row with nothing to choose is left out.
+function filterBar(posts, picked) {
+  const row = (name, label, values, words) => {
+    const offered = values.filter((v) => v === picked[name] || posts.some((p) => p[name] === v));
+    if (offered.length < 2 && !picked[name]) return "";
+    const link = (value, text) => `<a href="${esc(listPath({ ...picked, [name]: value }))}"${value === picked[name] ? ' aria-current="true"' : ""}>${esc(text)}</a>`;
+    return `
+      <div role="group" aria-label="${label}"><span class="blog-filter-label" aria-hidden="true">${label}</span>${link(undefined, "All")}${offered.map((v) => link(v, words(v))).join("")}</div>`;
+  };
+  const rows = row("type", "Type", TYPES, (t) => TYPE_LABELS[t][1]) + row("category", "Category", CATEGORIES, (c) => c);
+  return rows && `
+    <nav class="blog-filters" aria-label="Filter posts">${rows}
+    </nav>`;
+}
+
+export function indexPage(posts, picked = {}) {
+  const matching = posts.filter((p) => (!picked.type || p.type === picked.type) && (!picked.category || p.category === picked.category));
   // The thumbnail repeats the linked title, so it is hidden from assistive tech and the tab order.
-  const items = posts.map((p) => `      <li class="blog-item${p.image ? " has-thumb" : ""}">${p.image ? `
+  const items = matching.map((p) => `      <li class="blog-item${p.image ? " has-thumb" : ""}">${p.image ? `
         <a class="blog-thumb" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" width="${p.image_width}" height="${p.image_height}" loading="lazy"></a>` : ""}
         <div class="blog-item-text">
+          ${kind(p)}
           <h2 id="${p.slug}"><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
           ${byline(p)}
-          <p>${esc(p.description)}</p>
+          <p>${esc(p.description)}</p>${p.latest ? `
+          <p class="blog-latest">Newest entry: ${esc(p.latest)}</p>` : ""}
           ${tags(p)}
         </div>
       </li>`).join("\n");
@@ -246,10 +305,10 @@ export function indexPage(posts) {
     main: `    <div class="blog-head">
       <h1><span class="accent">Blog</span></h1>
       <a href="/blog/rss.xml">RSS feed</a>
-    </div>
-    <ul class="blog-list">
+    </div>${filterBar(posts, picked)}
+${matching.length || !posts.length ? `    <ul class="blog-list">
 ${items}
-    </ul>`,
+    </ul>` : `    <p class="blog-none">No posts match these filters yet. <a href="/blog">Show all posts</a></p>`}`,
   });
 }
 

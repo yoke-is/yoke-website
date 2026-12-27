@@ -98,7 +98,8 @@ test("blog: a published post's page is up at once; lists, feed, email, X and Lin
   await publishPost(env, { id, revision: 1, githubId: 101 });
   const live = await page(env, "/blog/made-up-post");
   assert.equal(live.status, 200);
-  assert.match(live.text, /<h1>A made-up post<\/h1>[\s\S]*Ana Example<\/span> · Engineer · <time datetime="2026-12-20">December 20, 2026<[\s\S]*<li>Engineering<\/li>[\s\S]*<p>First words\.<\/p>/);
+  assert.match(live.text, /<h1>A made-up post<\/h1>[\s\S]*Ana Example<\/span> · Engineer · <time datetime="2026-12-20">December 20, 2026<[\s\S]*<p>First words\.<\/p>/);
+  assert.match(live.text, /<p class="blog-kind"><a href="\/blog\?category=engineering">Engineering<\/a> · <a href="\/blog\?type=article">Article<\/a><\/p>/);
   assert.match(live.text, /og:image" content="https:\/\/yoke\.is\/og\.png"/);
   const slashed = await get(env, "/blog/made-up-post/");
   assert.deepEqual([slashed.status, slashed.headers.get("location")], [307, "/blog/made-up-post"]);
@@ -141,11 +142,28 @@ test("blog: readers keep the published revision until a later one is published, 
 
   await publishPost(env, { id, revision: 2, githubId: 102 });
   const { text } = await page(env, "/blog/made-up-post");
-  assert.match(text, /<h1>Renamed<\/h1>[\s\S]*Bo Example[\s\S]*datetime="2026-12-20"[\s\S]*<h2 id="december-23">[\s\S]*<h2 id="december-20">/);
+  assert.match(text, /<h1>Renamed<\/h1>[\s\S]*Bo Example[\s\S]*datetime="2026-12-20"[\s\S]*<summary>2 entries, newest first<[\s\S]*<h2 class="blog-entry" id="december-23">[\s\S]*<h2 class="blog-entry" id="december-20">/);
   assert.match(text, /og:image" content="https:\/\/yoke\.is\/changelog-art\/pulling-together\.jpg"[\s\S]*class="blog-hero"[^>]*width="1672" height="941"/);
   for (const path of Object.keys(LISTS)) assert.match((await page(env, path)).text, /Renamed/, `${path} never drops it`);
   await jobs(env);
   assert.equal(sent.length, 3, "a new revision is never sent");
+});
+
+test("blog: /blog?type=&category= shows the posts that match, whether kept as files or in the database", async () => {
+  clock("2026-12-20T18:00:00Z");
+  const env = mkEnv();
+  const slugs = async (path) => [...(await page(env, path)).text.matchAll(/<h2 id="([^"]+)">/g)].map((m) => m[1]);
+  for (const o of [{ slug: "log", format: "live-log", category: "Scaling", body: "## December 20\n\nDay one." }, { slug: "quick", type: "short", category: "Field notes" }]) {
+    const { id } = await createPost(env, draft(o), ANA);
+    await publishPost(env, { id, revision: 1, githubId: 101 });
+  }
+  assert.deepEqual(await slugs("/blog?category=scaling"), [], "not before its window passes");
+  assert.doesNotMatch((await page(env, "/blog")).text, /blog-filters/, "nor its category");
+  mock.timers.tick(WINDOW_MS);
+  assert.deepEqual(await slugs("/blog?category=scaling"), ["log"]);
+  assert.match((await page(env, "/blog")).text, /Newest entry: December 20</);
+  assert.deepEqual(await slugs("/blog?type=article"), ["log", FILE_POST]);
+  assert.deepEqual(await slugs("/blog?type=short&category=field-notes"), ["quick"]);
 });
 
 test("blog: unpublishing inside the window sends nothing, and publishing again sends once in all", async () => {
