@@ -466,10 +466,10 @@ test("the docs follow what v0.1.45 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.45 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.45</, /What's new in 0\.1\.45</, /See it while it’s being built/],
   "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
-  "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/],
+  "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/, /found in the chat and, since v0\.1\.45, your agents' <a href="\/docs\/agents#pictures">latest pictures/],
   "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/],
   "hero-demo.js": [/the passwords, API keys and invite links Yoke recognizes are replaced/],
-  "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/],
+  "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/, /what your Memory found in its chat and, since v0\.1\.45, the <a [^>]*>latest pictures/, /when an Admin you let in opens them; Yoke doesn't check what a picture shows/, /while an Admin you let in has them open, encrypted and not checked/],
  };
  const gone = /(can|may) also hide ordinary hashes|words that look like keys or tokens|Anything else in the log stays|The log can also hold names/;
  for (const [page, words] of Object.entries(says)) {
@@ -600,7 +600,7 @@ test("the docs follow what v0.1.35 changed", async () => {
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
   "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Admin you've let in, for your project/],
  };
- assert.match(await read("docs/privacy.html"), /An Admin you let in can also see the project's People and what your Memory found/);
+ assert.match(await read("docs/privacy.html"), /An Admin you let in can also see the project's People, what your Memory found/);
  const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|no Ship, Use, Inbox, People or Memory|invited people don't have it|>Shipped<\/a>|shares the whole thread|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {

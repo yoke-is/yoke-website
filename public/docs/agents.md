@@ -63,7 +63,7 @@ To see what your agents are building before it's finished, click the pictures bu
 
 *For builders and engineers:*
 
-Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted when nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
+Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted the next time the project's pictures are read once nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
 
 ## Adding an agent
 
