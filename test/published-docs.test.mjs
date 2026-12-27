@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.41\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.42\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -460,10 +460,20 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.42 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.42 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.42</, /What's new in 0\.1\.42</],
+  "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, /doesn't send it by itself any more/, page);
+ }
+});
+
 test("the docs follow what v0.1.41 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.41 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.41</, /What's new in 0\.1\.41</],
-  "docs.html": [/the current release, v0\.1\.41\./],
   "docs/chat-and-board.html": [/Sending to … until it has gone, in a project you own/, /the line says Not sent to …, with Ask again/, /your words stay in the message box/, /shows the picture too, or "This image can't be shown\."/, /they show at the top of the part you can see/, /one at <code>sending<\/code> becomes <code>unconfirmed<\/code>/],
   "docs/voice.html": [/in the blank space beside a message's or a task's words, pressing selects text/, /but not on a line of text/, /titled Selection\. Nothing has been sent yet\. Click Chat to ask/, /viewer titled "Selection"; nothing is sent\. Chat there opens/, /If Chat is greyed out/],
  };
