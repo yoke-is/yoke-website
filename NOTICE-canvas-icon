@@ -1,7 +1,12 @@
 The canvas glyph in public/hero-demo.js, public/index.html and public/features.html
-(the image Annotate button) is original Yoke
+is original Yoke
 artwork: a rounded canvas, freehand squiggle and pen, at a 1.75-unit stroke.
 Source: yoke-is/yoke commit 665c9b70f52608b95b3c0fc3292008a648020369,
 src/assets/canvas.svg, created as original artwork and licensed under MIT
 (see that commit's NOTICE-canvas-icon and LICENSE). This repository's LICENSE
 is also MIT.
+
+The pencil over a freehand line in public/features.html (the image Sketch
+button) is original Yoke artwork too, from src/assets/sketch-pencil.svg at
+yoke-is/yoke commit bbb44c642c2d47f0767ee52d8d112ed44b9d4878, under the same
+license.

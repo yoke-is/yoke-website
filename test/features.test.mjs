@@ -311,7 +311,8 @@ test("mini demos: agents by activity, image feedback, reply quotes and limit ban
   assert.doesNotMatch(shares, /alloc-badge|\d+%/);
   const reactions = mini("reactions");
   assert.match(reactions, /<div class="message-media">[\s\S]*<div class="image-feedback"><div class="image-tools" role="toolbar"/);
-  assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Annotate"]);
+  assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Sketch"]);
+  assert.equal([...reactions.matchAll(/class="image-tool"[^>]*><svg[^>]* width="16" height="16"[^>]* class="icon"/g)].length, 3, "the three icons are one size");
   assert.match(reactions, /<span class="image-reactions"><svg[\s\S]*?<\/svg><span>2<\/span><\/span>/);
   assert.match(css, /\.yk \.image-tools \{/);
   const reply = mini("reply");

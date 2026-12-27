@@ -26,7 +26,7 @@ Open a [canvas](https://yoke.is/features#canvas), sketch with your team, then ha
 
 When agents ask you to choose a look, they’re told to show a picture of every option.
 
-[Annotate](https://yoke.is/features#images) lets you draw on a picture in the chat and send it back.
+[Sketch](https://yoke.is/features#images) lets you draw on a picture in the chat and send it back.
 
 ## Can’t agree? Draw both
 

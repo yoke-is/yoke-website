@@ -8,7 +8,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
  for (const level of ['novice', 'builder', 'engineer']) {
   const body = page.split(`<div class="doc-level" data-level="${level}">`)[1]?.split('<div class="doc-level"')[0] ?? '';
   // Since v0.1.23, Speak reads each new reply: the top bar's Read aloud switch is gone.
-  for (const word of ['Listen', 'Speak', 'Reply in thread', 'Annotate']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
+  for (const word of ['Listen', 'Speak', 'Reply in thread', 'Sketch']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
  }
 });
 test('published docs identify the current release and retire preparation labels', async () => {
@@ -466,11 +466,16 @@ test("the docs follow what v0.1.46 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.46 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.46</, /What's new in 0\.1\.46</, /Labels in the Library/],
   "docs/agents.html": [/keeps that order when a project's agents aren't running, with the message about it under This Mac/, /press All agents to see that list/, /once you sign in Yoke asks whether those agents are yours/],
-  "docs/chat-and-board.html": [/is tinted light blue across its width since v0\.1\.46/, /that card scrolls, so you can read long replies in full and up to the newest 20/, /Yoke labels sketches, images and HTML pages by itself/, /adding or changing labels takes the same role as editing the item/, /up to 20 labels of your own, each up to 40 characters/],
+  "docs/chat-and-board.html": [/is tinted blue across its width since v0\.1\.46/, /The card scrolls, so you can read long replies in full and up to the newest 20/, /Yoke labels sketches, images and HTML pages by itself/, /adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item/, /up to 20 labels of your own, each up to 40 characters/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+ // An image's Annotate button is Sketch now; only the note on when it was added keeps the old name.
+ for (const page of ["features.html", "docs/chat-and-board.html", "docs/voice.html", "handbook/draw-it-first.html", "principles/humans-and-agents.html"]) {
+  const text = (await read(page)).replace("<strong>Annotate</strong> (called <strong>Sketch</strong> since v0.1.46)", "");
+  assert.doesNotMatch(text, /Annotate/, page);
  }
 });
 

@@ -149,7 +149,7 @@ The newest picture each agent saved of its work, in one panel. If one looks wron
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
-### Thumbs up, thumbs down, Annotate
+### Thumbs up, thumbs down, Sketch
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 

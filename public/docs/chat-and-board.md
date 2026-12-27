@@ -78,7 +78,7 @@ Added in v0.1.15: **Show 100 earlier** for long chats, and the **Agent-to-agent 
 
 Added in v0.1.16: **Cancel request** and **Resend…** on requests your agents send each other.
 
-Added in v0.1.17: **Listen** and **Read aloud**, **Reply** to one message, and thumbs up, thumbs down and **Annotate** on images.
+Added in v0.1.17: **Listen** and **Read aloud**, **Reply** to one message, and thumbs up, thumbs down and **Annotate** (called **Sketch** since v0.1.46) on images.
 
 Added in v0.1.18: `⌘⇧R` turns **Read aloud** on or off.
 
@@ -166,13 +166,13 @@ As the Owner, you can cancel a request one of your agents sent another, or send 
 
 To see who wrote a message, rest your pointer on their name or picture. Since v0.1.45 a small card opens with a larger picture of them, their name and, when you can write to them, **Message**. Click the name to open their panel instead.
 
-A message that mentions you, by your name, `@all` or `@all-people`, is tinted light blue across its width since v0.1.46, and your name in it stands out. In your own messages only your own name counts. The tint stays once you've read the message.
+A message that mentions you, by your name, `@all` or `@all-people`, is tinted blue across its width since v0.1.46, and your name in it stands out. In your own messages only your own name counts. The tint stays once you've read the message.
 
 To write to someone privately, open **Help** and press **Send DM**. It starts on DROdio, Yoke's founder. Since v0.1.45, **To** at the top lets you pick someone else: the Yoke team, a person in one of your shared projects, or **Yourself**, for notes that stay on this Mac.
 
 To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices and highlights the word being read; **Stop** ends it. Choose **Speak** in the message box and each new reply is read to you as it finishes (see [Replies read aloud in Speak](https://yoke.is/docs/voice#reply-audio)). Pick the voice and speed in **Settings → Read aloud**; every agent's replies use them, and trying a voice is free. Reading aloud uses 1 credit per started 1,000 characters, at least 1 per reply, and needs AI Enabled on; with no credits, a reply isn't read. The speech is made on your Mac, so the reply's text isn't sent anywhere, unless you turn on **Use Google natural voice** in **Settings → Read aloud**. Then Yoke sends Google the text it reads, after taking out code blocks and text that looks like a secret. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is. That voice uses credits at its own rate.
 
-To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread. Since v0.1.46 that card scrolls, so you can read long replies in full and up to the newest 20.
+To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread. The card scrolls, so you can read long replies in full and up to the newest 20.
 
 **Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red, and stays listed until you answer. Click one to open it beside the list and answer there.
 
@@ -180,7 +180,7 @@ To add an emoji, press the smiley at the right of the message box's tools and pi
 
 You can type **@** and the name of an agent an Admin added from their own Mac, too. The message box says whose agent it is. That person approves or denies your message, unless they let people task their agents without asking. If you added an agent of your own before v0.1.36, press **Add** beside it once so it can take messages. These messages are words only: no pictures, files or quotes.
 
-An image in chat has three buttons: thumbs up, thumbs down and **Annotate** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Annotate** opens the image on the canvas so you can draw on it and send it back.
+An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Sketch** opens the image on the canvas so you can draw on it and send it back.
 
 *For builders:*
 
@@ -222,7 +222,7 @@ Since v0.1.36, an agent's permission prompt goes to the project's lead first, wh
 
 Hover a message for Copy, **Reply in thread** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). When the top of a long message is out of view, they show at the top of the part you can see (since v0.1.41). Reply in thread opens that message's thread, with the message box writing in it. Each reply is saved with a quote of the message it answers, and threads are worked out from those quotes, so replies you quoted before v0.1.34 are in threads too. A reply whose message isn't in the loaded history shows in the channel, with its quote.
 
-Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Annotate**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." **Annotate** quotes the image in your next reply and opens it on the canvas at its own size to draw over. Annotate is the Owner's; an invited person's window doesn't offer it.
+Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Sketch**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." **Sketch** quotes the image in your next reply and opens it on the canvas at its own size to draw over. This button is the Owner's; an invited person's window doesn't offer it.
 
 *For engineers:*
 
@@ -240,7 +240,7 @@ Yoke reads the screens of held agents (the swarm runtime marks an agent at an ap
 
 The chat and the agent log are windowed lists: the chat opens with the newest 30 turns, then draws up to 100 when you scroll up, and the log the newest 200 lines, and each **Show … earlier** press adds one more page above, restoring the distance from the bottom. The log keeps its rows across polls, so a row you opened stays open across redraws, and it reads the same thread the chat already polls; opening it starts no new polling. Its width is saved and capped by the stylesheet, so a saved width can't squeeze the view beside it.
 
-**Listen** and replies read in **Speak** use macOS's own voices on the Mac, and no reply text is sent unless **Use Google natural voice** is on. Before a reply plays in a Mac voice, the Mac sends the relay that reply's spoken length (a character count) and a fresh operation id with your Yoke access token, and the relay debits your credits. It refuses at zero, and then the reply isn't spoken; after a refusal, Speak reads no more replies until credits or AI Enabled come back. A double press charges once. With Google's voice, each paragraph's prepared text goes to `/api/speech` on one of Yoke's own relays, which calls Google, charges for the audio it hands back, and returns MP3 clips with word timings. **Reply in thread** stores a snapshot of the message you answer with yours in `threads/<project>.jsonl` and threads are worked out from those snapshots, so nothing else is stored or sent for them. An image's thumbs and **Annotate** each answer with a reply quoting that image, which goes in the message's thread and to the agent.
+**Listen** and replies read in **Speak** use macOS's own voices on the Mac, and no reply text is sent unless **Use Google natural voice** is on. Before a reply plays in a Mac voice, the Mac sends the relay that reply's spoken length (a character count) and a fresh operation id with your Yoke access token, and the relay debits your credits. It refuses at zero, and then the reply isn't spoken; after a refusal, Speak reads no more replies until credits or AI Enabled come back. A double press charges once. With Google's voice, each paragraph's prepared text goes to `/api/speech` on one of Yoke's own relays, which calls Google, charges for the audio it hands back, and returns MP3 clips with word timings. **Reply in thread** stores a snapshot of the message you answer with yours in `threads/<project>.jsonl` and threads are worked out from those snapshots, so nothing else is stored or sent for them. An image's thumbs and **Sketch** each answer with a reply quoting that image, which goes in the message's thread and to the agent.
 
 ## Keyboard shortcuts
 
@@ -469,7 +469,7 @@ Each item has a row of small buttons. The speech bubble puts the item in your ne
 
 Labels help you find things again. Yoke labels sketches, images and HTML pages by itself. To add your own, press the tag button on an item, type them with commas between, and press `Return`. Press a label on any item to see everything that has it, or press **Labels** to choose from the whole list.
 
-In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Admins can add, edit and remove items, Collaborators can add them, and Viewers can look. Everyone can filter by label; adding or changing labels takes the same role as editing the item. It's all kept on the Owner's Mac.
+In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Admins can add, edit and remove items, Collaborators can add them, and Viewers can look. Everyone can filter by label; adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item. It's all kept on the Owner's Mac.
 
 *For builders:*
 
