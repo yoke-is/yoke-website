@@ -68,8 +68,14 @@ export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.te
 /** A heading's id, from its words. */
 export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// A live log's entry: a ## heading that starts with its date, such as "December 26" or "December 26, part two: What broke".
-const ENTRY = /^((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?![\d\p{L}]).*?)(?:: (.+))?$/u;
+// A live log's entry is a ## heading that starts with its date, such as "December 26" or "December 26, part two: What broke".
+const DATED = /^(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?![\d\p{L}])/u;
+// The title starts after the first ": " with only plain words before it, so no link or code is cut in two.
+function entryOf(heading) {
+  if (!DATED.test(heading)) return null;
+  const [, date = heading, title] = heading.match(/^([^`*_[\]!]*?): (.+)$/) ?? [];
+  return { date, title };
+}
 
 const NUMBERED = /^(\d{1,9})[.)] (.*)$/;
 const isNumbered = (lines) => lines.every((l) => NUMBERED.test(l));
@@ -103,8 +109,8 @@ function blocks(body) {
 /** The date of a live log's newest entry, which is its first, or null. */
 export function latestEntry(body) {
   for (const { text } of blocks(body)) {
-    const m = text?.match(/^## (.+)$/)?.[1].match(ENTRY);
-    if (m) return m[1];
+    const entry = entryOf(text?.match(/^## (.+)$/)?.[1] ?? "");
+    if (entry) return entry.date;
   }
   return null;
 }
@@ -142,11 +148,11 @@ export function markdown(body, figures = {}, entries = null) {
     }
     if (/^\s*(```|~~~)/m.test(block)) throw new Error(`a code fence must start at the beginning of its line: ${lines[0]}`);
     const h = block.match(/^(#{2,3}) (.+)$/);
-    const entry = entries && !quoted && h?.[1] === "##" && h[2].match(ENTRY);
+    const entry = entries && !quoted && h?.[1] === "##" && entryOf(h[2]);
     if (entry) {
       const id = anchor(h[2]);
       entries.push({ id, heading: h[2] });
-      return `<h2 class="blog-entry" id="${id}">${entry[2] ? `<span class="blog-entry-date">${inline(entry[1])}<span class="visually-hidden">:</span></span> ${inline(entry[2])}` : inline(h[2])}</h2>`;
+      return `<h2 class="blog-entry" id="${id}">${entry.title ? `<span class="blog-entry-date">${inline(entry.date)}<span class="visually-hidden">:</span></span> ${inline(entry.title)}` : inline(h[2])}</h2>`;
     }
     if (h) return `<h${h[1].length} id="${anchor(h[2])}">${inline(h[2])}</h${h[1].length}>`;
     if (block.startsWith("#")) throw new Error(`only single-line ## and ### headings are supported: ${lines[0]}`);
