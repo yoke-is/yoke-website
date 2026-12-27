@@ -4,6 +4,7 @@
 import { json, normalizeEmail, sha256Hex, sendMail } from "./worker.js";
 import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
+import { replyAddress } from "./ticket-email.js";
 
 export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
 // The storage limit, in bytes for all tickets together. Past `diagnostics` a new ticket is kept without its
@@ -190,11 +191,12 @@ async function createTicket(request, env, ctx) {
        (?6 = 0 OR (SELECT count(*) FROM tickets WHERE ip_hash = ?5 AND acked = 1 AND created_at > ?3) < ?4)`,
   ).bind(id, email, since, ACKS_PER_DAY, g.ipHash, g.ipKnown ? 1 : 0).run()).meta.changes === 1;
   if (confirmation) {
+    const reply_to = await replyAddress(env, id);
     mail(env, ctx, {
-      kind: "ticket_ack", to: email, subject: "We've got your ticket",
+      kind: "ticket_ack", to: email, subject: "We've got your ticket", ...(reply_to && { reply_to }),
       text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
         (dropped ? "We had no room to store the log you attached, so it was left out. Everything else you sent was kept.\n\n" : "") +
-        `See it and reply here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
+        `${reply_to ? "Reply to this email to add to it, or see it" : "See it and reply"} here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
         `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
     });
   }
@@ -286,15 +288,21 @@ async function handleThread(request, env, ctx) {
   if (error) return error;
   const { status, error: refused } = await addMessage(env, t, "user", message, new Date(), null, t.token);
   if (refused) return refused;
-  mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
-    subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
+  notifyReply(env, ctx, t, message);
   return json(200, { ok: true, status });
 }
 
+/** Tells support that the person replied. */
+export const notifyReply = (env, ctx, t, message) =>
+  mail(env, ctx, { kind: "ticket_user_reply", to: notifyTo(env), reply_to: t.email,
+    subject: `Re: [Yoke ticket #${t.id}] ${t.subject}`, text: `${t.email} replied on ticket #${t.id}:\n\n${message}\n\nThread: ${ticketUrl(t.token)}\n` });
+
 // Support's reply goes to the submitter by email, with the secret link to the ticket.
-export const mailReply = (env, ctx, t, message) =>
-  mail(env, ctx, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`,
-    text: `${message}\n\n—\nSee the ticket or reply here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+export const mailReply = (env, ctx, t, message) => ctx.waitUntil((async () => {
+  const reply_to = await replyAddress(env, t.id);
+  await sendMail(env, { kind: "ticket_admin_reply", to: t.email, subject: `Re: ${t.subject}`, ...(reply_to && { reply_to }),
+    text: `${message}\n\n—\n${reply_to ? "Reply to this email, or see the ticket" : "See the ticket or reply"} here (keep this link private):\n${ticketUrl(t.token)}\n\nYoke\n${SITE}\n` });
+})().catch((err) => console.error("ticket mail error", String(err))));
 
 // A status change: resolved_at is set only while resolved, so retention counts from the last resolution.
 // Any status but awaiting_support answers what the person wrote so far (handled_to), as a reply does.

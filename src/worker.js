@@ -10,6 +10,7 @@ import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
 import { handleTickets, isAdmin, maybePurge, senderHash } from "./tickets.js";
+import { handleTicketEmail } from "./ticket-email.js";
 import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
@@ -320,6 +321,8 @@ export default {
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
     return env.ASSETS.fetch(request);
   },
+  // Mail to the address in TICKET_REPLY_TO, once Email Routing sends it here.
+  email: handleTicketEmail,
   // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
   // changelog email and new blog posts by email. Both delete expired log links.
   async scheduled(event, env, ctx) {
