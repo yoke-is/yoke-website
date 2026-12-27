@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-export function d1(migrations = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_blog_mail.sql"]) {
+export function d1(migrations = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_blog_mail.sql", "0030_posts.sql"]) {
   const db = new DatabaseSync(":memory:");
   for (const m of migrations) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   return overSqlite(db);

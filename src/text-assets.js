@@ -33,14 +33,20 @@ export const TEXT_ASSETS = {
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
   "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 
-export async function textAsset(request, env, path) {
-  const asset = await env.ASSETS.fetch(request);
-  const res = new Response(asset.body, asset);
-  if (asset.ok) res.headers.set("content-type", `${TEXT_ASSETS[path]}; charset=utf-8`);
+/** `from` with the headers public/_headers gives the site's pages. */
+export function siteHeaders(from) {
+  const res = new Response(from.body, from);
   res.headers.set("cache-control", "public, max-age=0, must-revalidate, no-transform");
   res.headers.set("content-security-policy", CSP);
   res.headers.set("x-content-type-options", "nosniff");
   res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   res.headers.set("permissions-policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()");
+  return res;
+}
+
+export async function textAsset(request, env, path) {
+  const asset = await env.ASSETS.fetch(request);
+  const res = siteHeaders(asset);
+  if (asset.ok) res.headers.set("content-type", `${TEXT_ASSETS[path]}; charset=utf-8`);
   return res;
 }

@@ -113,7 +113,7 @@ test("blog: link cards are 1200x630 and carry the X title, description and size 
 test("blog: Markdown the generator can't render fails the build instead of rendering wrong", () => {
   for (const [md, why] of [
     ["# Title", /heading/], ["#### Deep", /heading/], ["##No space", /heading/], ["## Head\nmore text", /heading/],
-    ["```\ncode\n```", /code fence/], ["Text\n~~~\ncode", /code fence/],
+    ["```\ncode", /code fence/], ["Text\n~~~\ncode", /code fence/], ["- a\n\n  ```\n  code", /code fence/],
     ["[x](javascript:alert(1))", /link/], ["[x](data:text/html,hi)", /link/], ["[x](page.html)", /link/],
   ]) assert.throws(() => markdown(md), why, md);
   assert.equal(markdown("[a](/x) [b](#y) [c](https://e.test/?q=1&r=2) [d](http://e.test) [e](mailto:a@e.test)"),

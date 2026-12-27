@@ -1,5 +1,5 @@
 // yoke.is Worker: static assets from ./public, plus POST /api/waitlist (D1 + Resend confirmation).
-// /changelog is built in src/changelog.js,
+// /blog is built in src/blog.js, /changelog in src/changelog.js,
 // and its email subscriptions are in src/changelog-mail.js;
 // support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; secret links to app logs in src/logs.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
@@ -14,6 +14,7 @@ import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
 import { sendNewPosts } from "./blog-mail.js";
+import { handleBlog } from "./blog.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
@@ -282,6 +283,7 @@ export default {
     if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
     if (url.pathname === "/api/logs") return handleMakeLog(request, env);
     if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, { recoverable: true });
+    if (url.pathname === "/blog" || (url.pathname.startsWith("/blog/") && !url.pathname.endsWith(".md"))) return handleBlog(request, env, url);
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);

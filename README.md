@@ -6,7 +6,7 @@ This is the public copy of the site's code. The live site at https://yoke.is is 
 
 ## What's here
 
-Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/contributors`, `/join/*` invite links and the `/app-images/*` screenshots.
+Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/blog`, `/changelog`, `/contributors`, `/join/*` invite links and the `/app-images/*` screenshots.
 
 ```
 public/         the pages, styles, scripts and images (index.html, features.html, docs/, blog/, ...)
@@ -17,7 +17,7 @@ tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.
                 handbook.mjs (the Handbook's index and its links between chapters),
                 principles.mjs (the design principles' pages, and the pills on /features that open them),
                 app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
-blog/           blog post sources
+blog/           sources of the blog posts kept as files; other posts live in the database (src/blog-posts.js)
 wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
 ```
 

@@ -10,12 +10,11 @@ import { postNewToLinkedIn, littleText, POSTS_URL, TOKEN_URL } from "../src/chan
 import { postNewToX } from "../src/changelog-x.js";
 import { run as authorize } from "../tools/linkedin-authorize.mjs";
 
-const MIGRATIONS = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_x_posts.sql", "0011_x_oauth.sql", "0012_linkedin.sql"];
+const MIGRATIONS = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_blog_mail.sql", "0010_x_posts.sql", "0011_x_oauth.sql", "0012_linkedin.sql", "0030_posts.sql"];
 const SECRETS = { LINKEDIN_CLIENT_ID: "li-client", LINKEDIN_CLIENT_SECRET: "li-secret", LINKEDIN_REFRESH_TOKEN: "li-refresh", LINKEDIN_ORG_ID: "4242" };
 
-const rss = (posts) => `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>Yoke blog</title>${posts.map((p) => `
-    <item><title>${p.title}</title><link>https://yoke.is/blog/${p.slug}</link><pubDate>${p.date ?? "Mon, 14 Dec 2026 00:00:00 GMT"}</pubDate>
-      <description>&lt;p&gt;${p.lead}&lt;/p&gt;</description></item>`).join("")}</channel></rss>`;
+// The posts the deployed site lists in /blog/files.json.
+const files = (posts) => Response.json(posts.map((p) => ({ slug: p.slug, title: p.title, description: p.lead, date: p.date ?? "2026-12-14" })));
 
 function setup({ blog = [], mode = "true", secrets = SECRETS } = {}) {
   const state = { blog };
@@ -23,7 +22,7 @@ function setup({ blog = [], mode = "true", secrets = SECRETS } = {}) {
     DB: d1(MIGRATIONS),
     ...secrets,
     ...(mode ? { LINKEDIN_POST_ENABLED: mode } : {}),
-    ASSETS: { fetch: async () => new Response(rss(state.blog)) },
+    ASSETS: { fetch: async () => files(state.blog) },
   };
   return { env, state };
 }
