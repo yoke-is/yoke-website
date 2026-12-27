@@ -464,7 +464,7 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
 
 test("the docs follow what v0.1.44 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /question on .*PR #412</],
+  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /<\/svg>PR #412<span class="pr-state">/],
   "docs/chat-and-board.html": [/a card's first button is the next step, such as Approve or Open PR #N/, /Discuss, after the buttons, lets you write to the project's lead right in the card/, /a greyed Checking… holds that place/, /status, priority, size, risk, labels and people sit in a column on the right/, /at least 620 px wide, in a window at least 720 px high/],
   "docs/voice.html": [/a follow-up you haven't sent is there when you ask about the same thing again, until you quit Yoke/],
   "docs/agents.html": [/No task found in this project, Can't tell which task/, /a note says it isn't saved yet, with Discard to go back to what's saved/, /Yoke never keeps an unsaved password or key/],
