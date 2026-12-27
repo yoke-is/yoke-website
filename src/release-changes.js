@@ -43,6 +43,7 @@ const CHANGES = {
     "epic-deploy": ["2088d1e43a61"],
     "paired-macs": ["0124ba76141a"],
   },
+  "v0.1.43": { "chat-voices": ["449e50f72cd7"] },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
