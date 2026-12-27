@@ -2,7 +2,9 @@
 
 The website for [Yoke](https://github.com/yoke-is/yoke), the open-source multiplayer software factory, where a team of people and a swarm of agents work together.
 
-This is the public copy of the site's code. The live site at https://yoke.is is deployed from our own copy of this code, which also holds what only our deployment needs: account settings, database ids and deploy scripts. The public copy gets the same site changes. Pull requests are welcome here. An accepted change is applied to our copy and shows up on yoke.is with the next deploy.
+This is the code https://yoke.is runs. Each deploy takes the newest commit on this repository's `main`, once its tests have passed, and adds our deployment's private settings, such as account and database ids. Pull requests are welcome here. Merging one doesn't deploy it: a maintainer starts the deploy, and the change shows up on yoke.is then.
+
+A change to `wrangler.toml` (a binding, variable, rate limit, route or schedule) needs a maintainer to make the same change in our deployment settings first. Until they do, every deploy is refused, so say in the pull request that it changes them. Only `compatibility_date` and `run_worker_first` can change without that.
 
 ## What's here
 
