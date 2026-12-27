@@ -79,10 +79,7 @@ function personHtml(p, days) {
 export function renderContributors(credits, now = Date.now()) {
   const list = ranked(credits), days = span(credits.entries, now);
   if (!list.length) return `    <p>Nobody is credited in the changelog yet.</p>`;
-  const unknown = credits.entries.filter((e) => !e.contributors.length).length;
-  const nobody = unknown ? ` ${changes(unknown)} can’t be tied to anyone and ${unknown === 1 ? "counts" : "count"} for nobody.` : "";
-  return `    <p class="contributors-how"><strong>Ordered by changes shipped, all time.</strong> A change in the <a href="/changelog">changelog</a> counts for each person whose GitHub account wrote it, agents working from that account included, whoever asked for the work.${nobody} Each count opens those changes.</p>
-    <p class="contributors-key">Each square is a day, ${shownDay(keyOf(days.from))} to ${shownDay(keyOf(days.to))}. The darker it is, the closer it comes to that person’s busiest day shown.</p>
+  return `    <p class="contributors-intro">Yoke is a free, open source project maintained by contributors with a passion for helping people build more effectively.</p>
     ${SQUARE}
     <ol class="contributors">
 ${list.map((p) => personHtml(p, days)).join("\n")}
