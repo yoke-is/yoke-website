@@ -65,7 +65,7 @@ const NO_STYLE = {
 
 /** The classes public/features.js adds to a demo while it runs: an opened card, a voice chat. */
 const ADDED = {
-  board: "drawer-head close task-section card-discussion discussion-list discussion-line reply card-comment who text muted task-panel-content",
+  board: "drawer-head close task-section card-discussion discussion-list discussion-line reply card-comment who text muted task-panel-content task-top task-meta task-chat",
   voice: "on talk-key vc-interim msg me bubble who",
 };
 
