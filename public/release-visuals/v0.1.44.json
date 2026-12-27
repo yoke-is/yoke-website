@@ -21,7 +21,7 @@
       "title": "Straight to what the Inbox needs",
       "bullets": [
         {
-          "text": "The first button is the step to take. Open a question or a blocked task from your Inbox, and it starts with Approve when that's all it needs, or with the place to go: Show in the chat, Open PR #12 · … or Open on the Board. Discuss is a link after it.",
+          "text": "The first button is the step to take. Open a question or a blocked task from your Inbox, and it starts with Approve when that's all it needs, or with the place to go: Show in the chat, Open PR #12 or Open on the Board. Discuss is a link after it.",
           "demo": {
             "id": "inbox-card",
             "src": "/release-visuals/daf85f2fdbdd706aacbd537cb2ad80ca0cdba234/demo-inbox-card.png",
