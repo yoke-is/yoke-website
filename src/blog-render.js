@@ -73,7 +73,7 @@ const DATED = /^(?:January|February|March|April|May|June|July|August|September|O
 // The title starts after the first ": " with only plain words before it, so no link or code is cut in two.
 function entryOf(heading) {
   if (!DATED.test(heading)) return null;
-  const [, date = heading, title] = heading.match(/^([^`*_[\]!]*?): (.+)$/) ?? [];
+  const [, date = heading, title] = heading.match(/^([^`*_[\]]*?): (.+)$/) ?? [];
   return { date, title };
 }
 

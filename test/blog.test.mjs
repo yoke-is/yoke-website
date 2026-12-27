@@ -235,6 +235,7 @@ test("blog: a live log lists its dated entries, and the index names the newest",
   const long = Array.from({ length: 7 }, (_, i) => `## December ${20 - i}\n\nWords.`).join("\n\n");
   assert.match(build([post("log", { format: "live-log", body: long })], {})["blog/log.html"], /<details class="blog-entries">\s*<summary>7 entries/, "a long list starts closed");
   for (const [heading, listed, newest] of [
+    ["December 26, it works!: Notes", "December 26, it works!: Notes", "December 26, it works!"],
     ["December 26, 9:00: Shipped [projects](/docs)", "December 26, 9:00: Shipped projects", "December 26, 9:00"],
     ["December 26, the *big* [one: two](/docs)", "December 26, the <em>big</em> one: two", "December 26, the <em>big</em> one: two"],
     ["December 26 `[x](y): z`", "December 26 <code>[x](y): z</code>", "December 26 <code>[x](y): z</code>"],
