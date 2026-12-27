@@ -15,6 +15,8 @@
 .yk :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
 .yk .window { --bar-h: 52px; --sub-bar-h: 37px; --rail-gap: 4px; --channel-inset: 8px; position: relative; width: 100vw; height: 100vh; display: grid; grid-template-columns: var(--side-w, 232px) minmax(0, 1fr) var(--panel-w, 264px); grid-template-rows: var(--bar-h) 1fr; overflow: hidden; }
 .yk .window.no-panel { grid-template-columns: var(--side-w, 232px) minmax(0, 1fr); }
+.yk .window { --over-top: var(--bar-h); }
+.yk .window:has(> main.chat > .build-bar > .agents-panel-open) { --over-top: calc(var(--bar-h) + var(--sub-bar-h)); }
 .yk .pane-handle { position: absolute; top: 0; bottom: 0; z-index: 6; width: 8px; cursor: col-resize; }
 .yk .pane-handle.for-side { left: calc(var(--side-w, 232px) - 4px); }
 .yk .pane-handle.for-panel { top: var(--bar-h); right: calc(var(--panel-w, 264px) - 4px); }
@@ -851,6 +853,7 @@
 .yk .words-for .words-for-channel:hover { background: var(--side); }
 .yk .words-for-channels { display: flex; flex-wrap: wrap; gap: 6px; max-height: 30vh; overflow-y: auto; }
 .yk .composer-view-only { box-sizing: border-box; width: 100%; resize: none; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--side); color: var(--faint); font: inherit; }
+.yk .composer-view-only::placeholder { color: var(--faint); opacity: 1; }
 .yk .vc-box { position: relative; }
 .yk :is(.mentions, .emoji-suggestions) { position: absolute; bottom: 100%; left: 10px; margin: 0 0 6px; padding: 4px; list-style: none; background: var(--white); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgb(var(--shade) / 0.1); min-width: 220px; max-height: min(70vh, 520px); overflow-y: auto; width: min(360px, calc(100% - 20px)); box-sizing: border-box; }
 .yk :is(.mentions, .emoji-suggestions) ul { list-style: none; margin: 0; padding: 0; }
@@ -921,6 +924,7 @@
 .yk .panel-title h2 .panel-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .yk .panel-title h2 > *:not(.panel-name) { flex: none; }
 .yk .agents-panel-open { align-items: center; gap: 6px; }
+.yk .build-bar > .agents-panel-open { margin-left: auto; }
 .yk .agents-panel-open .agent-counts { font-size: 11px; }
 .yk .agents-unread-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
 .yk .compact-guest .agents-collapse { display: none; }
@@ -933,7 +937,7 @@
 .yk .window > .side-panel, .yk .window:not(.compact-guest) > .side-panel.thread-panel { max-width: max(calc((100vw - var(--side-w, 232px)) / 2), calc(100vw - var(--side-w, 232px) - 64px)); }
 .yk .window > .side-panel { z-index: 7; }
 .yk .window.side-open:not(.compact-guest) > main { min-width: min(320px, calc((100vw - var(--side-w, 232px)) / 2)); }
-.yk .window > .side-panel.thread-panel { position: absolute; top: var(--bar-h); right: 0; bottom: 0; z-index: 20; width: var(--side-panel-w, max(420px, 50vw)); max-width: calc(100vw - var(--side-w, 232px)); box-shadow: -8px 0 24px rgb(var(--shade) / 0.08); }
+.yk .window > .side-panel.thread-panel { position: absolute; top: var(--over-top); right: 0; bottom: 0; z-index: 20; width: var(--side-panel-w, max(420px, 50vw)); max-width: calc(100vw - var(--side-w, 232px)); box-shadow: -8px 0 24px rgb(var(--shade) / 0.08); }
 .yk .thread-panel::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: calc(100vw - var(--side-w, 232px) - 100%); background: rgb(var(--shade) / 0.10); pointer-events: none; }
 .yk .window.compact-guest > .side-panel.thread-panel { grid-area: auto; width: 100%; max-width: none; }
 .yk .compact-guest .thread-panel::before { display: none; }
@@ -1575,8 +1579,13 @@
 .yk .inbox-card h2 { margin: 0 32px 2px 0; font-size: 16px; }
 .yk .inbox-card-part { margin: 12px 0; }
 .yk .inbox-card-part p { margin: 2px 0 0; }
-.yk .inbox-card-actions { display: flex; gap: 8px; margin-top: 16px; }
-.yk .inbox-card-actions button { border-radius: 4px; padding: 5px 12px; background: var(--ink); color: var(--white); }
+.yk .inbox-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.yk .inbox-card-actions button { border: 1px solid transparent; border-radius: 4px; padding: 5px 12px; background: var(--ink); color: var(--white); }
+.yk .inbox-card-actions button.second { border-color: var(--rule-strong); background: none; color: var(--ink); }
+.yk .inbox-card-actions button.link { padding: 5px 4px; background: none; color: var(--ink); }
+.yk .inbox-card-actions button:disabled { opacity: 0.55; }
+.yk .inbox-card-actions button[data-holds]::after { content: attr(data-holds); display: block; height: 0; overflow: hidden; visibility: hidden; }
+.yk .inbox-card-part button.link { padding: 0; font: inherit; text-decoration: underline; }
 .yk .inbox-card-actions .approve { background: var(--amber); color: var(--on-light); }
 .yk .card-chat { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .yk .card-chat-lines { max-height: 260px; overflow-y: auto; display: grid; gap: 8px; }
@@ -2060,8 +2069,9 @@
 @container (max-width: 410px) {
   .yk .board-view .drawer-head .pill-badges { display: none; }
 }
+.yk .board-view .drawer:not([data-wide]) .task-prop { display: contents; }
 @container task-drawer (min-width: 450.1px) {
-  .yk .board-view .drawer .narrow-only { display: none; }
+  .yk .board-view .drawer:not([data-wide]) .in-header { display: none; }
 }
 @container (max-width: 340px) {
   .yk .board-view .task-canvas-label { display: none; }
@@ -2220,7 +2230,7 @@
 .yk .board-view .risk-pill, .yk .board-filters .risk-pill { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; white-space: nowrap; font: 600 11.5px/1.3 system-ui, sans-serif; color: var(--ink, #15140F); background: var(--white); border: 1px solid var(--risk); }
 .yk .board-view .drawer .task-agent-pick .arci-chip { border-radius: var(--radius-chip); }
 .yk .board-view .drawer :is(.task-assignee, .unblock-actions) button { white-space: nowrap; }
-.yk .window > .board-view.task-panel { position: absolute; inset: var(--bar-h) 0 0 var(--side-w, 232px); z-index: 20; height: auto; width: auto; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; pointer-events: none; }
+.yk .window > .board-view.task-panel { position: absolute; inset: var(--over-top) 0 0 var(--side-w, 232px); z-index: 20; height: auto; width: auto; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; pointer-events: none; }
 .yk .board-view.task-panel :is(.drawer, .canvas-panel, .board-state, .board-toast, .prio-menu) { pointer-events: auto; }
 .yk .window.compact-guest > .board-view.task-panel { grid-area: auto; left: 0; }
 .yk .window.compact-guest > .board-view.task-panel :is(.drawer, .canvas-panel) { width: 100%; }
@@ -2300,6 +2310,28 @@
 .yk .card-files.drop { outline: 2px dashed var(--b-muted); outline-offset: 4px; border-radius: var(--radius-control); }
 .yk .card-files .card-files-actions { margin-top: 8px; }
 .yk .board-view .drawer button.card-files-add { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 12.5px; }
+.yk .board-view .drawer[data-wide] .drawer-head { flex-wrap: wrap; row-gap: 8px; margin-bottom: 10px; }
+.yk .board-view .drawer[data-wide] .drawer-head .pill-badges { display: none; }
+.yk .board-view .drawer[data-wide] .drawer-actions { margin-left: auto; }
+.yk .board-view .drawer[data-wide] .drawer-head .task-title { order: 1; flex: 1 0 100%; font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
+.yk .board-view .drawer[data-wide] .task-meta:has(> .task-side) { display: grid; grid-template-columns: minmax(0, 1fr) 232px; grid-template-rows: repeat(12, auto) 1fr; column-gap: 24px; align-items: start; }
+.yk .board-view .drawer[data-wide] .task-meta > * { grid-column: 1; min-width: 0; }
+.yk .board-view .drawer[data-wide] .task-meta > .task-side { grid-column: 2; grid-row: 1 / -1; padding: 12px; border-radius: 8px; background: var(--side); font-size: 12.5px; }
+.yk .board-view .drawer[data-wide] .desc { font-size: 14.5px; line-height: 1.6; }
+.yk .board-view .drawer[data-wide] .desc.clamped { max-height: 8em; }
+.yk .board-view .drawer[data-wide] .task-side :is(.task-state, .task-labels) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12.5px; }
+.yk .board-view .drawer[data-wide] .task-side :is(.task-status-word, .blocked-button, .task-status, .task-from, .task-prop) { font-size: 12.5px; }
+.yk .board-view .drawer[data-wide] .task-side :is(.task-from, .task-status, .task-prop) { display: grid; flex: 1 0 100%; grid-template-columns: 64px minmax(0, 1fr); align-items: center; justify-items: start; gap: 0; color: var(--b-muted); }
+.yk .board-view .drawer[data-wide] .task-prop::before { content: attr(data-name); }
+.yk .board-view .drawer[data-wide] .task-side .arci-rows { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--b-rule); }
+.yk .board-view .drawer[data-wide] .task-side .task-person-input { padding-inline: 3px; }
+.yk .board-view .drawer[data-wide] .task-side .task-person-input:not(:hover, :focus) { border-color: transparent; background: transparent; }
+.yk .board-view .drawer[data-wide] .task-side :is(.assignee-row, .start-now) { min-width: 0; }
+.yk .board-view .drawer[data-wide] .task-side .start-why { display: block; margin-top: 4px; }
+@container task-drawer (max-width: 1000px) {
+  .yk .board-view .drawer[data-wide] .epic-board.titled { flex-wrap: wrap; row-gap: 14px; }
+  .yk .board-view .drawer[data-wide] .epic-board.titled .status-col { flex-basis: calc(50% - 8px); }
+}
 
 /* src/drag/drag.css */
 .yk .yk-dragging, .yk .yk-dragging * { cursor: crosshair !important; user-select: none !important; -webkit-user-select: none !important; }
@@ -2526,6 +2558,7 @@
 }
 .yk .settings h2 { font-size: 15px; margin: 18px 0 4px; }
 .yk .settings .help { color: var(--ink-2); margin: 0 0 10px; }
+.yk .settings .help.unsaved { color: var(--ink); }
 .yk .settings .row { display: flex; gap: 8px; align-items: center; }
 .yk .settings .row input { flex: 1; min-width: 0; }
 .yk .settings textarea { box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: inherit; resize: vertical; }

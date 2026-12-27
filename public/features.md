@@ -65,7 +65,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Admins and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read its details, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Admins and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it, with its status, priority and people in a column beside the description, or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
@@ -81,7 +81,7 @@ Press Listen on a reply, or choose Speak to hear each one as it arrives, every w
 
 ## Pinged only when you're needed
 
-A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. Click an item to open it as a card that says what it needs and why: **Approve** answers it, **Discuss** opens the conversation. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
+A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. Click an item to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
@@ -158,6 +158,12 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 ### See who said what
 
 What other people write is a size larger. An agent’s routine answers are gray; one marked as needing you isn’t.
+
+Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
+
+### Straight to the next step
+
+Open an Inbox item and its first button is what it needs: approve, open the pull request, or go to the chat or the Board.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 

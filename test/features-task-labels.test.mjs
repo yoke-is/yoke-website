@@ -26,6 +26,9 @@ test('Features examples and every card drawer use task labels without visible ra
      // An opened card's Discussion marks its comment and its reply; app-ui.css lines them all up at the left.
      const lines=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);return [...b.querySelectorAll('.drawer .discussion-line')].map(l=>[l.className,getComputedStyle(l).marginLeft])})()`);
      assert.deepEqual(lines,[['discussion-line card-comment','0px'],['discussion-line','0px'],['discussion-line reply','0px']]);
+     // The app pads the panel's parts, not the panel, so a part left out of them touches the edge.
+     const insets=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);const d=b.querySelector('.drawer').getBoundingClientRect();return ['.drawer-head','h2','dl','.card-discussion'].filter(s=>{const r=b.querySelector('.drawer '+s).getBoundingClientRect();return r.left-d.left<12||d.right-r.right<12})})()`);
+     assert.deepEqual(insets,[]);
     }
     assert.equal(drawer.hidden,false);assert.equal(drawer.label,label);assert.deepEqual(await evaluate(inspect),[]);
    }

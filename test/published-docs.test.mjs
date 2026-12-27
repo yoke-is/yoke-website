@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.43\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.44\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -252,7 +252,8 @@ test('Chat and Board docs describe the Discuss | Build | Ship | Use bar and Memo
 test('the docs and Features page name no control the app has removed', async () => {
  // Swarms page (v0.1.21), Manage team, the typed agent total (v0.1.20), Shipped's placeholder (v0.1.20), Open in Grok/Codex,
  // and the old controls for invited people's messages (v0.1.26). 'Needs your answer', an old Inbox heading, is back under messages with threads (v0.1.34).
- const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Stop holding|(<strong>|\*\*|Send or )Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
+ // Settings has a Discard for unsaved text since v0.1.44; the one gone was for an invited person's message.
+ const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Stop holding|Send or (<strong>|\*\*)?Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
  for (const file of ['features.html', 'docs/agents.html', 'docs/chat-and-board.html', 'docs/install.html', 'docs/multiplayer.html', 'docs/projects.html', 'llms-full.txt']) {
   assert.doesNotMatch(await read(file), gone, file);
  }
@@ -416,7 +417,7 @@ test('readable invite links: the path names the project and role, the secret sta
 test("the Features page gains v0.1.25's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/one person Accountable for everything done in it/, /Not updated in/, /hold Fn to talk/, /Approve.{0,10} answers it, .{0,10}Discuss.{0,10} opens the conversation/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/one person Accountable for everything done in it/, /Not updated in/, /hold Fn to talk/, /its first button is the next step, and .{0,10}Discuss.{0,10} lets you ask the project’s lead about it/, /the Inbox becomes a bell/, /each person has a page with their roles/, /can ask to join; .{0,10}Admit.{0,10} sends them an invite/]) assert.match(page, words, `${file}: ${words}`);
  }
 });
 
@@ -460,9 +461,25 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.44 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a column beside the description/],
+  "docs/chat-and-board.html": [/a card's first button is the next step, such as Approve or Open PR #N/, /Discuss, after the buttons, lets you write to the project's lead right in the card/, /a greyed Checking… holds that place/, /status, priority, size, risk, labels and people sit in a column on the right/, /at least 620 px wide, in a window at least 720 px high/],
+  "docs/voice.html": [/a follow-up you haven't sent is there when you ask about the same thing again, until you quit Yoke/],
+  "docs/agents.html": [/No task found in this project, Can't tell which task/, /a note says it isn't saved yet, with Discard to go back to what's saved/, /Yoke never keeps an unsaved password or key/],
+  "docs/multiplayer.html": [/the greyed message box says why \(since v0\.1\.44\): its owner removed you or stopped sharing it/],
+ };
+ const gone = /Discuss takes you to the conversation|gets Discuss only|closing only discards|Discuss opens the conversation/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+});
+
 test("the docs follow what v0.1.43 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.43 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.43</, /What's new in 0\.1\.43</, /See who said what/, /admin, 10:51/],
+  "features.html": [/See who said what/, /admin, 10:51/],
   "docs/chat-and-board.html": [/what other people write is larger, and an agent's routine answers are gray\./, /one marked as needing you isn't/, /where another person starts the next conversation/, /a question the agent didn't mark is gray too/, /such as "admin, 10:32"/, /Needs you and Only you can do both start open/, /such as "Ana's Inbox"/],
  };
  for (const [page, words] of Object.entries(says)) {
@@ -474,7 +491,7 @@ test("the docs follow what v0.1.43 changed", async () => {
 
 test("the docs follow what v0.1.42 changed", async () => {
  const says = {
-  "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you read it/, /when it asks one question that needs only your go-ahead or recommends an answer, Approve\./, /its question neither asks for your go-ahead nor recommends an answer, the card has no Approve/, /no question that asks for your go-ahead or comes with a recommendation gets Discuss only/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
+  "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you read it/, /when it asks one question that needs only your go-ahead or recommends an answer, Approve\./, /its question neither asks for your go-ahead nor recommends an answer, the card has no Approve/, /no question that asks for your go-ahead or comes with a recommendation gets no Approve/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");

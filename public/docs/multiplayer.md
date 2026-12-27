@@ -137,7 +137,7 @@ To open a new single-use invite, use Yoke for Mac v0.1.23 or later. In an older 
 3. Click **Join**. If you aren't signed in to Yoke yet, Yoke asks you to: click **Sign in**, sign in on the page that opens in your browser, and Yoke finishes joining by itself. The Owner sees the name from your Yoke account.
 4. With a secret link, you're in. With an email invite, wait for the Owner to let you in.
 
-You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. **Leave project…**, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite.
+You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. **Leave project…**, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite. If a project closes to you, the greyed message box says why (since v0.1.44): its owner removed you or stopped sharing it, it no longer lets your Yoke account in, or it was deleted.
 
 You can be in several shared projects at once. Open an invite to another one and click **Join**: you stay in the ones you're already in. Each is in your project list with the name of the person who shared it, and each has its own unread count. Leaving one doesn't touch the others. In a browser, you can have one shared project open at a time.
 

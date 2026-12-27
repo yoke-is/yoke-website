@@ -170,6 +170,11 @@
 .yk.frame-memory { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
 .frame-memory .memory { grid-column: auto; grid-row: auto; min-width: 250px; padding: 14px; overflow: hidden; }
 
+/* An Inbox card, over the dimmed window. */
+.yk.frame-inbox-card { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
+.yk.frame-inbox-card .whats-new.dialog { width: 100%; max-height: none; padding: 14px; }
+.frame-inbox-card button { cursor: default; }
+
 /* A task's panel, without the board behind it. */
 .frame-assignee .board-view { margin: 0; }
 .frame-assignee .board-view .drawer { width: auto; left: 0; border-left: 0; box-shadow: none; }

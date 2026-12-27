@@ -49,6 +49,8 @@ The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for 
 
 A project on another Mac can be listed with your agents instead of your projects: click **Show it under Remote** at the top of its agents panel. Its agents then show under **Remote** in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has **Rename** and **Forget**, and its name opens its chat.
 
+Since v0.1.44, a working agent on another Mac shows the task it claimed on the open project's board, with its priority and size, when its ticket doesn't name one. When Yoke can't show the task, the row says why: **No task found in this project**, **Can't tell which task** (another agent could have made that claim) or **Task not read**.
+
 *For engineers:*
 
 The panel is `kitchen status`, refreshed periodically. Agent kind comes from the swarm runtime's `backend` field. The colour uses the same helper and precedence as the sidebar square: held, a marked question after your last message or a `needs-you` task, then a Blocked-column task or a swarm problem, then working, then idle. An agent's task is the bead its ticket starts with, else the one it has claimed. Owners are kept in `owners.json` in app support, one per cook, written once and never recomputed; retiring a cook or hiring its name again moves the old owner to a `past` list, kept as the audit trail. If sign-in can't be read, nothing is recorded. The Owner's snapshot carries owners to the people invited; they never supply one. Display names are local only, in `agents.json`; which rows are open is in WebView localStorage (`yoke.agents-open`).
@@ -137,7 +139,9 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 
 *For newcomers:*
 
-**Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**:
+**Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
+
+The five levels:
 
 - **Intern**: looks into things and proposes a plan, and asks before doing any of it.
 - **Apprentice**: does low-risk work, and asks before changing how your product behaves.
