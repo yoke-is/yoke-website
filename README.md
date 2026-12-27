@@ -2,11 +2,13 @@
 
 The website for [Yoke](https://github.com/yoke-is/yoke), the open-source multiplayer software factory, where a team of people and a swarm of agents work together.
 
-This is the public copy of the site's code. The live site at https://yoke.is is deployed from our own copy of this code, which also holds what only our deployment needs: account settings, database ids and deploy scripts. The public copy gets the same site changes. Pull requests are welcome here. An accepted change is applied to our copy and shows up on yoke.is with the next deploy.
+This is the code https://yoke.is runs. Each deploy takes the newest commit on this repository's `main`, once its tests have passed, and adds our deployment's private settings, such as account and database ids. Pull requests are welcome here. Merging one doesn't deploy it: a maintainer starts the deploy, and the change shows up on yoke.is then.
+
+A change to `wrangler.toml` (a binding, variable, rate limit, route or schedule) needs a maintainer to make the same change in our deployment settings first. Until they do, every deploy is refused, so say in the pull request that it changes them. Only `compatibility_date` and `run_worker_first` can change without that.
 
 ## What's here
 
-Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/changelog`, `/contributors`, `/join/*` invite links and the `/app-images/*` screenshots.
+Plain static files in `public/`, served by a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/). There is no build step and no framework, and the site loads no third-party fonts, scripts or CDNs: the CSP is `'self'` only, except on `/admin`, the support queue page for the customer success group, and `/support/mine`, where a signed-in person sees their own tickets, which load Clerk's script from the trusted issuer to sign in. `src/worker.js` handles what isn't a static file: the sign-up, changelog, ticket and admin APIs under `/api/*`, the `/ph/*` proxy for visitor stats, `/blog`, `/changelog`, `/contributors`, `/join/*` invite links and the `/app-images/*` screenshots.
 
 ```
 public/         the pages, styles, scripts and images (index.html, features.html, docs/, blog/, ...)
@@ -17,7 +19,7 @@ tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.
                 handbook.mjs (the Handbook's index and its links between chapters),
                 principles.mjs (the design principles' pages, and the pills on /features that open them),
                 app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
-blog/           blog post sources
+blog/           sources of the blog posts kept as files; other posts live in the database (src/blog-posts.js)
 wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
 ```
 

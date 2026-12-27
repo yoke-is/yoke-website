@@ -57,6 +57,12 @@ export async function storeCredits(request, env) {
   }
 }
 
+// People whose name isn't spelled as GitHub has their login, by account id.
+const NAMES = new Map([["gh-838698", "DROdio"]]);
+
+// A contributor's name for people to read. Addresses use their login.
+export const nameOf = ({ id, login }) => NAMES.get(id) ?? login;
+
 // Each entry with the ids of the people credited with it (none when nobody is known), and those people,
 // the one with the most entries first.
 export async function withContributors(env, entries) {

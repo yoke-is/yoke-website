@@ -110,6 +110,8 @@
             <li><strong>Gray</strong>: idle, waiting for work.</li>
           </ul>
           <p>Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.</p>
+
+          <p>If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, <strong>File a ticket</strong> there reports it to Yoke's support, and <strong>Troubleshoot in Claude Code</strong> gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.</p>
         </div>
         <div class="doc-level" data-level="builder">
           <p>The <strong>Agents in &lt;project&gt;</strong> panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: <strong>red</strong> when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled <code>needs-you</code>; <strong>amber</strong> when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); <strong>green</strong> working; <strong>gray</strong> idle. The tooltip names the reason, for example "working, waiting on your answer".</p>
@@ -119,9 +121,20 @@
           <p>The owner reads "&lt;name&gt;'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with <strong>Add agents</strong> belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.</p>
 
           <p>A project on another Mac can be listed with your agents instead of your projects: click <strong>Show it under Remote</strong> at the top of its agents panel. Its agents then show under <strong>Remote</strong> in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has <strong>Rename</strong> and <strong>Forget</strong>, and its name opens its chat.</p>
+
+          <p>Since v0.1.44, a working agent on another Mac shows the task it claimed on the open project's board, with its priority and size, when its ticket doesn't name one. When Yoke can't show the task, the row says why: <strong>No task found in this project</strong>, <strong>Can't tell which task</strong> (another agent could have made that claim) or <strong>Task not read</strong>.</p>
         </div>
         <div class="doc-level" data-level="engineer">
           <p>The panel is <code>kitchen status</code>, refreshed periodically. Agent kind comes from the swarm runtime's <code>backend</code> field. The colour uses the same helper and precedence as the sidebar square: held, a marked question after your last message or a <code>needs-you</code> task, then a Blocked-column task or a swarm problem, then working, then idle. An agent's task is the bead its ticket starts with, else the one it has claimed. Owners are kept in <code>owners.json</code> in app support, one per cook, written once and never recomputed; retiring a cook or hiring its name again moves the old owner to a <code>past</code> list, kept as the audit trail. If sign-in can't be read, nothing is recorded. The Owner's snapshot carries owners to the people invited; they never supply one. Display names are local only, in <code>agents.json</code>; which rows are open is in WebView localStorage (<code>yoke.agents-open</code>).</p>
+        </div>
+
+        <div id="pictures">
+          <div class="doc-level" data-level="novice builder">
+            <p>To see what your agents are building before it's finished, click the pictures button at the top of the panel. <strong>Latest pictures</strong> (since v0.1.45) shows the newest picture each agent saved of its work, with its task, and looks for newer ones every 15 seconds. Click a picture to see it large. If one is going the wrong way, press <strong>Write to</strong> under it to tell that agent. An agent whose work can't be seen, or that hasn't saved a picture yet, has none.</p>
+          </div>
+          <div class="doc-level" data-level="builder engineer">
+            <p>Latest pictures reads what agents save with <code>~/.yoke/keep-busy/progress-picture.sh</code>, which their tickets name: one JPEG per agent, at most 960 px wide or high, in <code>~/.yoke/progress/</code> on the Mac it runs on, deleted the next time the project's pictures are read once nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no <strong>Write to</strong>. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.</p>
+          </div>
         </div>
 
         <h2 id="add">Adding an agent</h2>
@@ -199,7 +212,9 @@
           <p>Added in v0.1.21: see what agents are told at each level, and put it in your own words.</p>
         </div>
         <div class="doc-level" data-level="novice">
-          <p><strong>Settings → Autonomy</strong> sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click <strong>Save autonomy</strong>:</p>
+          <p><strong>Settings → Autonomy</strong> sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click <strong>Save autonomy</strong>. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with <strong>Discard</strong> to go back to what's saved. Yoke never keeps an unsaved password or key.</p>
+
+          <p>The five levels:</p>
           <ul>
             <li><strong>Intern</strong>: looks into things and proposes a plan, and asks before doing any of it.</li>
 

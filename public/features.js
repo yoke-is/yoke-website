@@ -56,9 +56,14 @@
         list.append(line);
       }
       talk.append(lines.length ? list : el("p", "muted", `No messages about this ${epic ? "task" : "epic"} yet.`));
-      const nodes = [head, el("h2", null, card.querySelector(".t").textContent), dl, talk];
+      const top = el("div", "task-top");
+      top.append(head, el("h2", null, card.querySelector(".t").textContent));
+      const meta = el("div", "task-meta");
+      meta.append(dl);
+      const chat = el("div", "task-chat");
+      chat.append(talk);
       const content = el("div", "task-panel-content");
-      content.append(...nodes);
+      content.append(top, meta, chat);
       drawer.replaceChildren(content);
       drawer.dataset.card = id;
       drawer.hidden = false;

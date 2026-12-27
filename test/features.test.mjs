@@ -149,6 +149,7 @@ test("app-ui generator: scopes every rule under .yk and keeps @-blocks", () => {
     "src/library.css": `.library .lib-row { gap: 8px; }`,
     "src/pastedPill.css": `.pasted-pill { max-width: 20ch; }`,
     "src/commandPalette.css": `.command-palette { width: 600px; }`,
+    "src/components/progressPictures.css": `.pictures { gap: 20px; }`,
   });
   assert.match(css, /^\.yk \{ --ink: #111; \}$/m);
   assert.match(css, /^\.yk \{ --tint: 0 0 0; \}$/m);
@@ -169,7 +170,7 @@ test("features: the main seven first, then the smaller ones, in the agreed order
   const main = [...html.matchAll(/<section class="fband wrap feature" id="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(main, ["concierge", "board", "voice", "read-aloud", "attention", "rooms", "agents"]);
   const more = [...html.matchAll(/<article class="mini" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "reactions", "reply", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
+  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "latest-pictures", "reactions", "reply", "voices", "inbox-card", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
 });
 
 test("demo messages have the app's picture, name and time line", () => {
@@ -239,8 +240,8 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
   const hosts = html.match(/<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="\/app-ui.css"><link rel="stylesheet" href="\/features-demo.css">/g) || [];
-  assert.equal(hosts.length, 40);
-  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 40);
+  assert.equal(hosts.length, 43);
+  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 43);
 });
 
 test("features: demo headings aren't page headings, and the animated draft isn't announced word by word", () => {
@@ -330,9 +331,15 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
   const mini = (id) => html.match(new RegExp(`<article class="mini" id="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
   const css = await read("app-ui.css");
   const roles = mini("roles");
-  assert.deepEqual([...roles.matchAll(/class="share-role-name"[^>]*>([\w ]+)</g)].map((m) => m[1]), ["Admin", "Team lead", "Collaborator", "Viewer"]);
-  assert.deepEqual([...roles.matchAll(/class="share-role[^"]*" data-at="(\d)"/g)].map((m) => m[1]), ["0", "1", "2", "3"]);
-  assert.match(roles, /class="share-role has-link open"[\s\S]*class="share-copy" aria-label="Copy Collaborator secret link"[\s\S]*>Revoke</);
+  const picker = roles.match(/<select class="share-link-role"[\s\S]*?<\/select>/)?.[0] ?? "";
+  assert.deepEqual([...picker.matchAll(/<option[^>]*>([\w ]+)</g)].map((m) => m[1]).sort(), ["Admin", "Collaborator", "Team lead", "Viewer"]);
+  assert.match(roles, /<label class="share-lasts-row">Expiry <select class="share-lasts"/);
+  assert.match(roles, /Invite history \(1\)<\/summary>[\s\S]*aria-label="Copy Collaborator secret link"[\s\S]*aria-label="Revoke Collaborator secret link"/);
+  // A demo drawn with a class the release dropped loses its styling without any error.
+  for (const c of ["share-link-form", "share-link-role", "share-create", "share-invites", "share-invite-head", "share-invite-row", "share-invite-people"]) {
+    assert.ok(roles.includes(c), `the demo lacks ${c}`);
+    assert.ok(css.includes(`.${c}`), `app-ui.css no longer styles ${c}`);
+  }
   const email = mini("email-invite");
   assert.match(email, /<form class="room-email-form"><input type="email" class="room-email"[^>]*> <button[^>]*class="link"[^>]*>Email invite<\/button><\/form>/);
   assert.match(email, /<div class="room-note">Invite for (\S+) is open in your mail app\. They join as Collaborator\. Whoever opens it first can join, so send it only to them\.<\/div>/);

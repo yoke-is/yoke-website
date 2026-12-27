@@ -147,6 +147,10 @@
 .frame-reply .thread-bar > * { white-space: nowrap; }
 @media (max-width: 720px) { .frame-reply .col { width: 100%; } }
 
+/* A thread, as its panel lays it out. */
+.frame-voices .thread-list { padding: 16px; }
+.frame-voices .reply-body p { margin: 0; }
+
 /* One card of Share this Project, on a dimmed window. */
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .yk.frame-share .whats-new.dialog:has(.room.share) { width: 100%; min-width: 0; max-height: none; padding: 14px; }
@@ -166,13 +170,20 @@
 .yk.frame-memory { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
 .frame-memory .memory { grid-column: auto; grid-row: auto; min-width: 250px; padding: 14px; overflow: hidden; }
 
+/* The Latest pictures panel, filling its frame. */
+.yk.frame-pictures { height: auto; }
+.frame-pictures .side-panel { position: static; width: 100%; max-width: none; border-left: 0; }
+.frame-pictures :is(button, .picture-open) { cursor: default; }
+
+/* An Inbox card, over the dimmed window. */
+.yk.frame-inbox-card { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
+.yk.frame-inbox-card .whats-new.dialog { width: 100%; max-height: none; padding: 14px; }
+.frame-inbox-card button { cursor: default; }
+
 /* A task's panel, without the board behind it. */
 .frame-assignee .board-view { margin: 0; }
 .frame-assignee .board-view .drawer { width: auto; left: 0; border-left: 0; box-shadow: none; }
 .frame-assignee .assignee-pick { cursor: default; }
-
-/* The share dialog's role buttons wrap in a phone-width card; the app's window is never that narrow. */
-.frame-share .share-role button { white-space: normal; }
 
 /* Settings → Accounts; the app sets each bar's width inline from its reading. */
 .yk.frame-usage { height: auto; min-height: 230px; }
@@ -186,8 +197,7 @@
 .frame-settings-search .settings button { cursor: default; }
 
 /* The limit banner runs across the top of the window. */
-.yk.frame-limits { background: #fafaf8; }
-.frame-limits .limit-bar .btn { background: var(--white); }
+.yk.frame-limits { height: auto; min-height: 230px; background: #fafaf8; }
 
 /* The app's board lanes keep 880px and scroll sideways; the demo frame shows all four, narrower. */
 .yk.frame-board .board-view .board-main { overflow: visible; }

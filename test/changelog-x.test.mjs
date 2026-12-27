@@ -6,19 +6,13 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { d1 } from "./d1.mjs";
 import { TOKEN_URL } from "../src/x-oauth.js";
-import { postNewToX, accessToken, composePost, xLength, blogPostsFromRss, changelogUrl, changelogPost, CHANGELOG_URL, X_ENDPOINT } from "../src/changelog-x.js";
+import { postNewToX, accessToken, composePost, xLength, loadBlogPosts, changelogUrl, changelogPost, CHANGELOG_URL, X_ENDPOINT } from "../src/changelog-x.js";
 
-const MIGRATIONS = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_x_posts.sql", "0011_x_oauth.sql"];
+const MIGRATIONS = ["0002_releases_cache.sql", "0006_changelog_entries.sql", "0007_changelog_subscribers.sql", "0009_signup_release_mail.sql", "0010_blog_mail.sql", "0010_x_posts.sql", "0011_x_oauth.sql", "0030_posts.sql"];
 const SECRETS = { X_CLIENT_ID: "fake-client", X_CLIENT_SECRET: "fake-client-secret", X_REFRESH_TOKEN: "refresh-seed" };
 
-const rss = (posts) => `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>Yoke blog</title>${posts.map((p) => `
-    <item>
-      <title>${p.title}</title>
-      <link>https://yoke.is/blog/${p.slug}</link>
-      <guid isPermaLink="true">https://yoke.is/blog/${p.slug}</guid>${p.date ? `
-      <pubDate>${p.date}</pubDate>` : ""}
-      <description>&lt;img src=&quot;x.webp&quot; alt=&quot;art&quot;&gt;&lt;p&gt;${p.lead}&lt;/p&gt;</description>
-    </item>`).join("")}</channel></rss>`;
+// The posts the deployed site lists in /blog/files.json.
+const files = (posts) => Response.json(posts.map((p) => ({ slug: p.slug, title: p.title, description: p.lead, date: p.date ?? "2026-12-14" })));
 
 function setup({ blog = [], enabled = true } = {}) {
   const state = { blog, feedStatus: 200 };
@@ -26,8 +20,8 @@ function setup({ blog = [], enabled = true } = {}) {
     DB: d1(MIGRATIONS),
     ...SECRETS,
     ...(enabled ? { X_POST_ENABLED: "true" } : {}),
-    ASSETS: { fetch: async (req) => (new URL(req.url).pathname === "/blog/rss.xml" && state.feedStatus === 200
-      ? new Response(rss(state.blog)) : new Response("missing", { status: state.feedStatus === 200 ? 404 : state.feedStatus })) },
+    ASSETS: { fetch: async (req) => (new URL(req.url).pathname === "/blog/files.json" && state.feedStatus === 200
+      ? files(state.blog) : new Response("missing", { status: state.feedStatus === 200 ? 404 : state.feedStatus })) },
   };
   return { env, state };
 }
@@ -129,7 +123,7 @@ test("X: after going live, a dry run prints exactly the next post and changes no
 });
 
 test("X: a dry run before migration 0010_x_posts.sql says so instead of failing", async () => {
-  const env = { DB: d1(MIGRATIONS.filter((m) => !m.startsWith("0010_x") && !m.startsWith("0011"))), X_POST_ENABLED: "dry-run", ASSETS: { fetch: async () => new Response(rss([])) } };
+  const env = { DB: d1(MIGRATIONS.filter((m) => !m.startsWith("0010_x") && !m.startsWith("0011"))), X_POST_ENABLED: "dry-run", ASSETS: { fetch: async () => files([]) } };
   const log = captureLog();
   try { assert.deepEqual(await postNewToX(env), { skipped: "migration 0010_x_posts.sql not applied" }); } finally { log.restore(); }
   assert.match(log.lines[0], /apply migration 0010_x_posts\.sql/);
@@ -170,7 +164,7 @@ test("X: a new blog post is posted once; editing it doesn't post again", async (
   const { env, state } = setup({ blog: [{ slug: "first", title: "First", lead: "One." }] });
   const calls = fakeX();
   await postNewToX(env);
-  state.blog = [{ slug: "pulling-together", title: "Why I'm Building Yoke", lead: "Humans &amp;amp; agents, together." }, ...state.blog];
+  state.blog = [{ slug: "pulling-together", title: "Why I'm Building Yoke", lead: "Humans & agents, together." }, ...state.blog];
   assert.deepEqual(await postNewToX(env), { posted: 1, failed: 0 });
   assert.equal(calls[0].text, "Humans & agents, together.\n\nhttps://yoke.is/blog/pulling-together");
   state.blog[0].title = "Why I'm Building Yoke, revised";
@@ -564,7 +558,7 @@ test("X: blog posts with the same date go out oldest (lowest in the feed) first"
   const { env, state } = setup();
   const calls = fakeX();
   await postNewToX(env);
-  const date = "Tue, 15 Dec 2026 00:00:00 GMT";
+  const date = "2026-12-15";
   state.blog = [{ slug: "later", title: "Later", lead: "L.", date }, { slug: "earlier", title: "Earlier", lead: "L.", date }];
   await postNewToX(env); await postNewToX(env);
   assert.deepEqual(calls.map((c) => c.text.split("\n").at(-1)), ["https://yoke.is/blog/earlier", "https://yoke.is/blog/later"]);
@@ -597,7 +591,7 @@ test("X: new blog posts go out oldest first", async () => {
   const calls = fakeX();
   await postNewToX(env);
   // Feed order is not trusted: pubDate decides.
-  state.blog = [{ slug: "a", title: "First", lead: "L.", date: "Mon, 14 Dec 2026 00:00:00 GMT" }, { slug: "b", title: "Second", lead: "L.", date: "Tue, 15 Dec 2026 00:00:00 GMT" }];
+  state.blog = [{ slug: "a", title: "First", lead: "L.", date: "2026-12-14" }, { slug: "b", title: "Second", lead: "L.", date: "2026-12-15" }];
   await postNewToX(env); await postNewToX(env);
   assert.deepEqual(calls.map((c) => c.text.split("\n").at(-1)), ["https://yoke.is/blog/a", "https://yoke.is/blog/b"]);
 });
@@ -607,7 +601,7 @@ test("X: an unreadable blog feed stops the run before history is marked", async 
   addEntry(env);
   const calls = fakeX();
   state.feedStatus = 500;
-  await assert.rejects(postNewToX(env), /blog feed returned 500/);
+  await assert.rejects(postNewToX(env), /files\.json: HTTP 500/);
   assert.equal(rows(env).length, 0);
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM x_post_activation").get().n, 0);
   state.feedStatus = 200;
@@ -831,8 +825,10 @@ test("X: posts fit in 280 weighted characters, counting the link as 23", () => {
   assert.equal(xLength("界a"), 3);
 });
 
-test("X: the blog feed parser reads the real committed feed", async () => {
-  const posts = blogPostsFromRss(await readFile(new URL("../public/blog/rss.xml", import.meta.url), "utf8"));
+test("X: the committed posts load as the engine takes them", async () => {
+  const { env } = setup();
+  env.ASSETS.fetch = async () => new Response(await readFile(new URL("../public/blog/files.json", import.meta.url), "utf8"));
+  const posts = await loadBlogPosts(env);
   assert.ok(posts.length >= 1);
   assert.deepEqual(posts.find((p) => p.url === "https://yoke.is/blog/why-im-building-yoke")?.title, "Why I'm Building Yoke");
   assert.match(posts.find((p) => p.url === "https://yoke.is/blog/why-im-building-yoke").summary, /^Everyone building with agents/);
