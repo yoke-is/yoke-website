@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { withBrowser, chromePath } from './browser.mjs';
 
-/** Each drawn button with words in the page's demos: its words, the contrast of their color with what is
- *  painted behind them, and whether the demo's frame cuts it off. */
+/** Each drawn button with words in the page's demos (Refresh is a span on /features): its words, the contrast
+ *  of their color with what is painted behind them, and whether the demo's frame cuts it off. */
 const BUTTONS = `(() => {
   const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   // The colors painted over each other, first to last, on white: any CSS color the browser reads, with its alpha.
@@ -13,7 +13,7 @@ const BUTTONS = `(() => {
     return [...ink.getImageData(0, 0, 1, 1).data].slice(0, 3);
   };
   const light = (rgb) => { const [r, g, b] = rgb.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  return [...document.querySelectorAll('*')].map(h => h.shadowRoot).filter(Boolean).flatMap(root => [...root.querySelectorAll('button, .btn')])
+  return [...document.querySelectorAll('*')].map(h => h.shadowRoot).filter(Boolean).flatMap(root => [...root.querySelectorAll('button, .btn, .deploy-refresh')])
     .filter(b => b.innerText.trim() && b.getClientRects().length)
     .map(b => {
       const behind = [], at = b.getBoundingClientRect(), frame = b.closest('.yk-frame')?.getBoundingClientRect();
