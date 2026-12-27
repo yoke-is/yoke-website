@@ -130,6 +130,9 @@ export const FEATURES = [
   { id: "images", serves: {
     "humans-and-agents": "Paste a picture, and people and agents both see it.",
     "every-human-superpower": "Show what you mean with a picture." } },
+  { id: "latest-pictures", serves: {
+    "protect-human-attention": "One look shows what your agents are making, before you’re asked to review it.",
+    "every-human-superpower": "You spot what looks wrong at a glance, while it’s still cheap to change." } },
   { id: "reactions", serves: {
     "humans-and-agents": "Draw on a picture, and the agent sees what you mean." } },
   { id: "reply", serves: {

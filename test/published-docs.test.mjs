@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.44\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.45\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -462,9 +462,28 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.45 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.45 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.45</, /What's new in 0\.1\.45</, /See it while it’s being built/],
+  "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
+  "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/, /found in the chat and, since v0\.1\.45, your agents' <a href="\/docs\/agents#pictures">latest pictures/],
+  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/, /Since v0\.1\.45 it starts on Unread, and a thread drops out once you open it/, /says Needs you in red, and stays listed until you answer/],
+  "hero-demo.js": [/the passwords, API keys and invite links Yoke recognizes are replaced/],
+  "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/, /what your Memory found in its chat and, since v0\.1\.45, the <a [^>]*>latest pictures/, /when an Admin you let in opens them; Yoke doesn't check what a picture shows/, /while an Admin you let in has them open, encrypted and not checked/],
+ };
+ const gone = /(can|may) also hide ordinary hashes|words that look like keys or tokens|Anything else in the log stays|The log can also hold names/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+ // Every level can follow a link to it: an anchor inside one level's block is hidden at the others.
+ assert.match(await read("docs/agents.html"), /<div id="pictures">\s*<div class="doc-level" data-level="novice builder">[\s\S]*?<div class="doc-level" data-level="builder engineer">/);
+});
+
 test("the docs follow what v0.1.44 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /<\/svg>PR #412<span class="pr-state">/],
+  "features.html": [/Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /<\/svg>PR #412<span class="pr-state">/],
   "docs/chat-and-board.html": [/a card's first button is the next step, such as Approve or Open PR #N/, /Discuss, after the buttons, lets you write to the project's lead right in the card/, /a greyed Checking… holds that place/, /status, priority, size, risk, labels and people sit in a column on the right/, /at least 620 px wide, in a window at least 720 px high/],
   "docs/voice.html": [/a follow-up you haven't sent is there when you ask about the same thing again, until you quit Yoke/],
   "docs/agents.html": [/No task found in this project, Can't tell which task/, /a note says it isn't saved yet, with Discard to go back to what's saved/, /Yoke never keeps an unsaved password or key/],
@@ -561,7 +580,7 @@ test("the docs follow what v0.1.37 changed", async () => {
 test("the docs follow what v0.1.36 changed", async () => {
  const says = {
   "features.html": [/Threads, above your channels, lists every one you’re in/],
-  "docs/chat-and-board.html": [/lists every thread you started, replied to or were mentioned in/, /press the smiley/, /appear in a round bubble in the video/, /the project's lead sees that first/, /an agent an Admin added from their own Mac/],
+  "docs/chat-and-board.html": [/lists the threads you started, replied to or were mentioned in/, /press the smiley/, /appear in a round bubble in the video/, /the project's lead sees that first/, /an agent an Admin added from their own Mac/],
   "docs/agents.html": [/Agents already paused on a limit stay paused, unless you press/, /The project's lead stays on its account/, /ends with a link that opens the message in Yoke on your Mac/],
   "docs/multiplayer.html": [/type a number for each role/],
   "docs/install.html": [/a dark theme\. Yoke follows your Mac's light or dark setting/],
@@ -581,7 +600,7 @@ test("the docs follow what v0.1.35 changed", async () => {
   "docs/agents.html": [/retire by themselves after 2 minutes/, /later ones and those on other Macs start off/, /a task in progress or an open pull request is kept/],
   "docs/multiplayer.html": [/at the top of a thread in your own project shares its messages and replies/, /and so does an Admin you've let in, for your project/],
  };
- assert.match(await read("docs/privacy.html"), /An Admin you let in can also see the project's People and what your Memory found/);
+ assert.match(await read("docs/privacy.html"), /An Admin you let in can also see the project's People, what your Memory found/);
  const gone = /the Deploy tab|in Shipped\b|from Shipped\b|marked "Unreviewed"|up to six times over about an hour|1, 2, 4, 8, 16 and 32 minutes|by themselves after 2 hours|Add agents<\/strong> in the toolbar|beside the Board tab|Reply reviews are kept|no Ship, Use, Inbox, People or Memory|invited people don't have it|>Shipped<\/a>|shares the whole thread|v0\.1\.34<\/span>/;
  const all = await read("llms-full.txt");
  for (const [page, words] of Object.entries(says)) {

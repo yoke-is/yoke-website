@@ -42,6 +42,7 @@ const NO_STYLE = {
   "task-reference": "pills inbox-card",
   hands: "inbox-card",
   "inbox-card-body": "inbox-card",
+  "agent-name": "latest-pictures",
   muted: "inbox-card",
   "pr-state": "inbox-card",
   "command-close": "chat-search",

@@ -135,7 +135,7 @@
         </section>
         <section class="view view-memory memory">
           <div class="sub-bar mem-head"><span class="mem-filter-label">History</span><div class="sub-seg mem-filter" role="group" aria-label="History author"><button type="button" tabindex="-1" aria-pressed="true">All</button><button type="button" tabindex="-1" aria-pressed="false">People</button><button type="button" tabindex="-1" aria-pressed="false">Agents</button></div><span class="mem-by">Powered by Sparkle</span></div>
-          <p class="mem-redaction">When chat is sent to Sparkle, secret-looking strings are replaced with [REDACTED SECRET]. This screen may miss secrets and may also hide ordinary hashes, identifiers or paths.</p>
+          <p class="mem-redaction">When chat is sent to Sparkle, the passwords, API keys and invite links Yoke recognizes are replaced with [REDACTED SECRET]. It can miss one.</p>
           <div class="mem-body">
             <section class="mem-map" aria-label="Memory map">
               <header class="mem-map-head"><h2>Project memory</h2><button type="button" tabindex="-1" disabled>Search</button><button type="button" class="mem-map-back" tabindex="-1" disabled>Back</button></header>

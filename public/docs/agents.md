@@ -39,6 +39,8 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
+If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
+
 *For builders:*
 
 The **Agents in \<project>** panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: **red** when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled `needs-you`; **amber** when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); **green** working; **gray** idle. The tooltip names the reason, for example "working, waiting on your answer".
@@ -54,6 +56,14 @@ Since v0.1.44, a working agent on another Mac shows the task it claimed on the o
 *For engineers:*
 
 The panel is `kitchen status`, refreshed periodically. Agent kind comes from the swarm runtime's `backend` field. The colour uses the same helper and precedence as the sidebar square: held, a marked question after your last message or a `needs-you` task, then a Blocked-column task or a swarm problem, then working, then idle. An agent's task is the bead its ticket starts with, else the one it has claimed. Owners are kept in `owners.json` in app support, one per cook, written once and never recomputed; retiring a cook or hiring its name again moves the old owner to a `past` list, kept as the audit trail. If sign-in can't be read, nothing is recorded. The Owner's snapshot carries owners to the people invited; they never supply one. Display names are local only, in `agents.json`; which rows are open is in WebView localStorage (`yoke.agents-open`).
+
+*For newcomers and builders:*
+
+To see what your agents are building before it's finished, click the pictures button at the top of the panel. **Latest pictures** (since v0.1.45) shows the newest picture each agent saved of its work, with its task, and looks for newer ones every 15 seconds. Click a picture to see it large. If one is going the wrong way, press **Write to** under it to tell that agent. An agent whose work can't be seen, or that hasn't saved a picture yet, has none.
+
+*For builders and engineers:*
+
+Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted the next time the project's pictures are read once nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
 
 ## Adding an agent
 
