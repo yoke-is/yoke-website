@@ -473,9 +473,9 @@ In a [shared project](https://yoke.is/docs/multiplayer), invited people see the 
 
 *For builders:*
 
-Each project has its own Library: a count, **Search the Library** (titles, text and addresses), the four ways to add, and a view switch. **Compact** is a plain list, **Normal** adds the start of each text, and **Expanded** shows pictures, recordings, video and text in place. Each item says what it is, its size, who added it and when.
+Each project has its own Library: a count, **Search the Library** (titles, text, addresses and labels), the four ways to add, and a view switch. **Compact** is a plain list, **Normal** adds the start of each text, and **Expanded** shows pictures, recordings, video and text in place. Each item says what it is, its size, who added it and when.
 
-An item can carry up to 20 labels of your own, each up to 40 characters, besides the ones Yoke gives by itself: Sketch, Image and HTML. **Labels** lists every label in use with how many items have it. Choose several to see only items that have all of them. The pencil there renames a label on every item, and the trash takes it off every item, each with one **Undo**. Search finds labels too. An invited person can change labels only once the Owner's Yoke has v0.1.46.
+An item can carry up to 20 labels of your own, each up to 40 characters, besides the ones Yoke gives by itself: Sketch, Image and HTML. **Labels** lists every label in use with how many items have it. Choose several to see only items that have all of them. The pencil there renames a label on every item, and the trash takes it off every item, each with one **Undo**. An invited person can change labels only once the Owner's Yoke has v0.1.46.
 
 The speech-bubble button adds the item to your message, and the copy button gives you the same reference to paste in a message or a memory; both show as a pill that opens the item. The agent gets a text item's words, a link's address or a file's path. That works in messages to agents on this Mac, from you or from another agent. An agent on another Mac, or one an invited person writes to, gets only the reference.
 
