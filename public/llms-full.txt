@@ -204,8 +204,6 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
-To see what your agents are building before it's finished, click the pictures button at the top of the panel. **Latest pictures** (since v0.1.45) shows the newest picture each agent saved of its work, with its task, and looks for newer ones every 15 seconds. Click a picture to see it large. If one is going the wrong way, press **Write to** under it to tell that agent. An agent whose work can't be seen, or that hasn't saved a picture yet, has none.
-
 If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
 
 *For builders:*
@@ -216,8 +214,6 @@ The icon, arrow and name are one button that opens the row. In an open row, the 
 
 The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.
 
-Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted when nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
-
 A project on another Mac can be listed with your agents instead of your projects: click **Show it under Remote** at the top of its agents panel. Its agents then show under **Remote** in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has **Rename** and **Forget**, and its name opens its chat.
 
 Since v0.1.44, a working agent on another Mac shows the task it claimed on the open project's board, with its priority and size, when its ticket doesn't name one. When Yoke can't show the task, the row says why: **No task found in this project**, **Can't tell which task** (another agent could have made that claim) or **Task not read**.
@@ -225,6 +221,14 @@ Since v0.1.44, a working agent on another Mac shows the task it claimed on the o
 *For engineers:*
 
 The panel is `kitchen status`, refreshed periodically. Agent kind comes from the swarm runtime's `backend` field. The colour uses the same helper and precedence as the sidebar square: held, a marked question after your last message or a `needs-you` task, then a Blocked-column task or a swarm problem, then working, then idle. An agent's task is the bead its ticket starts with, else the one it has claimed. Owners are kept in `owners.json` in app support, one per cook, written once and never recomputed; retiring a cook or hiring its name again moves the old owner to a `past` list, kept as the audit trail. If sign-in can't be read, nothing is recorded. The Owner's snapshot carries owners to the people invited; they never supply one. Display names are local only, in `agents.json`; which rows are open is in WebView localStorage (`yoke.agents-open`).
+
+*For newcomers and builders:*
+
+To see what your agents are building before it's finished, click the pictures button at the top of the panel. **Latest pictures** (since v0.1.45) shows the newest picture each agent saved of its work, with its task, and looks for newer ones every 15 seconds. Click a picture to see it large. If one is going the wrong way, press **Write to** under it to tell that agent. An agent whose work can't be seen, or that hasn't saved a picture yet, has none.
+
+*For builders and engineers:*
+
+Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted when nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
 
 ## Adding an agent
 
@@ -1690,7 +1694,7 @@ When you press **Send report** in **Report a problem**, or **File** on a ticket 
 
 Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recent log. Since v0.1.45, anything in the log that Yoke doesn't know to be safe is replaced with `[hidden]`, such as names, projects, file paths and words from a chat; earlier versions took out only secrets. The box in the report shows the diagnostics word for word, so you can read them first. To leave them out, untick **Include diagnostics**, or **Attach diagnostics** on the ticket Help wrote. If Yoke can't collect them, the report goes without them.
 
-Before the box shows the log, Yoke hides text that looks like a key or a password. That check can miss some. The log can also hold names (of projects, agents and people), file paths, email addresses, the answer you picked when an agent asked a question, and words from a chat quoted in an error.
+What stays readable is Yoke's own fixed wording, with times, counts, durations, Yoke's own ids and the kinds of errors. Before v0.1.45, Yoke hid only text that looked like a key or a password and could miss some, so a report from an earlier version can also hold names, file paths, email addresses, answers you picked and words from a chat.
 
 **Create ticket** in Help is different: it needs your Yoke sign-in and sends it to yoke.is, with your message, a subject made from its first line, and your Yoke version. It sends no diagnostics. Nothing goes until you press **Create ticket** under what you wrote, or Return in the box. yoke.is takes your email address from your Yoke account, and keeps the address and your account ID with the ticket. Until you close the ticket's panel, Yoke checks for answers about every 30 seconds. Those checks, and your answers, use the ticket's private link and not your sign-in. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0.1.37, kept as [messages with that team](https://yoke.is/docs/privacy#sign-in) are; before v0.1.37 it opened the same kind of ticket. Versions that show support tickets in the Inbox make a separate check for those, with your sign-in ([what it gets](https://yoke.is/docs/privacy#network)).
 
@@ -1698,7 +1702,9 @@ Before the box shows the log, Yoke hides text that looks like a key or a passwor
 
 **Send report** and **File** call `POST https://yoke.is/api/tickets` with `email`, `subject`, `message`, `source` (`app`) and `app_version` and, if **Include diagnostics** (**Attach diagnostics** on the ticket Help wrote) stays ticked, `os` (the macOS version and chip architecture) and `diagnostics`. These two send no sign-in. `diagnostics` is exactly the text the box showed: the Yoke version, the same `os` line and up to 400 recent log lines, cleaned as **Copy logs** cleans them (since v0.1.45), which can include the end of the previous run's log, cut to 60 KiB with the newest kept. The log itself is on your Mac, in `~/Library/Logs/is.yoke.app/`.
 
-Secrets are removed by shape, before the text is shown: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path becomes `~`. Anything else in the log stays, such as names, other paths, email addresses, the answers you pick in agents' prompts and text quoted in an error.
+The cleaning keeps only what is known to be safe, before the text is shown: the fixed words of each log call in Yoke's source, and of its fields only counts, durations, Yoke's own ids, the call's own words and the kind of an error. Every other field reads `[hidden]`, and a line no log call is known to write is hidden whole, but for its time and level.
+
+Before v0.1.45, secrets were removed by shape instead: authorization headers and cookies, bearer tokens, JWTs, passwords in URLs, common key prefixes, values named like a key, token or password, and runs of 32 or more characters that mix letters and digits. Your home folder's path became `~`. Anything else in the log stayed, such as names, other paths, email addresses, the answers you picked in agents' prompts and text quoted in an error.
 
 yoke.is stores the ticket as text its server can read, with a salted hash of your IP address to limit how many tickets and confirmation emails one sender gets. The hash goes when the ticket does. The ticket page's link carries its token after the `#`, and the page shows the subject and messages, never the diagnostics.
 

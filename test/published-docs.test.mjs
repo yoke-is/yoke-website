@@ -468,14 +468,17 @@ test("the docs follow what v0.1.45 changed", async () => {
   "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
   "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/],
   "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/],
+  "hero-demo.js": [/the passwords, API keys and invite links Yoke recognizes are replaced/],
   "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/],
  };
- const gone = /can also hide ordinary hashes|words that look like keys or tokens/;
+ const gone = /(can|may) also hide ordinary hashes|words that look like keys or tokens|Anything else in the log stays|The log can also hold names/;
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
   assert.doesNotMatch(text, gone, page);
  }
+ // Every level can follow a link to it: an anchor inside one level's block is hidden at the others.
+ assert.match(await read("docs/agents.html"), /<div id="pictures">\s*<div class="doc-level" data-level="novice builder">[\s\S]*?<div class="doc-level" data-level="builder engineer">/);
 });
 
 test("the docs follow what v0.1.44 changed", async () => {
