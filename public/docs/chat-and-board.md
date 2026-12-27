@@ -172,7 +172,7 @@ To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices
 
 To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread.
 
-**Threads**, above your channels, lists every thread you started, replied to or were mentioned in, from all the project's channels, newest reply first. Ones with replies you haven't read are marked **New**. Click one to open it beside the list and answer there.
+**Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red, and stays listed until you answer. Click one to open it beside the list and answer there.
 
 To add an emoji, press the smiley at the right of the message box's tools and pick one, or type a colon and the start of its name, such as `:hap`.
 
