@@ -36,6 +36,9 @@ function inline(text) {
     .replace(/\0(\d+)\0/g, (_, i) => cut[i]);
 }
 
+/** `text` for inside a link, or beside one: its formatting without its own links. */
+const unlinked = (text) => inline(text).replace(/<\/?a\b[^>]*>/g, "");
+
 // A block of just `{{figure NAME | label}}` places blog/figures/NAME.html, a demo of Yoke's interface
 // built from the app's own CSS, as a thumbnail that opens larger in a dialog (public/blog.js).
 const FIGURE = /^\{\{figure ([a-z0-9-]+) \| ([^{}|]+)\}\}$/;
@@ -66,7 +69,7 @@ export const plainBody = (body) => body.split(/\n{2,}/).filter((b) => !FIGURE.te
 export const slugOf = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // A live log's entry: a ## heading that starts with its date, such as "December 26" or "December 26, part two: What broke".
-const ENTRY = /^((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?![\d\p{L}])[^:]*)(?:: (.+))?$/u;
+const ENTRY = /^((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?![\d\p{L}]).*?)(?:: (.+))?$/u;
 
 const NUMBERED = /^(\d{1,9})[.)] (.*)$/;
 const isNumbered = (lines) => lines.every((l) => NUMBERED.test(l));
@@ -262,7 +265,7 @@ export function postPage(p, figures) {
       <img class="blog-hero" src="${esc(p.image)}" alt="${esc(p.image_alt)}" width="${p.image_width}" height="${p.image_height}" fetchpriority="high">` : ""}${entries?.length ? `
       <details class="blog-entries"${entries.length > 6 ? "" : " open"}>
         <summary>${entries.length === 1 ? "1 entry" : `${entries.length} entries, newest first`}</summary>
-        <ul>${entries.map((e) => `<li><a href="#${e.id}">${inline(e.heading)}</a></li>`).join("")}</ul>
+        <ul>${entries.map((e) => `<li><a href="#${e.id}">${unlinked(e.heading)}</a></li>`).join("")}</ul>
       </details>` : ""}
       <div class="blog-prose">
 ${prose}
@@ -296,7 +299,7 @@ export function indexPage(posts, picked = {}) {
           <h2 id="${p.slug}"><a href="/blog/${p.slug}">${esc(p.title)}</a></h2>
           ${byline(p)}
           <p>${esc(p.description)}</p>${p.latest ? `
-          <p class="blog-latest">Newest entry: ${esc(p.latest)}</p>` : ""}
+          <p class="blog-latest">Newest entry: ${unlinked(p.latest)}</p>` : ""}
           ${tags(p)}
         </div>
       </li>`).join("\n");

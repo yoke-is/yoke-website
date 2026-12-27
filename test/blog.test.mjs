@@ -234,6 +234,11 @@ test("blog: a live log lists its dated entries, and the index names the newest",
   assert.doesNotMatch(build([post("log", { body })], {})["blog/log.html"], /blog-entr/, "an ordinary post keeps its headings");
   const long = Array.from({ length: 7 }, (_, i) => `## December ${20 - i}\n\nWords.`).join("\n\n");
   assert.match(build([post("log", { format: "live-log", body: long })], {})["blog/log.html"], /<details class="blog-entries">\s*<summary>7 entries/, "a long list starts closed");
+  const tricky = build([post("log", { format: "live-log", body: "## December 26, 9:00, the *big* [one](/docs): Shipped [projects](/docs)\n\nWords." })], {});
+  assert.match(tricky["blog/log.html"], /<li><a href="#[^"]+">December 26, 9:00, the <em>big<\/em> one: Shipped projects<\/a><\/li>/, "one link per entry");
+  assert.match(tricky["blog/log.html"], /<h2 class="blog-entry"[^>]*>.*<a href="\/docs">projects<\/a><\/h2>/);
+  assert.match(tricky["blog.html"], /Newest entry: December 26, 9:00, the <em>big<\/em> one<\/p>/);
+  assert.throws(() => build([post("log", { format: "live-log", body: "~~~\nx" })], {}), /^Error: log: .*never closed/);
   const early = build([post("log", { format: "live-log", body: "Soon." })], {});
   assert.doesNotMatch(early["blog/log.html"] + early["blog.html"], /blog-entries|Newest entry/);
 });

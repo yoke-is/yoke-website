@@ -96,11 +96,11 @@ export function build(sources = loadPosts(), figures = loadFigures()) {
     cardDimensions(card);
     return { ...p, image_width: width, image_height: height, card };
   });
+  const pages = posts.map((p) => [`blog/${p.slug}.html`, postPage(p, figures)]);   // first: its errors name the post
   for (const p of posts) if (p.format === "live-log") p.latest = latestEntry(p.body);
   const files = posts.map(({ body, ...p }) => p);
   const out = { "blog.html": indexPage(posts), "blog/rss.xml": rss(posts), "blog/posts.json": postsJson(posts), "blog/files.json": `${JSON.stringify(files, null, 2)}\n` };
-  for (const p of posts) out[`blog/${p.slug}.html`] = postPage(p, figures);
-  return out;
+  return { ...out, ...Object.fromEntries(pages) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
