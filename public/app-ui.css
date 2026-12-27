@@ -831,8 +831,8 @@
 .yk .working .dots-cancel .cancel:hover { background: rgba(166, 27, 27, 0.08); }
 .yk .working .poll-error { color: var(--faint); }
 .yk .working.note { color: var(--faint); margin: 0 0 20px; font-size: 12.5px; }
-.yk .msg .chip, .yk .filed .chip, .yk .ref-chip .chip, .yk .working.note .agent-pill { display: inline-block; font: 500 12px/1.6 ui-monospace, "SF Mono", monospace; padding: 0 7px; border-radius: 6px; background: var(--side); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
-.yk .msg .chip:hover, .yk .filed .chip:hover, .yk .ref-chip .chip:hover, .yk .working.note .agent-pill:hover { background: var(--side-sel); }
+.yk .msg .chip, .yk .filed .chip, .yk .ref-chip .chip, .yk .thread-preview .chip, .yk .working.note .agent-pill { display: inline-block; font: 500 12px/1.6 ui-monospace, "SF Mono", monospace; padding: 0 7px; border-radius: 6px; background: var(--side); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.yk .msg .chip:hover, .yk .filed .chip:hover, .yk .ref-chip .chip:hover, .yk .thread-preview .chip:hover, .yk .working.note .agent-pill:hover { background: var(--side-sel); }
 .yk .msg .bead-pill, .yk .filed .bead-pill, .yk .ref-chip .bead-pill { display: inline-flex; align-items: center; gap: 5px; }
 .yk .working.filed { gap: 6px; flex-wrap: wrap; }
 .yk .working.work-state { gap: 6px; }
