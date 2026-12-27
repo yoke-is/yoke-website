@@ -109,6 +109,5 @@
 .yk .epic-deploy-status { overflow-wrap: anywhere; white-space: pre-line; }
 .yk .epic-deploy-status:empty { display: none; }
 
-/* Site adjustments: the demo's Refresh is a span on /features, and the note has no browser margin. */
-.yk .deploy-refresh { background: #fff; }
+/* Site adjustments: the note has no browser margin. */
 .yk .deploy-note pre { margin: 0; }
