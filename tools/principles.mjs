@@ -134,6 +134,8 @@ export const FEATURES = [
     "humans-and-agents": "Draw on a picture, and the agent sees what you mean." } },
   { id: "reply", serves: {
     "humans-and-agents": "People and agents build on each other’s answers in one thread." } },
+  { id: "voices", serves: {
+    "protect-human-attention": "People’s words stand out, and an agent’s routine answers stay quiet." } },
   { id: "pills", serves: {
     "protect-human-attention": "See a task’s status, priority and size without opening it." } },
   { id: "steer", serves: {

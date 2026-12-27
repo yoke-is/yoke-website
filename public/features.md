@@ -155,6 +155,12 @@ Replies and agents’ answers open in a thread beside the chat. Threads, above y
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
+### See who said what
+
+What other people write is a size larger. An agent’s routine answers are gray; one marked as needing you isn’t.
+
+Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
+
 ### Tasks, epics and PRs as pills
 
 Each pill shows its status, priority and size. Click it to open the card or the pull request.

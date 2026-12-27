@@ -147,6 +147,10 @@
 .frame-reply .thread-bar > * { white-space: nowrap; }
 @media (max-width: 720px) { .frame-reply .col { width: 100%; } }
 
+/* A thread, as its panel lays it out. */
+.frame-voices .thread-list { padding: 16px; }
+.frame-voices .reply-body p { margin: 0; }
+
 /* One card of Share this Project, on a dimmed window. */
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .yk.frame-share .whats-new.dialog:has(.room.share) { width: 100%; min-width: 0; max-height: none; padding: 14px; }

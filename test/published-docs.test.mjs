@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.42\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.43\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -460,9 +460,20 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.43 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.43 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.43</, /What's new in 0\.1\.43</, /See who said what/, /admin, 10:51/],
+  "docs/chat-and-board.html": [/what other people write is larger, and an agent's routine answers are gray\./, /one marked as needing you isn't/, /where another person starts the next conversation/, /a question the agent didn't mark is gray too/, /such as "admin, 10:32"/, /Needs you and Only you can do both start open/, /such as "Ana's Inbox"/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, /who-at">invited/, page);
+ }
+});
+
 test("the docs follow what v0.1.42 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.42 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.42</, /What's new in 0\.1\.42</],
   "docs/chat-and-board.html": [/or it has waited a day, the line says Not sent to …, with Ask again/, /or it has waited a day \(since v0\.1\.42\), it shows "Not sent to X\."/, /has a blue mark on the line down the right of the chat/, /A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you read it/, /when it asks one question that needs only your go-ahead or recommends an answer, Approve\./, /its question neither asks for your go-ahead nor recommends an answer, the card has no Approve/, /no question that asks for your go-ahead or comes with a recommendation gets Discuss only/, /addressed "X → you", with Open card/, /Yoke tells the agent that sent it/, /one ticket for all that wait/],
  };
  for (const [page, words] of Object.entries(says)) {

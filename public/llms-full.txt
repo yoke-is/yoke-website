@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.42. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.43. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -748,6 +748,8 @@ Click a question that's waiting on you, or a blocked task, and it opens as a car
 
 Need more room? Click the button at the top of the sidebar to fold it to its icons. Hover over an icon to see its name. The Inbox becomes a bell with its count on it, red while something there is unread. Click the button again to open the sidebar.
 
+**Only you can do** lists steps that only you can take, such as signing in somewhere, and choices an agent is waiting for on its screen. Click its title, or **Needs you**, to close the section; it stays closed until you open it again.
+
 *For builders and engineers:*
 
 **Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
@@ -757,6 +759,8 @@ The number beside a project counts the new lines in its chat from anyone but you
 A question waiting on you, or a blocked task under **Tasks that need you**, opens as a card instead of the chat. A question's card is read from the agent's message: a line labelled `Why:` or `Recommendation:` is taken as such; otherwise the question is what's needed and the sentence before it is why. A blocked task's card comes from its latest `Unblock:` comment, as on the Board. **Approve** on a question sends the agent that asked (the Concierge when none is named) `Approved your recommendation: "<recommendation>". Go ahead.`, or `Approved. Go ahead.` when it made no recommendation. On a blocked task it posts `Approved. Go ahead.` as a comment and tells the Concierge, as the Board's Approve does. A blocked task stays listed until the Concierge has been told. A message with a list of asks, more than one question or recommendation, a picture the card can't show, or no question that asks for your go-ahead or comes with a recommendation gets **Discuss** only, which opens the chat or the Board.
 
 **Collapse the sidebar**, at its top, folds it to a 56-pixel rail of icons; **Open the sidebar** brings it back. Folded, each button's name is its tooltip, a project's square carries a dot for new lines or mentions (the counts are in its tooltip), and the Inbox is a bell with its count. The count is red while something in the Inbox is unread, and white once you've seen everything. The fold is saved for this window with the panes' widths.
+
+**Only you can do** lists each step an agent left for you, with **Mark handled** (**Undo** puts it back), and each choice an agent is waiting for on its screen. **Needs you** and **Only you can do** both start open (since v0.1.43), and Yoke remembers on this Mac which you closed. The top bar says whose Inbox it is, such as "Ana's Inbox"; clicking that clears a search and shows the whole Inbox.
 
 ## Chat
 
@@ -800,6 +804,8 @@ Changed in v0.1.41: in a project you own, a message is saved in the chat before 
 
 Changed in v0.1.42: in a project you own, a message that couldn't be sent for a day says **Not sent to …**, with **Ask again**. When an agent's message to another agent needs you, it has an **Open card** button.
 
+Changed in v0.1.43: what other people write is larger, and an agent's routine answers are gray.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
@@ -813,6 +819,8 @@ In a project you own, a message is saved before it goes. If Yoke quits while sen
 If nobody has started on your message after 5 minutes, and it isn't just waiting behind the agent's other work, a **Needs you** note says so, and why when Yoke knows: the agent is paused, for example.
 
 Since v0.1.35, a reply shows as soon as Yoke reads it, exactly as the agent wrote it. No other agent reads it first.
+
+What other people write is a size larger than the rest. In a thread, an agent's routine answers are gray, while one marked as needing you isn't. A thin line in the chat marks where another person starts the next conversation.
 
 To ask a different project's Concierge, type **@** and pick it from the list.
 
@@ -867,6 +875,8 @@ The composer says "Message \<Concierge> — @ to ask another". **@** suggests ot
 A sent message shows "Sending to X" until it has gone (since v0.1.41, on the Owner's Mac), then "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. If Yoke quit first and couldn't send it since, or it has waited a day (since v0.1.42), it shows "Not sent to X." with **Ask again**. If Yoke can't tell whether X has it, the line says "Waiting for X", then "No answer from X after 10 minutes." with **Ask again** if none comes; hovering either shows "Yoke couldn't confirm that X got this message. It may have arrived: check before sending it again." Yoke doesn't send that one again by itself. A message that can't be saved isn't sent, and its words stay in the composer. With no answer, Yoke asks again on its own, 13 times over about a day: after 10 seconds, then with gaps that double each time (since v0.1.35). That covers only messages from the person whose Mac runs the project, and it leaves alone an agent that was interrupted. After five tries, about five minutes in, a line says how often Yoke has asked, with **Ask again** beside it, which starts the gaps over. It reminds an agent that still has the message, under the same message, and sends the words again only when the agent doesn't have it. Messages you send while an earlier one is still queued join its turn, and each gets its own reply. Replies render Markdown (lists, code, bold, links); links open in your browser.
 
 Under a message that's been filed as tasks, a line gives their state: "Received" (nobody is on them yet), "Assigned to X", "Working: X", "Blocked", "Blocked, needs you" or "Done". One blocked task makes it Blocked, and it's Done only when every task is. Point at it to see which tasks say so.
+
+Since v0.1.43, other people's words are 15 px, where yours and the agents' are 14. An agent's answer in a thread is gray unless the agent marked it as needing your answer or as urgent, or it asks how to read two people's requests that may conflict; a question the agent didn't mark is gray too. A line goes above another person's message when an agent's line, or the line for a thread, comes just before it. In a project you own, the time of an invited person's message comes after their role when Yoke knows it, such as "admin, 10:32". In a project you were invited to, it's the time alone, since your Yoke isn't told the others' roles.
 
 When nobody has been on a message for 5 minutes, one **Needs you** note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. An interrupted agent isn't asked again until you press **Ask again**.
 
@@ -1907,6 +1917,12 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 Replies and agents’ answers open in a thread beside the chat. Threads, above your channels, lists every one you’re in.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
+
+### See who said what
+
+What other people write is a size larger. An agent’s routine answers are gray; one marked as needing you isn’t.
+
+Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
 ### Tasks, epics and PRs as pills
 
