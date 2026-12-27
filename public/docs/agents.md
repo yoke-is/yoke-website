@@ -39,6 +39,10 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
+To see what your agents are building before it's finished, click the pictures button at the top of the panel. **Latest pictures** (since v0.1.45) shows the newest picture each agent saved of its work, with its task, and looks for newer ones every 15 seconds. Click a picture to see it large. If one is going the wrong way, press **Write to** under it to tell that agent. An agent whose work can't be seen, or that hasn't saved a picture yet, has none.
+
+If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
+
 *For builders:*
 
 The **Agents in \<project>** panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: **red** when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled `needs-you`; **amber** when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); **green** working; **gray** idle. The tooltip names the reason, for example "working, waiting on your answer".
@@ -46,6 +50,8 @@ The **Agents in \<project>** panel lists the agents in the project's swarm, with
 The icon, arrow and name are one button that opens the row. In an open row, the icon or arrow closes it and the name renames the agent (up to 40 characters). Yoke remembers which rows you opened. A closed row shows the agent's role and, if the swarm holds it, why. An open one adds its model, its task's pill, its owner and the [line it's working on](https://yoke.is/docs/agents#live-view).
 
 The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.
+
+Latest pictures reads what agents save with `~/.yoke/keep-busy/progress-picture.sh`, which their tickets name: one JPEG per agent, at most 960 px wide or high, in `~/.yoke/progress/` on the Mac it runs on, deleted when nothing has replaced it for a week. Your own panel shows your other Macs' agents too, read over ssh. An invited Admin has the button as well: their Yoke asks yours, end-to-end encrypted, and gets only the pictures of the agents you share with them, none from your other Macs, and no **Write to**. Both need v0.1.45. Yoke doesn't check what a picture shows; agents are told to save none with secrets, private data or work asked for in a private channel.
 
 A project on another Mac can be listed with your agents instead of your projects: click **Show it under Remote** at the top of its agents panel. Its agents then show under **Remote** in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has **Rename** and **Forget**, and its name opens its chat.
 

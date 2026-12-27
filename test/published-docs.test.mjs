@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.44\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.45\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -462,9 +462,25 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.45 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.45 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.45</, /What's new in 0\.1\.45</, /See it while it’s being built/],
+  "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
+  "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/],
+  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/],
+  "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/],
+ };
+ const gone = /can also hide ordinary hashes|words that look like keys or tokens/;
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, gone, page);
+ }
+});
+
 test("the docs follow what v0.1.44 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /<\/svg>PR #412<span class="pr-state">/],
+  "features.html": [/Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /<\/svg>PR #412<span class="pr-state">/],
   "docs/chat-and-board.html": [/a card's first button is the next step, such as Approve or Open PR #N/, /Discuss, after the buttons, lets you write to the project's lead right in the card/, /a greyed Checking… holds that place/, /status, priority, size, risk, labels and people sit in a column on the right/, /at least 620 px wide, in a window at least 720 px high/],
   "docs/voice.html": [/a follow-up you haven't sent is there when you ask about the same thing again, until you quit Yoke/],
   "docs/agents.html": [/No task found in this project, Can't tell which task/, /a note says it isn't saved yet, with Discard to go back to what's saved/, /Yoke never keeps an unsaved password or key/],

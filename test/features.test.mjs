@@ -149,6 +149,7 @@ test("app-ui generator: scopes every rule under .yk and keeps @-blocks", () => {
     "src/library.css": `.library .lib-row { gap: 8px; }`,
     "src/pastedPill.css": `.pasted-pill { max-width: 20ch; }`,
     "src/commandPalette.css": `.command-palette { width: 600px; }`,
+    "src/components/progressPictures.css": `.pictures { gap: 20px; }`,
   });
   assert.match(css, /^\.yk \{ --ink: #111; \}$/m);
   assert.match(css, /^\.yk \{ --tint: 0 0 0; \}$/m);
@@ -169,7 +170,7 @@ test("features: the main seven first, then the smaller ones, in the agreed order
   const main = [...html.matchAll(/<section class="fband wrap feature" id="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(main, ["concierge", "board", "voice", "read-aloud", "attention", "rooms", "agents"]);
   const more = [...html.matchAll(/<article class="mini" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "reactions", "reply", "voices", "inbox-card", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
+  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "latest-pictures", "reactions", "reply", "voices", "inbox-card", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
 });
 
 test("demo messages have the app's picture, name and time line", () => {
@@ -239,8 +240,8 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
   const hosts = html.match(/<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="\/app-ui.css"><link rel="stylesheet" href="\/features-demo.css">/g) || [];
-  assert.equal(hosts.length, 42);
-  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 42);
+  assert.equal(hosts.length, 43);
+  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 43);
 });
 
 test("features: demo headings aren't page headings, and the animated draft isn't announced word by word", () => {

@@ -143,6 +143,12 @@ Agents and people see pictures in the thread. Click one to enlarge it, zoom in, 
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
+### See it while it’s being built
+
+The newest picture each agent saved of its work, in one panel. If one looks wrong, write to that agent from there.
+
+Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention) [Every human superpower](https://yoke.is/principles/every-human-superpower)
+
 ### Thumbs up, thumbs down, Annotate
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
