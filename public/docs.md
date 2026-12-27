@@ -1,6 +1,6 @@
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.41. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.42. Rooms v2 rejects older versions.
 
 *For newcomers:*
 

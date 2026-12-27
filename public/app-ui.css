@@ -723,6 +723,7 @@
 .yk .msg.one-reading:focus { outline: none; }
 .yk .msg.agent-needs-you { color: var(--ink); margin-top: 20px; padding: 8px 12px; border-radius: 6px; background: var(--side); }
 .yk .agent-needs-label { color: var(--danger); }
+.yk .agent-needs-card { border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--paper); padding: 1px 8px; font-size: 12.5px; cursor: pointer; }
 .yk .agent-needs-you .agent-chat-direction span { color: var(--ink); }
 .yk .agent-needs-you .agent-chat-direction { max-width: 65%; }
 .yk .msg.progress p { color: var(--muted); font-size: 13px; }
