@@ -109,5 +109,5 @@
 .yk .epic-deploy-status { overflow-wrap: anywhere; white-space: pre-line; }
 .yk .epic-deploy-status:empty { display: none; }
 
-/* Site adjustment: the note has no browser margin. */
+/* Site adjustments: the note has no browser margin. */
 .yk .deploy-note pre { margin: 0; }
