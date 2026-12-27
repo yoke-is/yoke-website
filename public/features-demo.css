@@ -187,8 +187,7 @@
 .frame-settings-search .settings button { cursor: default; }
 
 /* The limit banner runs across the top of the window. */
-.yk.frame-limits { background: #fafaf8; }
-.frame-limits .limit-bar .btn { background: var(--white); }
+.yk.frame-limits { height: auto; min-height: 230px; background: #fafaf8; }
 
 /* The app's board lanes keep 880px and scroll sideways; the demo frame shows all four, narrower. */
 .yk.frame-board .board-view .board-main { overflow: visible; }
