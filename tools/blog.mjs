@@ -4,12 +4,12 @@
 // post and commit the output; test/blog.test.mjs fails when the committed pages differ from a fresh build.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { CARD, indexPage, postPage, postsJson, rss } from "../src/blog-render.js";
+import { CARD, CATEGORIES, FORMATS, TYPES, indexPage, latestEntry, postPage, postsJson, rss } from "../src/blog-render.js";
 import { webpDimensions } from "../src/webp.js";
 
 export { markdown, plainBody, slugOf } from "../src/blog-render.js";
 const ROOT = new URL("../", import.meta.url);
-export const FIELDS = ["title", "description", "author", "role", "date", "tags"];
+export const FIELDS = ["title", "description", "author", "role", "date", "type", "category", "tags"];
 
 // Front matter is a flat YAML map: quoted strings, a bare YYYY-MM-DD date, or a ["a", "b"] list.
 export function parsePost(source, slug) {
@@ -37,6 +37,8 @@ export function parsePost(source, slug) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(meta.date) && new Date(`${meta.date}T00:00:00Z`);
   if (!date || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== meta.date) throw new Error(`${slug}: date must be a real YYYY-MM-DD date`);
   if (!Array.isArray(meta.tags) || !meta.tags.every((t) => typeof t === "string" && t)) throw new Error(`${slug}: tags must be a list of strings`);
+  meta.format ??= "post";
+  for (const [f, allowed] of [["type", TYPES], ["format", FORMATS], ["category", CATEGORIES]]) if (!allowed.includes(meta[f])) throw new Error(`${slug}: ${f} must be one of: ${allowed.join(", ")}`);
   if (meta.image !== undefined) {
     if (typeof meta.image !== "string" || !/^\/[a-zA-Z0-9/_-]+\.webp$/.test(meta.image)) throw new Error(`${slug}: image must be a site-relative WebP path`);
     if (typeof meta.image_alt !== "string" || !meta.image_alt.trim()) throw new Error(`${slug}: image_alt is required with image`);
@@ -94,10 +96,11 @@ export function build(sources = loadPosts(), figures = loadFigures()) {
     cardDimensions(card);
     return { ...p, image_width: width, image_height: height, card };
   });
+  const pages = posts.map((p) => [`blog/${p.slug}.html`, postPage(p, figures)]);   // first: its errors name the post
+  for (const p of posts) if (p.format === "live-log") p.latest = latestEntry(p.body);
   const files = posts.map(({ body, ...p }) => p);
   const out = { "blog.html": indexPage(posts), "blog/rss.xml": rss(posts), "blog/posts.json": postsJson(posts), "blog/files.json": `${JSON.stringify(files, null, 2)}\n` };
-  for (const p of posts) out[`blog/${p.slug}.html`] = postPage(p, figures);
-  return out;
+  return { ...out, ...Object.fromEntries(pages) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
