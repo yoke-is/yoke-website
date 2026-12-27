@@ -108,6 +108,19 @@ test("the same email delivered twice is added once", async () => {
   assert.equal(t.said().length, 1);
 });
 
+test("the same words sent again later, or after support moved the ticket on, are a new reply", async () => {
+  const t = await start();
+  const db = t.env.DB.db;
+  await t.send();
+  db.prepare("UPDATE ticket_messages SET created_at = ? WHERE body LIKE 'It works%'").run(new Date(Date.now() - 7 * 3600e3).toISOString());
+  await t.send();
+  assert.equal(t.said().length, 2);
+  db.prepare("UPDATE tickets SET status = 'resolved' WHERE id = ?").run(t.id);
+  await t.send();
+  assert.equal(t.said().length, 3);
+  assert.equal(db.prepare("SELECT status FROM tickets WHERE id = ?").get(t.id).status, "awaiting_support");
+});
+
 test("the person is told when a reply can't be taken, and one that couldn't be saved comes again", async () => {
   const t = await start();
   assert.match(await t.send(compose({ body: "<p>Hi</p>", type: "text/html" })), /no plain text/);
@@ -150,6 +163,9 @@ test("keeps what the person typed and drops the quote and signature", () => {
     ["Yes.\n\n-----Original Message-----\nFrom: Yoke\nTry it.", "Yes."],
     ["Yes.\n\n________________________________\nFrom: Yoke <hello@yoke.is>\nSent: Sunday\nTo: Pat\nSubject: Re: x\n\nTry it.", "Yes."],
     ["Yes.\n\nOn 27 Dec 2026, Yoke <hello@yoke.is> wrote:\nTry it.", "Yes."],
+    ["Ja.\n\n________________________________\nVon: Support\nGesendet: Sonntag, 27. Dezember 2026 09:00\nAn: Pat\nBetreff: Re: x\n\nTry it.", "Ja."],
+    ["Oui.\n\nDe : Yoke <hello@yoke.is>\nEnvoyé : dimanche\nÀ : Pat\nObjet : Re: x\n\nTry it.", "Oui."],
+    ["Email: pat@example.com\nYoke: 0.1.45\nMac: mini\nmacOS: 27", "Email: pat@example.com\nYoke: 0.1.45\nMac: mini\nmacOS: 27"],
     ["Yes.\n-- \nPat\nExample Inc", "Yes."],
     ["Yes.\n\nSent from my iPhone", "Yes."],
     ["From: the menu I pressed Save.\nIt failed.", "From: the menu I pressed Save.\nIt failed."],

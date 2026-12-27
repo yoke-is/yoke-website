@@ -160,6 +160,9 @@ function introAt(lines, end) {
   return 0;
 }
 
+/** Whether a line reads as a header in some language: "Gesendet: Sonntag". */
+const labelled = (l) => /^\W*\p{L}[^:@]{0,24}:\s/u.test(l);
+
 /** Where a quote starts that no line of marks with ">", as Outlook writes it, or the end. */
 function unmarkedQuote(lines) {
   for (let i = 0; i < lines.length; i++) {
@@ -167,6 +170,11 @@ function unmarkedQuote(lines) {
     const next = lines.slice(i + 1, i + 6);
     if (/^\W*From:\W/i.test(lines[i]) && next.some((l) => /^\W*(Sent|Date):\W/i.test(l)) && next.some((l) => /^\W*(To|Subject):\W/i.test(l))) {
       return /^_{5,}\s*$/.test(lines[i - 1] ?? "") ? i - 1 : i;
+    }
+    // The same block in any language: three labelled lines, below a rule or first naming Yoke's address.
+    if ([0, 1, 2].every((n) => labelled(lines[i + n] ?? ""))) {
+      const ruled = /^_{10,}\s*$/.test(lines[i - 1] ?? "");
+      if (ruled || /\byoke\b.*@|@yoke\b/i.test(lines[i])) return ruled ? i - 1 : i;
     }
     if (/\bwrote:$/.test(lines[i].trim()) && !lines.slice(i + 1).some((l) => QUOTED.test(l))) {
       const n = introAt(lines, i);

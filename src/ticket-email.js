@@ -11,6 +11,9 @@ import { automatic, fromAddress, provenFrom, readEmail, typedWords } from "./rea
 /** The largest email read, attachments included. */
 export const EMAIL_MAX = 10 * 1024 * 1024;
 
+/** How long after a reply was added the same words are taken for that email delivered again. */
+export const REPEAT_MS = 6 * 3600e3;
+
 const encode = (s) => new TextEncoder().encode(s);
 const hmacKey = (env, use) => crypto.subtle.importKey("raw", encode(env.TICKET_REPLY_KEY), { name: "HMAC", hash: "SHA-256" }, false, [use]);
 const signed = (id) => encode(`ticket-reply-v1:${id}`);
@@ -63,9 +66,10 @@ async function take(env, ctx, id, from, text, files) {
   if (!words) return `Yoke found no plain text of yours in that email. ${TRY_LINK}`;
   const body = files ? `${words}\n\n[Sent by email with ${files === 1 ? "a file" : `${files} files`}, which Yoke didn't keep.]` : words;
   if (body.length > LIMITS.message) return `That reply is too long. ${TRY_LINK}`;
-  // A mail server that didn't hear the first delivery was taken sends the same email again.
-  const last = await env.DB.prepare("SELECT role, body FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id DESC LIMIT 1").bind(id).first();
-  if (last?.role === "user" && last.body === body) return null;
+  // A mail server that didn't hear the first delivery was taken sends the same email again. The same words
+  // later, or once support has moved the ticket on, are a new reply.
+  const last = await env.DB.prepare("SELECT role, body, created_at FROM ticket_messages WHERE ticket_id = ?1 ORDER BY id DESC LIMIT 1").bind(id).first();
+  if (t.status === "awaiting_support" && last?.role === "user" && last.body === body && Date.now() - Date.parse(last.created_at) < REPEAT_MS) return null;
   const { token, error } = await addMessage(env, t, "user", body);
   if (error) return `Yoke couldn't add your reply to the ticket. Please write to hello@yoke.is.`;
   notifyReply(env, ctx, { ...t, token }, body);
