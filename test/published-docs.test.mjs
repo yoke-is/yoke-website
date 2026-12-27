@@ -253,7 +253,8 @@ test('the docs and Features page name no control the app has removed', async () 
  // Swarms page (v0.1.21), Manage team, the typed agent total (v0.1.20), Shipped's placeholder (v0.1.20), Open in Grok/Codex,
  // and the old controls for invited people's messages (v0.1.26). 'Needs your answer', an old Inbox heading, is back under messages with threads (v0.1.34).
  // Settings has a Discard for unsaved text since v0.1.44; the one gone was for an invited person's message.
- const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Stop holding|Send or (<strong>|\*\*)?Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
+ const gone = /Yoke › Swarms|Swarms view|Open Swarms|⌘⇧S<|Manage team|Agents your Macs can run at once|Live previews are in Deploy|Open in (Grok|Codex)|Stop holding|Send(<\/strong>|\*\*)? or (<strong>|\*\*)?Discard|while the host holds|(<strong>Hold<|\*\*Hold\*)|task under (<strong>|\*\*)Tasks[<*]|tasks that became blocked or done/;
+ for (const old of ['Send or Discard', '<strong>Send</strong> or <strong>Discard</strong>', '**Send** or **Discard**']) assert.match(old, gone);
  for (const file of ['features.html', 'docs/agents.html', 'docs/chat-and-board.html', 'docs/install.html', 'docs/multiplayer.html', 'docs/projects.html', 'llms-full.txt']) {
   assert.doesNotMatch(await read(file), gone, file);
  }
@@ -463,7 +464,7 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
 
 test("the docs follow what v0.1.44 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a column beside the description/],
+  "features.html": [/Yoke v0\.1\.44 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.44</, /What's new in 0\.1\.44</, /Straight to the next step/, /its first button is the next step/, /in a wide window, its status, priority and people sit in a column beside the description/, /question on .*PR #412</],
   "docs/chat-and-board.html": [/a card's first button is the next step, such as Approve or Open PR #N/, /Discuss, after the buttons, lets you write to the project's lead right in the card/, /a greyed Checking… holds that place/, /status, priority, size, risk, labels and people sit in a column on the right/, /at least 620 px wide, in a window at least 720 px high/],
   "docs/voice.html": [/a follow-up you haven't sent is there when you ask about the same thing again, until you quit Yoke/],
   "docs/agents.html": [/No task found in this project, Can't tell which task/, /a note says it isn't saved yet, with Discard to go back to what's saved/, /Yoke never keeps an unsaved password or key/],
