@@ -37,6 +37,10 @@ at its tag (`8e6bedd`), with the release's own captures for its eight marked bul
 The exporter checks its result with `showsEveryPicture`, next to the loader, and writes no JSON
 that email would turn down or leave a picture out of.
 
+After exporting, add the release to `src/release-changes.js`: for each pictured item, the changes on
+/changelog that tell of the same feature, or an empty list. /changelog then shows them inside the item
+instead of again as entries below the release. A test fails until every pictured item is listed.
+
 `src/release-visuals.js` loads the shared JSON via the Worker ASSETS binding.
 `src/release-mail.js` consumes the sections for both HTML and plain text. The
 existing unsubscribe headers and persisted/frozen retry message remain intact.

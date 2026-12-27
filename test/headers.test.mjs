@@ -18,7 +18,10 @@ test("text assets: the Worker's list is exactly the llms files, every Markdown c
 
 test("text assets: wrangler.toml sends each of them to the Worker first", () => {
   const first = runWorkerFirst();
-  for (const p of Object.keys(TEXT_ASSETS)) assert.ok(first.includes(p), `${p} is in run_worker_first`);
+  const covers = (rule, p) => (rule.endsWith("*") ? p.startsWith(rule.slice(0, -1)) : rule === p);
+  for (const p of Object.keys(TEXT_ASSETS)) assert.ok(first.some((rule) => covers(rule, p)), `${p} is in run_worker_first`);
+  // Wrangler refuses to deploy a rule that another one already covers.
+  for (const p of first) assert.deepEqual(first.filter((rule) => covers(rule, p)), [p]);
 });
 
 test("text assets: _headers sets no Content-Type, which production ignores", () => {

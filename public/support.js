@@ -53,7 +53,22 @@
   const meta = document.getElementById("ticket-meta");
   const replyForm = document.getElementById("reply-form");
   const replyStatus = document.getElementById("reply-status");
+  const copyRow = document.getElementById("ticket-link");
+  const copyStatus = document.getElementById("copy-status");
   const headers = { "x-ticket-token": token };
+
+  // The link as support gives it out, without anything else this page's address may carry.
+  document.getElementById("copy-ticket-link").addEventListener("click", async () => {
+    const link = `${location.origin}/support/t/#${token}`;
+    copyStatus.textContent = "";
+    try {
+      await navigator.clipboard.writeText(link);
+      copyStatus.textContent = "Link copied";
+      setTimeout(() => { if (copyStatus.textContent === "Link copied") copyStatus.textContent = ""; }, 3000);
+    } catch {
+      copyStatus.textContent = `Copy this link: ${link}`;
+    }
+  });
 
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
@@ -70,12 +85,17 @@
       li.append(who, m.body);
       return li;
     }));
-    replyForm.hidden = false;
+    copyRow.hidden = replyForm.hidden = false;
+  };
+  // What to say about a refusal. A link that stopped working isn't offered to copy.
+  const refused = (error) => {
+    if (error === "not_found") copyRow.hidden = true;
+    return failText(error);
   };
   const load = async () => {
     const r = await call("/api/tickets/thread", { headers });
     if (r.ok) render(r.ticket);
-    else meta.textContent = failText(r.error);
+    else meta.textContent = refused(r.error);
   };
 
   replyForm.addEventListener("submit", async (e) => {
@@ -86,7 +106,7 @@
     button.disabled = true;
     const r = await call("/api/tickets/thread", { method: "POST", headers, body: JSON.stringify({ message: box.value }) });
     button.disabled = false;
-    if (!r.ok) return say(replyStatus, "error", failText(r.error));
+    if (!r.ok) return say(replyStatus, "error", refused(r.error));
     box.value = "";
     say(replyStatus, "ok", "Sent. We'll reply here and by email.");
     load();

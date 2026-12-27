@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const APP_REPO = "yoke-is/yoke";
-export const APP_FILES = ["src/styles.css", "src/agents.css", "src/voice/voice.css", "src/board.css", "src/drag/drag.css", "src/memory.css", "src/reply.css", "src/settings.css", "src/library.css", "src/pastedPill.css", "src/commandPalette.css"];
+export const APP_FILES = ["src/theme.css", "src/styles.css", "src/agents.css", "src/voice/voice.css", "src/board.css", "src/drag/drag.css", "src/memory.css", "src/reply.css", "src/settings.css", "src/library.css", "src/pastedPill.css", "src/commandPalette.css"];
 export const DEPLOY_FILE = "src/deploy.css";
 export const OUT = fileURLToPath(new URL("../public/app-ui.css", import.meta.url));
 export const DEPLOY_OUT = fileURLToPath(new URL("../public/deploy-demo.css", import.meta.url));
@@ -80,7 +80,11 @@ export function blocks(css) {
     }
     if (c === '"' || c === "'") quote = c;
     else if (c === ";" && depth === 0 && text.slice(start, i).trim().startsWith("@")) {
-      throw new Error(`unsupported statement at-rule: ${text.slice(start, i).trim()}`);
+      const rule = text.slice(start, i).trim();
+      // An import of a file APP_FILES already lists adds nothing; any other would be lost.
+      const file = /^@import\s+["']\.\/([\w-]+\.css)["']$/.exec(rule)?.[1];
+      if (!APP_FILES.includes(`src/${file}`)) throw new Error(`unsupported statement at-rule: ${rule}`);
+      start = i + 1;
     } else if (c === "{") {
       if (depth++ === 0) open = i;
     } else if (c === "}") {
@@ -112,10 +116,11 @@ function splitList(sel) {
   return parts;
 }
 
-/** One selector under `.yk`; null for selectors that only make sense on the app's own <html>. */
+/** One selector under `.yk`; null for selectors that only make sense on the app's own <html>, its
+ * dark theme included: the demos are always light. */
 export function scope(sel) {
   if (sel === ":root" || sel === "html" || sel === "body") return ".yk";
-  if (/^html[.\[:]/.test(sel)) return null;
+  if (/^(html|:root|:where\(:root)[.\[:]/.test(sel)) return null;
   if (/^(html|body)\s/.test(sel)) return `.yk ${sel.replace(/^(html|body)\s+/, "")}`;
   return `.yk ${sel}`;
 }

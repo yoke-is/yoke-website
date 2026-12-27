@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {withBrowser,chromePath} from './browser.mjs';
 
 if(process.env.CI&&!chromePath) throw new Error('CI requires Chrome for composer fidelity checks');
-const labels=['Attach a file','Take a screenshot','Draw on a canvas','Terminal'];
+const labels=['Attach a file','Take a screenshot','Draw on a canvas','Terminal','Emoji'];
 test('both hero composers match the app placeholder and toolbar at desktop and phone widths', {skip:!chromePath,timeout:30000}, async()=>{
  await withBrowser(async({origin,send,evaluate,sleep,errors})=>{
   for(const width of [1440,390]) for(const path of ['/','/features.html']){
@@ -35,6 +35,8 @@ test('the hero transcribes speech into the textarea and updates Send as the stor
   let typed;
   for(let n=0;n<240;n++){typed=await evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot;return {value:r.querySelector('[data-composer]').value,disabled:r.querySelector('[data-send]').disabled}})()`);if(typed.value?.length>=7)break;await sleep(50);}
   assert.match(typed.value,/^Fresher/);assert.equal(typed.disabled,false);
+  const row=await evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot,mid=s=>{const b=r.querySelector(s).getBoundingClientRect();return b.height?Math.round((b.top+b.bottom)/2):null};return ['.vc-modes','[data-autosend]','.vc-tools','.vc-send'].map(mid)})()`);
+  assert.ok(row.every(y=>y!==null&&Math.abs(y-row[0])<=2),`the modes, Auto-send, tools and Send share one row: ${row}`);
   await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelectorAll('.chapters button')[2].click()`);
   const sent=await evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot;return {value:r.querySelector('[data-composer]').value,disabled:r.querySelector('[data-send]').disabled,thread:r.querySelector('[data-thread]').textContent}})()`);
   assert.equal(sent.value,'');assert.equal(sent.disabled,true);assert.match(sent.thread,/Fresher news results/);

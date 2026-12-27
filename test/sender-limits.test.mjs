@@ -12,6 +12,8 @@ const ENDPOINTS = [
   ["/api/changelog/subscribe", "changelog:", json({ email: "a@b.co" })],
   ["/api/blog/subscribe", "changelog:", json({ email: "a@b.co" })],
   ["/ph/e/", "", { body: "{}" }],
+  ["/ph/app", "app-events:", json({})],
+  ["/ph/visitor", "visitor:", { method: "GET" }],
   ["/api/tickets", "", json({})],
   ["/api/tickets/thread", "", { method: "GET" }],
   ["/api/logs", "logs:", json({ text: "x" })],
@@ -22,7 +24,7 @@ for (const [path, scope, init] of ENDPOINTS) {
     // The limiter refuses every call, so nothing gets past it to the database, mail or PostHog.
     const keys = [];
     const limiter = { limit: async ({ key }) => (keys.push(key), { success: false }) };
-    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", LOG_LINKS: "on", WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter, THREAD_RL: limiter };
+    const env = { IP_SALT: "salt", RESEND_API_KEY: "re_test", LOG_LINKS: "on", POSTHOG_PROJECT_KEY: "phc_test", APP_EVENTS_RL: limiter, WAITLIST_RL: limiter, TICKETS_RL: limiter, POSTHOG_RL: limiter, THREAD_RL: limiter };
     const from = async (ip) => {
       const request = new Request(`https://yoke.is${path}`, {
         method: "POST", ...init, headers: { ...init.headers, ...(ip && { "cf-connecting-ip": ip }) },

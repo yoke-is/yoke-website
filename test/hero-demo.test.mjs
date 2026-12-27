@@ -85,7 +85,7 @@ test("hero demo: the app's bar is Discuss, Build, Ship and Use, Chat and Sketch 
   assert.doesNotMatch(js, /build-views|data-build/, "the bar before v0.1.35");
   assert.doesNotMatch(bar, /Memory/, "Memory left the bar");
   const rows = [...js.match(/<span class="grow"><\/span>([\s\S]*?)<div class="account">/)[1].matchAll(/<button type="button" class="add"[^>]*>(?:\$\{icon\("\w+"\)\})?(\w+)/g)].map((m) => m[1]);
-  assert.deepEqual(rows, ["Inbox", "People", "Library", "Memory", "Search"], "the app's sidebar rows");
+  assert.deepEqual(rows, ["Inbox", "People", "Library", "Memory", "Search", "Help"], "the app's sidebar rows");
   assert.match(js, /data-tab="memory">\$\{icon\("memory"\)\}Memory<\/button>/);
   assert.match(js, /<div class="account"><span class="account-row"><span class="avatar" aria-hidden="true">P<\/span><span class="name">Priya Raman<\/span>/);
   assert.match(js, /if \(name === "memory"\) memory\.setAttribute\("aria-current", "page"\);/);
@@ -106,7 +106,7 @@ test("hero demo: chapters in DROdio's order, each linking to its section on /fea
 });
 
 test("hero demo: Talk to your swarm is voice first, like the app's composer", () => {
-  assert.match(js, /data-mode="send"[^>]*>Send<\/button><button[^>]*data-mode="ptt"[^>]*>Push to talk<\/button><button[^>]*data-mode="speak"[^>]*>Speak<\/button>/);
+  assert.match(js, /data-mode="send"[^>]*>Send<\/button><button[^>]*data-mode="ptt"[^>]*><kbd class="talk-key">Fn<\/kbd> to talk<\/button><button[^>]*data-mode="speak"[^>]*>Speak<\/button>/);
   assert.match(js, /<div class="vc-listen" data-listen hidden><span class="vc-level">\$\{METER\}<\/span>/);
   assert.match(js, /const METER = "<i><\/i>"\.repeat\(32\);/, "the app's 32-bar meter");
   assert.match(js, /if \(b\.dataset\.mode === "speak" && m === "speak"\) b\.dataset\.mic = "live";/, "Speak lights amber while the mic is live");

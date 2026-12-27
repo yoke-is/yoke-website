@@ -78,6 +78,7 @@
     const thread = voice.querySelector(".voice-thread");
     const buttons = [...voice.querySelectorAll(".vc-modes button")];
     const toggle = voice.querySelector(".vc-toggle");
+    const ptt = voice.querySelector('[data-mode="ptt"]');
     const LINES = [
       ["Ask tests to cover the empty query too.", "Done: tests now covers the empty query, 3 new cases passing."],
       ["What's blocking the crawl change?", "It needs an owner's go on production load. Marcus said yes up to 4x."],
@@ -98,6 +99,11 @@
       listen.hidden = !tone;
       if (tone) listen.dataset.tone = tone;
       caption.textContent = words ?? "";
+    };
+    // Push to talk at rest: "[Fn] to talk", with the key as a pill.
+    const idle = () => {
+      state("idle", " to talk");
+      caption.prepend(Object.assign(document.createElement("kbd"), { className: "talk-key", textContent: "Fn" }));
     };
     const draft = (done, interim = "") => {
       text.replaceChildren();
@@ -168,14 +174,15 @@
         b.setAttribute("aria-pressed", String(b.dataset.mode === m));
         b.removeAttribute("data-mic");
       }
+      ptt.setAttribute("aria-label", m === "ptt" ? "Push to talk: hold Fn to talk" : "Push to talk: choose it, then hold Fn to talk");
       toggle.hidden = m !== "speak";
       draft("");
       if (m === "send") {
         state(null);
         text.dataset.placeholder = "Message Concierge — @ to ask another";
       } else if (m === "ptt") {
-        state("idle", "Hold Fn to talk");
-        text.dataset.placeholder = "Hold Push to talk and speak";
+        idle();
+        text.dataset.placeholder = "Hold the button and speak";
       } else {
         voice.querySelector('[data-mode="speak"]').dataset.mic = "live";
         if (still) {
@@ -186,7 +193,8 @@
     };
     for (const b of buttons) b.addEventListener("click", () => b.dataset.mode !== mode && setMode(b.dataset.mode));
     // Push to talk: hold the button (the app also takes a held Fn, or the key chosen in Settings).
-    const ptt = voice.querySelector('[data-mode="ptt"]');
+    // A press shorter than this is a click, not talk, as in the app.
+    const MIN_HOLD_MS = 300;
     let held = null;
     ptt.addEventListener("pointerdown", (e) => {
       if (mode !== "ptt") return;
@@ -199,7 +207,7 @@
       ptt.dataset.mic = "live";
       const id = ++run;
       const [said, reply] = LINES[line++ % LINES.length];
-      held = { said, reply };
+      held = { said, reply, at: Date.now() };
       hear(said, id).catch(() => {});
     });
     const release = () => {
@@ -207,10 +215,10 @@
       run++;
       talking(false);
       ptt.removeAttribute("data-mic");
-      state("idle", "Hold Fn to talk");
+      idle();
       draft("");
-      // Only what was heard goes out; a release before any words sends nothing, as in the app.
-      if (heard) post(heard, heard === held.said ? held.reply : "Got it.");
+      // Only what was heard goes out; a click, or a release before any words, sends nothing, as in the app.
+      if (heard && Date.now() - held.at >= MIN_HOLD_MS) post(heard, heard === held.said ? held.reply : "Got it.");
       held = null;
     };
     ptt.addEventListener("pointerup", release);
@@ -225,10 +233,6 @@
     } else setMode("speak");
   }
 })();
-
-import('/feature-links.mjs').then(({ installSectionLinks }) => {
-  installSectionLinks(document, location, navigator.clipboard);
-}).catch((error) => console.error('Feature section links', error));
 
 import('/voice-chapters.mjs').then(({ installVoiceChapters }) => {
   installVoiceChapters(document);

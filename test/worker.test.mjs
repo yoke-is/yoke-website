@@ -274,7 +274,7 @@ test("/ph proxy: ingestion vs static host, no cookies, visitor IP to ingestion o
     assert.equal(seen[0].target, "https://us.i.posthog.com/e/?compression=gzip-js");
     assert.equal(seen[0].method, "POST");
     // The visitor IP goes to ingestion only, as X-Forwarded-For built from CF-Connecting-IP (never the
-    // client's own X-Forwarded-For), so PostHog can GeoIP it; the project discards the IP afterwards.
+    // client's own X-Forwarded-For), so PostHog can GeoIP it; a setting there decides whether it is stored.
     assert.equal(seen[0].headers.get("x-forwarded-for"), "203.0.113.7");
     for (const h of private_.filter((h) => h !== "x-forwarded-for")) assert.equal(seen[0].headers.get(h), null, h);
     assert.ok([...seen[0].headers.keys()].every((h) => FORWARD_HEADERS.includes(h) || h === "x-forwarded-for"));

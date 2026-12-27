@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/docs.css">
   <script src="/docs.js"></script>
   <script src="/account-nav.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
     <nav aria-label="Site">
       <a href="/features">Features</a>
       <a href="/docs">Docs</a>
+      <a href="/handbook/">Handbook</a>
       <a href="/blog">Blog</a>
       <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
       <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
@@ -44,6 +46,7 @@
       <nav aria-label="Site menu">
         <a href="/features">Features</a>
         <a href="/docs">Docs</a>
+        <a href="/handbook/">Handbook</a>
         <a href="/blog">Blog</a>
         <a href="/changelog">Changelog</a>
         <a href="https://github.com/yoke-is">GitHub</a>
@@ -106,6 +109,8 @@
         <div class="doc-level" data-level="novice builder">
           <p>A swarm is a project's Concierge and agents, working together on one Mac. <strong>Settings → Macs</strong> lists the other Macs your projects run on, and says <strong>Can't reach</strong> under one that doesn't answer. Open its project to see why and to try again.</p>
 
+          <p>In <strong>Settings</strong>, <strong>Paired Macs</strong> (added in v0.1.38) lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. You can't unpair another Mac from here. See <a href="/docs/privacy#network">what a paired Mac sends</a>.</p>
+
           <p>To have agents work on another Mac, click <strong>Add a Mac</strong>. Pick it from the Macs Yoke finds on your network, or click <strong>Type its address instead</strong>. Choose the project's folder on that Mac, name its swarm and click <strong>Check this Mac</strong>. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.</p>
 
           <p>Yoke doesn't find it? On that Mac, open <strong>System Settings → General → Sharing</strong> and turn on <strong>Remote Login</strong>, then click <strong>Look again</strong>. There's more under <a href="#remote">Projects on another Mac</a>.</p>
@@ -114,20 +119,20 @@
           <p>While Settings is open, <code>kitchens_overview</code> reads <code>kitchen ls</code> on this Mac and every host a project names, and <code>kitchen status --kitchen-id</code> for each running swarm, in parallel, every 10 s and never two reads at once. Macs lists only the other hosts. A failed read says "Couldn't check the other Macs" instead of leaving the last list up, since it may no longer be true.</p>
         </div>
 
-        <h2 id="shares">Splitting agents across projects</h2>
+        <h2 id="shares">Which project gets the next agent</h2>
         <div class="callout">
-          <p>Added in v0.1.17.</p>
+          <p>Added in v0.1.17, as a split you set by percentage.</p>
 
-          <p>Changed in v0.1.20: Yoke estimates how many agents your Macs can run, so you set only the split.</p>
+          <p>Changed in v0.1.38: agents go to the projects you're active in. The percentages, and the box that set them, are gone.</p>
         </div>
         <div class="doc-level" data-level="novice">
-          <p>Every project has its own swarm. With two or more projects, a small badge beside each one in the project menu shows its share of the agents, like <strong>50%</strong>. Click it to change the split: drag the dividers on the bar, or click a percentage and type a new one. It always adds up to 100%. Yoke works out about how many agents your Macs can run at once and shows how many each share comes to. A project with nothing to do lends its share to the others until it has work again, and 0% pauses a project.</p>
+          <p>Every project has its own swarm. When several projects on a Mac have work waiting, the next agent goes to the one you've been most active in. The quieter ones still get a turn, so none waits forever. There's nothing to set.</p>
         </div>
         <div class="doc-level" data-level="builder">
-          <p>The badge opens <strong>Split agents across projects</strong>. Drag a divider, or focus it and use the arrow keys (Shift moves 5 points), or click a percentage and type a share from 0 to 100. Each project shows its share and about how many agents that is, out of Yoke's own estimate: "Your Macs can run ~N agents at once". Changes save as you make them; there's no Save button. The split starts equal and goes back to equal when you add or remove a project. Yoke tells each project's Concierge to keep within about its share once it has an estimate.</p>
+          <p>Your activity is your messages in any channel, steering or interrupting an agent, approving or denying, and the changes you make to tasks on the Board. What agents and other people do doesn't count, though Yoke still answers their requests. After 7 days with nothing from you, Yoke starts no new build agents in a project unless <strong>Keep improving</strong> is on; a message from you ends that at once. Nothing that is running is stopped. A project that was paused at 0% is no longer paused.</p>
         </div>
         <div class="doc-level" data-level="engineer">
-          <p>The split is kept in the window's local storage and sent to the core, which updates each Concierge's preamble 3 s after the split stops changing, and not while Stop is on. The estimate is read each time the dialog opens; a Mac that doesn't answer keeps its last one. A project counts as idle when it has no ready unassigned task and nothing in progress, read within the last 30 minutes; idle projects' shares go to busy ones in proportion to their shares. A 0% project neither lends nor borrows. Remote Plow-agent projects get no badge and don't count toward the two-project minimum.</p>
+          <p>Each action counts half as much for every 24 hours since. A quieter project goes next once it has been passed over three times for each other project waiting on that Mac, so the quieter ones together get about every fourth place. How many agents a Mac has room for, the CPU check and the wait between changes are as before. The idle check on each Mac still hands ready tasks to agents already running in a quiet project. Each Concierge that was told a share is told once that it no longer applies. <code>allocation.json</code> stays on disk for an older Yoke.</p>
         </div>
 
         <h2 id="own-team">Giving a project its own swarm</h2>

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
-import {mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
+import {chmod, mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {launchChrome} from './chrome.mjs';
@@ -80,6 +80,46 @@ test('a timed-out Chrome that ignores SIGTERM is killed and its profile removed'
       }
       await rm(f.dir, {recursive: true, force: true});
     }
+  }
+});
+
+// A busy runner can take seconds to finish off a killed browser. Nothing on the page is wrong then, so
+// closing waits, and a browser that still hasn't gone is reported without failing the test.
+for (const [name, lateBy, warned] of [
+  ['a browser that takes three seconds to die is waited for', 3000, 0],
+  ['a browser that never dies is reported, not thrown', Infinity, 1],
+]) test(name, {timeout: TEST_MS, skip: process.platform === 'win32'}, async t => {
+  const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/page/fixture'}]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const f = await fixture(`const fs=require('node:fs');const p=process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16);${lateBy === Infinity ? "fs.mkdirSync(p+'/busy');fs.writeFileSync(p+'/busy/file','');fs.chmodSync(p+'/busy',0o500);" : ''}fs.writeFileSync(process.argv[1]+'.profile',p);fs.writeFileSync(p+'/DevToolsActivePort',${JSON.stringify(String(server.address().port)+'\n/devtools/browser/00000000-0000-0000-0000-000000000001')});setInterval(()=>{},100);`);
+  const warn = t.mock.method(console, 'warn', () => {});
+  let group, profile, late;
+  // Stands in for a system slow to act on the signal: SIGTERM is lost, and SIGKILL lands late or never.
+  const kill = (pid, signal) => { group = pid; if (signal === 'SIGKILL' && lateBy !== Infinity) late ??= setTimeout(() => process.kill(pid, signal), lateBy); };
+  try {
+    const chrome = await launchChrome({executable: f.executable, kill});
+    profile = await readFile(f.executable + '.profile', 'utf8');
+    await chrome.close();
+    assert.equal(warn.mock.callCount(), warned);
+    if (warned) {
+      assert.match(warn.mock.calls[0].arguments[0], new RegExp(`Chrome ${-group} was still running`));
+      // Its profile holds a folder that can't be emptied, as one still being written to might.
+      assert.ok(await stat(join(profile, 'busy', 'file')));
+    } else {
+      assert.throws(() => process.kill(-group, 0), {code: 'ESRCH'});
+      await assert.rejects(stat(profile), {code: 'ENOENT'});
+    }
+  } finally {
+    clearTimeout(late);
+    if (group) { try { process.kill(group, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; } }
+    if (profile) {
+      await chmod(join(profile, 'busy'), 0o700).catch(() => {});
+      await rm(profile, {recursive: true, force: true, maxRetries: 5});
+    }
+    server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true});
   }
 });
 

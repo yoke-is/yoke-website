@@ -1,0 +1,55 @@
+// Which changes tell of the same feature as a release's pictured item, so /changelog shows it once: the
+// change moves inside that item instead of standing below the release as an entry with a stock picture.
+// Nothing in a release export names its commits, so this is a list made by hand: release, then the
+// picture's id in public/release-visuals/, then the first 12 characters of each change's commit, newest
+// first. An item no change repeats has an empty list. A change can be from before or after its release.
+const CHANGES = {
+  "v0.1.28": {
+    "guest-channels": ["e223b0a5e0f3", "d77e8d769398"],
+    "private-channels": ["43ecf3ba9356", "8382371598d8"],
+    "channel-agents": ["adf645f0e4d8", "0258bcc1b8e8"],
+    "mention-menu": ["d80741ba9c0e", "9b308db7116c"],
+    "board-facets": ["ee023380a544"],
+    "connect-linear": ["c4f5292279fb"],
+    "autonomy-from-settings": ["25ee297c3a0c"],
+    "local-web": [],
+  },
+  "v0.1.30": {
+    "invite-people": ["81cd2bd4ca57"],
+    "agents-rows": ["9a2b4947b251", "5e5065be926e"],
+  },
+  "v0.1.34": { reply: ["d19f02e7de2a", "3506a67f186a"] },
+  "v0.1.35": {
+    "build-deploy-shipped": ["1c33c68cfd86"],
+    "help-ticket": ["bfff7828667f"],
+    "yoke-team-messages": ["2555608157e8"],
+  },
+  "v0.1.36": {
+    "threads-list": ["4382fccd55e8"],
+    "emoji-picker": ["8647f373ea28"],
+    "camera-bubble": ["009b3adadada"],
+    "help-sidebar": ["c5f5bf332252"],
+    "own-agent-message": ["4b55be4842e7"],
+    "dark-theme": ["137c645f64fa"],
+    "copy-logs": ["ecf069d6f88f"],
+  },
+  "v0.1.37": {
+    "several-shared-projects": ["d39b2324a2e1"],
+    "yoke-team-mention": ["4348ac2f3ef7"],
+  },
+  "v0.1.38": {
+    "choose-option": ["8238e1ee73ed"],
+    "keep-your-place": ["ab1bad92dfa3"],
+    "epic-deploy": ["2088d1e43a61"],
+    "paired-macs": ["0124ba76141a"],
+  },
+};
+
+const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
+  Object.entries(items).flatMap(([id, shas]) => shas.map((sha) => [sha, { tag, id }]))));
+
+/** The release item that tells of the change `sha` too, as `{ tag, id }`; undefined for most changes. */
+export const releaseItemOf = (sha) => HOMES.get(sha.slice(0, 12));
+
+/** The changes listed for a release's pictured item; undefined when nobody has listed the item yet. */
+export const changesOf = (tag, id) => CHANGES[tag]?.[id];

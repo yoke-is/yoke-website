@@ -36,8 +36,8 @@ const unesc = (s) => s.replace(/&amp;/g, "&");
 
 test("contributors: everyone credited, most changes first, under one line on who they are", async () => {
   const page = await html(await site(), "/contributors");
-  assert.deepEqual([...page.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]), ["ada", "bo", "cy"].map((n) => `<a href="https://github.com/${n}">${n}</a>`));
-  assert.deepEqual([...page.matchAll(/contributor-who"><h2>.*?<\/h2>(.*?)<\/div>/g)].map((m) => text(m[1])), ["60 changes shipped by ada", "9 changes shipped by bo", "2 changes shipped by cy"]);
+  assert.deepEqual([...page.matchAll(/<h2 (.*?)<\/h2>/g)].map((m) => m[1]), ["ada", "bo", "cy"].map((n) => `id="contributor-${n}"><a href="https://github.com/${n}">${n}</a>`));
+  assert.deepEqual([...page.matchAll(/contributor-who"><h2 .*?<\/h2>(.*?)<\/div>/g)].map((m) => text(m[1])), ["60 changes shipped by ada", "9 changes shipped by bo", "2 changes shipped by cy"]);
   assert.equal(text(page.match(/<\/h1>(.*?)<ol/s)[1]), "Yoke is a free, open source project maintained by contributors with a passion for helping people build more effectively.");
   assert.match(page, /<link rel="canonical" href="https:\/\/yoke\.is\/contributors">/);
 });
