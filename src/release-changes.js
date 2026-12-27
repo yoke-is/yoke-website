@@ -47,6 +47,7 @@ const CHANGES = {
   "v0.1.44": { "task-layers": ["7de1bc339809"], "inbox-card": ["6b651c54f9a2"] },
   "v0.1.45": {
     "latest-pictures": ["abcdfb76e67a", "253e14e5250e"],
+    "threads-choices": ["0a629ca5914f"],
     "agents-not-running": ["f32ed0428e57"],
     "person-card": ["e94ef5dea007"],
     "send-dm-to": ["fc064c53f43f"],
