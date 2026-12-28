@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withBrowser, chromePath } from "./browser.mjs";
 import worker from "../src/worker.js";
-import { LIMITS, PICTURES, purgeTickets } from "../src/tickets.js";
+import { addMessage, LIMITS, PICTURES, purgeTickets, setStatus, ticketById } from "../src/tickets.js";
 import { ADMIN, setup } from "./support-env.mjs";
 
 if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the support pages' checks");
@@ -61,6 +61,32 @@ test("only a plain picture from a signed-in person is taken", async () => {
   assert.deepEqual([out.status, count(s)], [200, 1], "signed out, the ticket is made without it");
 });
 
+test("only a sign-in that was checked may send the longer request, and it is checked before the request is read", async () => {
+  const s = setup();
+  // A body of 100 KB, past the usual limit, that notes when it is first read.
+  const send = async (token, over = {}) => {
+    const seen = [];
+    const whoami = s.env.IDENTITY.whoami;
+    const env = { ...s.env, ...over, IDENTITY: { whoami: async (...a) => { const r = await whoami(...a); seen.push("checked"); return r; } } };
+    const text = new TextEncoder().encode(JSON.stringify(body({ filler: "x".repeat(100 * 1024) })));
+    const stream = new ReadableStream({ pull(c) { seen.push("read"); c.enqueue(text); c.close(); } }, { highWaterMark: 0 });
+    const res = await worker.fetch(new Request("https://yoke.is/api/tickets", {
+      method: "POST", body: stream, duplex: "half",
+      headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", ...(token && { authorization: `Bearer ${token}` }) },
+    }), env, s.ctx);
+    return [res.status, (await res.json()).error, seen.join()];
+  };
+  assert.deepEqual(await send("made-up"), [401, "sign_in_required", "checked"]);
+  assert.deepEqual(await send("tok-dev"), [401, "sign_in_required", "checked"], "another issuer's account");
+  assert.deepEqual(await send("tok-down"), [503, "unavailable", "checked"]);
+  const over = { TICKETS_RL: { limit: async ({ key }) => ({ success: !key.startsWith("account:") }) } };
+  assert.deepEqual(await send("tok-mark", over), [429, "rate_limited", "checked"], "an account past its rate limit");
+  assert.deepEqual(await send(null), [413, "too_large", "read"], "signed out, the usual limit");
+  assert.equal(count(s), 0);
+  assert.deepEqual(await send("tok-mark"), [200, undefined, "checked,read,checked"]);
+  assert.equal(count(s), 1);
+});
+
 test("past one account's share, or everyone's, a ticket is kept without its picture and says so", async () => {
   const s = setup();
   const first = (await make(s)).body.number;
@@ -89,6 +115,32 @@ test("a picture goes 90 days after its ticket is resolved, and at once when the 
   await purgeTickets(s.env, Date.parse("2026-04-15"));
   assert.deepEqual(s.db.prepare("SELECT ticket_id AS id FROM ticket_pictures ORDER BY 1").all().map((r) => r.id), [fresh.number, open.number]);
   assert.equal((await linked(s, old, "/api/tickets/thread")).body.ticket.picture, false);
+});
+
+test("a picture can't be read from 90 days after its ticket is resolved, even before the daily cleanup, and writing again doesn't bring it back", async () => {
+  const s = setup();
+  await s.addMember("user_mark", "Mark");
+  const ago = (days, ms = 0) => new Date(Date.now() - days * 86400e3 + ms).toISOString();
+  const made = async (at) => {
+    const t = (await make(s)).body;
+    s.db.prepare("UPDATE tickets SET status = 'resolved', resolved_at = ?1 WHERE id = ?2").run(at, t.number);
+    return t;
+  };
+  const reads = async (t) => {
+    const group = `/api/support/tickets/${t.number}`;
+    return [
+      (await linked(s, t)).status, (await s.req(`${group}/picture`, { token: "tok-mark" })).status,
+      (await linked(s, t, "/api/tickets/thread")).body.ticket.picture, (await s.req(group, { token: "tok-mark" })).body.ticket.picture,
+    ];
+  };
+  const [due, replied, reopened] = [await made(ago(90, -60e3)), await made(ago(90, -60e3)), await made(ago(90, -60e3))];
+  const [early, earlyReplied, earlyReopened] = [await made(ago(90, 60e3)), await made(ago(90, 60e3)), await made(ago(90, 60e3))];
+  assert.deepEqual(await reads(due), [404, 404, false, false]);
+  assert.deepEqual(await reads(early), [200, 200, true, true], "a minute before, it is still there");
+  for (const t of [replied, earlyReplied]) await addMessage(s.env, await ticketById(s.env, t.number), "user", "Again");
+  for (const t of [reopened, earlyReopened]) await setStatus(s.env, await ticketById(s.env, t.number), "awaiting_support");
+  for (const t of [replied, reopened]) assert.deepEqual(await reads(t), [404, 404, false, false]);
+  for (const t of [earlyReplied, earlyReopened]) assert.deepEqual(await reads(t), [200, 200, true, true]);
 });
 
 test("the ticket's page and the support group's page show the picture, and read it once", { skip: !chromePath, timeout: 60000 }, async () => {
