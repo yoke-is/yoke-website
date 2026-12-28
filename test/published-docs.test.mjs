@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.48\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.49\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -318,7 +318,7 @@ test("the Features page gains v0.1.22's main features", async () => {
 test('wherever the docs say a read-aloud reply stays on the Mac, they say when its text goes to Google', async () => {
  const chat = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1].split('<h2 ')[0];
  for (const level of ['novice', 'builder', 'engineer']) {
-  const tier = chat.split('<div class="doc-level" data-level="').slice(1).find(b => b.split('"')[0].split(' ').includes(level)) ?? '';
+  const tier = chat.split('<div class="doc-level" data-level="').slice(1).filter(b => b.split('"')[0].split(' ').includes(level)).join('');
   assert.match(tier, /<strong>Use Google natural voice<\/strong>/, level);
  }
  for (const page of [chat, await read('docs/privacy.html')]) assert.match(page, /code blocks and text that looks like a secret\. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is/);
@@ -470,9 +470,26 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.49 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.49 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.49</, /What's new in 0\.1\.49</],
+  "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/, /closing it puts you back where you were/],
+  "docs/agents.html": [/Since v0\.1\.49 these reviews run from when Yoke opens/],
+  "docs/voice.html": [/make ⌘Return the key that sends/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
+test("how to choose the key that sends shows at every reading level", async () => {
+ assert.match(await read("docs/chat-and-board.html"), /<div class="doc-level" data-level="novice builder engineer">\s*<p id="send-key">/);
+});
+
 test("the docs follow what v0.1.48 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.48 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.48</, /What's new in 0\.1\.48</, /to one or more people as a DM/, /names the model that wrote it/, /or Yoke’s Help, about it/],
+  "features.html": [/to one or more people as a DM/, /names the model that wrote it/, /or Yoke’s Help, about it/],
   "docs/voice.html": [/about 660 MB, once/, /update Yoke and try again/, /from a fixed commit of the publisher's Hugging Face repository/, /asks Yoke's Help about what you selected/],
   "docs/privacy.html": [/the one-time speech model fetch \(<code>huggingface\.co<\/code>/, /<p id="direct-messages">/, /keeps the encrypted message for up to a day/, /a readable copy in plain files on your own Mac/, /profile pictures from <code>img\.clerk\.com<\/code>/],
   "docs/chat-and-board.html": [/click Send to chat \(since v0\.1\.48\)/, /click or Send as a DM, tick one or more people/, /followed by the model that wrote it/],
