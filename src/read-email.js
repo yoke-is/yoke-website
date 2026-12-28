@@ -149,7 +149,7 @@ export function readEmail(bytes) {
 }
 
 const QUOTED = /^\s*>/;
-const YOKE_ADDRESS = /[<[](mailto:)?[^\s<>@]+@yoke\.is[>\]]/i;
+const YOKE_ADDRESS = /[<[]\s*(mailto:)?[^\s<>@]+@yoke\.is[>\]]/i;
 const isIntro = (s) => /:$/.test(s) && /\d{4}|\d{1,2}[:.]\d\d/.test(s) && /@|\bYoke\b/.test(s);
 
 /** How many lines ending at `end` are the "On …, Yoke wrote:" that introduces a quote, or 0. */
@@ -217,5 +217,5 @@ export function typedWords(text) {
     while (i < lines.length && !QUOTED.test(lines[i])) keep[i++] = false;
   }
   const words = lines.filter((_, i) => keep[i]).map((l) => l.trimEnd()).join("\n").trim();
-  return words.replace(/(^|\n)(Sent from (?:my|Mail for) [^\n]{1,40}|Get Outlook for \w+[^\n]{0,60}|[^\n]{0,40}\bOutlook\b[^\n]{0,30}<https:\/\/aka\.ms\/\w+>)$/i, "").replace(/\n{3,}/g, "\n\n").trim();
+  return words.replace(/(^|\n)(Sent from (?:my|Mail for) [^\n]{1,40}|Get Outlook for \w+[^\n]{0,60}|[^\n]{0,40}\bOutlook\b[^\n]{0,20}\b(?:iOS|Android)<https:\/\/aka\.ms\/\w+>)$/i, "").replace(/\n{3,}/g, "\n\n").trim();
 }

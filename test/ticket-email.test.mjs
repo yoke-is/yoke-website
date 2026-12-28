@@ -190,8 +190,12 @@ test("typed words that look like a quote's start stay", () => {
     "I wrote at 10:30 to <hello@yoke.is>:\nno answer yet",
     "The log for 2026 says at 10:30:\nno room",
     "First part.\n\n----------\n\nSecond part.",
-    "Outlook opens https://aka.ms/abc and stops.",
+    "It fails when Outlook opens <https://aka.ms/abc>",
   ]) assert.equal(typedWords(text), text);
+});
+
+test("an introduction with its address cut in two is known with no marked line below it", () => {
+  assert.equal(typedWords("Jetzt geht es.\n\nAm Fr., 28. Nov. 2025 um 15:57 Uhr schrieb Yoke <\nhello@yoke.is>:\n\nTry the new build."), "Jetzt geht es.");
 });
 
 test("reads the From address only when there is one way to", () => {
