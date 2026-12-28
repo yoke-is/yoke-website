@@ -310,7 +310,7 @@ test("the Features page gains v0.1.22's main features", async () => {
 test('wherever the docs say a read-aloud reply stays on the Mac, they say when its text goes to Google', async () => {
  const chat = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1].split('<h2 ')[0];
  for (const level of ['novice', 'builder', 'engineer']) {
-  const tier = chat.split('<div class="doc-level" data-level="').slice(1).find(b => b.split('"')[0].split(' ').includes(level)) ?? '';
+  const tier = chat.split('<div class="doc-level" data-level="').slice(1).filter(b => b.split('"')[0].split(' ').includes(level)).join('');
   assert.match(tier, /<strong>Use Google natural voice<\/strong>/, level);
  }
  for (const page of [chat, await read('docs/privacy.html')]) assert.match(page, /code blocks and text that looks like a secret\. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is/);
@@ -473,6 +473,10 @@ test("the docs follow what v0.1.49 changed", async () => {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
  }
+});
+
+test("how to choose the key that sends shows at every reading level", async () => {
+ assert.match(await read("docs/chat-and-board.html"), /<div class="doc-level" data-level="novice builder engineer">\s*<p id="send-key">/);
 });
 
 test("the docs follow what v0.1.48 changed", async () => {

@@ -18,7 +18,7 @@ Yoke remembers the one you picked.
 
 | Mode | Mic | How a message goes out |
 | --- | --- | --- |
-| **Send** (default) | Off | `Return` or the Send button; `Shift`+`Return` for a newline. |
+| **Send** (default) | Off | The [key that sends](https://yoke.is/docs/chat-and-board#send-key) (`Return` unless you change it) or the Send button; `Shift`+`Return` for a newline. |
 | **Push to talk** | While held | Hold the talk key anywhere in the window (or hold the button) and release to send. The key is `Fn` unless you choose left `⌘`, right `⌘` or right `⌥` in **Settings → Push to talk**. |
 | **Speak** | Always on | Sends itself after you pause, with a countdown you can stop. |
 
@@ -40,7 +40,7 @@ Very short sounds like "yeah" or "um" are never sent on their own. If you'd rath
 
 While a reply plays aloud, Speak and Push to talk close the microphone and the bar says "Paused while Yoke speaks". Your draft stays, and the microphone opens again when playback ends. A countdown the reply interrupted starts over.
 
-Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with `.`, `?` or `!`, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. `Return` sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The **Auto-send** switch appears only in Speak; it's on by default (off for invited people).
+Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with `.`, `?` or `!`, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. The [key that sends](https://yoke.is/docs/chat-and-board#send-key) sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The **Auto-send** switch appears only in Speak; it's on by default (off for invited people).
 
 ## Replies read aloud in Speak
 

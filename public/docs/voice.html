@@ -91,7 +91,7 @@
         <div class="doc-level" data-level="builder">
           <table>
             <tr><th>Mode</th><th>Mic</th><th>How a message goes out</th></tr>
-            <tr><td><strong>Send</strong> (default)</td><td>Off</td><td><kbd>Return</kbd> or the Send button; <kbd>Shift</kbd>+<kbd>Return</kbd> for a newline.</td></tr>
+            <tr><td><strong>Send</strong> (default)</td><td>Off</td><td>The <a href="/docs/chat-and-board#send-key">key that sends</a> (<kbd>Return</kbd> unless you change it) or the Send button; <kbd>Shift</kbd>+<kbd>Return</kbd> for a newline.</td></tr>
             <tr><td><strong>Push to talk</strong></td><td>While held</td><td>Hold the talk key anywhere in the window (or hold the button) and release to send. The key is <kbd>Fn</kbd> unless you choose left <kbd>⌘</kbd>, right <kbd>⌘</kbd> or right <kbd>⌥</kbd> in <strong>Settings → Push to talk</strong>.</td></tr>
             <tr><td><strong>Speak</strong></td><td>Always on</td><td>Sends itself after you pause, with a countdown you can stop.</td></tr>
           </table>
@@ -111,7 +111,7 @@
         <div class="doc-level" data-level="builder engineer">
           <p>While a reply plays aloud, Speak and Push to talk close the microphone and the bar says "Paused while Yoke speaks". Your draft stays, and the microphone opens again when playback ends. A countdown the reply interrupted starts over.</p>
 
-          <p>Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with <code>.</code>, <code>?</code> or <code>!</code>, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. <kbd>Return</kbd> sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The <strong>Auto-send</strong> switch appears only in Speak; it's on by default (off for invited people).</p>
+          <p>Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with <code>.</code>, <code>?</code> or <code>!</code>, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. The <a href="/docs/chat-and-board#send-key">key that sends</a> sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The <strong>Auto-send</strong> switch appears only in Speak; it's on by default (off for invited people).</p>
         </div>
 
         <h2 id="reply-audio">Replies read aloud in Speak</h2>

@@ -72,7 +72,7 @@ A question waiting on you, or a blocked task under **Tasks that need you**, open
 
 **Only you can do** lists each step an agent left for you, with **Mark handled** (**Undo** puts it back), and each choice an agent is waiting for on its screen. **Needs you** and **Only you can do** both start open (since v0.1.43), and Yoke remembers on this Mac which you closed. The top bar says whose Inbox it is, such as "Ana's Inbox"; clicking that clears a search and shows the whole Inbox.
 
-Since v0.1.49, the Concierge's scheduled review of blocked tasks also rechecks the steps under **Only you can do** that came from a message, up to 60 at a time, and its own questions that you haven't answered. It marks a step handled when it's settled, or when Autonomy lets agents decide it and they did, and gives the reason. A step you put back with **Undo** isn't rechecked, and neither is another agent's question. The reviews use the Concierge's own AI plan, and Stop pauses them ([how often they run](https://yoke.is/docs/agents#work-order)).
+Since v0.1.49, the Concierge's scheduled review of blocked tasks also rechecks the steps under **Only you can do** that came from a message, up to 60 at a time, and its own questions that you haven't answered. It marks a step handled when it's settled, or when Autonomy lets agents decide it and they did, and gives the reason. A step you put back with **Undo** isn't rechecked, and neither is another agent's question. The reviews run at most every 5 minutes; with nothing changed, Yoke waits 1 hour, then longer, up to 8. They use the Concierge's own AI plan, and Stop pauses them.
 
 ## Chat
 
@@ -140,15 +140,13 @@ To write to someone on the Yoke team, type **@** and pick a person marked **Yoke
 
 To jump anywhere, press `⌘K` or click **Search** in the sidebar, then type part of a project, task, agent, Settings section or chat message and press `Return`. A task opens on its project's Board, and a message opens in its chat. Every other shortcut is listed under [Keyboard shortcuts](https://yoke.is/docs/chat-and-board#shortcuts).
 
-`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). In a project you were invited to, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
-
 When an agent replies with a table, it shows as a real table; a wide one scrolls inside the message. An agent's name in chat shows as a small badge with its icon: click it to watch that agent's screen.
 
 Changed your mind? While your message is waiting or being worked on, click the trash can next to the working dots. The agent drops the task, and stops it if it had already started. This works for messages to a Concierge and to any agent you @-mentioned. You can cancel only messages you sent yourself, and only on the Mac hosting the project; someone invited to a [room](https://yoke.is/docs/multiplayer) can't cancel.
 
 Wrote to an agent that's busy with something else? The line under your message says so and offers **Interrupt**, which stops the agent in the middle of what it's doing. Yoke asks first, because the step it's on is lost; **Keep working** leaves it alone. Changes it had already made stay. The agent then waits until you click **Tell it to go on**. You can interrupt any agent you @-mentioned, but not a Concierge, and only on the Mac hosting the project.
 
-To change an agent's course while it works, without stopping it, type **@** and its name, then one line, such as "@app use the blue button instead", and press `⌥↩` (Option and Return) instead of Return. Yoke types your line straight into what the agent is doing, and the chat shows **Steered** under it. A steer is words only, and goes to an agent you name, not the Concierge. If the agent is asking you something, answer that first: Yoke won't steer it then. To send a file, picture or quote, press Return and the message waits for the agent's turn instead.
+To change an agent's course while it works, without stopping it, type **@** and its name, then one line, such as "@app use the blue button instead", and press `⌥↩` (Option and Return). Yoke types your line straight into what the agent is doing, and the chat shows **Steered** under it. A steer is words only, and goes to an agent you name, not the Concierge. If the agent is asking you something, answer that first: Yoke won't steer it then. To send a file, picture or quote, send it with the [key that sends](https://yoke.is/docs/chat-and-board#send-key), and the message waits for the agent's turn instead.
 
 To show an agent something on your screen, click the screenshot button next to the paperclip in the message box and drag over the part you want. The first time, macOS asks whether Yoke may record your screen: say yes. If you said no, open **System Settings → Privacy & Security → Screen Recording**, turn Yoke on, then reopen Yoke. If Yoke isn't in that list, click **+** and choose Yoke in Applications.
 
@@ -192,6 +190,10 @@ You can type **@** and the name of an agent an Admin added from their own Mac, t
 
 An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Sketch** opens the image on the canvas so you can draw on it and send it back.
 
+*For newcomers, builders and engineers:*
+
+`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). In a project you were invited to, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
+
 *For builders:*
 
 The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
@@ -212,7 +214,7 @@ The trash can behind the working dots cancels a message you sent, to a Concierge
 
 A message to an @-mentioned agent that's on other work reads "Waiting for X, who is busy", with **Interrupt**. It asks first: "Escape ends X's current turn mid-step, and the step under way is lost." **Interrupt** then presses Escape in that agent's session, and **Keep working** backs out; unanswered, the question goes away after 15 seconds. The chat notes who interrupted the agent and when. No answer comes until the agent is told to go on, so your latest message to it offers **Tell it to go on** once it's idle. Yoke presses nothing when the agent is waiting on a question, is blocked or isn't in the middle of a turn, or when its screen can't be read. Only the Owner can interrupt, and never a Concierge.
 
-`⌥↩` in the composer steers instead of queueing: a message that starts with one agent's **@name** is typed into that agent's current work, and its line reads "Steered: typed into X's current work". A steer is one line of at most 500 characters, with no attachment, paste, task reference or quote, and goes to one agent, not a Concierge. Yoke refuses it while the agent is at a question or blocked, since the line could answer the prompt; answer the prompt first, or press `Return` to queue the message. The Owner steers; in a shared project, so can an Admin.
+`⌥↩` in the composer steers instead of queueing: a message that starts with one agent's **@name** is typed into that agent's current work, and its line reads "Steered: typed into X's current work". A steer is one line of at most 500 characters, with no attachment, paste, task reference or quote, and goes to one agent, not a Concierge. Yoke refuses it while the agent is at a question or blocked, since the line could answer the prompt; answer the prompt first, or use the [key that sends](https://yoke.is/docs/chat-and-board#send-key) to queue the message. The Owner steers; in a shared project, so can an Admin.
 
 The chat opens with its newest 30 turns and draws the rest of the newest 100 once you scroll up and stop. **Show 100 earlier (N more)** at the top adds up to 100 more and keeps your scroll position; scrolled up, new turns arrive below without moving the view. A message opened from Memory, the Board or a reference is drawn and highlighted even if it's older than what's shown, and a question waiting on you is always drawn. A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you read it; since v0.1.42 one older than what's shown isn't drawn, and all of those share one mark at the top ("Mentions you: … (and 2 more above)"), which opens the nearest.
 
