@@ -431,7 +431,7 @@
 .yk .window:not(.compact-guest) > main.chat.narrow:has(> .composer-wrap.sketching, > .term-drawer) > .thread-box > .channels .channel-row-actions { flex: 0 0 auto; padding: 0 4px 0 0; }
 .yk .window:not(.compact-guest) > main.chat.narrow:has(> .composer-wrap.sketching, > .term-drawer) > .thread-box > .channels .channels-head { margin: 0; padding: 0 2px 0 4px; }
 .yk .channels-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 8px; margin-bottom: 4px; color: var(--muted); font-weight: 600; font-size: 12px; }
-.yk .channel-add { width: 22px; height: 22px; border: 0; border-radius: var(--radius-control); background: none; color: var(--muted); font: 500 16px/1 var(--text); cursor: pointer; }
+.yk .channel-add { width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 5px 8px; border: 0; border-radius: var(--radius-control); background: none; color: var(--muted); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
 .yk .channel-add:hover, .yk .channel-add[aria-expanded="true"] { background: var(--side-hover); color: var(--ink); }
 .yk .channels ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .yk .dm-list { margin-bottom: 14px; }
@@ -439,7 +439,7 @@
 .yk .threads-row:hover { background: var(--side-hover); }
 .yk .threads-row.current { background: var(--side-sel); font-weight: 600; }
 .yk .threads-row .icon { flex: none; color: var(--muted); }
-.yk main.chat:has(> .composer-wrap.sketching):is(.narrow, .compact-guest > *) .threads-row, .yk .window:not(.compact-guest) > main.chat.narrow:has(> .term-drawer) .threads-row { width: auto; padding-block: 1px; }
+.yk main.chat:has(> .composer-wrap.sketching):is(.narrow, .compact-guest > *) :is(.threads-row, .channel-add), .yk .window:not(.compact-guest) > main.chat.narrow:has(> .term-drawer) :is(.threads-row, .channel-add) { width: auto; padding-block: 1px; }
 .yk .compact-guest .threads-row { margin-bottom: 4px; }
 @media (pointer: coarse) {
   .yk .compact-guest :is(.threads-row, .threads-picks button, .threads-owed) { min-height: 44px; }
@@ -462,6 +462,10 @@
 .yk .threads-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .yk .threads-new, .yk .threads-needs-you { padding: 0 6px; border-radius: var(--radius-chip); background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; }
 .yk .threads-needs-you { background: var(--bad, #a61b1b); }
+.yk .threads-asking { position: relative; }
+.yk .threads-asking .threads-foot { padding-right: 84px; }
+.yk button.threads-needs-you { position: absolute; right: 14px; bottom: 11px; border: 0; padding: 3px 8px; font-family: inherit; line-height: 1.3; cursor: pointer; }
+.yk button.threads-needs-you:hover { text-decoration: underline; }
 .yk .threads-more, .yk .threads-owed { display: block; }
 .yk .threads-list .threads-owed { width: 100%; margin-bottom: 12px; text-align: left; color: var(--bad, #a61b1b); }
 .yk .window > main.chat:is(.narrow, .compact-guest > *) .threads-list { padding-inline: 12px; }
