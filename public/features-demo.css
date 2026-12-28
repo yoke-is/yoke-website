@@ -4,7 +4,13 @@
 /* A cropped Yoke window. The app fills the viewport; here each frame has its own size. */
 .yk.yk-frame { position: relative; height: auto; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 1px 2px rgba(21, 20, 15, .04), 0 12px 40px rgba(21, 20, 15, .08); }
 .yk-frame .app-bar { flex: none; height: 52px; }
-.yk-frame .thread { overflow: hidden; }
+/* The app works its spacing out from values it sets on .window and main.chat, which a frame doesn't have. */
+.yk-frame { --channel-inset: 20px; --chat-left: 0px; --chat-right: 0px; --chat-inset: 0px; }
+.yk-frame .thread { overflow: hidden; padding: 28px 16px 8px 0; }
+.yk-frame .col { width: min(680px, 100% - 64px); }
+/* The app sets an epic's dot in a style attribute, which this site's CSP blocks. */
+.yk-frame .lane-blocked .epic-status { --dot: var(--warn-mark, #b05e00); }
+.yk-frame .lane-in_progress .epic-status { --dot: var(--ok, #2a8f52); }
 .yk-frame .panel { overflow: hidden; }
 .yk span.link { text-decoration: underline; font-weight: 500; }
 
@@ -26,6 +32,8 @@
 .frame-board .chip .epic-mark { color: var(--dot); vertical-align: -2px; margin-right: 4px; }
 
 .yk.frame-voice { height: 340px; }
+/* On a phone the message box's tools wrap: room for them and for what was just said. */
+@media (max-width: 720px) { .yk.frame-voice { height: 410px; } }
 .frame-voice .thread { flex: 1; padding: 20px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .frame-voice .composer-wrap { flex: none; }
 .frame-voice .vc-text { min-height: 52px; white-space: pre-wrap; }
@@ -46,7 +54,7 @@
 .quiet-list li { display: flex; align-items: center; gap: 8px; }
 .q-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--idle); flex: none; }
 
-.yk.frame-rooms { height: 340px; }
+.yk.frame-rooms { height: auto; min-height: 390px; }
 .frame-rooms .thread { padding-left: 16px; }
 
 .yk.frame-agents { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 380px; }
@@ -55,6 +63,8 @@
 .yk .agent:focus-visible .mark:has(.count) .kind { visibility: hidden; }
 
 .yk.frame-mini { height: 230px; }
+/* A demo with messages grows until its last one shows. */
+.yk.frame-mini:has(.msg) { height: auto; min-height: 230px; }
 .frame-mini .side { grid-row: auto; height: 100%; }
 .frame-mini > .col { padding-top: 28px; }
 
@@ -115,7 +125,7 @@
 
 /* Read aloud: the app marks the word being said and what was said with the CSS Highlight API
    (::highlight(speaking), ::highlight(spoken)); a still demo paints the same colours on spans. */
-.yk.frame-read-aloud { height: 240px; }
+.yk.frame-read-aloud { height: auto; min-height: 240px; }
 /* The app sets this on its root from code (listenButton.ts maskUrl(Square)): the Listen button while reading. */
 .frame-read-aloud { --listen-stop-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
 .frame-read-aloud .thread { flex: 1; padding: 20px 16px 0; }
@@ -132,6 +142,14 @@
 
 .yk.frame-reply { height: auto; min-height: 230px; }
 .frame-reply .msg-pill { cursor: default; }
+/* On a phone the line under a message breaks between its parts, never inside one. */
+.frame-reply .thread-bar { flex-wrap: wrap; row-gap: 2px; }
+.frame-reply .thread-bar > * { white-space: nowrap; }
+@media (max-width: 720px) { .frame-reply .col { width: 100%; } }
+
+/* A thread, as its panel lays it out. */
+.frame-voices .thread-list { padding: 16px; }
+.frame-voices .reply-body p { margin: 0; }
 
 /* One card of Share this Project, on a dimmed window. */
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
@@ -139,20 +157,33 @@
 .frame-share button, .frame-share .room-role { cursor: default; }
 
 /* The bar alone: the app drops its tab names when a whole bar is this narrow. */
+.yk.frame-bar { container: frame-bar / inline-size; }
 .frame-bar .app-bar { container-type: normal; }
+/* On a phone, the app's own tighter tabs, so all four fit with their names. */
+@container frame-bar (max-width: 380px) {
+  .frame-bar .app-bar { --channel-inset: 12px; gap: 0; }
+  .frame-bar .view-toggle button { gap: 3px; padding-inline: 4px; }
+}
 .frame-bar .thread { padding: 0 16px; }
 .frame-bar .col { padding-top: 14px; }
 
 .yk.frame-memory { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
 .frame-memory .memory { grid-column: auto; grid-row: auto; min-width: 250px; padding: 14px; overflow: hidden; }
 
+/* The Latest pictures panel, filling its frame. */
+.yk.frame-pictures { height: auto; }
+.frame-pictures .side-panel { position: static; width: 100%; max-width: none; border-left: 0; }
+.frame-pictures :is(button, .picture-open) { cursor: default; }
+
+/* An Inbox card, over the dimmed window. */
+.yk.frame-inbox-card { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
+.yk.frame-inbox-card .whats-new.dialog { width: 100%; max-height: none; padding: 14px; }
+.frame-inbox-card button { cursor: default; }
+
 /* A task's panel, without the board behind it. */
 .frame-assignee .board-view { margin: 0; }
 .frame-assignee .board-view .drawer { width: auto; left: 0; border-left: 0; box-shadow: none; }
 .frame-assignee .assignee-pick { cursor: default; }
-
-/* The share dialog's role buttons wrap in a phone-width card; the app's window is never that narrow. */
-.frame-share .share-role button { white-space: normal; }
 
 /* Settings → Accounts; the app sets each bar's width inline from its reading. */
 .yk.frame-usage { height: auto; min-height: 230px; }
@@ -166,8 +197,7 @@
 .frame-settings-search .settings button { cursor: default; }
 
 /* The limit banner runs across the top of the window. */
-.yk.frame-limits { background: #fafaf8; }
-.frame-limits .limit-bar .btn { background: var(--white); }
+.yk.frame-limits { height: auto; min-height: 230px; background: #fafaf8; }
 
 /* The app's board lanes keep 880px and scroll sideways; the demo frame shows all four, narrower. */
 .yk.frame-board .board-view .board-main { overflow: visible; }
@@ -199,6 +229,9 @@
 .frame-account .account-menu { position: relative; left: auto; bottom: auto; }
 .frame-account button { cursor: default; }
 .frame-autonomy .autonomy textarea { width: 100%; box-sizing: border-box; resize: none; }
+.yk.frame-library-labels .library { padding: 14px; }
+.yk.frame-library-labels .lib-items { max-height: none; }
+.yk.frame-library-labels .lib-actions { display: none; }
 .yk.frame-library-open .library { padding: 14px; }
 .yk.frame-library-open .lib-items { max-height: none; }
 .yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }

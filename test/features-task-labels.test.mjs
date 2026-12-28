@@ -23,9 +23,12 @@ test('Features examples and every card drawer use task labels without visible ra
     const label=card.id.replace('srch-',['srch-41','srch-50'].includes(card.id)?'epic-':'task-');assert.equal(card.label,label);
     const drawer=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);b.querySelector('[data-card="${card.id}"]').click();return {hidden:b.querySelector('.drawer').hidden,label:b.querySelector('.drawer-head .chip').textContent}})()`);
     if(card.id==='srch-44'){
-     // An opened card's Discussion marks its comment and its reply, and app-ui.css indents the reply.
+     // An opened card's Discussion marks its comment and its reply; app-ui.css lines them all up at the left.
      const lines=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);return [...b.querySelectorAll('.drawer .discussion-line')].map(l=>[l.className,getComputedStyle(l).marginLeft])})()`);
-     assert.deepEqual(lines,[['discussion-line card-comment','0px'],['discussion-line','0px'],['discussion-line reply','16px']]);
+     assert.deepEqual(lines,[['discussion-line card-comment','0px'],['discussion-line','0px'],['discussion-line reply','0px']]);
+     // The app pads the panel's parts, not the panel, so a part left out of them touches the edge.
+     const insets=await evaluate(`(()=>{const b=[...document.querySelectorAll('.demo-host')].map(h=>h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean);const d=b.querySelector('.drawer').getBoundingClientRect();return ['.drawer-head','h2','dl','.card-discussion'].filter(s=>{const r=b.querySelector('.drawer '+s).getBoundingClientRect();return r.left-d.left<12||d.right-r.right<12})})()`);
+     assert.deepEqual(insets,[]);
     }
     assert.equal(drawer.hidden,false);assert.equal(drawer.label,label);assert.deepEqual(await evaluate(inspect),[]);
    }

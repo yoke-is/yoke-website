@@ -83,6 +83,7 @@ export function adminPage(request, env) {
           </label>
           <button class="button" type="submit">Change status</button>
         </form>
+        <p id="ticket-older" class="dl-note" hidden></p>
         <ol id="ticket-thread" class="thread"></ol>
         <form id="reply-form" class="ticket-form">
           <label>Reply as Yoke (emailed to the person) <textarea name="message" required maxlength="8000" rows="6"></textarea></label>

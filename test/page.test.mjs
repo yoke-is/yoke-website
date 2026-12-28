@@ -62,7 +62,7 @@ test("built in the open: a carousel right after the agents band, swarm runtime f
   assert.deepEqual(order.slice(0, 3), ["hero", "agents", "built"]);
   const track = html.slice(html.indexOf('<ul class="track"'), html.indexOf("</ul>", html.indexOf('<ul class="track"')));
   assert.match(track, /<ul class="track"[^>]*tabindex="0"/);
-  const names = [...track.matchAll(/<li class="slide"><h3>(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
+  const names = [...track.matchAll(/<li class="slide"><h3 id="[^"]+">(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1]);
   assert.deepEqual(names.slice(0, 2), ["Swarm runtime", "Beads"]);
   assert.match(track, /The open-source engine that runs teams of coding agents and passes work between them\./);
   assert.match(html, /<button [^>]*data-dir="-1"[^>]*>[\s\S]*?<\/button>\s*<ul class="track"/, "previous sits left of the row");
@@ -107,7 +107,7 @@ test("copy: current wording", () => {
   const stepsAt = html.indexOf('<ol class="steps">');
   assert.ok(stepsAt >= 0, "the ladder's steps");
   const steps = html.slice(stepsAt, html.indexOf("</ol>", stepsAt));
-  assert.deepEqual([...steps.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
+  assert.deepEqual([...steps.matchAll(/<h3 id="[^"]+">([^<]+)<\/h3>/g)].map((m) => m[1]), ["Memory first", "Another agent second", "A reversible default third", "You, last"]);
   assert.match(html, /Questions arrive in chat/);
   assert.match(html, /<h2 id="memory-title">Memory powered by <a class="accent" href="https:\/\/sparkle\.ai">Sparkle<\/a><\/h2>/);
   assert.match(html, /The first software factory with a memory for decisions: your team’s decisions become standing answers the whole swarm uses\./);
@@ -120,7 +120,7 @@ test("copy: current wording", () => {
   // "Agents multiply. Attention doesn't." is two full sentences, so it keeps its period; other headings don't.
   for (const [, , id, inner] of headings.filter(([, , id]) => id !== "problem-title")) assert.doesNotMatch(inner.replace(/<[^>]+>/g, "").trim(), /\.$/, `${id} has no trailing period`);
   assert.match(html, /<li class="roster-any">and anything that runs in a terminal<\/li>/);
-  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · Created by <a href="https:\/\/drodio\.com">DROdio<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
+  assert.match(html, /<footer[\s\S]*<p><a href="\/signup">Sign up for updates<\/a> · <a href="\/changelog">Changelog<\/a> · <a href="\/docs\/privacy">Privacy<\/a> · <a href="\/terms">Terms<\/a> · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · <a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)">[\s\S]*?<\/a><\/p>\s*<\/footer>/);
   assert.doesNotMatch(html, /Open source under the MIT License/);
   assert.match(html, /<title>Yoke: the multiplayer software factory<\/title>/);
   assert.doesNotMatch(html, /harness/i);
@@ -130,17 +130,15 @@ test("copy: current wording", () => {
   }
 });
 
-test("design principles: six, without the two the ladder already says; no trailing periods on their headings", () => {
+test("design principles: six, in order; no trailing periods on their headings", () => {
   const list = html.slice(html.indexOf('<ul class="promises body">'), html.indexOf("</ul>", html.indexOf('<ul class="promises body">')));
-  const heads = [...list.matchAll(/<li><h3>([^<]+)<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(heads, ["Protect human attention first", "Ask only what only a person can decide",
-    "Ask the owner, not whoever started it", "Evidence, not claims",
-    "People grant autonomy, agents never take it", "The team owns the record"]);
+  const heads = [...list.matchAll(/<li><h3 id="[^"]+">(?:<a [^>]+>)?([^<]+)(?:<\/a>)?<\/h3><p>[^<]+<\/p><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["Humans and agents, each at their best", "Protect human attention", "Every human superpower",
+    "It just works, and it’s yours to change", "Humans retain accountability", "Small teams, large swarms"]);
   const lines = [...list.matchAll(/<\/h3><p>([^<]+)<\/p>/g)].map((m) => m[1]);
-  assert.deepEqual(lines, ["Every feature must mean fewer interruptions.",
-    "Irreversible steps, big spends, taste and legal calls.", "Questions go to whoever owns the area, within their budget.",
-    "Done means proof, reviewed by another vendor where possible.",
-    "Everything done for you is logged and undoable.", "Plain files on your machine. Nothing locked in."]);
+  assert.deepEqual(lines, ["People bring ideas and taste; agents never tire.", "Every feature must mean fewer interruptions.",
+    "People of every skill and technical depth, building together.", "Proven practices from the start. Change the settings, or the code.",
+    "Every agent belongs to a person who answers for it.", "Built for a few people leading many agents."]);
 });
 
 test("teams collaborate shows a shared canvas between Memory and principles", () => {
@@ -191,7 +189,7 @@ test("copy: Yoke is the multiplayer software factory everywhere; 'harness' only 
 
 test("social descriptions use the team positioning", () => {
   for (const tag of ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""]) {
-    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for teams of 2–100 people and 2–100 agents to swarm together effectively."`), `${tag} carries the team positioning`);
+    assert.ok(html.includes(`${tag} content="Yoke is the open-source multiplayer software factory. Built for a few people leading many agents."`), `${tag} carries the team positioning`);
   }
 });
 
@@ -229,13 +227,15 @@ test("footer: every page's footer links to Yoke on X with an icon and an accessi
   const root = new URL("../", import.meta.url);
   const pages = (await readdir(new URL("public/", root), { recursive: true }))
     .filter((f) => f.endsWith(".html") && !f.startsWith("vendor")).map((f) => `public/${f}`);
-  const sources = [...pages, "src/changelog.js", "tools/blog.mjs"];
+  const sources = [...pages, "src/changelog.js", "src/contributors.js", "src/blog-render.js"];
   let footers = 0;
   for (const file of sources) {
     const text = await readFile(new URL(file, root), "utf8");
     const footer = text.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0];
     if (!footer) continue;
     footers++;
+    assert.match(footer, / · Crafted with ❤️ by <a href="\/contributors">these contributors<\/a> · /, file);
+    assert.doesNotMatch(footer, /Created by/, file);
     assert.match(footer, /<a class="footer-x" href="https:\/\/x\.com\/yoke_software" aria-label="Yoke on X \(@yoke_software\)"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/a>/, file);
   }
   assert.ok(footers >= sources.length - 2, `${footers} of ${sources.length} files have a footer`);

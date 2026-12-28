@@ -1,25 +1,32 @@
 // yoke.is Worker: static assets from ./public, plus POST /api/waitlist (D1 + Resend confirmation).
-// /changelog is built in src/changelog.js,
+// /blog is built in src/blog.js, /changelog in src/changelog.js,
 // and its email subscriptions are in src/changelog-mail.js;
-// support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
+// support tickets are in src/tickets.js, the customer success group in src/support.js and its queue (yoke.is/admin) in src/support-queue.js; secret links to app logs in src/logs.js; the daily stats email (cron and /api/admin/digest) in src/digest.js.
 
 import { handleChangelog, handleChangelogApi, handleHandled } from "./changelog.js";
+import { handleContributors } from "./changelog-credits.js";
+import { handleContributorsPage } from "./contributors.js";
 import { handleSubscribe, handleSubscription } from "./changelog-mail.js";
 import { postNewToX } from "./changelog-x.js";
 import { postNewToLinkedIn } from "./changelog-linkedin.js";
-import { handleTickets, isAdmin, maybePurge } from "./tickets.js";
+import { handleTickets, isAdmin, maybePurge, senderHash } from "./tickets.js";
+import { handleTicketEmail } from "./ticket-email.js";
 import { DIGEST_CRON, handleDigest, sendDigest } from "./digest.js";
 import { handleSignup } from "./signup.js";
 import { sendReleases } from "./release-mail.js";
 import { sendNewPosts } from "./blog-mail.js";
+import { handleBlog } from "./blog.js";
 import { appImage } from "./app-images.js";
 import { TEXT_ASSETS, textAsset } from "./text-assets.js";
 import { handleJoin } from "./join.js";
+import { handleAdminLogs, handleLog, handleMakeLog, purgeLogs, warnLogs } from "./logs.js";
 import { handleAdminMembers, handleSupport } from "./support.js";
 import { handleSupportQueue, isQueuePath } from "./support-queue.js";
 import { adminPage } from "./admin-page.js";
 import { myTicketsPage } from "./my-tickets-page.js";
-import { handleMessages } from "./support-dm.js";
+import { handleAdminMessages, handleMessages, warnStorage, warnTicketStorage } from "./support-dm.js";
+import { forgetVisitorDays, handleVisitor } from "./visitor.js";
+import { handleAppEvents } from "./app-events.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -180,8 +187,7 @@ export async function handleWaitlist(request, env, ctx) {
     console.error("IP_SALT secret is not set");
     return fail(503, "unavailable");
   }
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${ip}`);
+  const ipHash = await senderHash(request, env);
   if (env.WAITLIST_RL) {
     const { success } = await env.WAITLIST_RL.limit({ key: ipHash });
     if (!success) return fail(429, "rate_limited", { "retry-after": "60" });
@@ -221,7 +227,7 @@ export async function handleWaitlist(request, env, ctx) {
 // Only an allowlist of request headers is forwarded, so cookies and credentials never reach PostHog.
 // Ingestion also gets the visitor's IP, as X-Forwarded-For built from CF-Connecting-IP (a client-sent
 // X-Forwarded-For is never passed on), so PostHog's GeoIP sees the visitor rather than Cloudflare. The
-// project has "Discard client IP data" on, so the IP is used for GeoIP and then dropped, not stored.
+// project's "Discard client IP data" setting decides whether PostHog then stores it; nothing here checks it.
 const POSTHOG_INGEST = "us.i.posthog.com";
 const POSTHOG_ASSETS = "us-assets.i.posthog.com";
 const POSTHOG_PATHS = /^\/(e|i|batch|flags|decide|static|array)(\/|$)/;
@@ -240,7 +246,7 @@ export async function proxyPostHog(request, url, env) {
   // analytics), and a limiter error lets the request through.
   if (env.POSTHOG_RL && request.method === "POST") {
     try {
-      const key = await sha256Hex(`${env.IP_SALT ?? ""}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+      const key = await senderHash(request, env);
       const { success } = await env.POSTHOG_RL.limit({ key });
       if (!success) return new Response("Too many requests", { status: 429, headers: { "retry-after": "60" } });
     } catch (err) {
@@ -275,14 +281,23 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/app-images/")) return appImage(request, url);
     if (url.pathname.startsWith("/join/")) return handleJoin(request, env, url);
+    if (url.pathname.startsWith("/logs/")) return handleLog(request, env, url);
+    if (url.pathname === "/api/logs") return handleMakeLog(request, env);
+    if (url.pathname === "/api/log-uploads") return handleMakeLog(request, env, { recoverable: true });
+    if (url.pathname === "/blog" || (url.pathname.startsWith("/blog/") && !url.pathname.endsWith(".md"))) return handleBlog(request, env, url);
     if (Object.hasOwn(TEXT_ASSETS, url.pathname)) return textAsset(request, env, url.pathname);
     if (url.pathname === "/api/signup") return handleSignup(request, env, ctx);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env, ctx);
+    if (url.pathname === "/ph/visitor") return handleVisitor(request, env);
+    if (url.pathname === "/ph/app") return handleAppEvents(request, env);
     if (url.pathname.startsWith("/ph/")) return proxyPostHog(request, url, env);
     if (url.pathname === "/changelog/") return Response.redirect(`${url.origin}/changelog${url.search}`, 301);
     if (url.pathname === "/changelog" || url.pathname === "/changelog/rss.xml") return handleChangelog(request, url, env, ctx);
     if (url.pathname === "/changelog/handled.json") return handleHandled(request, env);
-    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads"].includes(url.pathname)) return handleChangelogApi(request, env, url);
+    if (url.pathname === "/contributors/") return Response.redirect(`${url.origin}/contributors`, 301);
+    if (url.pathname === "/contributors") return handleContributorsPage(request, env);
+    if (url.pathname === "/changelog/contributors.json") return handleContributors(request, env, ctx);
+    if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
     if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");
@@ -299,14 +314,20 @@ export default {
     }
     if (url.pathname === "/api/support/messages" || url.pathname.startsWith("/api/support/messages/")) return handleMessages(request, env, url);
     if (url.pathname.startsWith("/api/support/")) return handleSupport(request, env, url);
+    if (url.pathname === "/api/admin/logs") return handleAdminLogs(request, env);
     if (url.pathname === "/api/admin/cs-members" || url.pathname.startsWith("/api/admin/cs-members/")) return handleAdminMembers(request, env, url.pathname.slice("/api/admin/cs-members".length));
+    if (url.pathname === "/api/admin/messages") return handleAdminMessages(request, env);
     if (url.pathname.startsWith("/api/tickets") || url.pathname.startsWith("/api/admin/")) return handleTickets(request, env, ctx, url);
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "not_found" });
     return env.ASSETS.fetch(request);
   },
+  // Mail to the address in TICKET_REPLY_TO, once Email Routing sends it here.
+  email: handleTicketEmail,
   // Two crons (wrangler.toml): the daily stats email and ticket retention, and every 15 minutes release
-  // changelog email and new blog posts by email.
+  // changelog email and new blog posts by email. Both delete expired log links.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(forgetVisitorDays(env).catch((err) => console.error("visitor day purge failed:", err?.message ?? err)));
+    ctx.waitUntil(purgeLogs(env).catch((err) => console.error("log purge failed:", err?.message ?? err)));
     if (event.cron === DIGEST_CRON) {
       ctx.waitUntil(maybePurge(env).catch((err) => console.error("ticket purge failed:", err?.message ?? err)));
       ctx.waitUntil(sendDigest(env).then(
@@ -314,6 +335,10 @@ export default {
         (err) => console.error("digest failed:", err?.message ?? err)));
       return;
     }
+    // Mails when support messages, tickets or log links are running out of room.
+    ctx.waitUntil(warnStorage(env).catch((err) => console.error("message storage warning failed:", err?.message ?? err)));
+    ctx.waitUntil(warnTicketStorage(env).catch((err) => console.error("ticket storage warning failed:", err?.message ?? err)));
+    ctx.waitUntil(warnLogs(env).catch((err) => console.error("log link warning failed:", err?.message ?? err)));
     ctx.waitUntil(sendReleases(env).then(
       (r) => {
         if (r.failed) console.error("changelog mail:", r.failed, "subscribers not reached; retried next run");

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give the swarm one memory · Yoke Operating Handbook</title>
+  <meta name="description" content="An agent starts its day knowing nothing you told the last one. Keep what your team knows in one shared memory, and every agent starts from the same place.">
+  <link rel="canonical" href="https://yoke.is/handbook/correct-once">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yoke">
+  <meta property="og:url" content="https://yoke.is/handbook/correct-once">
+  <meta property="og:title" content="Give the swarm one memory">
+  <meta property="og:description" content="An agent starts its day knowing nothing you told the last one. Keep what your team knows in one shared memory, and every agent starts from the same place.">
+  <meta property="og:image" content="https://yoke.is/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/handbook.css">
+  <script src="/account-nav.js" defer></script>
+  <script src="/analytics.js" defer></script>
+  <script type="module" src="/heading-links.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="/" class="brand"><img src="/logo.svg" alt="Yoke home" width="88" height="50"></a>
+    <nav aria-label="Site">
+      <a href="/features">Features</a>
+      <a href="/docs">Docs</a>
+      <a href="/handbook/">Handbook</a>
+      <a href="/blog">Blog</a>
+      <a href="https://github.com/yoke-is" class="nav-github"><svg class="octocat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="nav-label">GitHub</span></a>
+      <a href="https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg" class="nav-cta">Get Yoke for Mac</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/sign-in#log-in" data-account="out">Sign in</a>
+      <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+      <a href="https://app.yoke.is/" class="nav-button" data-account="in" hidden>Open Yoke</a>
+    </nav>
+    <details class="nav-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+      <nav aria-label="Site menu">
+        <a href="/features">Features</a>
+        <a href="/docs">Docs</a>
+        <a href="/handbook/">Handbook</a>
+        <a href="/blog">Blog</a>
+        <a href="/changelog">Changelog</a>
+        <a href="https://github.com/yoke-is">GitHub</a>
+        <a href="/sign-in#log-in" class="nav-account" data-account="out">Sign in</a>
+        <a href="/sign-up" class="nav-button" data-account="out">Sign up</a>
+        <a href="https://app.yoke.is/" class="nav-account nav-button" data-account="in" hidden>Open Yoke</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main">
+    <article class="chapter">
+      <header class="opener wrap">
+        <div class="opener-copy">
+          <p class="folio">Operating Handbook <span>Chapter 10</span></p>
+          <h1>Give the swarm <span class="accent">one memory</span></h1>
+          <p class="thesis">An agent starts its day knowing nothing you told the last one. Keep what your team knows in one shared memory, and every agent starts from the same place.</p>
+        </div>
+        <figure class="plate">
+          <svg viewBox="0 0 880 660" role="img" aria-labelledby="page-t page-d">
+            <title id="page-t">One page that every agent reads</title>
+            <desc id="page-d">A person adds one amber line to a sheet of paper in the middle. Rings of agents all face the same sheet.</desc>
+            <rect x="0" y="0" width="880" height="660" fill="#F6F5F1"/>
+            <g transform="translate(723.8 330)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(669.6 453.8)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(527.7 530.4)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(352.3 530.4)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(210.4 453.8)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(156.2 330)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(210.4 206.2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(352.3 129.6)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(527.7 129.6)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(669.6 206.2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(823.5 380.2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(777.2 474.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(690.3 551.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(573.2 601.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(440 619.1)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(306.8 601.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(189.7 551.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(102.8 474.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(56.5 380.2)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(56.5 279.8)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(102.8 185.4)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(189.7 108.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(306.8 58.3)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(440 40.9)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(573.2 58.3)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(690.3 108.5)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(777.2 185.4)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <g transform="translate(823.5 279.8)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <rect x="345" y="215" width="190" height="240" rx="6" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/>
+            <path d="M375 255H505M375 287H490M375 319H505M375 351H470" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M375 391H478" fill="none" stroke="#FFB200" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(480 391) rotate(28)"><path d="M0 0L16-7H72V7H16Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linejoin="round"/></g>
+            <g transform="translate(570 436) scale(1)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+          </svg>
+          <figcaption>One new line. Everyone reads it.</figcaption>
+        </figure>
+      </header>
+
+      <section class="spread wrap" aria-labelledby="first-day">
+        <div class="column">
+          <h2 id="first-day">Every morning is its first day</h2>
+          <p>A colleague who’s been with you a year carries the place around in their head: what was tried, what was promised, why the button is blue. You never had to hand it over. It built up.</p>
+          <p>An agent starts each session with none of that. Explain something to one, and the next one hasn’t heard it. You can give the same explanation every day for a year. Or you can give it once, where every agent will read it.</p>
+        </div>
+        <figure class="aside">
+          <svg viewBox="0 0 520 400" role="img" aria-labelledby="again-t again-d">
+            <title id="again-t">The same explanation, three days running</title>
+            <desc id="again-d">Monday, Tuesday and Wednesday. Each day a weary person explains the same thing to a fresh, cheerful agent.</desc>
+            <rect x="0" y="0" width="520" height="400" fill="#F6F5F1"/>
+            <text x="36" y="90" text-anchor="start" font-size="30" font-weight="500" fill="#15140F">Mon</text>
+            <g transform="translate(200 80) scale(1.05)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="2.9"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 14q10-10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+            <path d="M258 68h44M258 80h64M258 92h34" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(400 80) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M392 92q8 6 16 0" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="36" y="210" text-anchor="start" font-size="30" font-weight="500" fill="#15140F">Tue</text>
+            <g transform="translate(200 200) scale(1.05)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="2.9"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 14q10-10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+            <path d="M258 188h44M258 200h64M258 212h34" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(400 200) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M392 212q8 6 16 0" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="36" y="330" text-anchor="start" font-size="30" font-weight="500" fill="#15140F">Wed</text>
+            <g transform="translate(200 320) scale(1.05)"><circle r="34" fill="#FFB200" stroke="#15140F" stroke-width="2.9"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 14q10-10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+            <path d="M258 308h44M258 320h64M258 332h34" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(400 320) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M392 332q8 6 16 0" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <figcaption>New agent. Same explanation.</figcaption>
+        </figure>
+      </section>
+
+      <p class="pull wrap"><span>What one agent learns, the next one should already know.</span></p>
+
+      <section class="spread wrap" aria-labelledby="write-it-down">
+        <div class="column">
+          <h2 id="write-it-down">Write it where they all read</h2>
+          <p>Shared memory is what you decided, what you learned and what went wrong. Write it the day it happens, and keep it short: what, and why.</p>
+          <p>The why does more work than you’d think, because the next case won’t look quite like this one. “Ask before you change a price” is a rule. “We promise customers a month’s notice” is what lets an agent work out that ending a discount counts too.</p>
+          <p>Put it where agents already look. A perfect rule in a document nobody opens is a diary entry.</p>
+        </div>
+        <aside class="aside note" aria-labelledby="how-yoke">
+          <h2 id="how-yoke">How Yoke does this</h2>
+          <p>Ask an agent to remember something and it’s saved to the project’s <a href="/docs/chat-and-board#memory">Memory</a>. Your agents read what’s saved there before they work, and you can edit or delete any of it.</p>
+          <p>Guidelines say how you like your Concierges to work. Yoke adds them to every message you send from your Mac.</p>
+          <p>You can rewrite what agents are told at each <a href="/features#autonomy">Autonomy</a> level.</p>
+          <p>Keeping it all short is still your job. It’s ours too, and we find it hard.</p>
+        </aside>
+      </section>
+
+      <section class="spread wrap" aria-labelledby="same-mistake">
+        <div class="column">
+          <h2 id="same-mistake">A mistake is a missing memory</h2>
+          <p>When an agent gets something wrong, it’s tempting to put that one right and move on. Then its session ends, and the lesson goes with it. Save the lesson where they all read, with the reason, and the next agent starts out knowing it.</p>
+          <p>When one agent gets something wrong, it may be the agent. When three do, it’s you. The ask was unclear, or the rule was never written down, or it was and nobody could find it.</p>
+          <p>That’s the most useful feedback you’ll get all week, and it’s free. Go looking for repeats.</p>
+        </div>
+        <figure class="aside">
+          <svg viewBox="0 0 520 400" role="img" aria-labelledby="same-t same-d">
+            <title id="same-t">Three agents make the same mistake</title>
+            <desc id="same-d">A sheet of rules has a gap where a line is missing, marked in amber. Three agents who read it each hold the same wrong shape.</desc>
+            <rect x="0" y="0" width="520" height="400" fill="#F6F5F1"/>
+            <rect x="180" y="30" width="160" height="170" rx="5" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/>
+            <path d="M206 64H314M206 92H300M206 164H290" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="204" y="112" width="112" height="30" rx="4" fill="#FFB200" stroke="#15140F" stroke-width="3" stroke-dasharray="8 7"/>
+            <path d="M188.6 212L124 256M136 255.4L124 256L128.9 245.1" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(90 302) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M70 352H110L90 382Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M260 212L260 256M266.3 245.8L260 256L253.7 245.8" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(260 302) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M240 352H280L260 382Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M331.4 212L396 256M391.1 245.1L396 256L384 255.4" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(430 302) scale(1.7)"><rect x="-17" y="-17" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#15140F" stroke-width="3"/><circle cx="-6" cy="-2" r="2.6" fill="#15140F"/><circle cx="6" cy="-2" r="2.6" fill="#15140F"/></g>
+            <path d="M410 352H450L430 382Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <figcaption>Check the page before you blame the reader.</figcaption>
+        </figure>
+      </section>
+
+      <section class="spread wrap" aria-labelledby="the-water">
+        <div class="column">
+          <h2 id="the-water">You can’t see the water</h2>
+          <p>A new fish joins two old ones. “Bit salty in here,” it says. The old fish look at each other. “Salty?”</p>
+          <p>You stopped noticing your own habits long ago. A swarm is an endless line of newcomers, each reading your memory for the first time. Where they stumble, you’ve found something that only lives in your head.</p>
+        </div>
+        <figure class="aside">
+          <svg viewBox="0 0 520 380" role="img" aria-labelledby="pond-t pond-d">
+            <title id="pond-t">Three fish in a pond</title>
+            <desc id="pond-d">Seen from above. Two fish swim along together. A third, in amber, has just arrived and faces them.</desc>
+            <rect x="0" y="0" width="520" height="380" fill="#F6F5F1"/>
+            <path d="M60 190C40 80 170 30 280 50C400 20 490 100 470 200C490 310 370 350 260 335C140 360 50 300 60 190Z" fill="#E5E3DD" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(170 140) rotate(12) scale(1)"><path d="M58 0C40-26-6-30-44-6L-74-24V24L-44 6C-6 30 40 26 58 0Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="-8" r="3.6" fill="#15140F"/><circle cx="34" cy="8" r="3.6" fill="#15140F"/><path d="M4-20q8 20 0 40" fill="none" stroke="#15140F" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g transform="translate(180 238) rotate(-8) scale(1)"><path d="M58 0C40-26-6-30-44-6L-74-24V24L-44 6C-6 30 40 26 58 0Z" fill="#FFFFFF" stroke="#15140F" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="-8" r="3.6" fill="#15140F"/><circle cx="34" cy="8" r="3.6" fill="#15140F"/><path d="M4-20q8 20 0 40" fill="none" stroke="#15140F" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g transform="translate(376 192) rotate(180) scale(1)"><path d="M58 0C40-26-6-30-44-6L-74-24V24L-44 6C-6 30 40 26 58 0Z" fill="#FFB200" stroke="#15140F" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="-8" r="3.6" fill="#15140F"/><circle cx="34" cy="8" r="3.6" fill="#15140F"/><path d="M4-20q8 20 0 40" fill="none" stroke="#15140F" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <path d="M250 96q14-10 28 0t28 0M250 292q14-10 28 0t28 0" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <figcaption>“Salty compared to what?”</figcaption>
+        </figure>
+      </section>
+
+      <section class="turn" aria-labelledby="then-prune">
+        <div class="wrap">
+          <div class="turn-copy">
+            <h2 id="then-prune">Then prune</h2>
+            <p>A shared memory only ever grows. Each line made sense on the day. Together they make a book that nobody finishes, and the line that matters gets lost in the middle. So when you add one, try to take one out. Drop what’s out of date, what’s said twice, and anything you can no longer give a reason for.</p>
+          </div>
+          <figure>
+            <svg viewBox="0 0 720 400" role="img" aria-labelledby="prune-t prune-d">
+              <title id="prune-t">A long page with most of its lines crossed out</title>
+              <desc id="prune-d">A tall sheet of things to remember. Four lines are crossed out and three are kept. A person stands beside it with one new line, in amber.</desc>
+              <rect x="210" y="30" width="300" height="340" rx="6" fill="#F6F5F1" stroke="#15140F" stroke-width="3"/>
+              <path d="M250 96H452" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 103L462 89" fill="none" stroke="#15140F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 176H470" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 183L480 169" fill="none" stroke="#15140F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 216H430" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 223L440 209" fill="none" stroke="#15140F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 296H456" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 303L466 289" fill="none" stroke="#15140F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M250 56H470M250 136H440M250 256H462" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M250 336H440" fill="none" stroke="#FFB200" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(590 310) scale(1.3)"><circle r="34" fill="#FFFFFF" stroke="#15140F" stroke-width="2.3"/><circle cx="-11" cy="-6" r="3.6" fill="#15140F"/><circle cx="11" cy="-6" r="3.6" fill="#15140F"/><path d="M-10 8q10 10 20 0" fill="none" stroke="#15140F" stroke-width="3.4" stroke-linecap="round"/></g>
+              <path d="M536 330L462 336M473.6 341.9L462 336L472.5 328.3" fill="none" stroke="#15140F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <figcaption>One in, four out.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="monday wrap" aria-labelledby="on-monday">
+        <h2 id="on-monday">On Monday</h2>
+        <p>Find something you’ve explained to an agent more than once. Save it where every agent reads it, with the reason. Then delete one old line.</p>
+        <p class="works">Works with any agents, with or without Yoke.</p>
+      </section>
+
+      <p class="principle-line wrap">From the principle <a href="/principles/small-teams-large-swarms">Small teams, large swarms</a></p>
+      <nav class="chapter-nav wrap" aria-label="Chapters">
+        <a class="prev" href="/handbook/say-it-back"><span>Previous</span> Find out what you want</a>
+        <a class="all" href="/handbook/">All chapters</a>
+        <a class="next" href="/handbook/point-then-multiply"><span>Next</span> Point, then multiply</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <img src="/logo.svg" alt="Yoke" width="70" height="40">
+    <p><a href="/changelog">Changelog</a> · Crafted with ❤️ by <a href="/contributors">these contributors</a> · <a class="footer-x" href="https://x.com/yoke_software" aria-label="Yoke on X (@yoke_software)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></p>
+  </footer>
+</body>
+</html>

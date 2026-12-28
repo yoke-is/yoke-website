@@ -241,7 +241,7 @@ describe("join page", () => {
     assert.equal(onMac.download.hidden, false);
     // Yoke for Mac may not be installed yet: the download is offered under it.
     assert.equal(onMac.download.className, "mac");
-    // The smaller browser link goes under the main button.
+    // The smaller browser link goes after the main button.
     assert.deepEqual(onMac.mac.moved, [onMac.open]);
     for (const nav of [iphone, ipad, undefined]) {
       const phone = page("i=INV&w=TOKEN", nav);

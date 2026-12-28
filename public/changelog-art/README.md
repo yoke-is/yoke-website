@@ -1,12 +1,7 @@
-# Changelog section scenes
+# Blog artwork
 
-Hand-drawn graphite scenes shown under a section's heading on /changelog (see `SCENES` in `src/banners.js`).
-The three drawings below are the Yoke app's What's new section drawings (yoke-is/yoke, `src/assets/whats-new/sections/`, added in
-yoke-is/yoke#439, where `prompts.json` records how each was made), resized to 1200x675 at WebP quality 85.
-
-- `chat.webp`: two teammates sharing a mobile-app design from chat into a task (Chat). Redrawn on 2026-12-15 (the v0.1.16 drawing had a third hand), then recomposed the same day because the redraw's long pointing arm still read as a hand rising from the bottom edge; it is the app's drawing, see the app's `prompts.json`
-- `swarm.webp`: a project's agent swarm on a monitor (Agents)
-- `settings.webp`: choosing autonomy and a safe moment to update (Setup, Updates)
+Drawings for blog posts. /changelog and release emails show screenshots of Yoke instead
+(`public/changelog-pictures/`), never drawings.
 
 ## Anatomy self-check (required)
 
@@ -32,47 +27,11 @@ that has no clean check for its exact bytes, so a replaced drawing needs a fresh
    (`figures`, e.g. "2 people; each 2 arms, 2 hands; all hands traced to shoulders") and
    `verdict: "clean"`.
 
-## Remaining sections
-
-The seven original 16:9 scenes below were generated with OpenAI's built-in imagegen on
-2026-12-14. `chat.webp` above was supplied as a **style reference only**, matching its soft realistic
-graphite shading, warm ivory paper and airy edges. All depicted people are invented; no real people,
-logos or third-party artwork were requested. The exact shared prompt and per-scene additions are in
-[`prompts.json`](prompts.json). These are new site assets, not additional drawings copied from the app.
-
-- `voice.webp`: a teammate speaks into a desk microphone beside a waveform (Voice)
-- `help.webp`: a person consults an illustrated guidebook (Help)
-- `accounts.webp`: a person chooses between profile cards (Accounts)
-- `teams.webp`: three teammates collaborate on a mobile design (Teams)
-- `design.webp`: a designer refines an interface on paper (Design)
-- `performance.webp`: a developer checks timing curves with a stopwatch (Performance)
-- `more.webp`: a maker arranges useful tools and feature cards (More)
-
-Original delivery matched the existing assets: 1200×675 WebP, encoded with `cwebp -q 85 -resize 1200 675`.
-Only resizing and format conversion were applied to the generated originals.
-
-## Wide-band recompositions
-
-The Board, Security and Fixes drawings were re-composed with built-in imagegen on 2026-12-14
-from their original scenes. The full source images are now 1520×520, exactly twice the
-760:260 displayed band: Board retains its column icons, Security its complete padlock and
-closed document box, and Fixes the entire hinged stand and base. Each fictional subject's
-head and hands remain in frame. The graphite technique and warm ivory palette are preserved.
-
-- `board-band.webp`: task column icons and a card moving into the completed column (Board)
-- `security-band.webp`: a closed document box with its full padlock beside a shield diagram (Security)
-- `fixes-band.webp`: a craftsperson repairing the complete hinged stand and base (Fixes)
-
-The replaced files are kept in an earlier version of this site.
-Their original prompts remain as historical provenance in `prompts.json`; the
-`band_recompositions` record contains the exact edit prompts and delivery settings. The new
-files were encoded with `cwebp -q 85 -resize 1520 520`; the other scenes are unchanged.
-
 ## Blog: Pulling together
 
 `pulling-together.webp` is the approved hero for “Why I'm Building Yoke”. Generated
 with OpenAI built-in imagegen on 2026-12-14; selected by DROdio from three options.
-`chat.webp` was supplied as a style reference only. The composition and fictional
+An earlier changelog drawing was supplied as a style reference only. The composition and fictional
 person and robot are original; no real people, logos or text were requested.
 The person and agent pull a cart of building blocks with a shared wooden yoke.
 The original 1672×941 PNG was converted with `cwebp -q 85` without resizing or cropping.

@@ -12,7 +12,8 @@
 // A site with sign-in could email signed-in users one email per entry. Here a run sends each subscriber one email
 // with every entry that's new to them (yoke-is/yoke's changelog sync sends at most 10 a run as news).
 
-import { json, normalizeEmail, readBounded, resendErrorName, sendMail, sha256Hex } from "./worker.js";
+import { json, normalizeEmail, readBounded, resendErrorName, sendMail } from "./worker.js";
+import { senderHash } from "./tickets.js";
 
 const SITE = "https://yoke.is";
 const MAX_BODY = 2048;
@@ -124,7 +125,7 @@ export async function handleSubscribe(request, env, ctx, topic = "changelog") {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return fail(403, "forbidden");
   if (!env.IP_SALT || !env.RESEND_API_KEY) return fail(503, "unavailable");
-  const ipHash = await sha256Hex(`${env.IP_SALT}:${request.headers.get("cf-connecting-ip") || "unknown"}`);
+  const ipHash = await senderHash(request, env);
   if (env.WAITLIST_RL) {
     const { success } = await env.WAITLIST_RL.limit({ key: `changelog:${ipHash}` });
     if (!success) return fail(429, "rate_limited", { "retry-after": "60" });

@@ -106,29 +106,6 @@
     render(picker);
   }
 
-  // Copy-link buttons on section headings. Copy only: the address bar is left alone.
-  function headingLinks() {
-    document.querySelectorAll(".docs-prose h2[id], .docs-prose h3[id]").forEach(function (h) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "heading-link";
-      b.setAttribute("aria-label", "Copy link to this section");
-      b.textContent = "#";
-      b.addEventListener("click", function () {
-        var url = location.origin + location.pathname + "#" + h.id;
-        navigator.clipboard.writeText(url).then(function () {
-          b.setAttribute("aria-label", "Link copied");
-          b.classList.add("copied");
-          setTimeout(function () {
-            b.setAttribute("aria-label", "Copy link to this section");
-            b.classList.remove("copied");
-          }, 1500);
-        }, function () { /* clipboard refused: nothing to do */ });
-      });
-      h.append(b);
-    });
-  }
-
   apply(read());
   // Another tab moved the slider: follow it.
   window.addEventListener("storage", function (e) {
@@ -140,7 +117,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     var picker = document.querySelector("[data-level-picker]");
     if (picker) buildPicker(picker);
-    headingLinks();
     currentSectionInView();
   });
   // On a phone the section links are one row that scrolls sideways: start with this page's in view.

@@ -14,8 +14,10 @@ const ISSUER = process.env.ISSUER || "https://clerk.yoke.is";
 const CLERK_API = process.env.CLERK_API_URL || "https://api.clerk.com";
 
 function need(name) {
-  const value = process.env[name];
+  const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is not set`);
+  // Sent in a header, and fetch quotes a malformed one, secret and all, in its error.
+  if (!/^[\x21-\x7e]+$/.test(value)) throw new Error(`${name} has a space, a line break or another character it can't have`);
   return value;
 }
 
