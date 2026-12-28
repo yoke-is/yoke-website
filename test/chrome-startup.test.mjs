@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {chmod, mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -175,5 +175,29 @@ test('closing a browser whose group holds only a zombie and whose stderr outlive
     if (helperPid) { try { process.kill(helperPid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; } }
     await chrome?.close().catch(() => {});
     server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(f.dir, {recursive: true, force: true});
+  }
+});
+
+// SIGKILL gives the run no chance to clean up, so nothing inside it can be what ends the browser.
+test('a killed test run leaves no browser and no profile behind', {timeout: 60000, skip: process.platform === 'win32'}, async () => {
+  const f = await fixture("const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(process.argv[1]+'.tmp',JSON.stringify({pid:process.pid,profile:process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16)}));fs.renameSync(process.argv[1]+'.tmp',process.argv[1]+'.json');setInterval(()=>{},100);");
+  const run = spawn(process.execPath, ['--input-type=module', '-e', `import {launchChrome} from ${JSON.stringify(new URL('./chrome.mjs', import.meta.url).href)}; await launchChrome({executable: ${JSON.stringify(f.executable)}, timeoutMs: 600000});`], {stdio: 'ignore'});
+  const until = async (done, what) => {
+    const deadline = Date.now() + 20000;
+    while (!await done()) { assert.ok(Date.now() < deadline, what); await sleep(50); }
+  };
+  let child;
+  try {
+    await until(async () => child = await readFile(f.executable + '.json', 'utf8').then(JSON.parse, () => null), 'the browser started');
+    run.kill('SIGKILL');
+    await until(() => { try { process.kill(child.pid, 0); } catch (error) { return error.code === 'ESRCH'; } }, 'the browser ended');
+    await until(() => stat(child.profile).then(() => false, error => error.code === 'ENOENT'), 'its profile was removed');
+  } finally {
+    run.kill('SIGKILL');
+    if (child) {
+      try { process.kill(child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      await rm(child.profile, {recursive: true, force: true});
+    }
+    await rm(f.dir, {recursive: true, force: true});
   }
 });

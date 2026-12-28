@@ -21,6 +21,18 @@ async function settledWithin(promise, ms) {
   } finally { clearTimeout(timer); }
 }
 
+// Ends what a test run leaves behind. The browser has its own process group, so a run that is killed,
+// even by SIGKILL, would leave it running for days. This shell waits on a pipe from the run: a line
+// means the browser is closed, and a pipe that closes without one means the run is gone. The profile's
+// path is in the arguments of the browser and its helpers, so a group number used again is safe.
+const KEEPER = `read -r closed && exit
+pkill -TERM -g "$1" -f "$2"; sleep 1; pkill -KILL -g "$1" -f "$2"; sleep 1; rm -rf "\${2:?}"`;
+function keep(group, profile) {
+  const keeper = spawn('/bin/sh', ['-c', KEEPER, 'sh', String(group), profile], {stdio: ['pipe', 'ignore', 'ignore'], detached: true});
+  for (const part of [keeper, keeper.stdin]) { part.on('error', () => {}); part.unref(); }
+  return () => keeper.stdin.end('closed\n');
+}
+
 /** Start one isolated browser; cold Linux initialization needs its own readiness budget. */
 export async function launchChrome({executable = chromePath, timeoutMs = 20000, now = () => performance.now(), kill = process.kill} = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'yoke-site-chrome-'));
@@ -32,6 +44,7 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
     '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32'});
+  const release = browser.pid && process.platform !== 'win32' ? keep(browser.pid, profile) : () => {};
   let stderr = '', spawnError, closed = false, closing;
   browser.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
   browser.on('error', error => { spawnError = error; });
@@ -75,6 +88,7 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
     // Until the browser is gone it can still write to its profile, so removing that may fail.
     await rm(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 100})
       .catch(error => { if (leaderReaped) throw error; });
+    if (leaderReaped || !browser.pid) release();
   })();
   let lastIssue = 'DevToolsActivePort has not been written';
   const failure = reason => new Error(`${reason}; ${lastIssue}\n${stderr}`, spawnError ? {cause: spawnError} : undefined);
