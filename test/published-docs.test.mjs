@@ -112,6 +112,22 @@ test("privacy says, at every reading level, that Help's Create ticket sends your
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\.|your conversations with its support team/, page);
 });
 
+test("the docs say where the list of your support tickets is, and what it sends and gets", async () => {
+  const words = (html) => html.replace(/<[^>]+>/g, "");
+  const multiplayer = words(await read("docs/multiplayer.html"));
+  for (const fact of [/View all your tickets on a ticket's panel lists the support tickets on your account/, /View all your tickets \(since v0\.1\.48\) lists the ones on your account, up to the 100 most recent/]) assert.match(multiplayer, fact);
+  const privacy = words(await read("docs/privacy.html"));
+  for (const fact of [
+    /View all your tickets on a ticket sends your sign-in to read the list/,
+    /when you use rooms or credits, list your support tickets, write to Yoke/,
+    /yoke\.is\/api\/support\/my-tickets for View all your tickets \(since v0\.1\.48; only your access token\)/,
+    /each ticket's number, subject, status, last change and private link: the tickets made from your account, and those made without signing in to an email address your account has verified\. Yoke doesn't save the list on your Mac/,
+    /GET yoke\.is\/api\/support\/my-tickets with your access token/,
+    /answers with up to 100 tickets, newest change first/,
+  ]) assert.match(privacy, fact);
+  assert.equal((await import("../src/support.js")).MY_TICKETS_MAX, 100);
+});
+
 test('privacy names the check for support tickets in the Inbox, and the upload that carries a delete hash', async () => {
  const privacy = await read('docs/privacy.html');
  const section = (id, level) => privacy.split(`<h2 id="${id}">`)[1].split('<h2 ')[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
