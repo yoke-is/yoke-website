@@ -21,7 +21,7 @@ const ACCOUNTS = {
 
 function d1() {
   const db = new DatabaseSync(":memory:");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0020_ticket_type.sql", "0021_ticket_storage.sql"]) {
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0020_ticket_type.sql", "0021_ticket_storage.sql", "0031_ticket_pictures.sql"]) {
     db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   }
   return overSqlite(db);

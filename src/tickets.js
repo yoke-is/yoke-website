@@ -6,12 +6,17 @@ import { accountLimit, hasBearer, signedIn } from "./identity.js";
 import { purgeMessages } from "./support-dm.js";
 import { replyAddress } from "./ticket-email.js";
 
-export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100 };
+export const LIMITS = { body: 80 * 1024, subject: 200, message: 8000, diagnostics: 64 * 1024, short: 100, picture: 400 * 1024 };
 // The storage limit, in bytes for all tickets together. Past `diagnostics` a new ticket is kept without its
 // diagnostics; past `all`, new tickets and replies from people are refused.
 export const STORE = { diagnostics: 100 * 1024 * 1024, all: 150 * 1024 * 1024 };
 // One sender's share of it, at the same two steps: an account's tickets, or an address's made signed out.
 export const SHARE = { diagnostics: 2 * 1024 * 1024, all: 3 * 1024 * 1024 };
+// The storage limit for tickets' pictures, counted apart from the rest: everyone's together, and one account's.
+// Past either, a new ticket is kept without its picture.
+export const PICTURES = { all: 100 * 1024 * 1024, one: 10 * 1024 * 1024 };
+// Only kinds a page shows as a plain picture: an SVG could hold a script.
+const PICTURE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 // What they take now, kept by triggers (migrations/0021_ticket_storage.sql).
 const STORED = "(SELECT bytes FROM ticket_storage)";
 // What one sender's tickets take, counted as those triggers do but without support's answers. account: whether
@@ -118,21 +123,26 @@ const notifyTo = (env) => env.SUPPORT_NOTIFY || "hello@yoke.is";
 async function createTicket(request, env, ctx) {
   const g = await gate(request, env);
   if (g.error) return g.error;
-  const { body, error } = await readJson(request);
+  // Only a signed-in person's ticket takes a picture, so only theirs may be that long: the sign-in is checked
+  // before any of the request is read. One that fails is refused rather than taken as signed out, so the app
+  // never makes a ticket it then can't list.
+  const signs = hasBearer(request);
+  if (signs) {
+    const { signed, error: signedOut } = await signedIn(request, env);
+    if (signedOut) return signedOut;
+    const over = await accountLimit(env, signed, "TICKETS_RL", "account:");
+    if (over) return over;
+  }
+  const { body, error } = await readJson(request, LIMITS.body + (signs ? LIMITS.picture : 0));
   if (error) return json(error[0], { ok: false, error: error[1] });
   // Honeypot: the form hides this field from people, so a filled one is a bot. Pretend success.
   if (body.website) return json(200, { ok: true });
 
   // Signed in, the ticket belongs to that account and its replies go to the account's verified address
   // (its primary one, else another it verified), whatever address was typed; an account with no verified
-  // address gets them at the typed one. A sign-in that fails is refused rather than taken as signed out,
-  // so the app never makes a ticket it then can't list.
+  // address gets them at the typed one.
   let account = null;
-  if (hasBearer(request)) {
-    const { signed, error: signedOut } = await signedIn(request, env);
-    if (signedOut) return signedOut;
-    const over = await accountLimit(env, signed, "TICKETS_RL", "account:");
-    if (over) return over;
+  if (signs) {
     const who = await signedIn(request, env, { profile: true });
     if (who.error) return who.error;
     account = who.signed;
@@ -147,15 +157,18 @@ async function createTicket(request, env, ctx) {
   if (diagnostics && diagnostics.length > LIMITS.diagnostics) return json(413, { ok: false, error: "diagnostics_too_long" });
 
   const type = body.type === "bug" ? "bug" : null;
+  const picture = account && typeof body.picture === "string" ? body.picture : null;
+  if (picture && picture.length > LIMITS.picture) return json(413, { ok: false, error: "picture_too_long" });
+  if (picture && !PICTURE.test(picture)) return json(400, { ok: false, error: "invalid_picture" });
 
   const now = new Date();
   const token = newToken();
-  let id, dropped;
+  let id, dropped, undrawn;
   try {
     // One batch is one transaction: the ticket never exists without its first message. The storage limits are
     // checked in the same statement as the insert.
     const own = taken(account, { user: "?10", issuer: "?11", address: "?8" });
-    const [created] = await env.DB.batch([
+    const [created, , drawn] = await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer, type)
          SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} AND own < ${SHARE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11, ?12
@@ -164,11 +177,19 @@ async function createTicket(request, env, ctx) {
         str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null, type),
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
+      ...(picture ? [env.DB.prepare(
+        `INSERT INTO ticket_pictures (ticket_id, size, data) SELECT id, ?2, ?3 FROM tickets WHERE token = ?1
+           AND ?2 + (SELECT coalesce(sum(size), 0) FROM ticket_pictures) <= ${PICTURES.all}
+           AND ?2 + (SELECT coalesce(sum(p.size), 0) FROM tickets t JOIN ticket_pictures p ON p.ticket_id = t.id WHERE t.issuer = ?4 AND t.user_id = ?5) <= ${PICTURES.one}
+         RETURNING ticket_id`,
+      ).bind(token, picture.length, picture, account.issuer, account.user)] : []),
     ]);
     if (!created.results.length) return full(env);
     id = created.results[0].id;
     dropped = Boolean(diagnostics && created.results[0].bare);
     if (dropped) console.error(`${await reached(env, STORE.diagnostics)} is nearly full: kept a ticket without its diagnostics`);
+    undrawn = Boolean(picture && !drawn.results.length);
+    if (undrawn) console.error("ticket pictures, or one account's share of them, are full: kept a ticket without its picture");
   } catch (err) {
     console.error("ticket insert failed", String(err));
     return json(503, { ok: false, error: "unavailable" });
@@ -179,7 +200,8 @@ async function createTicket(request, env, ctx) {
     kind: "ticket_new", to: notifyTo(env), reply_to: email, subject: `[Yoke ticket #${id}] ${subject}`,
     text: `New ${type ? `${type} ` : ""}ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
       `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
-      `${message}\n\n${dropped ? "There was no room to store the diagnostics.\n" : diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
+      `${message}\n\n${dropped ? "There was no room to store the diagnostics.\n" : diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}` +
+      `${undrawn ? "There was no room to store the picture.\n" : picture ? "It has a picture: open the ticket to see it.\n" : ""}Thread: ${url}\n`,
   });
   // Confirmations go only to the submitter, at most ACKS_PER_DAY per address and per sender (IP hash) a day,
   // so the form can't be used to flood someone's inbox, even with a different +tag on each address.
@@ -198,11 +220,12 @@ async function createTicket(request, env, ctx) {
       kind: "ticket_ack", to: email, subject: "We've got your ticket", ...(reply_to && { reply_to }),
       text: `Hi,\n\nThanks for writing in. We've got your ticket and a person will read it.\n\n` +
         (dropped ? "We had no room to store the log you attached, so it was left out. Everything else you sent was kept.\n\n" : "") +
+        (undrawn ? "We had no room to store the picture you sent, so it was left out.\n\n" : "") +
         `${reply_to ? "Reply to this email to add to it, or see it" : "See it and reply"} here (keep this link private; anyone with it can read the ticket):\n${url}\n\n` +
         `If you didn't send this, ignore this email.\n\nYoke\n${SITE}\n`,
     });
   }
-  return json(200, { ok: true, number: id, url, token, confirmation, ...(dropped && { diagnostics_dropped: true }) });
+  return json(200, { ok: true, number: id, url, token, confirmation, ...(dropped && { diagnostics_dropped: true }), ...(undrawn && { picture_dropped: true }) });
 }
 
 // A ticket's newest messages, up to THREAD_MAX and THREAD_BYTES, oldest of them first; older: whether there
@@ -218,6 +241,27 @@ export async function thread(env, id, { authors = false } = {}) {
   ).bind(id, THREAD_MAX + 1, THREAD_BYTES).all()).results;
   const messages = rows.slice(0, THREAD_MAX).reverse().map(({ found, ...m }) => m);
   return { messages, older: (rows[0]?.found ?? 0) > messages.length };
+}
+
+// The tickets resolved before ?1.
+const RESOLVED_BEFORE = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
+const cutoff90 = (now = Date.now()) => new Date(now - 90 * DAY).toISOString();
+// A picture whose 90 days are up isn't given, though the daily purge may not have deleted it yet.
+const KEPT = `FROM ticket_pictures WHERE ticket_id = ?2 AND ticket_id NOT IN (${RESOLVED_BEFORE} AND id = ?2)`;
+
+/** Whether the ticket has a picture, for whoever then asks for it (pictureOf). */
+export const hasPicture = async (env, id) =>
+  Boolean(await env.DB.prepare(`SELECT 1 ${KEPT}`).bind(cutoff90(), id).first());
+
+// Deletes the ticket's picture if its 90 days are up, to run before the ticket is reopened: the purge would
+// no longer see that they were.
+const dropDuePicture = (env, id) =>
+  env.DB.prepare(`DELETE FROM ticket_pictures WHERE ticket_id IN (${RESOLVED_BEFORE} AND id = ?2)`).bind(cutoff90(), id);
+
+/** The answer that gives a ticket's picture, as a data URL. */
+export async function pictureOf(env, id) {
+  const kept = await env.DB.prepare(`SELECT data ${KEPT}`).bind(cutoff90(), id).first();
+  return kept ? json(200, { ok: true, picture: kept.data }) : notFound();
 }
 
 async function byToken(request, env) {
@@ -244,8 +288,9 @@ export async function addMessage(env, ticket, role, body, now = new Date(), auth
   const its = (column) => `(SELECT ${column} FROM tickets WHERE id = ?1)`;
   const own = taken(ticket.user_id, { user: its("user_id"), issuer: its("issuer"), address: its("ip_hash") });
   const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${own} < ${SHARE.all} AND ${fits}`}`;
-  // The status first: it takes no space, so both statements see the same total.
-  const [updated, added] = await env.DB.batch([
+  // The status before the message: it takes no space, so both statements see the same total.
+  const [, updated, added] = await env.DB.batch([
+    dropDuePicture(env, ticket.id),
     env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open} RETURNING token`)
       .bind(ticket.id, link, status, now.toISOString()),
     env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?3, ?4, ?5, ?6 FROM tickets WHERE ${open}`)
@@ -269,7 +314,8 @@ export const readMessage = async (request) => {
 
 // The secret-link thread: GET reads it, POST adds the submitter's reply. The token travels in a header,
 // never in the URL, so it stays out of logs; the page keeps it in the fragment for the same reason.
-async function handleThread(request, env, ctx) {
+// picture: asked for the ticket's picture (GET only) in place of its thread.
+async function handleThread(request, env, ctx, picture = false) {
   if (request.method === "GET") {
     const g = await gate(request, env, "", "THREAD_RL");
     if (g.error) return g.error;
@@ -278,10 +324,11 @@ async function handleThread(request, env, ctx) {
     if (env.THREAD_RL && !(await env.THREAD_RL.limit({ key })).success) return rateLimited();
     const t = await byToken(request, env);
     if (!t) return json(404, { ok: false, error: "not_found" });
-    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at,
+    if (picture) return pictureOf(env, t.id);
+    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at, picture: await hasPicture(env, t.id),
       ...(await thread(env, t.id)) } });
   }
-  if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST" });
+  if (picture || request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: picture ? "GET" : "GET, POST" });
   const g = await gate(request, env);
   if (g.error) return g.error;
   const t = await byToken(request, env);
@@ -313,13 +360,13 @@ export const mailReply = (env, ctx, t, message) => ctx.waitUntil((async () => {
 // caller read it.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.prepare(
+  await env.DB.batch([dropDuePicture(env, t.id), env.DB.prepare(
     `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
        handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
        handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
          ELSE (SELECT MAX(id) FROM ticket_messages WHERE ticket_id = ?4) END
      WHERE id = ?4 AND status <> ?1 AND status <> 'deleted'`,
-  ).bind(status, now, status === "resolved" ? now : null, t.id).run();
+  ).bind(status, now, status === "resolved" ? now : null, t.id)]);
   return Boolean(await ticketById(env, t.id));
 }
 
@@ -404,7 +451,7 @@ export async function handleTickets(request, env, ctx, url) {
   if (p === "/api/tickets") {
     return request.method === "POST" ? createTicket(request, env, ctx) : json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
   }
-  if (p === "/api/tickets/thread") return handleThread(request, env, ctx);
+  if (p === "/api/tickets/thread" || p === "/api/tickets/picture") return handleThread(request, env, ctx, p.endsWith("/picture"));
   if (p === "/api/admin/tickets" || p.startsWith("/api/admin/tickets/")) return handleAdmin(request, env, ctx, p.slice("/api/admin/tickets".length));
   return json(404, { ok: false, error: "not_found" });
 }
@@ -422,20 +469,20 @@ export async function maybePurge(env, now = Date.now()) {
   return result;
 }
 
-// Retention: diagnostics go 90 days after resolution, the whole ticket 1 year after. When that takes the
+// Retention: diagnostics and the picture go 90 days after resolution, the whole ticket 1 year after. When that takes the
 // newest ticket, a bare row stays, since the next number is one more than the highest stored. Counted by the rows
 // returned: D1's own count adds the rows that triggers changed.
 export async function purgeTickets(env, now = Date.now()) {
-  const d90 = new Date(now - 90 * DAY).toISOString();
+  const d90 = cutoff90(now);
   const y1 = new Date(now - 365 * DAY).toISOString();
-  const old = "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at < ?1";
   const newest = await env.DB.prepare("SELECT id, created_at FROM tickets ORDER BY id DESC LIMIT 1").first();
   if (!newest) return { cleared: 0, deleted: 0 };
   const [cleared, , deleted] = await env.DB.batch([
     env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL RETURNING id").bind(d90),
-    env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${old})`).bind(y1),
+    env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${RESOLVED_BEFORE})`).bind(y1),
     env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1 RETURNING id").bind(y1),
     bareRow(env, newest, "NOT EXISTS (SELECT 1 FROM tickets WHERE id >= ?1)"),
+    env.DB.prepare(`DELETE FROM ticket_pictures WHERE ticket_id IN (${RESOLVED_BEFORE})`).bind(d90),
   ]);
   return { cleared: cleared.results.length, deleted: deleted.results.length };
 }
