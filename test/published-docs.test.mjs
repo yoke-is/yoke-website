@@ -466,7 +466,7 @@ test("the docs follow what v0.1.48 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.48 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.48</, /What's new in 0\.1\.48</, /to one or more people as a DM/, /names the model that wrote it/, /or Yoke’s Help, about it/],
   "docs/voice.html": [/about 660 MB, once/, /update Yoke and try again/, /from a fixed commit of the publisher's Hugging Face repository/, /asks Yoke's Help about what you selected/],
-  "docs/privacy.html": [/the one-time speech model fetch \(<code>huggingface\.co<\/code>/],
+  "docs/privacy.html": [/the one-time speech model fetch \(<code>huggingface\.co<\/code>/, /<p id="direct-messages">/, /keeps the encrypted message for up to a day/, /a readable copy in plain files on your own Mac/, /profile pictures from <code>img\.clerk\.com<\/code>/],
   "docs/chat-and-board.html": [/click Send to chat \(since v0\.1\.48\)/, /click or Send as a DM, tick one or more people/, /followed by the model that wrote it/],
   "docs/multiplayer.html": [/Since v0\.1\.48 one Approve is enough/],
  };
