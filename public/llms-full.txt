@@ -446,6 +446,8 @@ Changed in v0.1.22: at that level Yoke moves an agent that's working too, and it
 
 Changed in v0.1.22: the warning is a small chip. Click it to see what Yoke will do and what you can do.
 
+Added in v0.1.50: the **Agents** list in **Settings → Accounts**.
+
 *For newcomers:*
 
 Claude and Codex plans have usage limits that reset every few hours and every week. When one of your accounts gets close, a small chip at the top of Yoke says how many are, like "1 of 3 accounts near limit". It's blue from 80%, yellow from 90% and red from 95%. Click it to see which account it is, when the limit resets, what Yoke will do and what you can do.
@@ -454,15 +456,23 @@ Below 100%, your agents keep working. At 100%, the agents using that account pau
 
 If agents have already paused on a limit, a red banner says so instead, with how many agents are waiting: Agents paused: "*account*" hit its limit.
 
+To see where each agent stands, open **Settings → Accounts** and find **Agents** below your accounts (since v0.1.50). It lists the agents in your own projects, those closest to a limit first, with each one's account, how much of each limit is used and when it resets: "5h" is the 5-hour limit, "7d" the weekly one. A limit belongs to the account, so agents that share one show the same numbers. Only Claude Code and Codex agents on this Mac can show numbers; the rest say why they don't.
+
 *For builders:*
 
 The chip counts the signed-in Claude and Codex accounts at 80% or more of a 5-hour, weekly or monthly spend limit that hasn't reset: "2 of 3 accounts near limit". It takes the colour of the fullest one: blue from 80%, yellow from 90%, red from 95%. Click it for the details, from the same readings **Settings → Accounts** shows: "Claude account “*name*” is at 92% of its weekly limit.", "Resets in …", and whether another Claude account has room. **What Yoke will do** follows your **Usage limits** setting, for example "At 90%, move eligible agents to *account* one at a time.", or "Keep agents on their current accounts." when none has room. **What you can do** is "Nothing." or what would help, such as "Add another Claude account." Codex agents always stay on their account: when only Codex accounts are close, the details name the fullest one and say so. When a Codex account is the fullest and a Claude one is close too, they name both. **Open Settings** goes to Accounts.
 
 When agents are paused on a plan, rate or spend limit, "Agents paused: “*name*” hit its limit." takes the chip's place, always in full, with how many agents on that account wait and how many more are paused on other accounts. A spend limit Yoke couldn't read beforehand shows only this way, and an account whose agents are paused is never offered as having room. An agent on another Mac with no saved account shows as "The Claude login on *host*". Only a real limit error counts as a limit pause. Screen readers hear the chip's details or the banner once, not on every refresh. Only the Owner sees it; invited people don't.
 
+Since v0.1.50, **Agents**, below the accounts in **Settings → Accounts**, lists every agent in your own projects, Concierges included, but not those in projects you joined. Each row names the agent, its project, what runs it and usually its account, then each limit: "5h: 62% used, resets in 2h", "7d: 41% used, resets in 3d" and, for a Claude account with a spend cap, "Monthly spend: 30% used". The agents closest to a limit come first, and those with no current number last. Agents on this Mac that share an account show the same lines. "5h: reset since the last report" means that limit has started over and there's no newer reading yet; "Stale: last reported 2h ago" marks a reading more than an hour old from Codex or, when no Claude agent reports on the account, from Claude's opt-in status line. Numbers reported by your Claude agents are never marked, however old they are.
+
+An agent with no numbers says why. This list shows limits for this Mac's Claude and Codex accounts only, so a Claude Code or Codex agent on another Mac says "Not shown for agents on *Mac*", and a Gemini agent, on any Mac, says "Yoke can't read Gemini limits" (Antigravity and Grok agents say the same of theirs). Others say, for example, "No data yet", "Signed out", "Couldn't check sign-in" or "Its account, *account*, isn't saved in Yoke". Below the list, "Agents not read yet:" names the projects whose agents Yoke hasn't read.
+
 *For engineers:*
 
 Usage comes from the Accounts readings (swarm status rows and the opt-in status-line tap for Claude, session logs for Codex), polled once a minute on the Owner and not while everything is stopped. A pause counts as a limit pause when the swarm's pause text starts with the CLI's `rate_limit` or `billing_error` error type, or carries Codex's usage-limit message on a Codex agent. The swarm un-pauses an agent only when someone releases or prompts it, not when the limit resets, which is why the banner says "until someone resumes them". The chip and its details are worked out again from those readings and the **Usage limits** setting at each redraw; another account counts as having room while it's under 80% used, or under your level when that's lower. What the details or the banner say also goes to one visually hidden live region outside the redrawn window, updated only when the text other than the minute countdown changes.
+
+The **Agents** list uses the same readings, read again every 30 seconds while **Settings** is open. Each agent is matched to the saved account it was started on or, if it was started without one, to this Mac's own login for Claude or Codex.
 
 ## Monthly spend cap
 
