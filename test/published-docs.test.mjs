@@ -466,7 +466,7 @@ test("the docs follow what v0.1.47 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.47 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.47</, /What's new in 0\.1\.47</],
   "docs/agents.html": [/an agent you write to in your own project is told to look things up itself/],
-  "docs/chat-and-board.html": [/since v0\.1\.47 it isn't marked Needs you, and Yoke doesn't notify or text you about it/, /shows the question that waits, and opens at it/, /A question also stops counting as Needs you once the task it's about no longer needs you/, /To write in a channel, click its name/, /\+ New channel, under the list/, /over the whole window since v0\.1\.47/, /click Attach sketch/],
+  "docs/chat-and-board.html": [/since v0\.1\.47 it isn't marked Needs you, and Yoke doesn't notify or text you about it/, /shows the question that waits, and opens at it/, /A question can also stop counting as Needs you once the task it's about no longer needs you/, /To write in a channel, click its name/, /\+ New channel, under the list/, /over the whole window since v0\.1\.47/, /click Attach sketch/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
