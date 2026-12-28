@@ -65,7 +65,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together, and change which agents each holds with **Agents** under its name. People you invite see the channels they can read; Admins and Collaborators can post in them. Choose people for a channel and it’s private: from then on, only you and they can read what’s said there. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together; open one and press the gear beside its name to change which agents it holds. People you invite see the channels they can read; Admins and Collaborators can post in them. Make a group for some of your people, and only you, they and the project’s agents can read what’s said there; type @ and its name to mention everyone in it. **New chat** writes to a channel, a group, or one or more people. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. It opens at the newest message, or at the details when the task needs you, and fills the panel. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
@@ -151,7 +151,7 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Thumbs up, thumbs down, Sketch
 
-React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
+React to a picture in chat, or draw on it. The agent sees which one you mean. Press your thumb again to take it back.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
@@ -233,7 +233,7 @@ Press ⌘⇧2 anywhere and drag over what you want: it waits in Yoke’s message
 
 ### Drag to ask
 
-Draw a box around anything in Yoke and ask your Concierge, or Yoke’s Help, about it.
+Draw a box around anything in Yoke and ask your Concierge, or Yoke’s Help, about it. Get support sends the picture to Yoke’s team.
 
 ### Drag over text to copy it
 

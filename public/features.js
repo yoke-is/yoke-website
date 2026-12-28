@@ -63,7 +63,9 @@
       const chat = el("div", "task-chat");
       chat.append(talk);
       const content = el("div", "task-panel-content");
-      content.append(top, meta, chat);
+      const scroll = el("div", "task-scroll");
+      scroll.append(meta, chat);
+      content.append(top, scroll);
       drawer.replaceChildren(content);
       drawer.dataset.card = id;
       drawer.hidden = false;
