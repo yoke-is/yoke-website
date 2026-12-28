@@ -146,6 +146,8 @@ async function createTicket(request, env, ctx) {
   const diagnostics = typeof body.diagnostics === "string" ? body.diagnostics : null;
   if (diagnostics && diagnostics.length > LIMITS.diagnostics) return json(413, { ok: false, error: "diagnostics_too_long" });
 
+  const type = body.type === "bug" ? "bug" : null;
+
   const now = new Date();
   const token = newToken();
   let id, dropped;
@@ -155,11 +157,11 @@ async function createTicket(request, env, ctx) {
     const own = taken(account, { user: "?10", issuer: "?11", address: "?8" });
     const [created] = await env.DB.batch([
       env.DB.prepare(
-        `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} AND own < ${SHARE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11
+        `INSERT INTO tickets (token, email, subject, source, app_version, os, diagnostics, ip_hash, created_at, updated_at, user_id, issuer, type)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN stored < ${STORE.diagnostics} AND own < ${SHARE.diagnostics} THEN ?7 END, ?8, ?9, ?9, ?10, ?11, ?12
          FROM (SELECT ${STORED} AS stored, ${own} AS own) WHERE stored < ${STORE.all} AND own < ${SHARE.all} RETURNING id, diagnostics IS NULL AS bare`,
       ).bind(token, email, subject, body.source === "app" ? "app" : "web", str(body.app_version, LIMITS.short),
-        str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null),
+        str(body.os, LIMITS.short), diagnostics, g.ipHash, now.toISOString(), account?.user ?? null, account?.issuer ?? null, type),
       env.DB.prepare("INSERT INTO ticket_messages (ticket_id, role, body, created_at) SELECT id, 'user', ?2, ?3 FROM tickets WHERE token = ?1")
         .bind(token, message, now.toISOString()),
     ]);
@@ -175,7 +177,7 @@ async function createTicket(request, env, ctx) {
   const url = ticketUrl(token);
   mail(env, ctx, {
     kind: "ticket_new", to: notifyTo(env), reply_to: email, subject: `[Yoke ticket #${id}] ${subject}`,
-    text: `New ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
+    text: `New ${type ? `${type} ` : ""}ticket #${id} from ${email} (${body.source === "app" ? "app" : "web"}` +
       `${body.app_version ? `, ${str(body.app_version, LIMITS.short)}` : ""}${body.os ? `, ${str(body.os, LIMITS.short)}` : ""}).\n\n` +
       `${message}\n\n${dropped ? "There was no room to store the diagnostics.\n" : diagnostics ? `Diagnostics attached (${diagnostics.length} chars).\n` : ""}Thread: ${url}\n`,
   });
@@ -276,7 +278,7 @@ async function handleThread(request, env, ctx) {
     if (env.THREAD_RL && !(await env.THREAD_RL.limit({ key })).success) return rateLimited();
     const t = await byToken(request, env);
     if (!t) return json(404, { ok: false, error: "not_found" });
-    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, created_at: t.created_at,
+    return json(200, { ok: true, ticket: { id: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at,
       ...(await thread(env, t.id)) } });
   }
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, POST" });
@@ -360,7 +362,7 @@ async function handleAdmin(request, env, ctx, path) {
     const status = STATUSES.includes(params.get("status")) ? params.get("status") : null;
     const after = Math.max(0, Math.floor(Number(params.get("after")) || 0));
     const tickets = (await env.DB.prepare(
-      "SELECT id, email, subject, status, source, created_at, updated_at FROM tickets " +
+      "SELECT id, email, subject, status, source, type, created_at, updated_at FROM tickets " +
       `WHERE id > ?1 AND status <> 'deleted' ${status ? "AND status = ?3" : "AND ?3 IS NULL"} ORDER BY id LIMIT ?2`,
     ).bind(after, ADMIN_PAGE, status).all()).results;
     const next = tickets.length === ADMIN_PAGE ? tickets.at(-1).id : null;

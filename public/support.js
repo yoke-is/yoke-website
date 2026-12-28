@@ -72,7 +72,7 @@
 
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
-    meta.textContent = `Ticket #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
+    meta.textContent = `${t.type === "bug" ? "Bug" : "Ticket"} #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
     const older = document.getElementById("ticket-older");
     older.hidden = !t.older;
     older.textContent = `Only the newest ${t.messages.length} messages are shown.`;
