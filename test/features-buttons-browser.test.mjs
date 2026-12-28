@@ -45,7 +45,7 @@ const blank = (text) => text.filter(t => t.contrast < 2).map(t => `${t.words}: $
 
 test('every button in the Features demos is drawn whole and its words can be read, and no words are blank', { skip: !chromePath, timeout: 60000 }, async () => {
   await withBrowser(async ({ origin, send, evaluate, sleep }) => {
-    for (const width of [1440, 901, 390]) {   // 901 is the narrowest page with two demos side by side
+    for (const width of [1440, 900, 390]) {   // 900 is the narrowest page with two demos side by side
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 });
       await send('Page.navigate', { url: `${origin}/features` });
       let ready = false;

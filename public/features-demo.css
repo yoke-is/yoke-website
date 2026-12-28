@@ -220,7 +220,7 @@
 /* v0.1.20 cards: the Library page and Add agent's row, sized to a mini frame. */
 .yk.frame-library { height: auto; min-height: 230px; container-type: inline-size; }
 .yk.frame-library .library { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; }
-/* The list's first row, whole: one item, or two side by side where the demo is wide enough for their names. */
+/* The list's first row, whole: one item, or two side by side in a wider demo. Long names end in …, as in the app. */
 .yk.frame-library .lib-head ~ .lib-items.normal { grid-template-columns: minmax(0, 1fr); }
 .yk.frame-library .lib-head ~ .lib-items .lib-item:nth-child(n+2) { display: none; }
 @container (min-width: 510px) {
