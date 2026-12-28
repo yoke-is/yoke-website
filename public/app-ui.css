@@ -2666,6 +2666,15 @@
 .yk .settings .meters.stale .bar span { opacity: 0.4; }
 .yk .settings .account .muted { color: var(--ink-2); }
 .yk .settings .account .trust { display: grid; justify-items: start; gap: 4px; }
+.yk .settings .agent-limits { margin-top: 16px; }
+.yk .settings .agent-limits h3 { margin: 0 0 4px; font-size: 13px; }
+.yk .settings .agent-limits .muted { color: var(--ink-2); }
+.yk .settings .agent-limits-list { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.yk .settings .agent-limits-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.yk .settings .agent-limits-who { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; align-self: start; }
+.yk .settings .agent-limits-who .kind { display: inline-flex; flex: none; }
+.yk .settings .agent-limits-who .kind svg { width: 14px; height: 14px; }
+.yk .settings .agent-limits-lines { display: flex; flex-direction: column; }
 .yk .settings table.replacements { border-collapse: collapse; width: 100%; margin: 0 0 8px; }
 .yk .settings table.replacements th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 0 8px 4px 0; }
 .yk .settings table.replacements td { padding: 0 8px 6px 0; }
