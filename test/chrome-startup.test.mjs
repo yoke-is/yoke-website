@@ -198,7 +198,7 @@ for (const [name, setup, now] of [
   };
   let child;
   try {
-    await until(async () => child = await readFile(f.executable + '.json', 'utf8').then(JSON.parse, () => null), 'the browser started');
+    await until(async () => child = await readFile(f.executable + '.json', 'utf8').then(JSON.parse).catch(() => null), 'the browser started');
     run.kill('SIGKILL');
     if (child.pid) await until(() => { try { process.kill(child.pid, 0); } catch (error) { return error.code === 'ESRCH'; } }, 'the browser ended');
     await until(() => stat(child.profile).then(() => false, error => error.code === 'ENOENT'), 'its profile was removed');
