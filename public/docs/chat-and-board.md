@@ -58,7 +58,7 @@ Need more room? Click the button at the top of the sidebar to fold it to its ico
 
 **Only you can do** lists steps that only you can take, such as signing in somewhere, and choices an agent is waiting for on its screen. Click its title, or **Needs you**, to close the section; it stays closed until you open it again.
 
-Since v0.1.49, each project's Concierge rechecks the steps that came from a message while Yoke is open. One that's already done, or that your Autonomy setting lets agents decide, is crossed out with the reason, and no longer counted. **Undo** puts it back. The others say what to do in one line.
+Since v0.1.49, each project's Concierge rechecks the steps that came from a message while Yoke is open. One that's already done, or that agents decided because your Autonomy setting lets them, is crossed out with the reason, and no longer counted. **Undo** puts it back. The others say what to do in one line.
 
 *For builders and engineers:*
 
@@ -192,7 +192,7 @@ An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someo
 
 *For newcomers, builders and engineers:*
 
-`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). If Settings isn't offered, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
+`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). If Settings isn't offered, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return** (**Ctrl+Return** in a browser that isn't on a Mac). It covers every box you write a message in, on this Mac or in this browser, and a line under the box names the keys.
 
 *For builders:*
 
@@ -296,7 +296,7 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 
 In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` moves between the search field and its close button, and `Esc` closes it. Search also offers actions: Open Chat, Board, Library or Memory, Focus message box, Add agents, Invite people, Open Settings, Add project and Report a problem.
 
-Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, `Tab` stays inside it, and closing it puts you back where you were. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
+Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, and `Tab` stays inside it. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
 
 Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
 
