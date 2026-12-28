@@ -99,6 +99,22 @@
     if (last) (list.querySelector(`li:has(a[href="${last}"]) + li a`) || list.querySelector("li:last-child a"))?.focus();
   }
 
+  // The shown ticket's picture, read once for each ticket opened.
+  const picture = $("ticket-picture");
+  let pictured = null;
+  async function showPicture(t) {
+    if (pictured === t.id) return;
+    pictured = t.id;
+    picture.hidden = true;
+    picture.removeAttribute("src");
+    if (!t.picture) return;
+    const r = await call(`/api/support/tickets/${t.id}/picture`);
+    if (pictured !== t.id || refused) return;
+    if (!r.ok) return void (pictured = null);
+    picture.src = r.picture;
+    picture.hidden = false;
+  }
+
   async function showTicket(id) {
     const load = ++latest;
     const r = await call(`/api/support/tickets/${id}`);
@@ -133,6 +149,7 @@
     }));
     queueBox.hidden = true;
     ticketBox.hidden = false;
+    showPicture(t);
   }
 
   const route = () => {

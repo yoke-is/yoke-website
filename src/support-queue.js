@@ -7,7 +7,7 @@
 import { json } from "./worker.js";
 import { signedIn } from "./identity.js";
 import { memberFor } from "./support.js";
-import { STATUSES, addMessage, mailReply, notFound, readJson, readMessage, setStatus, thread, ticketById } from "./tickets.js";
+import { addMessage, hasPicture, mailReply, notFound, pictureOf, readJson, readMessage, setStatus, STATUSES, thread, ticketById } from "./tickets.js";
 
 export const QUEUE_PAGE = 200;
 
@@ -63,10 +63,10 @@ async function queue(env, view, pages) {
 
 async function ticketWithThread(env, t) {
   const { token, ip_hash, user_id, issuer, acked, handled_to, handled_before, ...ticket } = t;
-  return { ...ticket, signed_in: Boolean(user_id), ...(await thread(env, t.id, { authors: true })) };
+  return { ...ticket, signed_in: Boolean(user_id), picture: await hasPicture(env, t.id), ...(await thread(env, t.id, { authors: true })) };
 }
 
-/** /api/support/queue and /api/support/tickets/<id>[/messages], for members of the group only. */
+/** /api/support/queue and /api/support/tickets/<id>[/messages or /picture], for members of the group only. */
 export async function handleSupportQueue(request, env, ctx, path) {
   const who = await member(request, env);
   if (who.error) return who.error;
@@ -79,10 +79,13 @@ export async function handleSupportQueue(request, env, ctx, path) {
     if (!/^[1-9]\d{0,3}$/.test(pages)) return json(400, { ok: false, error: "invalid_pages" });
     return json(200, { ok: true, view, ...(await queue(env, view, Number(pages))) });
   }
-  const m = /^\/tickets\/([1-9]\d{0,15})(\/messages)?$/.exec(path);
+  const m = /^\/tickets\/([1-9]\d{0,15})(\/messages|\/picture)?$/.exec(path);
   if (!m) return json(404, { ok: false, error: "not_found" });
   const t = await ticketById(env, Number(m[1]));
   if (!t) return notFound();
+  if (m[2] === "/picture") {
+    return request.method === "GET" ? pictureOf(env, t.id) : json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET" });
+  }
   if (m[2]) {
     if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" }, { allow: "POST" });
     const { message, error } = await readMessage(request);

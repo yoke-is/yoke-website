@@ -70,6 +70,19 @@
     }
   });
 
+  // Read once: it never changes, and it is far bigger than the thread this page reads again and again.
+  const picture = document.getElementById("ticket-picture");
+  let reading = false;
+  const showPicture = async () => {
+    if (reading || !picture.hidden) return;
+    reading = true;
+    const r = await call("/api/tickets/picture", { headers });
+    reading = false;
+    if (!r.ok) return;
+    picture.src = r.picture;
+    picture.hidden = false;
+  };
+
   const render = (t) => {
     document.getElementById("ticket-title").textContent = t.subject;
     meta.textContent = `${t.type === "bug" ? "Bug" : "Ticket"} #${t.id} · ${STATUS[t.status] || t.status} · opened ${new Date(t.created_at).toLocaleString()}`;
@@ -86,6 +99,7 @@
       return li;
     }));
     copyRow.hidden = replyForm.hidden = false;
+    if (t.picture) showPicture();
   };
   // What to say about a refusal. A link that stopped working isn't offered to copy.
   const refused = (error) => {
