@@ -149,7 +149,7 @@ The newest picture each agent saved of its work, in one panel. If one looks wron
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
-### Thumbs up, thumbs down, Annotate
+### Thumbs up, thumbs down, Sketch
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 
@@ -186,6 +186,10 @@ Press ⌘K and type a few words someone said. Pick the message to open its chat 
 ### A Library for each project
 
 Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
+
+### Labels in the Library
+
+Label what you keep, then press a label to see everything that has it. Yoke labels sketches, images and HTML pages for you.
 
 ### Undo in the Library
 

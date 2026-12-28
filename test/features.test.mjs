@@ -170,7 +170,7 @@ test("features: the main seven first, then the smaller ones, in the agreed order
   const main = [...html.matchAll(/<section class="fband wrap feature" id="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(main, ["concierge", "board", "voice", "read-aloud", "attention", "rooms", "agents"]);
   const more = [...html.matchAll(/<article class="mini" id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "latest-pictures", "reactions", "reply", "voices", "inbox-card", "pills", "chat-search", "library", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
+  assert.deepEqual(more, ["build-deploy-shipped", "memory-sidebar", "projects", "shares", "rail", "images", "latest-pictures", "reactions", "reply", "voices", "inbox-card", "pills", "chat-search", "library", "library-labels", "library-undo", "library-open", "library-pills", "paste-pills", "steer", "interrupt", "model-effort", "attachments", "screenshot", "drag", "copy", "limits", "update", "account-menu", "roles", "email-invite", "assignee", "usage", "settings-search", "autonomy", "local"]);
 });
 
 test("demo messages have the app's picture, name and time line", () => {
@@ -240,8 +240,8 @@ test("features: leads with the hero line and the swarm-scale story, then Canvas 
 
 test("features: each demo is a shadow root drawn by the app's CSS", () => {
   const hosts = html.match(/<div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="\/app-ui.css"><link rel="stylesheet" href="\/features-demo.css">/g) || [];
-  assert.equal(hosts.length, 43);
-  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 43);
+  assert.equal(hosts.length, 44);
+  assert.equal((html.match(/class="yk yk-frame/g) || []).length, 44);
 });
 
 test("features: demo headings aren't page headings, and the animated draft isn't announced word by word", () => {
@@ -311,7 +311,8 @@ test("mini demos: agents by activity, image feedback, reply quotes and limit ban
   assert.doesNotMatch(shares, /alloc-badge|\d+%/);
   const reactions = mini("reactions");
   assert.match(reactions, /<div class="message-media">[\s\S]*<div class="image-feedback"><div class="image-tools" role="toolbar"/);
-  assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Annotate"]);
+  assert.deepEqual([...reactions.matchAll(/class="image-tool" aria-label="([^"]+)"/g)].map((m) => m[1]), ["Thumbs up", "Thumbs down", "Sketch"]);
+  assert.equal([...reactions.matchAll(/class="image-tool"[^>]*><svg[^>]* width="16" height="16"[^>]* class="icon"/g)].length, 3, "the three icons are one size");
   assert.match(reactions, /<span class="image-reactions"><svg[\s\S]*?<\/svg><span>2<\/span><\/span>/);
   assert.match(css, /\.yk \.image-tools \{/);
   const reply = mini("reply");

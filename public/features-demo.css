@@ -229,6 +229,9 @@
 .frame-account .account-menu { position: relative; left: auto; bottom: auto; }
 .frame-account button { cursor: default; }
 .frame-autonomy .autonomy textarea { width: 100%; box-sizing: border-box; resize: none; }
+.yk.frame-library-labels .library { padding: 14px; }
+.yk.frame-library-labels .lib-items { max-height: none; }
+.yk.frame-library-labels .lib-actions { display: none; }
 .yk.frame-library-open .library { padding: 14px; }
 .yk.frame-library-open .lib-items { max-height: none; }
 .yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }
