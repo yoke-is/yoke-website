@@ -1,0 +1,79 @@
+{
+  "tag": "v0.1.48",
+  "source": "4de14daf0de470db51fecde0170ebb09b92f5290",
+  "sections": [
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "You can talk to Yoke on a new Mac again. Yoke downloads a speech model the first time you talk to it. Since December 25 that download failed every time, with a message about bytes. Update Yoke, then talk to it again. The first download is about 660 MB. If you already have the model, nothing is downloaded again. If a download does fail, Yoke now says why and what to do.",
+          "demo": null
+        },
+        {
+          "text": "Asking @help about something you selected or quoted now gets Help's answer. Yoke used to pass the question on without saying it was for Help.",
+          "demo": null
+        }
+      ]
+    },
+    {
+      "title": "Send a sketch straight from the canvas",
+      "bullets": [
+        {
+          "text": "Send to chat sends the sketch and its note as a message. Before, it only went into the message box. If that box already holds words or a file, the sketch waits there until you press Send. The “or Send as a DM” button sends it to one or more people instead, each in their own conversation with you. They need this version to see the picture; an older Yoke shows only your note. Sketch now opens the same full-window canvas everywhere, the Threads list included.",
+          "demo": {
+            "id": "sketch-send",
+            "src": "/release-visuals/4de14daf0de470db51fecde0170ebb09b92f5290/demo-sketch-send.png",
+            "alt": "The sketch canvas over the whole window, with a drawing and the list of people to send it to as a DM",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Approve a new agent once",
+      "bullets": [
+        {
+          "text": "When someone you invited as an Admin asks to add an agent on your Mac, one Approve is enough. New agents start one at a time. If another one is starting, the one you approve now waits its turn and starts by itself. Before, you had to press Approve again. The Inbox and Share show whether it's queued, starting or failed, with Retry if it failed.",
+          "demo": {
+            "id": "agent-queue",
+            "src": "/release-visuals/4de14daf0de470db51fecde0170ebb09b92f5290/demo-agent-queue.png",
+            "alt": "The Inbox, where an approved new agent named Finch waits its turn to start",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "See which model wrote a reply",
+      "bullets": [
+        {
+          "text": "A Concierge's reply names the model that wrote it, beside the time, such as \"Opus 5.5\". It appears within about half a minute of the reply. Only the project's host sees it, and a reply has no name when Yoke can't tell.",
+          "demo": {
+            "id": "reply-model",
+            "src": "/release-visuals/4de14daf0de470db51fecde0170ebb09b92f5290/demo-reply-model.png",
+            "alt": "A Concierge’s reply in a thread, with the model that wrote it beside its time",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ask Help about what you see",
+      "bullets": [
+        {
+          "text": "Drag over any part of Yoke, then press Help, the lifebuoy beside the picture's buttons, to ask about it. Help explains what you selected, and you can ask more in the same window. The button shows in your own projects while the Concierge is running.",
+          "demo": {
+            "id": "selection-help",
+            "src": "/release-visuals/4de14daf0de470db51fecde0170ebb09b92f5290/demo-selection-help.png",
+            "alt": "A selected part of Yoke, with a Help button beside the image’s buttons",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    }
+  ]
+}
