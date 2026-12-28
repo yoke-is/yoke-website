@@ -270,9 +270,12 @@ async function byToken(request, env) {
   return env.DB.prepare("SELECT * FROM tickets WHERE token = ?1").bind(token).first();
 }
 
-/** The ticket with this number, or null: a deleted one keeps its row (eraseTicket) but is gone for everyone. */
-export const ticketById = (env, id) =>
-  env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
+/** The ticket with this number, or null: a deleted one keeps its row (eraseTicket) but is gone for everyone.
+ *  Diagnostics whose 90 days are up aren't given, like the picture. */
+export async function ticketById(env, id) {
+  const t = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?1 AND status <> 'deleted'").bind(id).first();
+  return t?.status === "resolved" && t.resolved_at < cutoff90() ? { ...t, diagnostics: null } : t;
+}
 
 // Adds a message: { status, token }, the ticket's new status and its secret link's token as it was saved, or
 // { error }, the answer to give instead. A person's message is refused once the ticket has PERSON_MESSAGES of
