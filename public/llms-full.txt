@@ -904,7 +904,7 @@ An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someo
 
 *For newcomers, builders and engineers:*
 
-`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). In a project you were invited to, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
+`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). If Settings isn't offered, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
 
 *For builders:*
 
