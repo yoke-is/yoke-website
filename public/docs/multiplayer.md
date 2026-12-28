@@ -40,6 +40,8 @@ Added in v0.1.37: be in several projects other people share with you at once.
 
 Changed in v0.1.39: one row makes a secret link for any role, and **Invite history** lists the links and invites. You can ask an agent for a secret link too.
 
+Changed in v0.1.49: when Yoke can’t email an invite, it turns that invite’s link off and offers **Copy invite link**.
+
 *For newcomers and builders:*
 
 1. Click **Invite people** in the bar at the top of the window (`⌘⇧I`). **Share this Project** opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser.
