@@ -342,8 +342,8 @@ test("mini demos: secret links per role, Email invite, Responsible and account u
     assert.ok(css.includes(`.${c}`), `app-ui.css no longer styles ${c}`);
   }
   const email = mini("email-invite");
-  assert.match(email, /<form class="room-email-form"><input type="email" class="room-email"[^>]*> <button[^>]*class="link"[^>]*>Email invite<\/button><\/form>/);
-  assert.match(email, /<div class="room-note">Invite for (\S+) is open in your mail app\. They join as Collaborator\. Whoever opens it first can join, so send it only to them\.<\/div>/);
+  assert.match(email, /<form class="room-email-form"><input type="email" class="room-email"[^>]*> <button[^>]*class="btn primary share-send sent"[^>]*><svg[^>]*><path[^>]*><\/path><\/svg>Sent<\/button><\/form>/);
+  assert.match(email, /<span class="share-sent"><svg[^>]*><path[^>]*><\/path><\/svg>Emailed to marcus@hooli\.example<\/span>/);
   const assignee = mini("assignee");
   assert.match(assignee, /<div class="task-assignee"><div class="assignee-row"><div class="assignee-label"><label for="([^"]+)" class="muted">Responsible<\/label><div class="task-people-picker"><span class="arci-chip" title="Lena Ortiz"><span class="arci-person">Lena Ortiz<\/span><button type="button" class="arci-remove" aria-label="Remove Lena Ortiz from Responsible"[^>]*>×<\/button><\/span><input type="text" id="\1" class="task-person-input assignee-pick" role="combobox" aria-label="Responsible"[^>]*placeholder="Type a name…"/);
   // The release offers "+ Invite people" only to someone alone in the project; this one has three.
@@ -512,7 +512,7 @@ test("features: every demo's bar is Discuss | Build | Ship | Use, and the old in
   assert.doesNotMatch(html, /build-seg|person-chip/, "the bar before v0.1.21");
   assert.match(html, /<div class="yk yk-frame frame-board"[\s\S]*?aria-label="Build, 1 blocked" aria-pressed="true"/);
   assert.match(html, /id="memory-sidebar"[\s\S]*?class="add" aria-current="page"[\s\S]*?Memory<\/button>/);
-  assert.doesNotMatch(html, /Copy invite link|Check for guests|Close room|Hold guest messages/);
+  assert.doesNotMatch(html, /Check for guests|Close room|Hold guest messages/);
 });
 
 test("the update demo names the release the docs cover", async () => {

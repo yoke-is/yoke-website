@@ -261,7 +261,7 @@ Design principles: [Every human superpower](https://yoke.is/principles/every-hum
 
 ### Email invite
 
-Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.
+Yoke emails the invite for you. If it can’t, it says so, and **Copy invite link** makes a new link to send yourself. New single-use invites need Yoke v0.1.23 for Mac or later.
 
 ### Assign a task to anyone
 
