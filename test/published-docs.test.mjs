@@ -476,6 +476,7 @@ test("the docs follow what v0.1.50 changed", async () => {
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
+  "docs/agents.html": [/find Agents below your accounts \(since v0\.1\.50\)/, /agents that share one show the same numbers/, /says "Not shown for agents on <em>Mac<\/em>"/, /says "Yoke can't read Gemini limits"/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
