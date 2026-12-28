@@ -1008,7 +1008,7 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 
 In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` moves between the search field and its close button, and `Esc` closes it. Search also offers actions: Open Chat, Board, Library or Memory, Focus message box, Add agents, Invite people, Open Settings, Add project and Report a problem.
 
-Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, `Tab` stays inside it, and closing it puts you back where you were. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
+Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, and `Tab` stays inside it. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
 
 Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
 

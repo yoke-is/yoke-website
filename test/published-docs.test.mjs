@@ -473,7 +473,7 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
 test("the docs follow what v0.1.49 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.49 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.49</, /What's new in 0\.1\.49</],
-  "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return \(Ctrl\+Return in a browser that isn't on a Mac\)/, /on this Mac or in this browser/, /or that agents decided because your Autonomy setting lets them, is crossed out/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/, /closing it puts you back where you were/],
+  "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return \(Ctrl\+Return in a browser that isn't on a Mac\)/, /on this Mac or in this browser/, /or that agents decided because your Autonomy setting lets them, is crossed out/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/],
   "docs/agents.html": [/Since v0\.1\.49 these reviews run from when Yoke opens/],
   "docs/voice.html": [/make ⌘Return the key that sends/],
  };
