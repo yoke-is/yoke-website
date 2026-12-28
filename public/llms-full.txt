@@ -760,7 +760,7 @@ Changed in v0.1.44: a card's first button is the next step, such as **Approve** 
 
 *For newcomers:*
 
-**Inbox**, in the sidebar, gathers what's waiting for you in all your projects' chats. **Needs you** lists questions, which stay until you write back or, since v0.1.47, until the task one is about no longer needs you. **Mentions** lists messages that name you, and **New in your threads** lists answers to your own messages; both clear once you've looked at that project's chat. Click an item to open it there.
+**Inbox**, in the sidebar, gathers what's waiting for you in all your projects' chats. **Needs you** lists questions, which stay until you write back. Since v0.1.47 one can also go once the task it's about no longer needs you. **Mentions** lists messages that name you, and **New in your threads** lists answers to your own messages; both clear once you've looked at that project's chat. Click an item to open it there.
 
 A number beside a project counts what's new in its chat since you last looked. Below the projects, **Agent conversations** does the same for what each project's agents say to each other: click a project there to read it.
 
@@ -772,7 +772,7 @@ Need more room? Click the button at the top of the sidebar to fold it to its ico
 
 *For builders and engineers:*
 
-**Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. Since v0.1.47 a question in a reply also clears once the task it names in its first paragraph, and no other, no longer needs you. The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
+**Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. Since v0.1.47 a question in a reply can also clear once its task no longer needs you (see [Chat](https://yoke.is/docs/chat-and-board#chat)). The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
 
 The number beside a project counts the new lines in its chat from anyone but you, without progress notes. What its agents say to each other has its own count under **Agent conversations**, where a row opens the project's **Agent-to-agent chat log**. Counting starts when Yoke first sees a chat, so old history doesn't add up. Invited people have no Inbox and no counts.
 
@@ -888,7 +888,7 @@ To answer one message in particular, point at it and click **Reply in thread**, 
 
 **Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red. Since v0.1.46 it leaves **Unread** once you've read it, like any other, and a red line above the list says how many threads you've read need you; click it to open **All**. Since v0.1.47 a thread that needs you shows the question that waits, and opens at it. When the question is about one task that needs you, **Needs you** is a button that opens the task's card, which says what it needs (not in a project you were invited to). Click a thread to open it beside the list and answer there.
 
-A question also stops counting as **Needs you** once the task it's about no longer needs you (since v0.1.47). That takes about two minutes, and works when its first paragraph names that task and the question names no other. Any other question waits for your answer.
+A question also stops counting as **Needs you** once the task it's about no longer needs you (since v0.1.47). That takes about two minutes. It works for a question that comes while Yoke is open and names just that one task, in its first paragraph. Any other question, including one from before you had v0.1.47, waits for your answer.
 
 To write in a channel, click its name (since v0.1.47): the cursor goes to the message box, and an open thread closes, keeping any reply you had started. The message box says where your words will go, such as "in #General" or "in this thread". **+ New channel**, under the list, makes a new one.
 
