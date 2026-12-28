@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fromAddress, provenFrom, readEmail, typedWords } from "../src/read-email.js";
 import worker from "../src/worker.js";
+import { REPLIES } from "./email-replies.mjs";
 import { ADMIN, supportEnv } from "./ticket-email-env.mjs";
 
 const PASS = "mx.cloudflare.net; dkim=pass header.d=example.com header.s=s1 header.b=abc; dmarc=pass header.from=example.com policy.dmarc=none; spf=pass smtp.mailfrom=pat@example.com";
@@ -178,6 +179,31 @@ test("keeps what the person typed and drops the quote and signature", () => {
     ["The log says:\n> error 5\nWhat now?", "The log says:\n\nWhat now?".replace("\n\n", "\n")],
   ];
   for (const [text, want] of cases) assert.equal(typedWords(text), want, text);
+});
+
+for (const { app, language, from, text, typed } of REPLIES) {
+  test(`keeps only the typed words of a reply from ${app}, in ${language}`, () => assert.equal(typedWords(text), typed, from));
+}
+
+test("typed words that look like a quote's start stay", () => {
+  for (const text of [
+    "I wrote at 10:30 to <hello@yoke.is>:\nno answer yet",
+    "The log for 2026 says at 10:30:\nno room",
+    "First part.\n\n----------\n\nSecond part.",
+    "It fails when Outlook opens <https://aka.ms/abc>",
+    "Thanks.\nI cannot open Outlook for iOS<https://aka.ms/o0ukef>",
+    "The app still crashes.\n\nOn 2026-12-27 at 10:30 I sent the report to <hello@yoke.is>:\nIt fails after I click Save.\nPlease check the attached logs.",
+    "Es geht nicht.\n\nAm 27.12.2026 um 10:30 schrieb ich an Yoke <hello@yoke.is>:\nBitte helfen.",
+  ]) assert.equal(typedWords(text), text);
+});
+
+test("a typed heading right above an Outlook quote stays", () => {
+  const typed = "The issue is not resolved.\n-----Please do not close this ticket-----";
+  assert.equal(typedWords(`${typed}\nFrom: Yoke <hello@yoke.is>\nSent: Sunday\nTo: Pat\nSubject: Re: x\n\nTry it.`), typed);
+});
+
+test("an introduction with its address cut in two is known with no marked line below it", () => {
+  assert.equal(typedWords("Jetzt geht es.\n\nAm Fr., 28. Nov. 2025 um 15:57 Uhr schrieb Yoke <\nhello@yoke.is>:\n\nTry the new build."), "Jetzt geht es.");
 });
 
 test("reads the From address only when there is one way to", () => {

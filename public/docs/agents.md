@@ -153,6 +153,8 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 
 **Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
 
+At every level, an agent you write to in your own project is told to look things up itself (since v0.1.47): a console, a status page, a log or a setting, with the access it has and without changing anything there. If it needs you to sign in, it asks for only that.
+
 The five levels:
 
 - **Intern**: looks into things and proposes a plan, and asks before doing any of it.
