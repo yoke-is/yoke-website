@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {createServer} from 'node:http';
-import {chmod, mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
+import {chmod, mkdir, mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {launchChrome} from './chrome.mjs';
@@ -181,7 +181,9 @@ test('closing a browser whose group holds only a zombie and whose stderr outlive
 // SIGKILL gives the run no chance to clean up, so nothing inside it can be what ends the browser.
 test('a killed test run leaves no browser and no profile behind', {timeout: 60000, skip: process.platform === 'win32'}, async () => {
   const f = await fixture("const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(process.argv[1]+'.tmp',JSON.stringify({pid:process.pid,profile:process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16)}));fs.renameSync(process.argv[1]+'.tmp',process.argv[1]+'.json');setInterval(()=>{},100);");
-  const run = spawn(process.execPath, ['--input-type=module', '-e', `import {launchChrome} from ${JSON.stringify(new URL('./chrome.mjs', import.meta.url).href)}; await launchChrome({executable: ${JSON.stringify(f.executable)}, timeoutMs: 600000});`], {stdio: 'ignore'});
+  const temp = join(f.dir, 'a+(b');  // characters that mean something in a pattern
+  await mkdir(temp);
+  const run = spawn(process.execPath, ['--input-type=module', '-e', `import {launchChrome} from ${JSON.stringify(new URL('./chrome.mjs', import.meta.url).href)}; await launchChrome({executable: ${JSON.stringify(f.executable)}, timeoutMs: 600000});`], {stdio: 'ignore', env: {...process.env, TMPDIR: temp}});
   const until = async (done, what) => {
     const deadline = Date.now() + 20000;
     while (!await done()) { assert.ok(Date.now() < deadline, what); await sleep(50); }
