@@ -163,7 +163,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ### See who said what
 
-People’s words are larger; agents’ routine answers are gray. In your projects, a Concierge’s reply names the model that wrote it.
+Others’ words are larger; agents’ routine answers are gray. In your projects, a Concierge’s reply names the model that wrote it.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
