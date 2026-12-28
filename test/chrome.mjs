@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdir, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {performance} from 'node:perf_hooks';
@@ -21,9 +22,26 @@ async function settledWithin(promise, ms) {
   } finally { clearTimeout(timer); }
 }
 
+// Ends what a test run leaves behind. The browser has its own process group, so a run that is killed,
+// even by SIGKILL, would leave it running for days. This shell waits on a pipe from the run: a line
+// means the browser is closed, and a pipe that closes without one means the run is gone. It starts
+// before the profile and the browser, so a run killed between them is covered too. It finds the
+// browser and its helpers by the profile's name, a new UUID that is in their arguments. That name
+// reaches the shell in its environment: in its arguments, the shell would match itself. pkill reads
+// a pattern, so the folder above, which can hold characters like +, isn't part of it.
+const KEEPER = `read -r closed && exit
+pkill -TERM -f "\${PROFILE##*/}"; sleep 1; while pkill -KILL -f "\${PROFILE##*/}"; do sleep 1; done; rm -rf "\${PROFILE:?}"`;
+function keep(profile) {
+  const keeper = spawn('/bin/sh', ['-c', KEEPER], {stdio: ['pipe', 'ignore', 'ignore'], detached: true, env: {...process.env, PROFILE: profile}});
+  for (const part of [keeper, keeper.stdin]) { part.on('error', () => {}); part.unref(); }
+  return () => keeper.stdin.end('closed\n');
+}
+
 /** Start one isolated browser; cold Linux initialization needs its own readiness budget. */
 export async function launchChrome({executable = chromePath, timeoutMs = 20000, now = () => performance.now(), kill = process.kill} = {}) {
-  const profile = await mkdtemp(join(tmpdir(), 'yoke-site-chrome-'));
+  const profile = join(tmpdir(), `yoke-site-chrome-${randomUUID()}`);
+  const release = process.platform === 'win32' ? () => {} : keep(profile);
+  await mkdir(profile, {mode: 0o700});
   const started = now();
   const browser = spawn(executable, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -75,6 +93,7 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
     // Until the browser is gone it can still write to its profile, so removing that may fail.
     await rm(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 100})
       .catch(error => { if (leaderReaped) throw error; });
+    if (leaderReaped || !browser.pid) release();
   })();
   let lastIssue = 'DevToolsActivePort has not been written';
   const failure = reason => new Error(`${reason}; ${lastIssue}\n${stderr}`, spawnError ? {cause: spawnError} : undefined);

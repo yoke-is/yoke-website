@@ -41,13 +41,15 @@ Point at the icon to see why it has that colour. Click an agent to open its row:
 
 If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
 
+If you have more than one Mac, the panel lists you, then **This Mac**, then your other Macs. Since v0.1.46 it keeps that order when a project's agents aren't running, with the message about it under **This Mac**. In a project with jobs turned on, press **All agents** to see that list.
+
 *For builders:*
 
 The **Agents in \<project>** panel lists the agents in the project's swarm, with an icon for its kind (Claude Code, Codex, Gemini, Antigravity or Grok). The icon's colour follows the project square's rules, in this order: **red** when the swarm holds the agent, a question it asked awaits your answer, or its task is labelled `needs-you`; **amber** when its task is in the Board's Blocked column, or the swarm can't run it (it's paused, for example); **green** working; **gray** idle. The tooltip names the reason, for example "working, waiting on your answer".
 
 The icon, arrow and name are one button that opens the row. In an open row, the icon or arrow closes it and the name renames the agent (up to 40 characters). Yoke remembers which rows you opened. A closed row shows the agent's role and, if the swarm holds it, why. An open one adds its model, its task's pill, its owner and the [line it's working on](https://yoke.is/docs/agents#live-view).
 
-The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. People invited to a room see the owners too.
+The owner reads "\<name>'s agent", then the Mac it runs on, and is left out for your own agents on this Mac. An agent added with **Add agents** belongs to whoever is signed in to Yoke; one the Concierge hired belongs to the person signed in when Yoke first sees it. With nobody signed in, the owner is this Mac's account name. Since v0.1.46, once you sign in Yoke asks whether those agents are yours. Until you say yes, it won't move them off a Claude account that has reached its limit. Your answer covers only the agents it asked about, and has an **Undo**. People invited to a room see the owners too.
 
 A project on another Mac can be listed with your agents instead of your projects: click **Show it under Remote** at the top of its agents panel. Its agents then show under **Remote** in every project's panel, and open, close and rename like this Mac's, without a live screen or a ⋯ menu. The project's own ⋯ menu there has **Rename** and **Forget**, and its name opens its chat.
 
@@ -151,6 +153,8 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 
 **Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
 
+At every level, an agent you write to in your own project is told to look things up itself (since v0.1.47): a console, a status page, a log or a setting, with the access it has and without changing anything there. If it needs you to sign in, it asks for only that.
+
 The five levels:
 
 - **Intern**: looks into things and proposes a plan, and asks before doing any of it.
@@ -235,7 +239,7 @@ It can do more of that for you. Tick **Review blocked tasks and assign ready wor
 
 Each message's preamble gives the Concierge the work order (priority, then the parent epic's rank on the Board, then unranked epics by priority and age, then tasks with no epic, then oldest first) and one command that lists ready, unclaimed tasks in that order. Each ticket it writes ends with a command the agent runs when its work is done: it claims the first task in that order the agent can take (never one labelled `needs-you` or `risk:very-high`, and skipping one another agent claimed first), queues it to itself, and drops the claim if queuing fails. It runs only while the Mac has room: at least a quarter of its memory free and the CPU under 85% busy over about four seconds; missing output counts as no room. The Concierge hands a task out itself only when that takes judgement or an agent is sitting idle. It never changes an epic's rank.
 
-Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.
+Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop. Since v0.1.49 these reviews run from when Yoke opens (before, only after a Stop and a Resume), and also recheck [what waits in your Inbox](https://yoke.is/docs/chat-and-board#inbox), even when no task does.
 
 With **Review blocked tasks and assign ready work** on, a project with **Keep improving this project** ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled `needs-you`, `blocked` or `risk:very-high`. It hands nothing out when Autonomy asks before low-risk actions (as at Intern) or when the project shares its swarm with another. A pass with nothing to review or hand out sends the Concierge nothing.
 

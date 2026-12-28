@@ -97,7 +97,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Humans sketch. Agents build
 
-You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents.
+You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents. A quick sketch goes straight to the chat, or to one or more people as a DM.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -149,7 +149,7 @@ The newest picture each agent saved of its work, in one panel. If one looks wron
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
-### Thumbs up, thumbs down, Annotate
+### Thumbs up, thumbs down, Sketch
 
 React to a picture in chat, or draw on it. Each answer quotes the image, so the agent sees which one.
 
@@ -163,7 +163,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ### See who said what
 
-What other people write is a size larger. An agent’s routine answers are gray; one marked as needing you isn’t.
+Others’ words are larger; agents’ routine answers are gray. In your projects, a Concierge’s reply names the model that wrote it.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
@@ -186,6 +186,10 @@ Press ⌘K and type a few words someone said. Pick the message to open its chat 
 ### A Library for each project
 
 Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
+
+### Labels in the Library
+
+Label what you keep, then press a label to see everything that has it. Yoke labels sketches, images and HTML pages for you.
 
 ### Undo in the Library
 
@@ -229,7 +233,7 @@ Press ⌘⇧2 anywhere and drag over what you want: it waits in Yoke’s message
 
 ### Drag to ask
 
-Draw a box around anything in Yoke and ask about it.
+Draw a box around anything in Yoke and ask your Concierge, or Yoke’s Help, about it.
 
 ### Drag over text to copy it
 
@@ -257,7 +261,7 @@ Design principles: [Every human superpower](https://yoke.is/principles/every-hum
 
 ### Email invite
 
-Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.
+Yoke emails the invite for you. If it can’t, it says so, and **Copy invite link** makes a new link to send yourself. New single-use invites need Yoke v0.1.23 for Mac or later.
 
 ### Assign a task to anyone
 

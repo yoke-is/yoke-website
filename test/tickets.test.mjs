@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
-import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, SHARE, STORE, THREAD_BYTES, THREAD_MAX, maybePurge, purgeTickets } from "../src/tickets.js";
+import { ACKS_PER_DAY, ADMIN_PAGE, PERSON_MESSAGES, SHARE, STORE, THREAD_BYTES, THREAD_MAX, addMessage, maybePurge, purgeTickets, setStatus, ticketById } from "../src/tickets.js";
 import { DIGEST_CRON } from "../src/digest.js";
 import { overSqlite } from "./d1.mjs";
 
@@ -14,7 +14,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 function d1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0021_ticket_storage.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
+  for (const m of ["0003_tickets.sql", "0004_ticket_purge.sql", "0013_tickets_ip.sql", "0014_cs_members.sql", "0015_tickets_account.sql", "0016_cs_messages.sql", "0017_ticket_message_author.sql", "0019_ticket_handled_to.sql", "0020_ticket_type.sql", "0021_ticket_storage.sql", "0031_ticket_pictures.sql"]) db.exec(readFileSync(new URL(`../migrations/${m}`, import.meta.url), "utf8"));
   const shim = { db, failOn: null };
   return Object.assign(shim, overSqlite(db, {
     wait: tick, // a macrotask, so concurrent requests interleave
@@ -82,6 +82,19 @@ test("a ticket is created, read and replied to through its secret link, with mai
   assert.equal(full.body.ticket.messages.length, 3);
   assert.equal(full.body.ticket.ip_hash, undefined);
   assert.equal((await env.DB.prepare("SELECT ip_hash FROM tickets").first()).ip_hash.length, 64, "only a salted hash is stored");
+});
+
+test("a ticket filed as a bug says so to support; any other type is an ordinary ticket", async () => {
+  const { req, adminReq, sent } = setup();
+  const types = [];
+  for (const type of ["bug", undefined, "<b>urgent</b>"]) {
+    const { number } = (await req("/api/tickets", { method: "POST", body: ticket({ type }) })).body;
+    types.push((await adminReq(`/api/admin/tickets/${number}`)).body.ticket.type);
+  }
+  assert.deepEqual(types, ["bug", null, null]);
+  assert.deepEqual((await adminReq("/api/admin/tickets")).body.tickets.map((t) => t.type), ["bug", null, null]);
+  const notices = sent.filter((m) => m.to[0] === "ops@example.com").map((m) => m.text.split(" from ")[0]);
+  assert.deepEqual(notices, ["New bug ticket #1", "New ticket #2", "New ticket #3"]);
 });
 
 test("the rate limit refuses the sixth POST in a window, before reading the body", async () => {
@@ -238,6 +251,29 @@ test("retention clears diagnostics 90 days after resolution and deletes the tick
   const rows = env.DB.db.prepare("SELECT id, diagnostics FROM tickets ORDER BY id").all().map((r) => [r.id, r.diagnostics]);
   assert.deepEqual(rows, [[1, "diag"], [2, null], [4, "diag"]]);
   assert.equal(env.DB.db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = 3").get().n, 0);
+});
+
+// The log text left on a ticket resolved 90 days ago and `ms` more, before the daily cleanup: once written to, and once put back.
+async function logsOnceReopened(ms) {
+  const { env, req } = setup();
+  const reopen = [(t) => addMessage(env, t, "user", "Again"), (t) => setStatus(env, t, "awaiting_support")];
+  const left = [];
+  for (const again of reopen) {
+    const { number } = (await req("/api/tickets", { method: "POST", body: ticket({ diagnostics: "log tail" }) })).body;
+    env.DB.db.prepare("UPDATE tickets SET status = 'resolved', resolved_at = ? WHERE id = ?").run(new Date(Date.now() - 90 * 86400e3 - ms).toISOString(), number);
+    await again(await ticketById(env, number));
+    const { status, diagnostics } = await ticketById(env, number);
+    left.push([status, diagnostics]);
+  }
+  return left;
+}
+
+test("a ticket reopened after its 90 days, before the daily cleanup, loses its diagnostics", async () => {
+  assert.deepEqual(await logsOnceReopened(60e3), [["awaiting_support", null], ["awaiting_support", null]]);
+});
+
+test("a ticket reopened before its 90 days are up keeps its diagnostics", async () => {
+  assert.deepEqual(await logsOnceReopened(-60e3), [["awaiting_support", "log tail"], ["awaiting_support", "log tail"]]);
 });
 
 test("the yearly purge never frees the newest ticket's number", async () => {
@@ -613,7 +649,7 @@ test("a deleted ticket keeps its number and nothing else, and every route treats
   assert.equal((await adminReq(path, { method: "DELETE" })).status, 200);
   const { created_at, updated_at, ...row } = db.prepare("SELECT * FROM tickets WHERE id = ?").get(t.number);
   assert.deepEqual({ ...row }, { id: t.number, token: `deleted-${t.number}`, email: "", subject: "", status: "deleted", source: "web", app_version: null,
-    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null, handled_to: null, handled_before: null });
+    os: null, diagnostics: null, acked: 0, ip_hash: "", resolved_at: null, user_id: null, issuer: null, handled_to: null, handled_before: null, type: null });
   assert.equal(db.prepare("SELECT count(*) AS n FROM ticket_messages WHERE ticket_id = ?").get(t.number).n, 0);
 
   for (const [what, r] of Object.entries({

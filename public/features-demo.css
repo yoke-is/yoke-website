@@ -155,6 +155,8 @@
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .yk.frame-share .whats-new.dialog:has(.room.share) { width: 100%; min-width: 0; max-height: none; padding: 14px; }
 .frame-share button, .frame-share .room-role { cursor: default; }
+/* A narrower address box on a phone, so the button beside it isn't cut off. */
+@media (max-width: 500px) { .yk.frame-share .share-email .room-email { width: 34vw; } }
 
 /* The bar alone: the app drops its tab names when a whole bar is this narrow. */
 .yk.frame-bar { container: frame-bar / inline-size; }
@@ -218,8 +220,15 @@
 .yk.yk-frame { --sub-bar-h: 37px; }
 
 /* v0.1.20 cards: the Library page and Add agent's row, sized to a mini frame. */
-.yk.frame-library .library { padding: 12px 14px; overflow: hidden; }
-.yk.frame-library .lib-items { max-height: 74px; overflow: hidden; }
+.yk.frame-library { height: auto; min-height: 230px; container-type: inline-size; }
+.yk.frame-library .library { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; }
+/* The list's first row, whole: one item, or two side by side in a wider demo. Long names end in …, as in the app. */
+.yk.frame-library .lib-head ~ .lib-items.normal { grid-template-columns: minmax(0, 1fr); }
+.yk.frame-library .lib-head ~ .lib-items .lib-item:nth-child(n+2) { display: none; }
+@container (min-width: 510px) {
+  .yk.frame-library .lib-head ~ .lib-items.normal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yk.frame-library .lib-head ~ .lib-items .lib-item:nth-child(2) { display: flex; }
+}
 .yk.frame-model .whats-new.dialog { margin: 16px; }
 .yk.frame-palette { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .frame-palette .command-palette { width: 100%; max-height: none; }
@@ -229,6 +238,7 @@
 .frame-account .account-menu { position: relative; left: auto; bottom: auto; }
 .frame-account button { cursor: default; }
 .frame-autonomy .autonomy textarea { width: 100%; box-sizing: border-box; resize: none; }
+.yk.frame-library-labels .library { padding: 14px; }
+.yk.frame-library-labels .lib-actions { display: none; }
 .yk.frame-library-open .library { padding: 14px; }
-.yk.frame-library-open .lib-items { max-height: none; }
 .yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }

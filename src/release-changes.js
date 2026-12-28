@@ -52,6 +52,23 @@ const CHANGES = {
     "person-card": ["e94ef5dea007"],
     "send-dm-to": ["fc064c53f43f"],
   },
+  "v0.1.46": {
+    "mention-tint": ["687cf56ffd76"],
+    "agents-panel-layout": ["086a9187bf33"],
+    "library-labels": ["0bcba232c754"],
+    "short-links": ["a354e48c41d6"],
+  },
+  "v0.1.48": {
+    "sketch-send": ["1c9fbb770612"],
+    "agent-queue": ["a446235c606e"],
+    "reply-model": ["35b6af7be7f6"],
+    "selection-help": ["496197c0d794"],
+  },
+  "v0.1.49": {
+    "send-key": ["3102d306e9dd"],
+    "ticket-list": [],
+    "inbox-recheck": ["778c2b326ce7"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
