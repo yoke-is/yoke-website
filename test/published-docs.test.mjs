@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.49\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.50\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -447,7 +447,7 @@ test("the Features page gains v0.1.27's main features", async () => {
 test("the Features page gains v0.1.28's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Make a group for some of your people, and only you, they and the project’s agents can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
   assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
  }
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
@@ -470,9 +470,21 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.50 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.50 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.50</, /What's new in 0\.1\.50</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
+  "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
+  "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
 test("the docs follow what v0.1.49 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.49 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.49</, /What's new in 0\.1\.49</],
   "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return \(Ctrl\+Return in a browser that isn't on a Mac\)/, /on this Mac or in this browser/, /or that agents decided because your Autonomy setting lets them, is crossed out/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/],
   "docs/agents.html": [/Since v0\.1\.49 these reviews run from when Yoke opens/],
   "docs/voice.html": [/make ⌘Return the key that sends/],
