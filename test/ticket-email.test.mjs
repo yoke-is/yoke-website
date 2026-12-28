@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fromAddress, provenFrom, readEmail, typedWords } from "../src/read-email.js";
 import worker from "../src/worker.js";
+import { REPLIES } from "./email-replies.mjs";
 import { ADMIN, supportEnv } from "./ticket-email-env.mjs";
 
 const PASS = "mx.cloudflare.net; dkim=pass header.d=example.com header.s=s1 header.b=abc; dmarc=pass header.from=example.com policy.dmarc=none; spf=pass smtp.mailfrom=pat@example.com";
@@ -178,6 +179,19 @@ test("keeps what the person typed and drops the quote and signature", () => {
     ["The log says:\n> error 5\nWhat now?", "The log says:\n\nWhat now?".replace("\n\n", "\n")],
   ];
   for (const [text, want] of cases) assert.equal(typedWords(text), want, text);
+});
+
+for (const { app, language, from, text, typed } of REPLIES) {
+  test(`keeps only the typed words of a reply from ${app}, in ${language}`, () => assert.equal(typedWords(text), typed, from));
+}
+
+test("typed words that look like a quote's start stay", () => {
+  for (const text of [
+    "I wrote at 10:30 to <hello@yoke.is>:\nno answer yet",
+    "The log for 2026 says at 10:30:\nno room",
+    "First part.\n\n----------\n\nSecond part.",
+    "Outlook opens https://aka.ms/abc and stops.",
+  ]) assert.equal(typedWords(text), text);
 });
 
 test("reads the From address only when there is one way to", () => {
