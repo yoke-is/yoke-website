@@ -8,7 +8,7 @@ You can type to the Concierge, or talk. Speech is turned into text on your Mac.
 
 Below the message box are three choices:
 
-- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line.
+- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line. You can [make ⌘Return the key that sends](https://yoke.is/docs/chat-and-board#send-key) instead.
 - **Push to talk**: like a walkie-talkie. Hold down the `Fn` (Globe) key at the bottom left of your keyboard, speak, and let go. Your words are sent when you let go. To hold a different key, choose it in **Settings → Push to talk**.
 - **Speak**: just talk. Yoke listens the whole time and sends your message when you pause.
 
@@ -30,7 +30,7 @@ Modes are **Send**, **Push to talk** and **Speak**; default Send, persisted in l
 
 *For newcomers:*
 
-In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` while the bar fills, or end with **"send it"**.
+In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` (or `⌘Return`, if that's the key you send with) while the bar fills, or end with **"send it"**.
 
 While a reply is read aloud, the microphone is off, so Yoke doesn't take its own voice for yours. It comes back on when the reply ends.
 

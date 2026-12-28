@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.48. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.49. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -404,7 +404,7 @@ It can do more of that for you. Tick **Review blocked tasks and assign ready wor
 
 Each message's preamble gives the Concierge the work order (priority, then the parent epic's rank on the Board, then unranked epics by priority and age, then tasks with no epic, then oldest first) and one command that lists ready, unclaimed tasks in that order. Each ticket it writes ends with a command the agent runs when its work is done: it claims the first task in that order the agent can take (never one labelled `needs-you` or `risk:very-high`, and skipping one another agent claimed first), queues it to itself, and drops the claim if queuing fails. It runs only while the Mac has room: at least a quarter of its memory free and the CPU under 85% busy over about four seconds; missing output counts as no room. The Concierge hands a task out itself only when that takes judgement or an agent is sitting idle. It never changes an epic's rank.
 
-Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.
+Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop. Since v0.1.49 these reviews run from when Yoke opens (before, only after a Stop and a Resume), and also recheck [what waits in your Inbox](https://yoke.is/docs/chat-and-board#inbox), even when no task does.
 
 With **Review blocked tasks and assign ready work** on, a project with **Keep improving this project** ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled `needs-you`, `blocked` or `risk:very-high`. It hands nothing out when Autonomy asks before low-risk actions (as at Intern) or when the project shares its swarm with another. A pass with nothing to review or hand out sends the Concierge nothing.
 
@@ -574,7 +574,7 @@ You can type to the Concierge, or talk. Speech is turned into text on your Mac.
 
 Below the message box are three choices:
 
-- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line.
+- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line. You can [make ⌘Return the key that sends](https://yoke.is/docs/chat-and-board#send-key) instead.
 - **Push to talk**: like a walkie-talkie. Hold down the `Fn` (Globe) key at the bottom left of your keyboard, speak, and let go. Your words are sent when you let go. To hold a different key, choose it in **Settings → Push to talk**.
 - **Speak**: just talk. Yoke listens the whole time and sends your message when you pause.
 
@@ -596,7 +596,7 @@ Modes are **Send**, **Push to talk** and **Speak**; default Send, persisted in l
 
 *For newcomers:*
 
-In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` while the bar fills, or end with **"send it"**.
+In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` (or `⌘Return`, if that's the key you send with) while the bar fills, or end with **"send it"**.
 
 While a reply is read aloud, the microphone is off, so Yoke doesn't take its own voice for yours. It comes back on when the reply ends.
 
@@ -770,6 +770,8 @@ Need more room? Click the button at the top of the sidebar to fold it to its ico
 
 **Only you can do** lists steps that only you can take, such as signing in somewhere, and choices an agent is waiting for on its screen. Click its title, or **Needs you**, to close the section; it stays closed until you open it again.
 
+Since v0.1.49, each project's Concierge rechecks the steps that came from a message while Yoke is open. One that's already done, or that your Autonomy setting lets agents decide, is crossed out with the reason, and no longer counted. **Undo** puts it back. The others say what to do in one line.
+
 *For builders and engineers:*
 
 **Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. Since v0.1.47 a question in a reply can also clear once its task no longer needs you (see [Chat](https://yoke.is/docs/chat-and-board#chat)). The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
@@ -781,6 +783,8 @@ A question waiting on you, or a blocked task under **Tasks that need you**, open
 **Collapse the sidebar**, at its top, folds it to a 56-pixel rail of icons; **Open the sidebar** brings it back. Folded, each button's name is its tooltip, a project's square carries a dot for new lines or mentions (the counts are in its tooltip), and the Inbox is a bell with its count. The count is red while something in the Inbox is unread, and white once you've seen everything. The fold is saved for this window with the panes' widths.
 
 **Only you can do** lists each step an agent left for you, with **Mark handled** (**Undo** puts it back), and each choice an agent is waiting for on its screen. **Needs you** and **Only you can do** both start open (since v0.1.43), and Yoke remembers on this Mac which you closed. The top bar says whose Inbox it is, such as "Ana's Inbox"; clicking that clears a search and shows the whole Inbox.
+
+Since v0.1.49, the Concierge's scheduled review of blocked tasks also rechecks the steps under **Only you can do** that came from a message, up to 60 at a time, and its own questions that you haven't answered. It marks a step handled when it's settled, or when Autonomy lets agents decide it and they did, and gives the reason. A step you put back with **Undo** isn't rechecked, and neither is another agent's question. The reviews use the Concierge's own AI plan, and Stop pauses them ([how often they run](https://yoke.is/docs/agents#work-order)).
 
 ## Chat
 
@@ -847,6 +851,8 @@ To ask a different project's Concierge, type **@** and pick it from the list.
 To write to someone on the Yoke team, type **@** and pick a person marked **Yoke support**. A conversation with them opens beside your project. What you write there goes to that person, not into the project's chat, and Yoke's server can read it ([what yoke.is keeps](https://yoke.is/docs/privacy#sign-in)). You need to be signed in to Yoke.
 
 To jump anywhere, press `⌘K` or click **Search** in the sidebar, then type part of a project, task, agent, Settings section or chat message and press `Return`. A task opens on its project's Board, and a message opens in its chat. Every other shortcut is listed under [Keyboard shortcuts](https://yoke.is/docs/chat-and-board#shortcuts).
+
+`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). In a project you were invited to, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return**. It covers every box you write a message in, on this Mac, and a line under the box names the keys.
 
 When an agent replies with a table, it shows as a real table; a wide one scrolls inside the message. An agent's name in chat shows as a small badge with its icon: click it to watch that agent's screen.
 
@@ -928,7 +934,7 @@ The composer's **Take a screenshot** button captures a region you drag out and a
 
 `⌘⇧2` does the same from any app, with Yoke in the background: drag out a region and it's attached to the project on screen in Yoke. It needs the same Screen Recording permission, and takes nothing while everything is stopped.
 
-Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and `Return` work on an empty box, and the message is the list of attached files.
+Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and the [key that sends](https://yoke.is/docs/chat-and-board#send-key) work on an empty box, and the message is the list of attached files.
 
 Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. Since v0.1.40, the arrows at the sides, or `←` and `→`, go through a message's pictures and PDFs, the ones waiting in the message box, or a task's Media, and the viewer says which one is shown ("2 of 4"). A picture zooms up to 8 times its fitted size with a pinch, `⌘`-scroll, a double-click or **+** and **−**, and drags to move around; a PDF scrolls and doesn't zoom. A sent picture's file name sits under it: on the Owner's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Since v0.1.41, a message, task description or comment that holds only a picture's data as text shows the picture too, or "This image can't be shown." In a project you were invited to, a picture loads when it comes near the view, in a space already kept for it. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the Owner's Mac.
 
@@ -987,6 +993,7 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 | `⌘⇧D` | Deploy |
 | `⌘⇧M` | Memory (in the sidebar) |
 | `⌘L` | Message box |
+| `↩` or `⌘↩` | In a message box: send, whichever you [chose](https://yoke.is/docs/chat-and-board#send-key) (`↩` unless you change it) |
 | `⌥↩` | In the message box: steer a busy agent, so your words go into its current work |
 | `⌘⇧2` | From any app: take a screenshot and attach it to the project on screen |
 | `⌘N` | New project |
@@ -998,6 +1005,8 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 | `⌘/` | Show all shortcuts |
 
 In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` moves between the search field and its close button, and `Esc` closes it. Search also offers actions: Open Chat, Board, Library or Memory, Focus message box, Add agents, Invite people, Open Settings, Add project and Report a problem.
+
+Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, `Tab` stays inside it, and closing it puts you back where you were. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
 
 Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
 
