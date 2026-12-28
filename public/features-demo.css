@@ -218,8 +218,11 @@
 .yk.yk-frame { --sub-bar-h: 37px; }
 
 /* v0.1.20 cards: the Library page and Add agent's row, sized to a mini frame. */
-.yk.frame-library .library { padding: 12px 14px; overflow: hidden; }
-.yk.frame-library .lib-items { max-height: 74px; overflow: hidden; }
+.yk.frame-library { height: auto; min-height: 230px; }
+.yk.frame-library .library { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; }
+/* The list's first row, whole: two items, or one on a phone, where the list has one column. */
+.yk.frame-library .lib-head ~ .lib-items .lib-item:nth-child(n+3) { display: none; }
+@media (max-width: 520px) { .yk.frame-library .lib-head ~ .lib-items .lib-item:nth-child(n+2) { display: none; } }
 .yk.frame-model .whats-new.dialog { margin: 16px; }
 .yk.frame-palette { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .frame-palette .command-palette { width: 100%; max-height: none; }
@@ -230,8 +233,6 @@
 .frame-account button { cursor: default; }
 .frame-autonomy .autonomy textarea { width: 100%; box-sizing: border-box; resize: none; }
 .yk.frame-library-labels .library { padding: 14px; }
-.yk.frame-library-labels .lib-items { max-height: none; }
 .yk.frame-library-labels .lib-actions { display: none; }
 .yk.frame-library-open .library { padding: 14px; }
-.yk.frame-library-open .lib-items { max-height: none; }
 .yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }
