@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.48. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.49. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -404,7 +404,7 @@ It can do more of that for you. Tick **Review blocked tasks and assign ready wor
 
 Each message's preamble gives the Concierge the work order (priority, then the parent epic's rank on the Board, then unranked epics by priority and age, then tasks with no epic, then oldest first) and one command that lists ready, unclaimed tasks in that order. Each ticket it writes ends with a command the agent runs when its work is done: it claims the first task in that order the agent can take (never one labelled `needs-you` or `risk:very-high`, and skipping one another agent claimed first), queues it to itself, and drops the claim if queuing fails. It runs only while the Mac has room: at least a quarter of its memory free and the CPU under 85% busy over about four seconds; missing output counts as no room. The Concierge hands a task out itself only when that takes judgement or an agent is sitting idle. It never changes an epic's rank.
 
-Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop.
+Yoke looks for changed blocked or `needs-you` tasks each minute and asks the Concierge to review them at most every 5 minutes; with nothing changed, it waits 1 hour, then longer, up to 8. Tasks waiting only on another task don't prompt a review, and none is sent with AI Enabled off or under Stop. Since v0.1.49 these reviews run from when Yoke opens (before, only after a Stop and a Resume), and also recheck [what waits in your Inbox](https://yoke.is/docs/chat-and-board#inbox), even when no task does.
 
 With **Review blocked tasks and assign ready work** on, a project with **Keep improving this project** ticked gets one review every 15 minutes instead. It also covers tasks waiting on another task, and epics. The Concierge may then give ready tasks to the project's idle agents, but not epics, retro lessons, tasks someone already has, or tasks labelled `needs-you`, `blocked` or `risk:very-high`. It hands nothing out when Autonomy asks before low-risk actions (as at Intern) or when the project shares its swarm with another. A pass with nothing to review or hand out sends the Concierge nothing.
 
@@ -574,7 +574,7 @@ You can type to the Concierge, or talk. Speech is turned into text on your Mac.
 
 Below the message box are three choices:
 
-- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line.
+- **Send**: the microphone is off. Type, then press `Return` or click **Send**. Hold `Shift` and press `Return` for a new line. You can [make ⌘Return the key that sends](https://yoke.is/docs/chat-and-board#send-key) instead.
 - **Push to talk**: like a walkie-talkie. Hold down the `Fn` (Globe) key at the bottom left of your keyboard, speak, and let go. Your words are sent when you let go. To hold a different key, choose it in **Settings → Push to talk**.
 - **Speak**: just talk. Yoke listens the whole time and sends your message when you pause.
 
@@ -584,7 +584,7 @@ Yoke remembers the one you picked.
 
 | Mode | Mic | How a message goes out |
 | --- | --- | --- |
-| **Send** (default) | Off | `Return` or the Send button; `Shift`+`Return` for a newline. |
+| **Send** (default) | Off | The [key that sends](https://yoke.is/docs/chat-and-board#send-key) (`Return` unless you change it) or the Send button; `Shift`+`Return` for a newline. |
 | **Push to talk** | While held | Hold the talk key anywhere in the window (or hold the button) and release to send. The key is `Fn` unless you choose left `⌘`, right `⌘` or right `⌥` in **Settings → Push to talk**. |
 | **Speak** | Always on | Sends itself after you pause, with a countdown you can stop. |
 
@@ -596,7 +596,7 @@ Modes are **Send**, **Push to talk** and **Speak**; default Send, persisted in l
 
 *For newcomers:*
 
-In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` while the bar fills, or end with **"send it"**.
+In Speak, the words you say appear at the end of your message as you talk, a shade lighter until Yoke is sure of them. When you stop, a bar fills up with **Sending in …** so you can see it's about to go. A finished sentence goes after about 3 seconds; if you trail off mid-sentence, it waits about 10. Keep talking and it waits. Start typing and it pauses. To send right away, press `Return` (or `⌘Return`, if that's the key you send with) while the bar fills, or end with **"send it"**.
 
 While a reply is read aloud, the microphone is off, so Yoke doesn't take its own voice for yours. It comes back on when the reply ends.
 
@@ -606,7 +606,7 @@ Very short sounds like "yeah" or "um" are never sent on their own. If you'd rath
 
 While a reply plays aloud, Speak and Push to talk close the microphone and the bar says "Paused while Yoke speaks". Your draft stays, and the microphone opens again when playback ends. A countdown the reply interrupted starts over.
 
-Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with `.`, `?` or `!`, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. `Return` sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The **Auto-send** switch appears only in Speak; it's on by default (off for invited people).
+Live words are drawn in a lighter shade right after the draft's last character, and join it at each pause. After a pause, "Sending in 3s" counts down as the bar fills: 3 s when the draft ends with `.`, `?` or `!`, and 10 s otherwise, including after a trailing word such as "and", "to" or "um" and after an ellipsis. Talking cancels it; typing or moving the caret pauses it ("Paused while you type") and it restarts from a full wait 1 s after your last keystroke. The [key that sends](https://yoke.is/docs/chat-and-board#send-key) sends at once while it counts, even with the focus outside the message box, unless it's on a link or another control, or a dialog is open. A draft you typed into still sends on the 3 s wait if it ends a sentence. Ending with "send it" sends after about a second. Drafts under two words, and drafts of only filler ("yeah", "mm-hmm", "um", "okay"), never auto-send. The **Auto-send** switch appears only in Speak; it's on by default (off for invited people).
 
 ## Replies read aloud in Speak
 
@@ -770,6 +770,8 @@ Need more room? Click the button at the top of the sidebar to fold it to its ico
 
 **Only you can do** lists steps that only you can take, such as signing in somewhere, and choices an agent is waiting for on its screen. Click its title, or **Needs you**, to close the section; it stays closed until you open it again.
 
+Since v0.1.49, each project's Concierge rechecks the steps that came from a message while Yoke is open. One that's already done, or that agents decided because your Autonomy setting lets them, is crossed out with the reason, and no longer counted. **Undo** puts it back. The others say what to do in one line.
+
 *For builders and engineers:*
 
 **Inbox** covers the chats of every project in your sidebar, and its count is the number of items. An item is in one list only, the first it fits: **Needs you** (the questions the chat marks as waiting on you), **Mentions** (`@` and your name) or **New in your threads** (final answers to your messages). A question in a reply clears when you next write in that project's chat, whoever you write to; one that another agent sent you stays until you write to that agent. Since v0.1.47 a question in a reply can also clear once its task no longer needs you (see [Chat](https://yoke.is/docs/chat-and-board#chat)). The other two lists clear once that project's chat has been on screen with Yoke in front, or when you click **Mark all read**. **Tasks that need you** lists blocked tasks you're Accountable for or Informed on, and tasks labelled `needs-you`.
@@ -781,6 +783,8 @@ A question waiting on you, or a blocked task under **Tasks that need you**, open
 **Collapse the sidebar**, at its top, folds it to a 56-pixel rail of icons; **Open the sidebar** brings it back. Folded, each button's name is its tooltip, a project's square carries a dot for new lines or mentions (the counts are in its tooltip), and the Inbox is a bell with its count. The count is red while something in the Inbox is unread, and white once you've seen everything. The fold is saved for this window with the panes' widths.
 
 **Only you can do** lists each step an agent left for you, with **Mark handled** (**Undo** puts it back), and each choice an agent is waiting for on its screen. **Needs you** and **Only you can do** both start open (since v0.1.43), and Yoke remembers on this Mac which you closed. The top bar says whose Inbox it is, such as "Ana's Inbox"; clicking that clears a search and shows the whole Inbox.
+
+Since v0.1.49, the Concierge's scheduled review of blocked tasks also rechecks the steps under **Only you can do** that came from a message, up to 60 at a time, and its own questions that you haven't answered. It marks a step handled when it's settled, or when Autonomy lets agents decide it and they did, and gives the reason. A step you put back with **Undo** isn't rechecked, and neither is another agent's question. The reviews run at most every 5 minutes; with nothing changed, Yoke waits 1 hour, then longer, up to 8. A project where **Review blocked tasks and assign ready work** applies has [a schedule of its own](https://yoke.is/docs/agents#work-order). All these reviews use the Concierge's own AI plan, and Stop pauses them.
 
 ## Chat
 
@@ -854,7 +858,7 @@ Changed your mind? While your message is waiting or being worked on, click the t
 
 Wrote to an agent that's busy with something else? The line under your message says so and offers **Interrupt**, which stops the agent in the middle of what it's doing. Yoke asks first, because the step it's on is lost; **Keep working** leaves it alone. Changes it had already made stay. The agent then waits until you click **Tell it to go on**. You can interrupt any agent you @-mentioned, but not a Concierge, and only on the Mac hosting the project.
 
-To change an agent's course while it works, without stopping it, type **@** and its name, then one line, such as "@app use the blue button instead", and press `⌥↩` (Option and Return) instead of Return. Yoke types your line straight into what the agent is doing, and the chat shows **Steered** under it. A steer is words only, and goes to an agent you name, not the Concierge. If the agent is asking you something, answer that first: Yoke won't steer it then. To send a file, picture or quote, press Return and the message waits for the agent's turn instead.
+To change an agent's course while it works, without stopping it, type **@** and its name, then one line, such as "@app use the blue button instead", and press `⌥↩` (Option and Return). Yoke types your line straight into what the agent is doing, and the chat shows **Steered** under it. A steer is words only, and goes to an agent you name, not the Concierge. If the agent is asking you something, answer that first: Yoke won't steer it then. To send a file, picture or quote, send it with the [key that sends](https://yoke.is/docs/chat-and-board#send-key), and the message waits for the agent's turn instead.
 
 To show an agent something on your screen, click the screenshot button next to the paperclip in the message box and drag over the part you want. The first time, macOS asks whether Yoke may record your screen: say yes. If you said no, open **System Settings → Privacy & Security → Screen Recording**, turn Yoke on, then reopen Yoke. If Yoke isn't in that list, click **+** and choose Yoke in Applications.
 
@@ -898,6 +902,10 @@ You can type **@** and the name of an agent an Admin added from their own Mac, t
 
 An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Sketch** opens the image on the canvas so you can draw on it and send it back.
 
+*For newcomers, builders and engineers:*
+
+`Return` sends your message, and `Shift` with `Return` adds a line. If you'd rather not send one by accident, open **Settings** and, under **Sending messages**, choose **⌘Return sends, Return adds a line** (since v0.1.49). If Settings isn't offered, click your name at the bottom of the sidebar and choose **Send messages with ⌘Return** (**Ctrl+Return** in a browser that isn't on a Mac). It covers every box you write a message in, on this Mac or in this browser, and a line under the box names the keys.
+
 *For builders:*
 
 The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
@@ -918,7 +926,7 @@ The trash can behind the working dots cancels a message you sent, to a Concierge
 
 A message to an @-mentioned agent that's on other work reads "Waiting for X, who is busy", with **Interrupt**. It asks first: "Escape ends X's current turn mid-step, and the step under way is lost." **Interrupt** then presses Escape in that agent's session, and **Keep working** backs out; unanswered, the question goes away after 15 seconds. The chat notes who interrupted the agent and when. No answer comes until the agent is told to go on, so your latest message to it offers **Tell it to go on** once it's idle. Yoke presses nothing when the agent is waiting on a question, is blocked or isn't in the middle of a turn, or when its screen can't be read. Only the Owner can interrupt, and never a Concierge.
 
-`⌥↩` in the composer steers instead of queueing: a message that starts with one agent's **@name** is typed into that agent's current work, and its line reads "Steered: typed into X's current work". A steer is one line of at most 500 characters, with no attachment, paste, task reference or quote, and goes to one agent, not a Concierge. Yoke refuses it while the agent is at a question or blocked, since the line could answer the prompt; answer the prompt first, or press `Return` to queue the message. The Owner steers; in a shared project, so can an Admin.
+`⌥↩` in the composer steers instead of queueing: a message that starts with one agent's **@name** is typed into that agent's current work, and its line reads "Steered: typed into X's current work". A steer is one line of at most 500 characters, with no attachment, paste, task reference or quote, and goes to one agent, not a Concierge. Yoke refuses it while the agent is at a question or blocked, since the line could answer the prompt; answer the prompt first, or use the [key that sends](https://yoke.is/docs/chat-and-board#send-key) to queue the message. The Owner steers; in a shared project, so can an Admin.
 
 The chat opens with its newest 30 turns and draws the rest of the newest 100 once you scroll up and stop. **Show 100 earlier (N more)** at the top adds up to 100 more and keeps your scroll position; scrolled up, new turns arrive below without moving the view. A message opened from Memory, the Board or a reference is drawn and highlighted even if it's older than what's shown, and a question waiting on you is always drawn. A message from the last 7 days that @-mentions you has a blue mark on the line at the right edge until you read it; since v0.1.42 one older than what's shown isn't drawn, and all of those share one mark at the top ("Mentions you: … (and 2 more above)"), which opens the nearest.
 
@@ -928,7 +936,7 @@ The composer's **Take a screenshot** button captures a region you drag out and a
 
 `⌘⇧2` does the same from any app, with Yoke in the background: drag out a region and it's attached to the project on screen in Yoke. It needs the same Screen Recording permission, and takes nothing while everything is stopped.
 
-Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and `Return` work on an empty box, and the message is the list of attached files.
+Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and the [key that sends](https://yoke.is/docs/chat-and-board#send-key) work on an empty box, and the message is the list of attached files.
 
 Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. Since v0.1.40, the arrows at the sides, or `←` and `→`, go through a message's pictures and PDFs, the ones waiting in the message box, or a task's Media, and the viewer says which one is shown ("2 of 4"). A picture zooms up to 8 times its fitted size with a pinch, `⌘`-scroll, a double-click or **+** and **−**, and drags to move around; a PDF scrolls and doesn't zoom. A sent picture's file name sits under it: on the Owner's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Since v0.1.41, a message, task description or comment that holds only a picture's data as text shows the picture too, or "This image can't be shown." In a project you were invited to, a picture loads when it comes near the view, in a space already kept for it. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the Owner's Mac.
 
@@ -987,6 +995,7 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 | `⌘⇧D` | Deploy |
 | `⌘⇧M` | Memory (in the sidebar) |
 | `⌘L` | Message box |
+| `↩` or `⌘↩` | In a message box: send, whichever you [chose](https://yoke.is/docs/chat-and-board#send-key) (`↩` unless you change it) |
 | `⌥↩` | In the message box: steer a busy agent, so your words go into its current work |
 | `⌘⇧2` | From any app: take a screenshot and attach it to the project on screen |
 | `⌘N` | New project |
@@ -998,6 +1007,8 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 | `⌘/` | Show all shortcuts |
 
 In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` moves between the search field and its close button, and `Esc` closes it. Search also offers actions: Open Chat, Board, Library or Memory, Focus message box, Add agents, Invite people, Open Settings, Add project and Report a problem.
+
+Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, and `Tab` stays inside it. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
 
 Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
 
@@ -1443,15 +1454,17 @@ Added in v0.1.37: be in several projects other people share with you at once.
 
 Changed in v0.1.39: one row makes a secret link for any role, and **Invite history** lists the links and invites. You can ask an agent for a secret link too.
 
+Changed in v0.1.49: when Yoke can’t email an invite, it turns that invite’s link off and offers **Copy invite link**.
+
 *For newcomers and builders:*
 
 1. Click **Invite people** in the bar at the top of the window (`⌘⇧I`). **Share this Project** opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser.
 2. Under **Share a secret link**, pick a role: **Admin** (full access), **Team lead** (can add, like a Collaborator, and can change some of the [Library](https://yoke.is/docs/chat-and-board#library)), **Collaborator** (can add, can't delete) or **Viewer** (can only view). Click **Create secret link**: Yoke copies the link, and you send it. Anyone who opens it joins at once with that role, so share it only with people you'd let in. To make a link that stops working after a while, choose how long under **Expiry** first; the default is **Never**. If that role already has a live link, you get that one.
 3. **Invite history**, below, lists the project's secret links and single-use invites: who made each one, whether it's open, used, expired or revoked, and who joined through it. For a secret link, copy it there, change how long it lasts, or revoke it. Each role has one link, and it keeps working until it expires or you revoke it. Revoking stops anyone else joining with it; people already in stay until you remove them.
 
-To invite one person instead, use **Invite by email**: pick the role, type their address and click **Email invite**. Yoke emails them the invite from Yoke’s address, with your name in the message. If Yoke can’t send it, the invite opens in your own mail app for you to send. The link works once within 7 days. The first person to use it can ask to join and waits for your approval. When they've opened it, a card at the end of the project's chat says they're waiting to join, and the project's [square](https://yoke.is/docs/projects#lights) turns red. Click **Admit \<name>** there, or under **People**. If they leave first, their Yoke tells yours, and the card goes.
+To invite one person instead, use **Invite by email**: pick the role, type their address and click **Email invite**. Yoke emails them the invite from Yoke’s address, with your name in the message. If Yoke can’t send it, Share says so, turns that invite’s link off and offers **Copy invite link**, which makes a new link for you to send yourself. An invite’s link works once within 7 days. The first person to use it can ask to join and waits for your approval. When they've opened it, a card at the end of the project's chat says they're waiting to join, and the project's [square](https://yoke.is/docs/projects#lights) turns red. Click **Admit \<name>** there, or under **People**. If they leave first, their Yoke tells yours, and the card goes.
 
-**People** lists everyone in the project with their role. **Remove** takes someone out. Invited addresses are listed during this Yoke session as **Emailed** or **Mail opened**. Click the X to withdraw an invite and stop its link from working. If someone already used it, click **Remove** by their name to take them out. After this session, **Invite history** still lists each invite you haven't withdrawn, until 30 days after it expires, by its role and without the address; **Revoke all links** there stops every open link and invite.
+**People** lists everyone in the project with their role. **Remove** takes someone out. Invited addresses are listed during this Yoke session as **Emailed**, or as **Link copied** when you copied the link to send yourself (**Link made** if it couldn’t be copied). Click the X to withdraw an invite and stop its link from working. If someone already used it, click **Remove** by their name to take them out. After this session, **Invite history** still lists each invite you haven't withdrawn, until 30 days after it expires, by its role and without the address; **Revoke all links** there stops every open link and invite.
 
 A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Admin added. An **Admin** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, sharing the project (see below), and seeing its [People](https://yoke.is/docs/multiplayer#people), what your [Memory](https://yoke.is/docs/chat-and-board#memory) found in the chat and, since v0.1.45, your agents' [latest pictures](https://yoke.is/docs/agents#pictures). Since v0.1.34, an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval. You can remove any of them in the agents panel. Admins, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Use](https://yoke.is/docs/chat-and-board#views).
 
@@ -1467,7 +1480,7 @@ People you invite don't need to be on your team, only signed in to Yoke. A proje
 
 *For engineers:*
 
-Each invite carries a role: `owner`, `collaborator` (the default) or `viewer`. A Viewer can read canvases and send presence. The relay also lets a Viewer ask for the room key when joining by a single-use link. The Owner's app, which holds the room key, refuses a Viewer's messages and canvas changes and puts back any canvas element a Collaborator deletes. **Email invite** has the relay send a single-use link through [Resend](https://resend.com) ([what each service receives](https://yoke.is/docs/privacy#email-invites)). When the relay can’t send it, Yoke opens a draft in the Owner’s mail app. The email includes the project’s name, the role and the link. The link carries a one-time token and leaves out the room key.
+Each invite carries a role: `owner`, `collaborator` (the default) or `viewer`. A Viewer can read canvases and send presence. The relay also lets a Viewer ask for the room key when joining by a single-use link. The Owner's app, which holds the room key, refuses a Viewer's messages and canvas changes and puts back any canvas element a Collaborator deletes. **Email invite** has the relay send a single-use link through [Resend](https://resend.com) ([what each service receives](https://yoke.is/docs/privacy#email-invites)). When the relay doesn’t confirm it was sent, Yoke withdraws that invite, and **Copy invite link** makes a new single-use one with the same role. If Yoke can’t withdraw it either, Share says its link may still work and how to turn it off. The email includes the project’s name, the role and the link. The link carries a one-time token and leaves out the room key.
 
 A reusable secret link has the room key in its fragment, as in `https://yoke.is/join/<room>#k=<key>&i=<secret>`. A single-use link has the fragment `#i=<secret>&w=<token>`. The room key is [sent when the Owner admits the person](https://yoke.is/docs/privacy#rooms). Either kind can also use `yoke://join/…`. The fragment can include `&relay=`, and `&r=` and `&n=` carry the role and the project's name for the join page. A room on a relay you set with `YOKE_RELAY` keeps that relay's own address. Yoke follows `relay=` only to one of its own relays or the one you've set, because your sign-in goes there. The role in the link is only what the page says; the relay holds the real one. A secret link is a reusable invite: at most one per role, with no expiry unless the Owner picks one (**Expiry**, or **New links last** in an Admin's own list, from 1 minute to 1 year), and the relay admits whoever redeems it at once with its role, until it expires or the Owner revokes it (`room_link`, `room_links`, `room_link_revoke`). Its row in **Invite history** lists the people in the room through that link. An email invite is single use, valid 7 days, and admission is manual. When someone invited leaves, their Yoke tells the relay with their own sign-in (`POST /api/rooms/<room>/leave`), once and not while everything is stopped. If they were still waiting, the relay forgets them and what they sent, and the Owner's card goes; someone already admitted stays until the Owner removes them. Yoke v0.1.21 and earlier don't send it. The Owner's app holds an admitted person's message to the agents until the Owner presses Approve or Deny, unless the agent it's for takes their messages without Approve.
 
@@ -1525,7 +1538,7 @@ When you share a message, task or epic with a secret link, someone who opens it 
 
 The shared item's page offers **Request to join** to a signed-in reader who isn't in the project: beside its links, and in the prompt that **Post** opens. A request records who asked (name, email and photo) and from which share; it lets no one in, and neither does the item's link. Each account has one request per project: asking again adds no second request and doesn't change its status, and a dismissed request still reads "Requested" to the person who sent it. A project holds up to 50 open requests; past that, the page tells the reader to ask whoever sent the link.
 
-In People, each request reads "Asked from" the item (`msg-…`, `task-…` or `epic-…`), or "Asked from a shared link" when this Mac doesn't have that link, and "Removed before" when you removed them earlier. **Admit** sends a Viewer invite by email, or opens it in your mail app when Yoke can't send it, and the row then reads **Invite sent**. Its **Undo** withdraws the invite and keeps the request open. An answered request has no card in the chat.
+In People, each request reads "Asked from" the item (`msg-…`, `task-…` or `epic-…`), or "Asked from a shared link" when this Mac doesn't have that link, and "Removed before" when you removed them earlier. **Admit** sends a Viewer invite by email, and the row then reads **Invite sent**. Its **Undo** withdraws the invite and keeps the request open. If Yoke can't send the email, it turns that invite's link off, the request is open again, and **Copy invite link** makes a new Viewer link for you to send yourself; whoever uses that one waits for your **Admit**. If it can't turn the link off either, the row still reads **Invite sent**, and Share asks you to press **Undo**. An answered request has no card in the chat.
 
 *For engineers:*
 
@@ -1698,7 +1711,7 @@ Yoke stores the messages you exchange with its support team through **Send DM** 
 
 *For newcomers:*
 
-When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, your own mail app opens with a draft for you to send.
+When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, it says so and offers **Copy invite link** (since v0.1.49), so you can send a new link yourself.
 
 *For builders:*
 
@@ -1726,7 +1739,7 @@ Diagnostics go too: your macOS version, your Mac's type of chip and Yoke's recen
 
 What stays readable is Yoke's own fixed wording, with times, counts, durations, status codes, Yoke's own ids, the kinds of errors and, for a crash, the place in Yoke's own code. Before v0.1.45, Yoke hid only text that looked like a key or a password and could miss some, so a report from an earlier version can also hold names, file paths, email addresses, answers you picked and words from a chat.
 
-**Create ticket** in Help is different: it needs your Yoke sign-in and sends it to yoke.is, with your message, a subject made from its first line, and your Yoke version. It sends no diagnostics. Nothing goes until you press **Create ticket** under what you wrote, or Return in the box. yoke.is takes your email address from your Yoke account, and keeps the address and your account ID with the ticket. Until you close the ticket's panel, Yoke checks for answers about every 30 seconds. Those checks, and your answers, use the ticket's private link and not your sign-in. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0.1.37, kept as [messages with that team](https://yoke.is/docs/privacy#sign-in) are; before v0.1.37 it opened the same kind of ticket. Versions that show support tickets in the Inbox make a separate check for those, with your sign-in ([what it gets](https://yoke.is/docs/privacy#network)). **View all your tickets**, since v0.1.48, sends your sign-in to yoke.is whenever it reads the list, and gets back each ticket's number, subject, kind, status, private link, when it was made and last changed, and whether it was made from your account. The list has the tickets made from your account, and those made without signing in to an email address your account has verified. Yoke doesn't save the list on your Mac.
+**Create ticket** in Help is different: it needs your Yoke sign-in and sends it to yoke.is, with your message, a subject made from its first line, and your Yoke version. It sends no diagnostics. Nothing goes until you press **Create ticket** under what you wrote, or the [key that sends](https://yoke.is/docs/chat-and-board#send-key) in the box. yoke.is takes your email address from your Yoke account, and keeps the address and your account ID with the ticket. Until you close the ticket's panel, Yoke checks for answers about every 30 seconds. Those checks, and your answers, use the ticket's private link and not your sign-in. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0.1.37, kept as [messages with that team](https://yoke.is/docs/privacy#sign-in) are; before v0.1.37 it opened the same kind of ticket. Versions that show support tickets in the Inbox make a separate check for those, with your sign-in ([what it gets](https://yoke.is/docs/privacy#network)). **View all your tickets**, since v0.1.48, sends your sign-in to yoke.is whenever it reads the list, and gets back each ticket's number, subject, kind, status, private link, when it was made and last changed, and whether it was made from your account. The list has the tickets made from your account, and those made without signing in to an email address your account has verified. Yoke doesn't save the list on your Mac.
 
 *For engineers:*
 
@@ -2082,7 +2095,7 @@ Design principles: [Every human superpower](https://yoke.is/principles/every-hum
 
 ### Email invite
 
-Yoke emails invites, falling back to a draft in your mail app. New single-use invites need Yoke v0.1.23 for Mac or later.
+Yoke emails the invite for you. If it can’t, it says so, and **Copy invite link** makes a new link to send yourself. New single-use invites need Yoke v0.1.23 for Mac or later.
 
 ### Assign a task to anyone
 

@@ -630,6 +630,15 @@
 .yk .ticket-number:hover { background: var(--side-hover); }
 .yk .ticket-created .ticket-copy { margin-left: auto; padding: 4px 10px; font-size: 12px; }
 .yk .ticket-status { font-size: 12px; }
+.yk .ticket-all { align-self: flex-start; font-size: 12px; }
+.yk .ticket-list { display: flex; flex-direction: column; gap: 10px; outline: none; }
+.yk .ticket-list-act { align-self: flex-start; }
+.yk .ticket-rows { list-style: none; margin: 0; padding: 0; }
+.yk .ticket-rows li + li { border-top: 1px solid var(--rule); }
+.yk .ticket-row { display: block; width: 100%; padding: 10px 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.yk .ticket-row:hover { background: var(--side-hover); }
+.yk .ticket-row-name { display: block; margin-bottom: 2px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.yk .ticket-row-state.answered { font-weight: 600; }
 .yk .ticket-lines { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 12px; }
 .yk .ticket-line { display: flex; flex-direction: column; gap: 3px; max-width: 85%; }
 .yk .ticket-line.mine { align-self: flex-end; text-align: right; }
@@ -1042,7 +1051,7 @@
 .yk .form-view .add-form h2, .yk .add-own { margin: 0; font-size: 16px; }
 .yk .form-view:not(.welcome) > .add-form + .add-form, .yk .add-own { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
 .yk .add-own { width: min(520px, 100% - 64px); margin: 28px auto 14px; }
-.yk .add-form button:disabled { opacity: 0.55; cursor: default; }
+.yk .add-form button:is(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: default; }
 .yk .errors, .yk .error { color: var(--danger); }
 .yk .empty { display: grid; place-items: center; align-content: center; gap: 8px; color: var(--muted); }
 .yk .chat-start { margin: 56px 0 24px; display: grid; gap: 10px; justify-items: start; }
@@ -1601,6 +1610,7 @@
 .yk .hands-list > li { padding: 12px; border: 1px solid var(--rule); border-radius: 6px; }
 .yk .hands-list h3 { margin: 0 0 4px; font-size: 14px; }
 .yk .hands-list ol { padding-left: 20px; }
+.yk .hands-todo { margin: 8px 0 0; font-weight: 600; }
 .yk .hands-list .handled h3 { text-decoration: line-through; }
 .yk .hands-list > li > button { border-radius: 4px; padding: 5px 10px; background: var(--ink); color: var(--white); }
 .yk .inbox-card h2 { margin: 0 32px 2px 0; font-size: 16px; }
@@ -1833,8 +1843,8 @@
 .yk .remote-cook-state { margin: 6px 0 10px; }
 .yk .remote-switch { margin: -4px 0 10px; }
 .yk .keep-improving { display: flex; gap: 6px; align-items: center; margin: -4px 0 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
-.yk .more-btn { display: none; width: 24px; height: 22px; border-radius: 5px; color: var(--faint); align-items: center; justify-content: center; }
-.yk .agent:hover .more-btn, .yk .agent:focus-within .more-btn, .yk .more-btn[aria-expanded="true"], .yk .session-group .more-btn { display: inline-flex; }
+.yk .more-btn { display: inline-flex; position: absolute; right: 0; clip-path: inset(50%); width: 24px; height: 22px; border-radius: 5px; color: var(--faint); align-items: center; justify-content: center; }
+.yk .agent:hover .more-btn, .yk .agent:focus-within .more-btn, .yk .more-btn[aria-expanded="true"], .yk .session-group .more-btn { position: static; clip-path: none; }
 .yk .more-btn svg { width: 15px; height: 15px; }
 .yk .more-btn:hover, .yk .more-btn[aria-expanded="true"] { background: rgb(var(--tint) / 0.06); color: var(--ink); }
 .yk .agent-menu { position: absolute; z-index: 5; top: 26px; right: 0; display: flex; flex-direction: column; min-width: 160px; padding: 4px; background: var(--white); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(var(--shade) / 0.12); }
@@ -2078,7 +2088,7 @@
 .yk .board-view .task-meta { flex: 0 1 auto; min-height: 0; max-height: 55%; overflow-y: auto; padding: 0 20px 12px; }
 .yk .board-view .task-meta:last-child { flex: 1; max-height: none; }
 .yk .board-view .task-chat { flex: 1 1 96px; min-height: 96px; overflow-y: auto; border-top: 1px solid var(--b-rule); padding: 12px 20px; }
-.yk .board-view .task-compose { flex: none; padding: 8px 20px 14px; }
+.yk .board-view .task-compose { flex: none; padding: 8px 20px 4px; }
 @container task-drawer (max-width: 320px) {
   .yk .board-view :is(.task-top, .task-meta, .task-chat, .task-compose) { padding-inline: 12px; }
 }

@@ -404,3 +404,19 @@ test("admin page: served by the Worker with Clerk from the trusted issuer only, 
   const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
   assert.match(toml, /run_worker_first = \[[^\]]*"\/admin", "\/admin\/"/, "the Worker serves /admin before static assets");
 });
+
+for (const [who, path, token] of [["an admin", "/api/admin/tickets", ADMIN], ["the support group", "/api/support/tickets", "tok-mark"]]) {
+  test(`${who} can't read a ticket's diagnostics from 90 days after it is resolved, even before the daily cleanup`, async () => {
+    const s = setup();
+    await s.addMember("user_mark", "Mark");
+    const read = async (ms) => {
+      const id = await s.ticket("Crash");
+      s.db.prepare("UPDATE tickets SET status = 'resolved', diagnostics = 'log tail', resolved_at = ?1 WHERE id = ?2")
+        .run(new Date(Date.now() - 90 * 86400e3 - ms).toISOString(), id);
+      const r = await s.req(`${path}/${id}`, { token });
+      return [r.status, r.body.ticket.diagnostics];
+    };
+    assert.deepEqual(await read(60e3), [200, null]);
+    assert.deepEqual(await read(-60e3), [200, "log tail"], "a minute before, it is still there");
+  });
+}
