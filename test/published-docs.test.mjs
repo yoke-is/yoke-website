@@ -466,11 +466,12 @@ test("the docs follow what v0.1.46 changed", async () => {
  const says = {
   "features.html": [/Yoke v0\.1\.46 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.46</, /What's new in 0\.1\.46</, /Labels in the Library/],
   "docs/agents.html": [/keeps that order when a project's agents aren't running, with the message about it under This Mac/, /press All agents to see that list/, /once you sign in Yoke asks whether those agents are yours/],
-  "docs/chat-and-board.html": [/is tinted blue across its width since v0\.1\.46/, /The card scrolls, so you can read long replies in full and up to the newest 20/, /Yoke labels sketches, images and HTML pages by itself/, /adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item/, /up to 20 labels of your own, each up to 40 characters/],
+  "docs/chat-and-board.html": [/is tinted blue across its width since v0\.1\.46/, /The card scrolls, so you can read long replies in full and up to the newest 20/, /Yoke labels sketches, images and HTML pages by itself/, /adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item/, /up to 20 labels of your own, each up to 40 characters/, /Since v0\.1\.46 it leaves Unread too once you've read it, and a red line above the list, such as "1 thread you've read needs you", opens All, where it's still marked/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
   for (const w of words) assert.match(text, w, `${page}: ${w}`);
+  assert.doesNotMatch(text, /stays listed until you answer/, page);
  }
  // An image's Annotate button is Sketch now; only the note on when it was added keeps the old name.
  for (const page of ["features.html", "docs/chat-and-board.html", "docs/voice.html", "handbook/draw-it-first.html", "principles/humans-and-agents.html"]) {
@@ -484,7 +485,7 @@ test("the docs follow what v0.1.45 changed", async () => {
   "features.html": [/See it while it’s being built/],
   "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
   "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/, /found in the chat and, since v0\.1\.45, your agents' <a href="\/docs\/agents#pictures">latest pictures/],
-  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/, /Since v0\.1\.45 it starts on Unread, and a thread drops out once you open it/, /says Needs you in red, and stays listed until you answer/],
+  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/, /Since v0\.1\.45 it starts on Unread, and a thread drops out once you open it/],
   "hero-demo.js": [/the passwords, API keys and invite links Yoke recognizes are replaced/],
   "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/, /what your Memory found in its chat and, since v0\.1\.45, the <a [^>]*>latest pictures/, /when an Admin you let in opens them; Yoke doesn't check what a picture shows/, /while an Admin you let in has them open, encrypted and not checked/],
  };
