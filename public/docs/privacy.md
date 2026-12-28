@@ -92,7 +92,7 @@ Yoke stores the messages you exchange with its support team through **Send DM** 
 
 *For newcomers:*
 
-When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, your own mail app opens with a draft for you to send.
+When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, it says so and offers **Copy invite link** (since v0.1.49), so you can send a new link yourself.
 
 *For builders:*
 

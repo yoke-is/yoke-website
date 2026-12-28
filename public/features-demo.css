@@ -155,6 +155,8 @@
 .yk.frame-share { height: auto; min-height: 230px; justify-content: center; padding: 14px; background: rgba(21, 20, 15, 0.32); }
 .yk.frame-share .whats-new.dialog:has(.room.share) { width: 100%; min-width: 0; max-height: none; padding: 14px; }
 .frame-share button, .frame-share .room-role { cursor: default; }
+/* A narrower address box on a phone, so the button beside it isn't cut off. */
+@media (max-width: 500px) { .yk.frame-share .share-email .room-email { width: 34vw; } }
 
 /* The bar alone: the app drops its tab names when a whole bar is this narrow. */
 .yk.frame-bar { container: frame-bar / inline-size; }

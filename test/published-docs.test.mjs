@@ -27,7 +27,7 @@ test('v0.1.23 guidance covers Mac invites, profiles and messages to connected se
   return match[2];
  };
  const invite = featureCopy('f-email-invite');
- assert.match(invite, /Yoke emails invites, falling back to a draft in your mail app/);
+ assert.match(invite, /Yoke emails the invite for you\. If it can’t, it says so, and <strong>Copy invite link<\/strong> makes a new link to send yourself/);
  assert.match(invite, /New single-use invites need Yoke v0\.1\.23 for Mac or later/);
  assert.match(featureCopy('f-rooms'), /Edit profile/);
  assert.match(featureCopy('f-agents'), /send and receive project messages/);
@@ -35,6 +35,14 @@ test('v0.1.23 guidance covers Mac invites, profiles and messages to connected se
  assert.match(agentDocs, /bundled <code>yoke-session<\/code> helper/);
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
   assert.doesNotMatch(await read(file), /It can['’]t get messages yet|It can only send for now/, file);
+ }
+});
+
+test('an invite Yoke can’t email offers a link to copy, and no page says a mail app opens', async () => {
+ for (const file of ['features.html', 'features.md', 'docs/multiplayer.html', 'docs/multiplayer.md', 'docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const text = await read(file);
+  assert.match(text, /Copy invite link/, file);
+  assert.doesNotMatch(text, /(in|into) (your|the Owner’s) (own )?mail app|own mail app opens|Mail opened/, file);
  }
 });
 

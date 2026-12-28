@@ -182,7 +182,7 @@
 
         <h2 id="email-invites">Email invites</h2>
         <div class="doc-level" data-level="novice">
-          <p>When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, your own mail app opens with a draft for you to send.</p>
+          <p>When you invite someone by email, Yoke sends it from Yoke’s address with your name in the message. Yoke sets your account email as the reply address when it’s available. If Yoke can’t send it, it says so and offers <strong>Copy invite link</strong> (since v0.1.49), so you can send a new link yourself.</p>
         </div>
         <div class="doc-level" data-level="builder">
           <p>Your Yoke sends the recipient’s address, the link and the project’s name to Yoke’s relay, which uses <a href="https://resend.com">Resend</a> to send the email. The link leaves out the room key, so it can’t open your project’s messages by itself. In a project shared from a Mac, the relay keeps neither the address nor the link.</p>
