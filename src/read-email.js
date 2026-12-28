@@ -149,14 +149,19 @@ export function readEmail(bytes) {
 }
 
 const QUOTED = /^\s*>/;
-const YOKE_ADDRESS = /[<[]\s*(mailto:)?[^\s<>@]+@yoke\.is[>\]]/i;
+const YOKE_ADDRESS = /[<[](mailto:)?[^\s<>@]+@yoke\.is[>\]]/i;
 const isIntro = (s) => /:$/.test(s) && /\d{4}|\d{1,2}[:.]\d\d/.test(s) && /@|\bYoke\b/.test(s);
 
+const SENDER = String.raw`"?Yoke"?\s*<\s*[^\s<>@]+@yoke\.is(?:<mailto:[^\s<>]+>)?>`;
+/** The whole introduction as mail apps write it in French, German, and Norwegian or Danish. Only these are
+ *  known without a marked line below: a typed line can have a date, a time and Yoke's address too. */
+const FOREIGN = new RegExp(String.raw`^(?:Le \D{0,9}\d.*, ${SENDER}\s+a écrit\s?|Am \D{0,9}\d.* schrieb ${SENDER}|Den \D{0,9}\d.* skrev ${SENDER}):$`);
+
 /** How many lines ending at `end` are the "On …, Yoke wrote:" that introduces a quote, or 0. */
-function introAt(lines, end) {
+function introAt(lines, end, known = isIntro) {
   for (let n = 1, text = ""; n <= 3 && lines[end - n + 1]?.trim(); n++) {
     text = `${lines[end - n + 1].trim()} ${text}`.trim();
-    if (isIntro(text)) return n;
+    if (known(text)) return n;
   }
   return 0;
 }
@@ -164,17 +169,12 @@ function introAt(lines, end) {
 /** Whether a line reads as a header in some language: "Gesendet: Sonntag". */
 const labelled = (l) => /^\W*\p{L}[^:：@]{0,24}(?::\s|：)/u.test(l);
 
-/** Whether an introduction gives a year, a time and a yoke.is address as a mail app does, <hello@yoke.is>:
- *  enough to know it in any language with no marked line below it. */
-const isDated = (s) => /\b\d{4}\b/.test(s) && /\d{1,2}[:.]\d\d/.test(s) && YOKE_ADDRESS.test(s);
-
 const RULE = /^\s*[-_]{5,}\s*$/;
 
-/** Where the quote headed by line `i` starts: at the rule over it, which may have an empty line below, or at
- *  a title like "-----Original-----" right over it. */
+/** Where the quote headed by line `i` starts: at the rule over it, which may have an empty line below. */
 function withRule(lines, i) {
   const above = lines[i - 1] ?? "";
-  if (RULE.test(above) || /^-{3,}[^-].*-{3,}\s*$/.test(above)) return i - 1;
+  if (RULE.test(above)) return i - 1;
   return !above.trim() && RULE.test(lines[i - 2] ?? "") ? i - 2 : i;
 }
 
@@ -190,11 +190,12 @@ function unmarkedQuote(lines) {
     // The same block in any language: three labelled lines, below a rule or first giving a yoke.is address
     // as a mail header does, <hello@yoke.is>.
     if ([0, 1, 2].every((n) => labelled(lines[i + n] ?? ""))) {
-      if (/^_{10,}\s*$/.test(lines[i - 1] ?? "") || YOKE_ADDRESS.test(lines[i])) return withRule(lines, i);
+      const above = lines[i - 1] ?? "";
+      if (/^_{10,}\s*$/.test(above) || YOKE_ADDRESS.test(lines[i])) return /^-{3,}[^-].*-{3,}\s*$/.test(above) ? i - 1 : withRule(lines, i);
     }
     if (i >= lastQuoted && /:$/.test(lines[i].trim())) {
-      const n = introAt(lines, i);
-      if (n && (/\bwrote:$/.test(lines[i].trim()) || isDated(lines.slice(i - n + 1, i + 1).join(" ")))) return i - n + 1;
+      const n = introAt(lines, i, /\bwrote:$/.test(lines[i].trim()) ? isIntro : (s) => FOREIGN.test(s));
+      if (n) return i - n + 1;
     }
   }
   return lines.length;
@@ -217,5 +218,5 @@ export function typedWords(text) {
     while (i < lines.length && !QUOTED.test(lines[i])) keep[i++] = false;
   }
   const words = lines.filter((_, i) => keep[i]).map((l) => l.trimEnd()).join("\n").trim();
-  return words.replace(/(^|\n)(Sent from (?:my|Mail for) [^\n]{1,40}|Get Outlook for \w+[^\n]{0,60}|[^\n]{0,40}\bOutlook\b[^\n]{0,20}\b(?:iOS|Android)<https:\/\/aka\.ms\/\w+>)$/i, "").replace(/\n{3,}/g, "\n\n").trim();
+  return words.replace(/(^|\n)(Sent from my [^\n]{1,40}|Sent from Mail for Windows(?: \d+)?|Get Outlook for \w+[^\n]{0,60}|Envoyé à partir de Outlook pour (?:iOS|Android)<https:\/\/aka\.ms\/\w+>)$/i, "").replace(/\n{3,}/g, "\n\n").trim();
 }
