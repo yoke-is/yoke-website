@@ -179,11 +179,19 @@ test('closing a browser whose group holds only a zombie and whose stderr outlive
 });
 
 // SIGKILL gives the run no chance to clean up, so nothing inside it can be what ends the browser.
-test('a killed test run leaves no browser and no profile behind', {timeout: 60000, skip: process.platform === 'win32'}, async () => {
+// The last two runs kill themselves at the first moment each thing exists, having noted what it is.
+const DIE = "process.kill(process.pid, 'SIGKILL'); while (true);";
+for (const [name, setup, now] of [
+  ['once its browser is up', '', ''],
+  ['as soon as its profile exists', '', `now: () => { fs.writeFileSync(noted, JSON.stringify({profile: process.env.TMPDIR + '/' + fs.readdirSync(process.env.TMPDIR)[0]})); ${DIE} }`],
+  ['as soon as its browser is started', `const real = child.spawn; child.spawn = (file, args, options) => { const made = real(file, args, options); if (file !== executable) return made; fs.writeFileSync(noted, JSON.stringify({pid: made.pid, profile: args.find(a => a.startsWith('--user-data-dir=')).slice(16)})); ${DIE} }; syncBuiltinESMExports();`, ''],
+]) test(`a test run killed ${name} leaves no browser and no profile behind`, {timeout: 60000, skip: process.platform === 'win32'}, async () => {
   const f = await fixture("const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(process.argv[1]+'.tmp',JSON.stringify({pid:process.pid,profile:process.argv.find(a=>a.startsWith('--user-data-dir=')).slice(16)}));fs.renameSync(process.argv[1]+'.tmp',process.argv[1]+'.json');setInterval(()=>{},100);");
   const temp = join(f.dir, 'a+(b');  // characters that mean something in a pattern
   await mkdir(temp);
-  const run = spawn(process.execPath, ['--input-type=module', '-e', `import {launchChrome} from ${JSON.stringify(new URL('./chrome.mjs', import.meta.url).href)}; await launchChrome({executable: ${JSON.stringify(f.executable)}, timeoutMs: 600000});`], {stdio: 'ignore', env: {...process.env, TMPDIR: temp}});
+  const run = spawn(process.execPath, ['--input-type=module', '-e', `import fs from 'node:fs'; import child from 'node:child_process'; import {syncBuiltinESMExports} from 'node:module';
+    const executable = ${JSON.stringify(f.executable)}, noted = executable + '.json'; ${setup}
+    const {launchChrome} = await import(${JSON.stringify(new URL('./chrome.mjs', import.meta.url).href)}); await launchChrome({executable, timeoutMs: 600000, ${now}});`], {stdio: 'ignore', env: {...process.env, TMPDIR: temp}});
   const until = async (done, what) => {
     const deadline = Date.now() + 20000;
     while (!await done()) { assert.ok(Date.now() < deadline, what); await sleep(50); }
@@ -192,12 +200,12 @@ test('a killed test run leaves no browser and no profile behind', {timeout: 6000
   try {
     await until(async () => child = await readFile(f.executable + '.json', 'utf8').then(JSON.parse, () => null), 'the browser started');
     run.kill('SIGKILL');
-    await until(() => { try { process.kill(child.pid, 0); } catch (error) { return error.code === 'ESRCH'; } }, 'the browser ended');
+    if (child.pid) await until(() => { try { process.kill(child.pid, 0); } catch (error) { return error.code === 'ESRCH'; } }, 'the browser ended');
     await until(() => stat(child.profile).then(() => false, error => error.code === 'ENOENT'), 'its profile was removed');
   } finally {
     run.kill('SIGKILL');
     if (child) {
-      try { process.kill(child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      try { if (child.pid) process.kill(child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
       await rm(child.profile, {recursive: true, force: true});
     }
     await rm(f.dir, {recursive: true, force: true});
