@@ -69,6 +69,14 @@ const CHANGES = {
     "ticket-list": [],
     "inbox-recheck": ["778c2b326ce7"],
   },
+  "v0.1.50": {
+    "task-chat": ["eeed0b7ab44e"],
+    "picture-take-back": ["319afa0cbf0a"],
+    "thread-new-replies": ["71e9c1ca7de0"],
+    "groups": ["4dc75dcb52b9"],
+    "new-chat": ["736d333b6169"],
+    "get-support": ["96aabb81e233"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
