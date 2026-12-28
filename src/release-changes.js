@@ -52,6 +52,12 @@ const CHANGES = {
     "person-card": ["e94ef5dea007"],
     "send-dm-to": ["fc064c53f43f"],
   },
+  "v0.1.46": {
+    "mention-tint": ["687cf56ffd76"],
+    "agents-panel-layout": ["086a9187bf33"],
+    "library-labels": ["0bcba232c754"],
+    "short-links": ["a354e48c41d6"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
