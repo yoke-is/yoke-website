@@ -253,10 +253,15 @@ const KEPT = `FROM ticket_pictures WHERE ticket_id = ?2 AND ticket_id NOT IN (${
 export const hasPicture = async (env, id) =>
   Boolean(await env.DB.prepare(`SELECT 1 ${KEPT}`).bind(cutoff90(), id).first());
 
-// Deletes the ticket's picture if its 90 days are up, to run before the ticket is reopened: the purge would
-// no longer see that they were.
-const dropDuePicture = (env, id) =>
-  env.DB.prepare(`DELETE FROM ticket_pictures WHERE ticket_id IN (${RESOLVED_BEFORE} AND id = ?2)`).bind(cutoff90(), id);
+// Deletes the diagnostics and picture of each ticket whose 90 days were up by `cutoff`, or of ticket `id` alone. That
+// runs before the ticket is reopened too: the purge would no longer see that they were.
+const dropDue = (env, cutoff, id = null) => {
+  const due = `(${RESOLVED_BEFORE}${id === null ? "" : " AND id = ?2"})`;
+  return [
+    `UPDATE tickets SET diagnostics = NULL WHERE diagnostics IS NOT NULL AND id IN ${due} RETURNING id`,
+    `DELETE FROM ticket_pictures WHERE ticket_id IN ${due}`,
+  ].map((sql) => env.DB.prepare(sql).bind(cutoff, ...(id === null ? [] : [id])));
+};
 
 /** The answer that gives a ticket's picture, as a data URL. */
 export async function pictureOf(env, id) {
@@ -292,8 +297,8 @@ export async function addMessage(env, ticket, role, body, now = new Date(), auth
   const own = taken(ticket.user_id, { user: its("user_id"), issuer: its("issuer"), address: its("ip_hash") });
   const open = `id = ?1 AND status <> 'deleted' AND (?2 IS NULL OR token = ?2)${role === "admin" ? "" : ` AND ${STORED} < ${STORE.all} AND ${own} < ${SHARE.all} AND ${fits}`}`;
   // The status before the message: it takes no space, so both statements see the same total.
-  const [, updated, added] = await env.DB.batch([
-    dropDuePicture(env, ticket.id),
+  const [, , updated, added] = await env.DB.batch([
+    ...dropDue(env, cutoff90(), ticket.id),
     env.DB.prepare(`UPDATE tickets SET status = ?3, updated_at = ?4, resolved_at = NULL WHERE ${open} RETURNING token`)
       .bind(ticket.id, link, status, now.toISOString()),
     env.DB.prepare(`INSERT INTO ticket_messages (ticket_id, role, body, created_at, author) SELECT id, ?3, ?4, ?5, ?6 FROM tickets WHERE ${open}`)
@@ -363,7 +368,7 @@ export const mailReply = (env, ctx, t, message) => ctx.waitUntil((async () => {
 // caller read it.
 export async function setStatus(env, t, status) {
   const now = new Date().toISOString();
-  await env.DB.batch([dropDuePicture(env, t.id), env.DB.prepare(
+  await env.DB.batch([...dropDue(env, cutoff90(), t.id), env.DB.prepare(
     `UPDATE tickets SET status = ?1, updated_at = ?2, resolved_at = ?3,
        handled_before = CASE status WHEN 'awaiting_support' THEN handled_to ELSE handled_before END,
        handled_to = CASE ?1 WHEN 'awaiting_support' THEN handled_before
@@ -476,16 +481,14 @@ export async function maybePurge(env, now = Date.now()) {
 // newest ticket, a bare row stays, since the next number is one more than the highest stored. Counted by the rows
 // returned: D1's own count adds the rows that triggers changed.
 export async function purgeTickets(env, now = Date.now()) {
-  const d90 = cutoff90(now);
   const y1 = new Date(now - 365 * DAY).toISOString();
   const newest = await env.DB.prepare("SELECT id, created_at FROM tickets ORDER BY id DESC LIMIT 1").first();
   if (!newest) return { cleared: 0, deleted: 0 };
-  const [cleared, , deleted] = await env.DB.batch([
-    env.DB.prepare("UPDATE tickets SET diagnostics = NULL WHERE status = 'resolved' AND resolved_at < ?1 AND diagnostics IS NOT NULL RETURNING id").bind(d90),
+  const [cleared, , , deleted] = await env.DB.batch([
+    ...dropDue(env, cutoff90(now)),
     env.DB.prepare(`DELETE FROM ticket_messages WHERE ticket_id IN (${RESOLVED_BEFORE})`).bind(y1),
     env.DB.prepare("DELETE FROM tickets WHERE status = 'resolved' AND resolved_at < ?1 RETURNING id").bind(y1),
     bareRow(env, newest, "NOT EXISTS (SELECT 1 FROM tickets WHERE id >= ?1)"),
-    env.DB.prepare(`DELETE FROM ticket_pictures WHERE ticket_id IN (${RESOLVED_BEFORE})`).bind(d90),
   ]);
   return { cleared: cleared.results.length, deleted: deleted.results.length };
 }
