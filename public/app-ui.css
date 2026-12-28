@@ -442,7 +442,7 @@
 .yk main.chat:has(> .composer-wrap.sketching):is(.narrow, .compact-guest > *) .threads-row, .yk .window:not(.compact-guest) > main.chat.narrow:has(> .term-drawer) .threads-row { width: auto; padding-block: 1px; }
 .yk .compact-guest .threads-row { margin-bottom: 4px; }
 @media (pointer: coarse) {
-  .yk .compact-guest :is(.threads-row, .threads-picks button) { min-height: 44px; }
+  .yk .compact-guest :is(.threads-row, .threads-picks button, .threads-owed) { min-height: 44px; }
 }
 .yk .threads-unread { min-width: 18px; padding: 0 5px; border-radius: var(--radius-chip); background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 .yk .threads-list { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 24px; }
@@ -462,7 +462,8 @@
 .yk .threads-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .yk .threads-new, .yk .threads-needs-you { padding: 0 6px; border-radius: var(--radius-chip); background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; }
 .yk .threads-needs-you { background: var(--bad, #a61b1b); }
-.yk .threads-more { display: block; }
+.yk .threads-more, .yk .threads-owed { display: block; }
+.yk .threads-list .threads-owed { width: 100%; margin-bottom: 12px; text-align: left; color: var(--bad, #a61b1b); }
 .yk .window > main.chat:is(.narrow, .compact-guest > *) .threads-list { padding-inline: 12px; }
 @media (pointer: coarse) {
   .yk .compact-guest .dm-row { min-height: 44px; }
