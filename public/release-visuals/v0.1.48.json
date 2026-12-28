@@ -19,7 +19,7 @@
       "title": "Send a sketch straight from the canvas",
       "bullets": [
         {
-          "text": "Send to chat sends the sketch and its note as a message. Before, it only went into the message box. If that box already holds words or a file, the sketch waits there until you press Send. or Send as a DM sends it to one or more people instead, each in their own conversation with you. They need this version to see the picture; an older Yoke shows only your note. Sketch now opens the same full-window canvas everywhere, the Threads list included.",
+          "text": "Send to chat sends the sketch and its note as a message. Before, it only went into the message box. If that box already holds words or a file, the sketch waits there until you press Send. The “or Send as a DM” button sends it to one or more people instead, each in their own conversation with you. They need this version to see the picture; an older Yoke shows only your note. Sketch now opens the same full-window canvas everywhere, the Threads list included.",
           "demo": {
             "id": "sketch-send",
             "src": "/release-visuals/4de14daf0de470db51fecde0170ebb09b92f5290/demo-sketch-send.png",
