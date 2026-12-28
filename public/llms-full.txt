@@ -2544,7 +2544,7 @@ A swarm makes the order matter more, because it brings its own sand. Every agent
 
 Every task has a [priority](https://yoke.is/docs/chat-and-board#board), from P0 to P4.
 
-Big pieces of work, called epics, sit on the Board in the order you want them done. Agents take tasks by priority, then in that order.
+Big pieces of work, called epics, sit on the Board in the order you want them done. Agents take tasks by priority, then what people asked for, then in that order.
 
 They can’t tell which are your rocks. Ranking them is your job.
 
