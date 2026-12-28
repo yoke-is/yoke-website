@@ -64,6 +64,11 @@ const CHANGES = {
     "reply-model": ["35b6af7be7f6"],
     "selection-help": ["496197c0d794"],
   },
+  "v0.1.49": {
+    "send-key": ["3102d306e9dd"],
+    "ticket-list": [],
+    "inbox-recheck": ["778c2b326ce7"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
