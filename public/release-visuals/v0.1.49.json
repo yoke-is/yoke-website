@@ -51,7 +51,7 @@
       "title": "Fixes",
       "bullets": [
         {
-          "text": "Menus, windows and tabs work from the keyboard. In a menu, use the up and down arrows, Home and End. An open window takes the keyboard, Tab stays inside it, and closing it puts you back where you were. The left and right arrows move between terminal tabs. The Here and Away settings close with Escape or a click outside them.",
+          "text": "Menus, windows and tabs work from the keyboard. In a menu, use the up and down arrows, Home and End. An open window takes the keyboard, and Tab stays inside it. The left and right arrows move between terminal tabs. The Here and Away settings close with Escape or a click outside them.",
           "demo": null
         },
         {
