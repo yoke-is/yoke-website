@@ -90,7 +90,7 @@ test('privacy says, at every reading level, what a secret link to your logs send
  assert.match(plain, /when you use rooms or credits, .* in Help, or make a secret link to your logs/);
  assert.match(section('sign-in', 'builder'), /in Help, or makes a secret link to their logs/);
  assert.match(section('sign-in', 'novice'), /and to make a secret link to your logs/);
- assert.match(section('sign-in', 'engineer'), /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you .* in Help, to make a secret link to your logs, or to check for messages from Yoke's support team/);
+ assert.match(section('sign-in', 'engineer'), /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you .* in Help, .*to make a secret link to your logs, or to check for messages from Yoke's support team/);
 });
 
 test("privacy says, at every reading level, that Help's Create ticket sends your sign-in", async () => {
@@ -106,7 +106,7 @@ test("privacy says, at every reading level, that Help's Create ticket sends your
  has('support', 'novice builder', /it needs your Yoke sign-in and sends it to yoke\.is/, /with your message, a subject made from its first line, and your Yoke version\. It sends no diagnostics\. Nothing goes until you press/, /Until you close the ticket's panel, Yoke checks for answers about every 30 seconds/, /takes your email address from your Yoke account, and keeps the address and your account ID/, /use the ticket's private link and not your sign-in\. Picking someone from Yoke's support team in the message box's @ menu opens a direct conversation with them since v0\.1\.37, kept as <a href="#sign-in">messages with that team<\/a> are/);
  has('support', 'engineer', /<strong>Send report<\/strong> and <strong>File<\/strong> call/, /These two send no sign-in/, /calls the same address with your access token as a Bearer, and sends only <code>subject<\/code>/, /\(mode 0600\)\. Until you close the ticket's panel, the app reads it from <code>yoke\.is\/api\/tickets\/thread<\/code> about every 30 seconds/, /stores one of those addresses and your Clerk issuer and user id/);
  has('support', 'novice builder engineer', /deleted 90 days after the ticket is resolved, and the whole ticket a year after it's resolved\. Until it's resolved, all of it is kept/, /the link goes to your Yoke account's email address, and your account lists the ticket/);
- has('sign-in', 'engineer', /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you write to Yoke with <strong>Create ticket<\/strong> or <strong>Send DM<\/strong> in Help, to make a secret link to your logs, or to check for messages from Yoke's support team, which it does about every 30 seconds while you're signed in/);
+ has('sign-in', 'engineer', /only to a relay it trusts, to Clerk to read your profile, and to yoke\.is, for example when you write to Yoke with <strong>Create ticket<\/strong> or <strong>Send DM<\/strong> in Help, to list your support tickets, to make a secret link to your logs, or to check for messages from Yoke's support team, which it does about every 30 seconds while you're signed in/);
  // The one-year rule is for direct messages: a ticket nobody resolved is kept.
  has('sign-in', 'novice builder engineer', /through <strong>Send DM<\/strong> in Help or by picking one of them after <strong>@<\/strong> in the message box, and can read them\. It keeps your name and account ID with the conversation, and the team member sees your name\. Each conversation is deleted after a year.*A ticket is kept differently: see <a href="#support">/s);
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\.|your conversations with its support team/, page);
@@ -120,9 +120,10 @@ test("the docs say, at every reading level, where the list of your support ticke
   const privacy = "docs/privacy.html";
   await has(privacy, "network", "novice builder", /View all your tickets on a ticket sends your sign-in to read the list/, /when you use rooms or credits, list your support tickets, write to Yoke/);
   await has(privacy, "network", "engineer", /yoke\.is\/api\/support\/my-tickets for View all your tickets \(since v0\.1\.48; only your access token\)/, /Clerk sign-in if you use rooms or credits, list your support tickets/);
-  await has(privacy, "sign-in", "novice", /to list your support tickets/);
+  for (const level of ["novice", "builder"]) await has(privacy, "local", level, /to list your support tickets, to write to Yoke/);
+  for (const level of ["novice", "engineer"]) await has(privacy, "sign-in", level, /to list your support tickets/);
   await has(privacy, "sign-in", "builder", /lists their support tickets/);
-  await has(privacy, "support", "novice builder", /whether you were signed in: the tickets made from your account, and those made without signing in to an email address your account has verified\. Yoke doesn't save the list on your Mac/);
+  await has(privacy, "support", "novice builder", /whether it was made from your account\. The list has the tickets made from your account, and those made without signing in to an email address your account has verified\. Yoke doesn't save the list on your Mac/);
   // Get support sends what Create ticket does, so nothing about the list comes between them.
   await has(privacy, "support", "engineer", /posts your answers there, with the ticket's token and no sign-in\. Get support sends the same/, /GET yoke\.is\/api\/support\/my-tickets with your access token/);
 
@@ -133,6 +134,7 @@ test("the docs say, at every reading level, where the list of your support ticke
   const got = await myTickets(env, { issuer: "i", user: "u", email: null });
   const engineer = await at(privacy, "support", "engineer");
   for (const field of [...Object.keys(got.tickets[0]), "more"]) assert.match(engineer.split("GET yoke.is/api/support/my-tickets")[1], new RegExp(`\\b${field}\\b`), field);
+  for (const file of ["docs/privacy.md", "llms-full.txt"]) assert.match(await read(file), /sends your sign-in to yoke\.is whenever it reads the list/, file);
   assert.match(engineer, new RegExp(`up to ${MY_TICKETS_MAX} tickets, newest change first`));
 });
 
