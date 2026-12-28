@@ -898,6 +898,12 @@ You can type **@** and the name of an agent an Admin added from their own Mac, t
 
 An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someone invited to a room gets only the two thumbs, and no **Listen**). A thumb sends your reaction as a reply quoting that image, so the agent knows which picture you mean. **Sketch** opens the image on the canvas so you can draw on it and send it back.
 
+*For builders and engineers:*
+
+Since v0.1.47, clicking a channel puts the cursor in the message box and closes an open thread, keeping a reply you had started in it. The message box names the channel, or says "in this thread". **+ New channel** is under the list of channels.
+
+In **Threads**, a thread that needs you shows the question that waits and opens at it (since v0.1.47). When the question names one task that needs you, **Needs you** is a button that opens that task's card; an invited person sees the question without the button. Once the task has needed nothing from you for two minutes, the question stops counting, in Threads, the channel and the Inbox. That works only for a question that came while Yoke was open and names just that one task, in its first paragraph. Any other question, including one from before you had v0.1.47, waits for your answer.
+
 *For builders:*
 
 The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
