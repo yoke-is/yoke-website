@@ -473,6 +473,16 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
 test("the docs follow what v0.1.51 changed", async () => {
  const text = (await read("docs/agents.html")).replace(/<\/?strong>/g, "");
  for (const words of [/"As of its last reply" under them/, /"No limits reported from <em>Mac<\/em> yet"/, /"Codex keeps its limits in a log on <em>Mac<\/em>, which Yoke doesn't read"/, /Since v0\.1\.51, a Claude Code agent on another of your Macs shows the limits it last reported/]) assert.match(text, words);
+ const says = {
+  "docs/install.html": [/the one plow-pbc\/kitchen release that Yoke was tested with, installed in ~\/\.yoke\/kitchen and checked against a SHA-256 built into Yoke/, /except the swarm runtime, which since v0\.1\.51 goes into ~\/\.yoke\/kitchen/],
+  "docs/agents.html": [/priority, then what a person asked for, since v0\.1\.51, then the parent epic's rank/, /it names the one that resets last \(since v0\.1\.51\)/],
+  "docs/chat-and-board.html": [/work order is priority, then what people asked for \(since v0\.1\.51\), then epic rank, then age/, /then what people asked for \(since v0\.1\.51\), then follow that order/, /a message that @-mentions only people shows no such line/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/install.html"), /latest GitHub releases|runtime's minisign/);
 });
 
 test("the docs follow what v0.1.50 changed", async () => {
