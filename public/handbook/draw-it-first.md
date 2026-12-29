@@ -28,6 +28,16 @@ When agents ask you to choose a look, they’re told to show a picture of every 
 
 [Sketch](https://yoke.is/features#images) lets you draw on a picture in the chat and send it back.
 
+## See it while you’re still talking
+
+The best time to see an idea is while you’re still having it. When somebody says something good, tell one agent what you’ve got so far and ask for a rough picture. Then carry on talking. When it comes back, somebody will say “yes, but smaller”, and that’s the next version.
+
+Each of you is doing what you’re good at. You have the ideas and know which one feels right. The agent draws, and never sulks when you cross it out.
+
+- Say it
+- See it
+- Change your mind
+
 ## Can’t agree? Draw both
 
 Arguing used to be cheaper than making two of something. Now a sketch of each can take less time than the meeting. Try both, keep them small, and let people point at the one they want. If neither looks right, you’ve found that out for the price of two sheets of paper.
