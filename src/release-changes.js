@@ -77,6 +77,11 @@ const CHANGES = {
     "new-chat": ["736d333b6169"],
     "get-support": ["96aabb81e233"],
   },
+  "v0.1.52": {
+    "preview-admins": ["2ca8308ffd70"],
+    "board-add": ["700da8ee7cea"],
+    "codex-limits": ["c9846602c580"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
