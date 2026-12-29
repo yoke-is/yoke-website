@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.52\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.53\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -470,9 +470,22 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.53 changed", async () => {
+ const says = {
+  "docs/multiplayer.html": [/Since v0\.1\.53, that works for an agent's answer too/, /can't link an answer in a private channel, one only you can see, or one that was deleted/],
+  "docs/agents.html": [/Since v0\.1\.53, a review lists only the blocked tasks that are new or changed/],
+  "docs/chat-and-board.html": [/what waits for you is looked at again after 1 hour, then less often, up to every 8/, /a task that has just gone in progress has no time until its comments are read/, /Memory leaves out what it found in a chat message that was deleted/],
+  "features.html": [/Ask an agent for a secret link to its report/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
 test("the docs follow what v0.1.52 changed", async () => {
  const says = {
-  "docs.html": [/current release, v0\.1\.52/],
+  "docs.html": [/current release, v0\.1\.53/],
   "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
   "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
   "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
@@ -502,7 +515,7 @@ test("the docs follow what v0.1.51 changed", async () => {
 
 test("the docs follow what v0.1.50 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.52 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.52</, /What's new in 0\.1\.52</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "features.html": [/Yoke v0\.1\.53 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.53</, /What's new in 0\.1\.53</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],

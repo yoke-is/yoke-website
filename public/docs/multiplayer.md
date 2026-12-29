@@ -38,7 +38,7 @@ Added in v0.1.30: invite as **Team lead**, and an optional daily limit on other 
 
 Added in v0.1.37: be in several projects other people share with you at once.
 
-Changed in v0.1.39: one row makes a secret link for any role, and **Invite history** lists the links and invites. You can ask an agent for a secret link too.
+Changed in v0.1.39: one row makes a secret link for any role, and **Invite history** lists the links and invites. You can ask an agent for a secret link too. Changed in v0.1.53: also to an answer.
 
 Changed in v0.1.49: when Yoke can’t email an invite, it turns that invite’s link off and offers **Copy invite link**.
 
@@ -113,6 +113,8 @@ Added in v0.1.25.
 Since v0.1.34, a new secret link to a message, task or epic opens only for the project's members, unless you choose anyone with the link when you share it. Yoke remembers that choice for your next one. Since v0.1.35, **Secret link** at the top of a thread in your own project shares its messages and replies, as they are at that moment. An embedded picture goes as its caption only. Your iMessages and what quotes them, interrupted messages and progress notes are left out.
 
 Since v0.1.39, you can also ask an agent for a secret link to a message, task or epic in a project you own. It opens for the project's members only, unless your message plainly asks for a link anyone can open. The agent gives it to you where nobody else can read it, or tells you to use the item's **Secret link** button. The **Audit log** shows each link an agent makes.
+
+Since v0.1.53, that works for an agent's answer too, such as a report: say "Send me a secret link to your report". The link opens that answer alone, and it's the one the answer's own **Secret link** button shows. An agent can't link an answer in a private channel, one only you can see, or one that was deleted.
 
 *For newcomers:*
 
