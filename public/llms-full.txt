@@ -2692,6 +2692,16 @@ When agents ask you to choose a look, they’re told to show a picture of every 
 
 [Sketch](https://yoke.is/features#images) lets you draw on a picture in the chat and send it back.
 
+## See it while you’re still talking
+
+The best time to see an idea is while you’re still having it. When somebody says something good, tell one agent what you’ve got so far and ask for a rough picture. Then carry on talking. When it comes back, somebody will say “yes, but smaller”, and that’s the next version.
+
+Each of you is doing what you’re good at. You have the ideas and know which one feels right. The agent draws, and never sulks when you cross it out.
+
+- Say it
+- See it
+- Change your mind
+
 ## Can’t agree? Draw both
 
 Arguing used to be cheaper than making two of something. Now a sketch of each can take less time than the meeting. Try both, keep them small, and let people point at the one they want. If neither looks right, you’ve found that out for the price of two sheets of paper.
@@ -2758,6 +2768,16 @@ When two people in a [shared project](https://yoke.is/features#rooms) ask for th
 Put a teammate on a task as Consulted, and their Yoke tells them you’re consulting them about it. The talking is still up to you.
 
 Want every big job to start with what an agent is guessing? Yoke doesn’t do that by itself. Add it to your Guidelines, which go with every message you send from your Mac.
+
+## Catch the moment it clicks
+
+Somewhere in a good conversation, everyone leans in. Somebody has said the thing you were all circling, often by accident and halfway through a sentence about something else. That’s the bit to keep.
+
+Stop for ten seconds and write it down in the words that person used. Tidy it later, because the untidy version is the one that made you lean in. Give those words to an agent and ask for a first version of it, whether that’s a sketch, an outline or a page of a story. It’s easier to say what you want when there’s something to point at.
+
+- What was said, word for word
+- Who said it
+- What it made you want to make
 
 ## Then, people with agents
 

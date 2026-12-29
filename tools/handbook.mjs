@@ -184,6 +184,16 @@ ${COVER}
       <p class="thesis">How a small team runs a large swarm. Eleven short chapters, each with a picture and one thing to try on Monday.</p>
     </header>
 
+    <section class="already wrap" aria-labelledby="what-yoke-is-for">
+      <h2 id="what-yoke-is-for">Yoke is for <span class="accent">materializing imagination</span></h2>
+      <div>
+        <p>A few of you are talking. Somebody says something, somebody else says “wait, what if”, and suddenly you can all see it. It’s a magical moment, and everyone in the room knows it. By Thursday, nobody can quite remember how it went.</p>
+        <p>Yoke is for that moment. We want you to catch it while it’s warm, and make it into something you can look at, argue with and use.</p>
+        <p>People and agents each bring what they’re best at. People imagine, notice, disagree and care how a thing feels. Agents take what you said and make a first version, then a fifth, and don’t mind which one you keep. You say something, they show you something, and what you see gives you the next idea. When that feedback comes while you’re still talking, far more of the idea survives.</p>
+        <p>So building isn’t only for people who write code. If you write, draw, teach or keep having ideas in the bath, bring the people you like having them with. In Yoke you can <a href="/features#voice">say it out loud</a>, <a href="/features#canvas">draw it together</a> or type it, and the agents are right there to start making it.</p>
+      </div>
+    </section>
+
     <section class="already wrap" aria-labelledby="you-already-know">
       <h2 id="you-already-know">You already know how to do this</h2>
       <div>
