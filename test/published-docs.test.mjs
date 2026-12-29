@@ -9,12 +9,12 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
  for (const level of ['novice', 'builder', 'engineer']) {
   const body = page.split(`<div class="doc-level" data-level="${level}">`)[1]?.split('<div class="doc-level"')[0] ?? '';
   // Since v0.1.23, Speak reads each new reply: the top bar's Read aloud switch is gone.
-  for (const word of ['Listen', 'Speak', 'Reply in thread', 'Annotate']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
+  for (const word of ['Listen', 'Speak', 'Reply in thread', 'Sketch']) assert.ok(body.includes(`<strong>${word}</strong>`), `${level} tier lacks ${word}`);
  }
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.45\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.54\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -28,7 +28,7 @@ test('v0.1.23 guidance covers Mac invites, profiles and messages to connected se
   return match[2];
  };
  const invite = featureCopy('f-email-invite');
- assert.match(invite, /Yoke emails invites, falling back to a draft in your mail app/);
+ assert.match(invite, /Yoke emails the invite for you\. If it can’t, it says so, and <strong>Copy invite link<\/strong> makes a new link to send yourself/);
  assert.match(invite, /New single-use invites need Yoke v0\.1\.23 for Mac or later/);
  assert.match(featureCopy('f-rooms'), /Edit profile/);
  assert.match(featureCopy('f-agents'), /send and receive project messages/);
@@ -36,6 +36,14 @@ test('v0.1.23 guidance covers Mac invites, profiles and messages to connected se
  assert.match(agentDocs, /bundled <code>yoke-session<\/code> helper/);
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
   assert.doesNotMatch(await read(file), /It can['’]t get messages yet|It can only send for now/, file);
+ }
+});
+
+test('an invite Yoke can’t email offers a link to copy, and no page says a mail app opens', async () => {
+ for (const file of ['features.html', 'features.md', 'docs/multiplayer.html', 'docs/multiplayer.md', 'docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) {
+  const text = await read(file);
+  assert.match(text, /Copy invite link/, file);
+  assert.doesNotMatch(text, /(in|into) (your|the Owner’s) (own )?mail app|own mail app opens|Mail opened/, file);
  }
 });
 
@@ -192,7 +200,7 @@ test('v0.1.17 account moves and spend cap, and which project gets the next agent
  };
  const agents = await read('docs/agents.html');
  for (const [level, body] of tiers(agents, 'account-moves')) assert.match(body, /Move back|limit-moves\.jsonl/, `account-moves ${level}`);
- assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, or, last, one whose usage isn't known yet/, 'limit_move::pick takes an unread account last');
+ assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, and one whose usage isn't known yet counts as empty/, 'limit_move::targets counts an unread account as empty');
  for (const [level, body] of tiers(agents, 'spend-cap')) assert.match(body, /spend|extra_usage/, `spend-cap ${level}`);
  for (const [level, body] of tiers(await read('docs/projects.html'), 'shares')) assert.match(body, /no longer|most active|Each action counts half/, `shares ${level}`);
 });
@@ -311,7 +319,7 @@ test("the Features page gains v0.1.22's main features", async () => {
 test('wherever the docs say a read-aloud reply stays on the Mac, they say when its text goes to Google', async () => {
  const chat = (await read('docs/chat-and-board.html')).split('<h2 id="chat">')[1].split('<h2 ')[0];
  for (const level of ['novice', 'builder', 'engineer']) {
-  const tier = chat.split('<div class="doc-level" data-level="').slice(1).find(b => b.split('"')[0].split(' ').includes(level)) ?? '';
+  const tier = chat.split('<div class="doc-level" data-level="').slice(1).filter(b => b.split('"')[0].split(' ').includes(level)).join('');
   assert.match(tier, /<strong>Use Google natural voice<\/strong>/, level);
  }
  for (const page of [chat, await read('docs/privacy.html')]) assert.match(page, /code blocks and text that looks like a secret\. A web address that chat recognizes is sent as just its site's name; one it doesn't recognize is sent as it is/);
@@ -440,7 +448,7 @@ test("the Features page gains v0.1.27's main features", async () => {
 test("the Features page gains v0.1.28's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Make a group for some of your people, and only you, they and the project’s agents can read what’s said there/, /open one and press the gear beside its name to change which agents it holds/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
   assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
  }
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
@@ -463,12 +471,142 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.54 changed", async () => {
+ const says = {
+  "docs/chat-and-board.html": [/click Catch up under its name in the sidebar \(since v0\.1\.54\)/, /Looking answers and approves nothing/, /Since v0\.1\.54 it doesn't ask while the agent is working on your message/, /one comes back if you delete the message that answered it/, /a prompt that is yours also shows when its agent has stopped taking tickets/, /Waiting on others is your messages nobody has answered yet/, /a question waits for you again when you delete the message that answered it/],
+  "docs/agents.html": [/press Sign in to another Claude login beside that Mac/, /Yoke never reads or copies it/, /Sign in to another Claude login beside a Mac shows a sign-in link to open or copy/, /waits instead, and Yoke resumes it after the reset/, /Yoke resumes it on its own account after the reset and, since v0\.1\.54, sends it the tickets the limit stopped/],
+  "docs/multiplayer.html": [/everyone in the project can @mention a Viewer in Yoke for Mac/, /one that never reached the agent gives its place back/],
+  "docs/privacy.html": [/Since v0\.1\.54 so do the Viewers' names/, /the names and member ids of the Viewers you let in go too/, /that field also has viewers: the name and member id of each Viewer let in/],
+  "features.html": [/Catch up puts what waits on you, what you’re waiting for and what was decided on one page/, /@mention anyone in the project, Viewers too/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
+test("the docs follow what v0.1.53 changed", async () => {
+ const says = {
+  "docs/multiplayer.html": [/Since v0\.1\.53, that works for an agent's answer too/, /can't link an answer in a private channel, one only you can see, or one that was deleted/],
+  "docs/agents.html": [/Since v0\.1\.53, a review lists only the blocked tasks that are new or changed/],
+  "docs/chat-and-board.html": [/what waits for you is looked at again after 1 hour, then less often, up to every 8/, /a task that has just gone in progress has no time until its comments are read/, /Memory leaves out what it found in a chat message that was deleted/],
+  "features.html": [/Ask an agent for a secret link to its report/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
+test("the docs follow what v0.1.52 changed", async () => {
+ const says = {
+  "docs.html": [/current release, v0\.1\.54/],
+  "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
+  "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
+  "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
+  "features.html": [/press \+ Epic or \+ Task beside the filters/, /its Access can keep it to Admins/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/agents.html"), /which Yoke doesn't read|or, last, one whose usage/);
+});
+
+test("the docs follow what v0.1.51 changed", async () => {
+ const text = (await read("docs/agents.html")).replace(/<\/?strong>/g, "");
+ for (const words of [/"As of its last reply" under them/, /"No limits reported from <em>Mac<\/em> yet"/, /Since v0\.1\.51, a Claude Code agent on another of your Macs shows the limits it last reported/]) assert.match(text, words);
+ const says = {
+  "docs/install.html": [/the one plow-pbc\/kitchen release that Yoke was tested with, installed in ~\/\.yoke\/kitchen and checked against a SHA-256 built into Yoke/, /except the swarm runtime, which since v0\.1\.51 goes into ~\/\.yoke\/kitchen/],
+  "docs/agents.html": [/priority, then what a person asked for, since v0\.1\.51, then the parent epic's rank/, /it names the one that resets last \(since v0\.1\.51\)/],
+  "docs/chat-and-board.html": [/work order is priority, then what people asked for \(since v0\.1\.51\), then epic rank, then age/, /then what people asked for \(since v0\.1\.51\), then follow that order/, /a message that @-mentions only people shows no such line/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/install.html"), /latest GitHub releases|runtime's minisign/);
+});
+
+test("the docs follow what v0.1.50 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.54 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.54</, /What's new in 0\.1\.54</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
+  "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
+  "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
+  "docs/agents.html": [/find Agents below your accounts \(since v0\.1\.50\)/, /agents on this Mac that share one show the same numbers/, /says "Yoke can't read Gemini limits"/, /"5h" is the 5-hour limit, "7d" the weekly one/, /when no Claude agent reports on the account, from Claude's opt-in status line/, /if it was started without one, to this Mac's own login/, /Numbers reported by your Claude agents are never marked Stale/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
+test("the docs follow what v0.1.49 changed", async () => {
+ const says = {
+  "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return \(Ctrl\+Return in a browser that isn't on a Mac\)/, /on this Mac or in this browser/, /or that agents decided because your Autonomy setting lets them, is crossed out/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/],
+  "docs/agents.html": [/Since v0\.1\.49 these reviews run from when Yoke opens/],
+  "docs/voice.html": [/make ⌘Return the key that sends/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
+test("how to choose the key that sends shows at every reading level", async () => {
+ assert.match(await read("docs/chat-and-board.html"), /<div class="doc-level" data-level="novice builder engineer">\s*<p id="send-key">/);
+});
+
+test("the docs follow what v0.1.48 changed", async () => {
+ const says = {
+  "features.html": [/to one or more people as a DM/, /names the model that wrote it/, /or Yoke’s Help, about it/],
+  "docs/voice.html": [/about 660 MB, once/, /update Yoke and try again/, /from a fixed commit of the publisher's Hugging Face repository/, /asks Yoke's Help about what you selected/],
+  "docs/privacy.html": [/the one-time speech model fetch \(<code>huggingface\.co<\/code>/, /<p id="direct-messages">/, /keeps the encrypted message for up to a day/, /a readable copy in plain files on your own Mac/, /profile pictures from <code>img\.clerk\.com<\/code>/],
+  "docs/chat-and-board.html": [/click Send to chat \(since v0\.1\.48\)/, /click or Send as a DM, tick one or more people/, /followed by the model that wrote it/],
+  "docs/multiplayer.html": [/Since v0\.1\.48 one Approve is enough/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+ for (const page of ["docs/voice.html", "docs/chat-and-board.html"]) assert.doesNotMatch(await read(page), /480 MB|482 MB|Attach sketch/, page);
+});
+
+test("the docs follow what v0.1.47 changed", async () => {
+ const says = {
+    "docs/agents.html": [/an agent you write to in your own project is told to look things up itself/],
+  "docs/chat-and-board.html": [/since v0\.1\.47 it isn't marked Needs you, and Yoke doesn't notify or text you about it/, /shows the question that waits, and opens at it/, /A question can also stop counting as Needs you once the task it's about no longer needs you/, /a newer question about the task that you haven't answered can keep it waiting/, /a question that came meanwhile can clear before you've answered it/, /To write in a channel, click its name/, /\+ New channel, under the list/, /over the whole window since v0\.1\.47/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
+test("the docs follow what v0.1.46 changed", async () => {
+ const says = {
+  "features.html": [/Labels in the Library/],
+  "docs/agents.html": [/keeps that order when a project's agents aren't running, with the message about it under This Mac/, /press All agents to see that list/, /once you sign in Yoke asks whether those agents are yours/],
+  "docs/chat-and-board.html": [/is tinted blue across its width since v0\.1\.46/, /The card scrolls, so you can read long replies in full and up to the newest 20/, /Yoke labels sketches, images and HTML pages by itself/, /adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item/, /up to 20 labels of your own, each up to 40 characters/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+ // An image's Annotate button is Sketch now; only the note on when it was added keeps the old name.
+ for (const page of ["features.html", "docs/chat-and-board.html", "docs/voice.html", "handbook/draw-it-first.html", "principles/humans-and-agents.html"]) {
+  const text = (await read(page)).replace("<strong>Annotate</strong> (called <strong>Sketch</strong> since v0.1.46)", "");
+  assert.doesNotMatch(text, /Annotate/, page);
+ }
+});
+
 test("the docs follow what v0.1.45 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.45 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.45</, /What's new in 0\.1\.45</, /See it while it’s being built/],
+  "features.html": [/See it while it’s being built/],
   "docs/agents.html": [/Latest pictures \(since v0\.1\.45\) shows the newest picture each agent saved/, /File a ticket there reports it to Yoke's support, and Troubleshoot in Claude Code gives you one text/, /gets only the pictures of the agents you share with them, none from your other Macs, and no Write to\./],
   "docs/multiplayer.html": [/An invited Admin can see the agents' <a href="\/docs\/agents#pictures">latest pictures/, /found in the chat and, since v0\.1\.45, your agents' <a href="\/docs\/agents#pictures">latest pictures/],
-  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/, /Since v0\.1\.45 it starts on Unread, and a thread drops out once you open it/, /says Needs you in red, and stays listed until you answer/],
+  "docs/chat-and-board.html": [/a small card opens with a larger picture of them/, /To at the top lets you pick someone else/, /with passwords, API keys and invite links hidden first/, /Since v0\.1\.45 it starts on Unread, and a thread drops out once you open it/, /says Needs you in red\. Since v0\.1\.46 it leaves Unread once you've read it/],
   "hero-demo.js": [/the passwords, API keys and invite links Yoke recognizes are replaced/],
   "docs/privacy.html": [/ordinary hashes, ids, links and file paths are sent as they are/, /anything in the log that Yoke doesn't know to be safe is replaced with <code>\[hidden\]/, /A note you write to Yourself in Send DM/, /what your Memory found in its chat and, since v0\.1\.45, the <a [^>]*>latest pictures/, /when an Admin you let in opens them; Yoke doesn't check what a picture shows/, /while an Admin you let in has them open, encrypted and not checked/],
  };

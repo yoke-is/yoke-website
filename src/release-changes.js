@@ -52,6 +52,44 @@ const CHANGES = {
     "person-card": ["e94ef5dea007"],
     "send-dm-to": ["fc064c53f43f"],
   },
+  "v0.1.46": {
+    "mention-tint": ["687cf56ffd76"],
+    "agents-panel-layout": ["086a9187bf33"],
+    "library-labels": ["0bcba232c754"],
+    "short-links": ["a354e48c41d6"],
+  },
+  "v0.1.48": {
+    "sketch-send": ["1c9fbb770612"],
+    "agent-queue": ["a446235c606e"],
+    "reply-model": ["35b6af7be7f6"],
+    "selection-help": ["496197c0d794"],
+  },
+  "v0.1.49": {
+    "send-key": ["3102d306e9dd"],
+    "ticket-list": [],
+    "inbox-recheck": ["778c2b326ce7"],
+  },
+  "v0.1.50": {
+    "task-chat": ["eeed0b7ab44e"],
+    "picture-take-back": ["319afa0cbf0a"],
+    "thread-new-replies": ["71e9c1ca7de0"],
+    "groups": ["4dc75dcb52b9"],
+    "new-chat": ["736d333b6169"],
+    "get-support": ["96aabb81e233"],
+  },
+  "v0.1.52": {
+    "preview-admins": ["2ca8308ffd70"],
+    "board-add": ["700da8ee7cea"],
+    "codex-limits": ["c9846602c580"],
+  },
+  "v0.1.53": {
+    "answer-link": ["1be94cde0509"],
+  },
+  "v0.1.54": {
+    "catch-up": ["f037c8368e64"],
+    "other-mac-login": ["369df5408f9d"],
+    "mention-viewers": ["f8cb67064504"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>

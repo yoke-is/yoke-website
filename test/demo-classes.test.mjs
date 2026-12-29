@@ -47,7 +47,7 @@ const NO_STYLE = {
   "pr-state": "inbox-card",
   "command-close": "chat-search",
   primary: "library",
-  "lib-remove": "library library-undo library-open",
+  "lib-remove": "library library-labels library-undo library-open",
   "lib-undo": "library-undo",
   "frame-thread": "library-pills steer interrupt attachments",
   "frame-paste": "paste-pills screenshot",
@@ -66,7 +66,7 @@ const NO_STYLE = {
 
 /** The classes public/features.js adds to a demo while it runs: an opened card, a voice chat. */
 const ADDED = {
-  board: "drawer-head close task-section card-discussion discussion-list discussion-line reply card-comment who text muted task-panel-content task-top task-meta task-chat",
+  board: "drawer-head close task-section card-discussion discussion-list discussion-line reply card-comment who text muted task-panel-content task-top task-scroll task-meta task-chat",
   voice: "on talk-key vc-interim msg me bubble who",
 };
 

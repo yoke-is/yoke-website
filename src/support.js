@@ -32,14 +32,14 @@ const ownedBy = (signed) => [
  */
 export async function myTickets(env, signed) {
   const lists = await env.DB.batch(ownedBy(signed).map(([where, ...args]) => env.DB.prepare(
-    `SELECT id, token, subject, status, created_at, updated_at, user_id FROM tickets
+    `SELECT id, token, subject, status, type, created_at, updated_at, user_id FROM tickets
      WHERE ${where} ORDER BY updated_at DESC, id DESC LIMIT ${MY_TICKETS_MAX + 1}`,
   ).bind(...args)));
   const rows = lists.flatMap((l) => l.results)
     .sort((a, b) => (a.updated_at === b.updated_at ? b.id - a.id : a.updated_at < b.updated_at ? 1 : -1));
   return {
     // signed_in false: matched by address, so whoever typed it may not be them.
-    tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
+    tickets: rows.slice(0, MY_TICKETS_MAX).map((t) => ({ number: t.id, subject: t.subject, status: t.status, type: t.type, created_at: t.created_at, updated_at: t.updated_at, url: ticketUrl(t.token), signed_in: t.user_id !== null })),
     more: rows.length > MY_TICKETS_MAX,
   };
 }
