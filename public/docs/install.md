@@ -68,7 +68,7 @@ Set up this Mac (since v0.1.4) checks, in order, `kitchen`, `bd`, `claude`, `tmu
 
 Opening a folder sets `hasCompletedOnboarding` and marks the folder (and, for a linked worktree, its main checkout's root; never `~` or above) `hasTrustDialogAccepted` in `~/.claude.json`, rewritten atomically with mode 0600, then runs `kitchen open --detach --no-wait` there with a PATH holding every tool's folder, waits for the swarm to be listed and adds it as a project. Pending state is `localStorage["yoke.setupPending"]`.
 
-Required on the Owner: `kitchen`, `bd` and `ssh`; `plow` is optional. Codex or `agy` are needed only for those backends. Yoke resolves tools through a zsh login shell, then `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.cargo/bin`, `~/bin` and `/usr/bin`, and last, for `kitchen`, `~/.yoke/kitchen/current`; override them in **Settings → Tool paths on this Mac**. To skip the checklist, install the same tools yourself and run `kitchen open --detach` in the project folder.
+Required on the Owner: `kitchen`, `bd` and `ssh`; `plow` is optional. Codex or `agy` are needed only for those backends. Yoke looks for `kitchen` in `~/.yoke/kitchen/current` first (since v0.1.51). It resolves the other tools, and `kitchen` when it isn't there, through a zsh login shell, then `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.cargo/bin`, `~/bin` and `/usr/bin`; override them in **Settings → Tool paths on this Mac**. To skip the checklist, install the same tools yourself and run `kitchen open --detach` in the project folder.
 
 ## Updates
 
