@@ -201,6 +201,14 @@
 .yk .update-prompt .update-auto { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; font-size: 12px; line-height: 1.45; }
 .yk .update-prompt .update-auto input { flex: none; margin: 3px 0 0; accent-color: var(--amber); }
 .yk .update-prompt .actions { display: flex; justify-content: flex-end; gap: 8px; }
+.yk .usage-note .btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.yk .usage-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 32px)); padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font-size: 13px; line-height: 1.45; }
+.yk .usage-dialog::backdrop { background: rgb(var(--shade) / 0.27); }
+.yk .usage-dialog h2 { margin: 0 28px 10px 0; font-size: 15px; }
+.yk .usage-dialog .check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.yk .usage-dialog .check input { accent-color: var(--amber); }
+.yk .usage-dialog .help { margin: 10px 0 0; color: var(--ink-2); }
+.yk .usage-dialog .row { margin-top: 12px; }
 .yk .whats-new-scrim { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgb(var(--shade) / 0.32); }
 .yk .whats-new { position: relative; width: min(480px, calc(100vw - 40px)); max-height: calc(100vh - 80px); overflow-y: auto; display: flex; flex-direction: column; padding: 20px 22px 16px; border-radius: 6px; background: var(--white); box-shadow: 0 12px 40px rgb(var(--shade) / 0.22); }
 .yk .whats-new h2 { margin: 0 0 10px; padding-right: 28px; font: 600 17px/1.3 var(--display); }
@@ -330,9 +338,10 @@
 .yk .dialog .hire .actions { justify-content: flex-end; }
 .yk .dialog .hire .account-pick { display: grid; gap: 8px; }
 .yk .dialog .hire select { width: 100%; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
-.yk .dialog .hire .signin, .yk .accounts .account .signin { display: grid; gap: 8px; }
-.yk .dialog .hire .signin:empty, .yk .accounts .account .signin:empty { display: none; }
-.yk .dialog .hire .signin p, .yk .accounts .account .signin p { margin: 0; }
+.yk .dialog .hire .signin, .yk .accounts .account .signin, .yk .mac-logins .signin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.yk .mac-logins .signin .row { flex-wrap: wrap; }
+.yk .dialog .hire .signin:empty, .yk .accounts .account .signin:empty, .yk .mac-logins .signin:empty { display: none; }
+.yk .dialog .hire .signin p, .yk .accounts .account .signin p, .yk .mac-logins .signin p { margin: 0; }
 .yk .dialog .hire .device-code { font: 600 20px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; }
 .yk .dialog .hire-status .notice { margin: 0; }
 .yk .dialog .hire-status .code-chip code { font-size: 12px; }
@@ -470,8 +479,8 @@
 .yk .threads-list > * { max-width: 720px; margin-inline: auto; }
 .yk .threads-list h2 { margin-block: 0 12px; font-size: 17px; }
 .yk .threads-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 13px; }
-.yk .threads-item { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.yk .threads-item:hover { background: var(--side-hover); }
+.yk :is(.threads-item, .catch-up-item) { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.yk :is(.threads-item, .catch-up-item):hover { background: var(--side-hover); }
 .yk .threads-item.current { background: var(--side-sel); }
 .yk .threads-where { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
 .yk .threads-channel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -479,7 +488,7 @@
 .yk .threads-about, .yk .threads-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yk .threads-last { color: var(--muted); font-size: 13px; }
 .yk .threads-last b { font-weight: 500; }
-.yk .threads-item.unread .threads-about { font-weight: 700; }
+.yk :is(.threads-item, .catch-up-item).unread .threads-about { font-weight: 700; }
 .yk .threads-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .yk .threads-new, .yk .threads-needs-you { padding: 0 6px; border-radius: var(--radius-chip); background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; }
 .yk .threads-needs-you { background: var(--bad, #a61b1b); }
@@ -487,7 +496,7 @@
 .yk .threads-asking .threads-foot { padding-right: 84px; }
 .yk button.threads-needs-you { position: absolute; right: 14px; bottom: 11px; border: 0; padding: 3px 8px; font-family: inherit; line-height: 1.3; cursor: pointer; }
 .yk button.threads-needs-you:hover { text-decoration: underline; }
-.yk .threads-more, .yk .threads-owed { display: block; }
+.yk .threads-more, .yk .catch-up-more, .yk .threads-owed { display: block; }
 .yk .threads-list .threads-owed { width: 100%; margin-bottom: 12px; text-align: left; color: var(--bad, #a61b1b); }
 .yk .window > main.chat:is(.narrow, .compact-guest > *) .threads-list { padding-inline: 12px; }
 @media (pointer: coarse) {
@@ -963,7 +972,7 @@
 .yk .team-line .btn { padding: 4px 10px; }
 .yk .team-line .error { flex-basis: 100%; }
 .yk .btn { padding: 6px 14px; border-radius: var(--radius-control); font-weight: 600; background: var(--ink); color: var(--white); }
-.yk :is(.btn, .lib-btn, .approve, .hands-list > li > button, .card-chat-box button, .card-chat-foot button, .registry-actions button):disabled { opacity: 0.55; }
+.yk :is(.btn, .lib-btn, .approve, .hands-list > li > button, .card-chat-box button, .card-chat-foot button, .project-dialog-actions button):disabled { opacity: 0.55; }
 .yk .btn.danger { background: var(--danger); }
 .yk .btn.primary { background: var(--amber); color: var(--on-light); }
 .yk .btn.primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--amber-strong); }
@@ -1304,7 +1313,7 @@
 .yk .image-tool, .yk .image-choose { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; }
 .yk .image-tool:hover, .yk .image-choose:hover { background: var(--side-hover); }
 .yk .image-tool[aria-pressed="true"], .yk .image-choose[aria-pressed="true"] { background: var(--amber); color: var(--on-light); }
-.yk .image-tool:disabled, .yk .image-choose:disabled { cursor: default; opacity: 0.5; }
+.yk .image-tool[aria-disabled="true"], .yk .image-choose[aria-disabled="true"] { cursor: default; opacity: 0.5; }
 .yk .image-reactions { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 1px 6px; border-radius: 4px; background: var(--side); color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .yk .image-reactions .icon + span { margin-right: 4px; }
 .yk .image-reactions span:last-child { margin-right: 0; }
@@ -1868,6 +1877,7 @@
 .yk .owner-agent-who .kind { flex: none; color: var(--muted); }
 .yk .owner-agent-who .kind svg { width: 14px; height: 14px; }
 .yk .owner-agent .note { font-size: 12px; color: var(--muted); }
+.yk .owner-agent .note.error { color: var(--danger); overflow-wrap: anywhere; }
 .yk .owner-agent-who .owner-offer-actions { margin-inline-start: auto; display: flex; gap: 6px; }
 .yk .owner-offer-actions .btn { padding: 2px 10px; font-size: 12px; }
 .yk .agent .badge { font-size: 10.5px; font-weight: 600; font-style: normal; letter-spacing: 0.02em; color: var(--muted); padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--rule); }
