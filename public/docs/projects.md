@@ -18,7 +18,7 @@ Open the project menu from the project's name in the sidebar and click the **+**
 
 *For newcomers, builders and engineers:*
 
-Double-click a project (or select it and press `F2`) to rename it and edit its subtitle. To remove it, point at it and click the trash can: **Forget \<name>? Its folder stays; its Library is deleted.** Forgetting takes the project out of Yoke and deletes what's in its [Library](https://yoke.is/docs/chat-and-board#library); the files in its folder aren't touched.
+Double-click a project (or select it and press `F2`) to rename it and edit its subtitle. Since v0.1.55 you can also open the menu beside the project's name and press **Rename** at the foot, in a project of your own. To remove it, point at it and click the trash can: **Forget \<name>? Its folder stays; its Library is deleted.** Forgetting takes the project out of Yoke and deletes what's in its [Library](https://yoke.is/docs/chat-and-board#library); the files in its folder aren't touched.
 
 ## Status squares
 

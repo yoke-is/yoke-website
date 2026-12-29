@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.54\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.55\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -470,6 +470,20 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.55 changed", async () => {
+ const says = {
+  "docs/chat-and-board.html": [/The agent that answers you names it, and the name stays the same as the thread grows/, /press the pencil beside the name \(Rename thread\)/, /Press one to put it in the message box, change it if you like, and send it/, /hides the examples for good, in every project/, /Only the project's Owner can rename a thread/, /except one you typed for a thread that began before you shared the project/, /three work with one key in Yoke for Mac/, /untick One-key shortcuts, when you aren't typing/, /scroll with two fingers \(since v0\.1\.55\)/],
+  "docs/projects.html": [/press Rename at the foot/],
+  "docs/install.html": [/the button opens that one instead \(since v0\.1\.55\)/, /setup makes no second one/],
+  "docs/multiplayer.html": [/says why sharing needs an account/, /goes only to the people the channel was for when you wrote it/, /The project's Owner needs v0\.1\.55 or later for this/],
+  "features.html": [/open in a named thread beside the chat/, /or just F when you aren’t typing/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em|kbd)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
 test("the docs follow what v0.1.54 changed", async () => {
  const says = {
   "docs/chat-and-board.html": [/click Catch up under its name in the sidebar \(since v0\.1\.54\)/, /Looking answers and approves nothing/, /Since v0\.1\.54 it doesn't ask while the agent is working on your message/, /one comes back if you delete the message that answered it/, /a prompt that is yours also shows when its agent has stopped taking tickets/, /Waiting on others is your messages nobody has answered yet/, /a question waits for you again when you delete the message that answered it/],
@@ -499,7 +513,7 @@ test("the docs follow what v0.1.53 changed", async () => {
 
 test("the docs follow what v0.1.52 changed", async () => {
  const says = {
-  "docs.html": [/current release, v0\.1\.54/],
+  "docs.html": [/current release, v0\.1\.55/],
   "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
   "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
   "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
@@ -529,7 +543,7 @@ test("the docs follow what v0.1.51 changed", async () => {
 
 test("the docs follow what v0.1.50 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.54 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.54</, /What's new in 0\.1\.54</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "features.html": [/Yoke v0\.1\.55 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.55</, /What's new in 0\.1\.55</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
@@ -763,7 +777,7 @@ test("Help is a row of the sidebar, not an item of the account menu", async () =
 
 test("the docs follow what v0.1.34 changed", async () => {
  const says = {
-    "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
+    "features.html": [/Replies in threads/, /agents’ answers open in a named thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
   "docs/agents.html": [/at YOLO, a pull request that an invited Admin asked for can merge below your threshold/, /a pull request that an invited Admin asked for can also merge at YOLO/, /An agent that an invited Admin adds runs on the Admin's Mac instead/],
   "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Admin's Mac, on the Admin's accounts/],

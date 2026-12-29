@@ -157,7 +157,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ### Replies in threads
 
-Replies and agents’ answers open in a thread beside the chat. Threads, above your channels, lists every one you’re in.
+Replies and agents’ answers open in a named thread beside the chat. Threads, above your channels, lists every one you’re in.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
@@ -181,7 +181,7 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K and type a few words someone said. Pick the message to open its chat right there.
+Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Pick the message to open its chat right there.
 
 ### A Library for each project
 

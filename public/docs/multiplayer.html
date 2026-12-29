@@ -115,11 +115,13 @@
 
           <p>Changed in v0.1.54: people you invited can @mention Viewers in Yoke for Mac, and an Admin's own agents show whether they were added.</p>
 
+          <p>Changed in v0.1.55: a message written offline in a private channel goes only to the people the channel was for when it was written.</p>
+
           <p>Changed in v0.1.49: when Yoke can’t email an invite, it turns that invite’s link off and offers <strong>Copy invite link</strong>.</p>
         </div>
         <div class="doc-level" data-level="novice builder">
           <ol>
-            <li>Click <strong>Invite people</strong> in the bar at the top of the window (<kbd>⌘⇧I</kbd>). <strong>Share this Project</strong> opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser.</li>
+            <li>Click <strong>Invite people</strong> in the bar at the top of the window (<kbd>⌘⇧I</kbd>). <strong>Share this Project</strong> opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser. Since v0.1.55 it says why sharing needs an account and what to do in the browser, with <strong>Open it again</strong> and <strong>Cancel</strong>, and comes back to the front when you're done.</li>
 
             <li>Under <strong>Share a secret link</strong>, pick a role: <strong>Admin</strong> (full access), <strong>Team lead</strong> (can add, like a Collaborator, and can change some of the <a href="/docs/chat-and-board#library">Library</a>), <strong>Collaborator</strong> (can add, can't delete) or <strong>Viewer</strong> (can only view). Click <strong>Create secret link</strong>: Yoke copies the link, and you send it. Anyone who opens it joins at once with that role, so share it only with people you'd let in. To make a link that stops working after a while, choose how long under <strong>Expiry</strong> first; the default is <strong>Never</strong>. If that role already has a live link, you get that one.</li>
 
@@ -218,7 +220,7 @@
 
             <li>With a secret link, you're in. With an email invite, wait for the Owner to let you in.</li>
           </ol>
-          <p>You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. <strong>Leave project…</strong>, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite. If a project closes to you, the greyed message box says why (since v0.1.44): its owner removed you or stopped sharing it, it no longer lets your Yoke account in, or it was deleted.</p>
+          <p>You don't need Terminal or agents, only a Yoke sign-in. If you go offline, your messages wait and send when you're back. Since v0.1.55, one you wrote in a private channel goes only to the people the channel was for when you wrote it, even if the channel has changed since. If Yoke can't tell who they were, it doesn't send it and says why. The project's Owner needs v0.1.55 or later for this. <strong>Leave project…</strong>, at the top of the project's chat, leaves; to come back, open a secret link that still works, or get a new invite. If a project closes to you, the greyed message box says why (since v0.1.44): its owner removed you or stopped sharing it, it no longer lets your Yoke account in, or it was deleted.</p>
 
           <p>You can be in several shared projects at once. Open an invite to another one and click <strong>Join</strong>: you stay in the ones you're already in. Each is in your project list with the name of the person who shared it, and each has its own unread count. Leaving one doesn't touch the others. In a browser, you can have one shared project open at a time.</p>
         </div>

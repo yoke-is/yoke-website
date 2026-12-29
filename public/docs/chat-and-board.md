@@ -126,6 +126,8 @@ Changed in v0.1.42: in a project you own, a message that couldn't be sent for a 
 
 Changed in v0.1.43: what other people write is larger, and an agent's routine answers are gray.
 
+Added in v0.1.55: threads have names, and a new project's chat gives examples of what to ask.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
@@ -166,7 +168,7 @@ When an agent shows you options as pictures, labelled **Option A**, **Option B**
 
 A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
 
-Pictures stay in the chat. A picture you attach shows in your message, and an agent can put pictures in its reply, for example to show you two designs to choose between. Click a picture to see it larger; press `Esc` or **Close** to go back. If the message has more, go through them with the arrows at the sides or with `←` and `→`. To zoom, pinch on a trackpad, double-click, or press **+** and **−**, then drag to move around. Pictures are still there after you restart Yoke. A picture you send shows its file name underneath; on the Mac hosting the project, click the name to find the file in Finder.
+Pictures stay in the chat. A picture you attach shows in your message, and an agent can put pictures in its reply, for example to show you two designs to choose between. Click a picture to see it larger; press `Esc` or **Close** to go back. If the message has more, go through them with the arrows at the sides or with `←` and `→`. To zoom, pinch on a trackpad, double-click, or press **+** and **−**, then drag, or scroll with two fingers (since v0.1.55), to move around. Pictures are still there after you restart Yoke. A picture you send shows its file name underneath; on the Mac hosting the project, click the name to find the file in Finder.
 
 Sometimes an agent stops to ask permission, for example before it runs a command. Since v0.1.36 the project's lead sees that first and can answer yes or no for that one time. You see it when the lead passes it on, when no lead is running, when the lead is the one asking, or when it needs more than a yes or no. Since v0.1.54 that includes an agent that has stopped taking tickets. If the lead is slow, Yoke asks it again, and the agent's row says it waits on the lead. A card at the end of the chat, with an amber edge, says "\<agent> is waiting on you", shows what it wants to do, and has a button for each answer. Click one and Yoke answers for you, but only if the agent is still asking that same question.
 
@@ -187,6 +189,10 @@ To hear a reply, press **Listen** beside it. Your Mac reads it in its own voices
 To answer one message in particular, point at it and click **Reply in thread**, beside Copy. Its thread opens over the right of the chat, and what you write there goes in it. Agents' answers go in threads too. Under a message with replies, one line says who replied, how many replies there are and when the last one came. It turns bold when something in it is new, and says in red when an agent needs your answer. Rest the pointer on it to read the newest replies, or press it to open the thread. The card scrolls, so you can read long replies in full and up to the newest 20.
 
 **Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red. Since v0.1.46 it leaves **Unread** once you've read it, like any other, and a red line above the list says how many threads you've read need you; click it to open **All**. Since v0.1.47 a thread that needs you shows the question that waits, and opens at it. When the question is about one task that needs you, **Needs you** is a button that opens the task's card, which says what it needs (not in a project you were invited to). Click a thread to open it beside the list and answer there. Since v0.1.50, an open thread moves to each new reply while you're at its end. If you've scrolled up, it stays where you're reading, and a button at the bottom says how many new replies came in below; press it to go to the first.
+
+Since v0.1.55, a thread has a name that says what it's about, over its messages and in **Threads**. The agent that answers you names it, and the name stays the same as the thread grows. Until then it shows the first words of the message it began with. In your own project, press the pencil beside the name (**Rename thread**) to change it; **Undo** puts the old name back.
+
+Since v0.1.55, a new project's chat shows you how to start until its first message: what your Concierge does, and four examples. Press one to put it in the message box, change it if you like, and send it. Nothing is sent until you do. The **X** hides the examples for good, in every project.
 
 A question can also stop counting as **Needs you** once the task it's about no longer needs you (since v0.1.47). That takes about two minutes, and a newer question about the task that you haven't answered can keep it waiting. It works when the question names just that one task, in its first paragraph. A question from before you had v0.1.47 can keep waiting too. If Yoke was closed for a while, a question that came meanwhile can clear before you've answered it, so look through **All** in **Threads** after a long break.
 
@@ -238,7 +244,7 @@ The composer's **Take a screenshot** button captures a region you drag out and a
 
 Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and the [key that sends](https://yoke.is/docs/chat-and-board#send-key) work on an empty box, and the message is the list of attached files.
 
-Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. Since v0.1.40, the arrows at the sides, or `←` and `→`, go through a message's pictures and PDFs, the ones waiting in the message box, or a task's Media, and the viewer says which one is shown ("2 of 4"). A picture zooms up to 8 times its fitted size with a pinch, `⌘`-scroll, a double-click or **+** and **−**, and drags to move around; a PDF scrolls and doesn't zoom. A sent picture's file name sits under it: on the Owner's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Since v0.1.41, a message, task description or comment that holds only a picture's data as text shows the picture too, or "This image can't be shown." In a project you were invited to, a picture loads when it comes near the view, in a space already kept for it. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the Owner's Mac.
+Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. Since v0.1.40, the arrows at the sides, or `←` and `→`, go through a message's pictures and PDFs, the ones waiting in the message box, or a task's Media, and the viewer says which one is shown ("2 of 4"). A picture zooms up to 8 times its fitted size with a pinch, `⌘`-scroll, a double-click or **+** and **−**, and moves with a drag or, since v0.1.55, a two-finger scroll; a PDF scrolls and doesn't zoom. A sent picture's file name sits under it: on the Owner's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Since v0.1.41, a message, task description or comment that holds only a picture's data as text shows the picture too, or "This image can't be shown." In a project you were invited to, a picture loads when it comes near the view, in a space already kept for it. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the Owner's Mac.
 
 Since v0.1.36, an agent's permission prompt goes to the project's lead first, which can answer a plain yes or no once or pass it to you; each answer is in the project's audit log. You see a prompt when the lead passes it on, when no lead is running, when it is the lead's own, or when it needs more than a yes or no. Since v0.1.39, a lead that hasn't answered is asked again after 10 minutes, then less and less often, up to an hour apart; the agent's row says it waits on the lead meanwhile. Since v0.1.54, a prompt that is yours also shows when its agent has stopped taking tickets. When an agent (the Concierge or any other) is stopped at a numbered prompt, such as a permission prompt with Yes, Yes and don't ask again, and No, and it is yours to answer, the thread ends with an amber-edged card: "\<agent> is waiting on you", the whole prompt (the command or file it's about), and one button per option. A click re-reads the agent's screen and presses that option only if the same prompt is still there; otherwise nothing is pressed and the card says so. A pressed key can't be taken back. If the top of the prompt has scrolled off the agent's screen, the card offers no buttons: answer it in the agent's own terminal (see [Live view](https://yoke.is/docs/agents#live-view)). Invited people don't see these cards.
 
@@ -247,6 +253,8 @@ Since v0.1.36, an agent's permission prompt goes to the project's lead first, wh
 **Use Google natural voice**, in **Settings → Read aloud**, is off until you turn it on. It reads replies in one Google voice, at the speed you set there, and uses credits at its own rate. The text goes through Yoke's relay to Google, with code blocks and text that looks like a secret taken out. A web address that chat recognizes is read, and sent, as just its site's name: any that starts with `http://` or `https://`, and ones without it that look like a site's, such as `example.com/page`. One it doesn't recognize is sent as it is. When the relay can't offer that voice, Yoke says so and reads with your Mac's voice at the usual rate.
 
 Hover a message for Copy, **Reply in thread** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). When the top of a long message is out of view, they show at the top of the part you can see (since v0.1.41). Reply in thread opens that message's thread, with the message box writing in it. Each reply is saved with a quote of the message it answers, and threads are worked out from those quotes, so replies you quoted before v0.1.34 are in threads too. A reply whose message isn't in the loaded history shows in the channel, with its quote.
+
+Since v0.1.55, a thread is named by the first answer in it that gives a name, and later answers don't change it. A name you type with the pencil comes before that one; empty the box to go back to the answers' name. Only the project's Owner can rename a thread. Invited people see the names too, except one you typed for a thread that began before you shared the project, or for one in a channel they can't read. A thread's **Secret link** carries its name.
 
 Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Sketch**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." Since v0.1.50 the toolbar is under the image, and pressing your own thumb again sends another reply quoting it, "Took back my 👍", which removes it from the count; versions before v0.1.50 show those words as a message and keep counting it. **Sketch** quotes the image in your next reply and opens it on the canvas at its own size to draw over, across the whole window since v0.1.47. This button is the Owner's; an invited person's window doesn't offer it.
 
@@ -284,16 +292,19 @@ Most buttons have a keyboard shortcut. Rest the pointer on a button in the sideb
 
 The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `⌘1–⌘9` to open your first nine projects, and `Esc` to close a panel.
 
+Since v0.1.55, three work with one key in Yoke for Mac: `F` to find, `C` for Chat and `B` for Build. They wait while you type, and while a dialog, a menu or a sketch is open. To turn them off, untick **One-key shortcuts, when you aren't typing** in the `⌘/` list or in Settings.
+
 *For builders and engineers:*
 
 | Keys | What it does |
 | --- | --- |
-| `⌘K` | Search: jump to a project, task, agent, Settings section, action or chat message |
+| `⌘K` or `F` | Search: jump to a project, task, agent, Settings section, action or chat message |
 | `⌘,` | Settings |
 | `⌘1–⌘9` | Projects, in sidebar order |
 | `⌘[` / `⌘]` | Previous / next project (hold to keep going) |
 | `⌘←` | Back to where you were (in a text field, it still moves to the start of the line) |
-| `⌘⇧C` `⌘⇧B` | Chat, Board (in Build) |
+| `⌘⇧C` or `C` | Chat |
+| `⌘⇧B` or `B` | Board (in Build) |
 | `⌘⇧D` | Deploy |
 | `⌘⇧M` | Memory (in the sidebar) |
 | `⌘L` | Message box |
@@ -316,9 +327,11 @@ Chat messages come last in the results, newest first, up to 50. Type at least tw
 
 A shortcut does what clicking its control does, so it does nothing where that control isn't offered: in a project they were invited to, only an Admin who's been let in has Memory or Ship, and Invite people needs the relay. While a dialog is open only `⌘,`, `⌘⇧.` and `⌘/` work. Most are also in Yoke's menus, under Go, File and Help.
 
+`F`, `C` and `B` work on their own since v0.1.55, unless a text box, the terminal, a dialog, a menu or a sketch may want the letter. **One-key shortcuts, when you aren't typing**, in the `⌘/` list and in Settings, turns all three off.
+
 *For engineers:*
 
-One table, `src/shortcuts.json`, drives the native menus, the window's key handler, the hover tags and the `⌘/` sheet, and each control carries `aria-keyshortcuts`. Letters match the character they type, so `⌘⇧C` follows the keyboard layout; digits and punctuation match by key position. A combination with Control or Option is never a shortcut, so `⌃K` stays delete-to-end in text fields and the terminal; search is `⌘K` only.
+One table, `src/shortcuts.json`, drives the native menus, the window's key handler, the hover tags and the `⌘/` sheet, and each control carries `aria-keyshortcuts`. Letters match the character they type, so `⌘⇧C` follows the keyboard layout; digits and punctuation match by key position. A combination with Control or Option is never a shortcut, so `⌃K` stays delete-to-end in text fields and the terminal; with Command, search is `⌘K` only. A shortcut that also works as a letter alone has that letter as its `key` in the table (since v0.1.55).
 
 ## Task and memory pills
 
