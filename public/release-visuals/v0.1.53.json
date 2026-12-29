@@ -1,0 +1,54 @@
+{
+  "tag": "v0.1.53",
+  "source": "09569de9f262fd47817fd64c33e6df4400d85294",
+  "sections": [
+    {
+      "title": "Secret links to an agent's answer",
+      "bullets": [
+        {
+          "text": "Ask an agent for a secret link to its answer. Say \"Send me a secret link to your report\", and the agent makes one that opens that answer alone. It used to send you to the answer's own Secret link button. If other people can read the chat, it doesn't put the link there: it says the link is ready under that button. Only the project's members can open the link, unless you plainly ask for one anyone can open. Only the project's Owner can ask. Agents can't link an answer in a private channel, or one only you can see.",
+          "demo": {
+            "id": "answer-link",
+            "src": "/release-visuals/09569de9f262fd47817fd64c33e6df4400d85294/demo-answer-link.png",
+            "alt": "A chat where an agent was asked for a secret link to its report, and answers with the link",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "Your Concierge spends less time rechecking blocked tasks. Yoke now sends it only the blocked tasks that are new or changed, and what still waits for a person. It used to send every blocked task each time.",
+          "demo": null
+        },
+        {
+          "text": "A picture you send in someone else's project shows as a picture straight away. It used to show as a long run of letters and numbers until the message reached the Owner's Mac.",
+          "demo": null
+        },
+        {
+          "text": "Memory leaves out what it found in a message you deleted. Those finds used to stay on the Memory page. A copy stays in Memory's file on the Owner's Mac, and with Sparkle if it was sent there.",
+          "demo": null
+        },
+        {
+          "text": "A line that never reached an agent no longer uses up one of its requests for the day. This is for invited Admins who type straight into a working agent, in a project with a daily limit.",
+          "demo": null
+        },
+        {
+          "text": "The Board says when it couldn't read last updates. If a task in progress had no comments, the Board could leave out \"Couldn't read last updates. Trying again…\". A task that has just gone in progress also shows no last update until its comments are read, where it could show one that was too old.",
+          "demo": null
+        },
+        {
+          "text": "Deploy and share says in plain words that a preview wasn't deployed. It could show an internal error or a file path.",
+          "demo": null
+        },
+        {
+          "text": "Project details shows the environment of a project you own again. Under Project ID, it says Local (dev), Staging or Prod, as picked in Add project.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
