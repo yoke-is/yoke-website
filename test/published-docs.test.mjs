@@ -13,7 +13,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.50\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.51\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -470,13 +470,28 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.51 changed", async () => {
+ const text = (await read("docs/agents.html")).replace(/<\/?strong>/g, "");
+ for (const words of [/"As of its last reply" under them/, /"No limits reported from <em>Mac<\/em> yet"/, /"Codex keeps its limits in a log on <em>Mac<\/em>, which Yoke doesn't read"/, /Since v0\.1\.51, a Claude Code agent on another of your Macs shows the limits it last reported/]) assert.match(text, words);
+ const says = {
+  "docs/install.html": [/the one plow-pbc\/kitchen release that Yoke was tested with, installed in ~\/\.yoke\/kitchen and checked against a SHA-256 built into Yoke/, /except the swarm runtime, which since v0\.1\.51 goes into ~\/\.yoke\/kitchen/],
+  "docs/agents.html": [/priority, then what a person asked for, since v0\.1\.51, then the parent epic's rank/, /it names the one that resets last \(since v0\.1\.51\)/],
+  "docs/chat-and-board.html": [/work order is priority, then what people asked for \(since v0\.1\.51\), then epic rank, then age/, /then what people asked for \(since v0\.1\.51\), then follow that order/, /a message that @-mentions only people shows no such line/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/install.html"), /latest GitHub releases|runtime's minisign/);
+});
+
 test("the docs follow what v0.1.50 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.50 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.50</, /What's new in 0\.1\.50</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "features.html": [/Yoke v0\.1\.51 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.51</, /What's new in 0\.1\.51</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
-  "docs/agents.html": [/find Agents below your accounts \(since v0\.1\.50\)/, /agents that share one show the same numbers/, /says "Not shown for agents on <em>Mac<\/em>"/, /says "Yoke can't read Gemini limits"/, /"5h" is the 5-hour limit, "7d" the weekly one/, /when no Claude agent reports on the account, from Claude's opt-in status line/, /if it was started without one, to this Mac's own login/, /Numbers reported by your Claude agents are never marked/, /This list shows limits for this Mac's Claude and Codex accounts only/],
+  "docs/agents.html": [/find Agents below your accounts \(since v0\.1\.50\)/, /agents on this Mac that share one show the same numbers/, /says "Yoke can't read Gemini limits"/, /"5h" is the 5-hour limit, "7d" the weekly one/, /when no Claude agent reports on the account, from Claude's opt-in status line/, /if it was started without one, to this Mac's own login/, /Numbers reported by your Claude agents are never marked Stale/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
