@@ -1,4 +1,4 @@
-import { FEATURES, forPostHog } from '../src/app-events.js';
+import { EVENTS, FEATURES, forPostHog } from '../src/app-events.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -18,11 +18,18 @@ test('the privacy page names each feature the Worker takes from the iPhone app, 
  };
  const notSent = ['call', 'notification_opened'];
  assert.deepEqual(FEATURES.ios.filter(word => !Object.hasOwn(said, word)).sort(), notSent);
- for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.ios.includes(word) && plain.includes(words) && engineer.includes(`<code>${word}</code>`), word);
- for (const word of notSent) assert.ok(!engineer.includes(`<code>${word}</code>`), word);
+ for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.ios.includes(word) && plain.includes(words), word);
+ const listed = engineer.split('The features: ')[1].split('.')[0];
+ assert.deepEqual([...listed.matchAll(/<code>([a-z_]+)<\/code>/g)].map(([, word]) => word).sort(), Object.keys(said).sort());
 });
 
 test('the Worker takes every event the page says the iPhone app sends', () => {
+ // A new event or field fails here until the page has it. Not sent: app_updated, app_problem, and app_day's other fields.
+ assert.deepEqual(Object.fromEntries(Object.entries(EVENTS.ios).map(([event, fields]) => [event, Object.keys(fields)])), {
+  app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
+  app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai', 'paired'],
+  app_feature_used: ['feature', 'count'], app_problem: ['kind'],
+ });
  const at = '2026-12-29T12:00:00Z';
  const events = [
   { event: 'app_installed', at }, { event: 'app_first_counted', at, why: 'updated' }, { event: 'app_first_counted', at, why: 'reset' },
@@ -40,8 +47,9 @@ test('the privacy page says how sharing from the iPhone starts, stops and what s
  for (const words of [
   "It's on unless you turn it off", 'Before anything is counted, Yoke shows you a note', '<strong>Turn off</strong> beside <strong>OK</strong>',
   'nothing is sent until the whole note has been on your screen for 10 minutes', 'Settings → Anonymous usage', 'It never sends what you write or say',
-  "PostHog doesn't get your network address", 'It sends nothing in the background', 'stops your Mac, not these counts', '<strong>Show what was sent</strong>', "can't be called back",
+  "PostHog doesn't get your network address", 'It sends nothing in the background', 'stops what Yoke runs on your Mac, not these counts', '<strong>Show what was sent</strong>', "can't be called back",
+  'your Yoke version, your main iOS version', 'Turning sharing off deletes anything not sent yet', 'may ask you again the next time you open it', 'If you turned sharing off after the backup was made, turn it off again', 'can still show about when you opened Yoke',
  ]) assert.ok(plain.includes(words), words);
- for (const words of ['<code>yoke.is/ph/app</code>', 'only a salted hash of your address', '<code>usage-sent.jsonl</code>', 'dropped after 7 days', "A backup made in between doesn't have that off"]) assert.ok(engineer.includes(words), words);
+ for (const words of ['<code>yoke.is/ph/app</code>', 'only a salted hash of your address', '<code>usage-sent.jsonl</code>', 'dropped after 7 days', 'the Keychain keeps the off', 'the off lasts until the app closes', 'A backup made before you turned sharing off, or while only the Keychain had the off, still says on']) assert.ok(engineer.includes(words), words);
  for (const file of ['docs/privacy.md', 'llms-full.txt']) assert.match(await read(file), /Anonymous usage in Yoke for iPhone/, file);
 });

@@ -1733,6 +1733,37 @@ You also sign in to open a private product when the person who deployed it gives
 
 Yoke stores the messages you exchange with its support team through **Send DM** in Help or by picking one of them after **@** in the message box, and can read them. It keeps your name and account ID with the conversation, and the team member sees your name. Each conversation is deleted after a year with no new message from either of you; if the team member has blocked you when that year ends, your name, account ID and the conversation's dates are kept until the next daily cleanup after they unblock you, unless a new message restarts the year. A ticket is kept differently: see [Problem reports and tickets](https://yoke.is/docs/privacy#support). A note you write to **Yourself** in Send DM (since v0.1.45) isn't sent anywhere: it stays in a file on your Mac, and Yoke shows it to no agent.
 
+## Anonymous usage in Yoke for iPhone
+
+*For newcomers and builders:*
+
+In versions that have **Anonymous usage** in Settings, Yoke for iPhone shares anonymous usage, which shows the team what helps and what to fix. It's on unless you turn it off. It has its own switch and its own random id, apart from Yoke for Mac. Before anything is counted, Yoke shows you a note that says what it sends, with **Turn off** beside **OK**. If you don't answer, nothing is sent until the whole note has been on your screen for 10 minutes, added up over the times you open Yoke. If you close Yoke without answering, the note comes back the next time, and nothing more is counted until it does. You can change your mind at any time in **Settings → Anonymous usage**. The demo isn't counted.
+
+Yoke for iPhone sends these to yoke.is, which passes them to PostHog, the service that keeps the counts:
+
+- That Yoke was installed or opened; or that sharing started on a phone that already had Yoke, started again after you turned it off, or started on a phone set up from another phone's backup.
+- For each day you open Yoke, whether the phone is paired with a Mac and whether you're signed in. Either is left out when the phone can't tell.
+- How many times that day you opened each tab (Projects, Waiting and Settings) and did each of these: paired or unpaired a Mac, signed in or out, used Stop, sent a message, or used voice.
+- With each of those: a random id for this install, the hour it happened (a day's counts carry only the date), your Yoke version, your main iOS version, such as 26, and your phone's type of chip. When they arrive can still show about when you opened Yoke.
+
+It never sends what you write or say, or the name of a person, project, file or task, or a link, or your account. The random id isn't connected to your account, to Yoke on your Mac or to your visits to yoke.is. PostHog doesn't get your network address. yoke.is sees it, as any service on the internet does, and keeps only a scrambled form of it for a short time, to limit how much one address can send.
+
+Yoke sends when you open it or come back to it, and right away when you press **OK** or turn sharing on. It sends nothing in the background. A day's counts go once the day is over, and what couldn't be sent for a week is dropped. Pressing **Stop** on the phone stops what Yoke runs on your Mac, not these counts.
+
+Yoke keeps a copy of what it sends on your phone: press **Show what was sent** under **Anonymous usage** in Settings to see the newest of it. Turning sharing off deletes anything not sent yet, and sharing again starts with a new random id. If your phone can't save that you turned it off, as when its storage is full, Yoke says so and sends nothing more, and may ask you again the next time you open it. What is already on its way can't be called back, PostHog keeps what it already has, and your phone keeps that copy, with the old id in it, until you delete the app.
+
+A backup of your iPhone includes that copy, any counts not sent yet, and your choice as it was when the backup was made. If you set up another phone from it, Yoke there keeps the choice and the copy, and drops the old id and the counts. If you turned sharing off after the backup was made, turn it off again on any phone you restore from it.
+
+*For engineers:*
+
+Only in release builds made with an address to send to, which are the ones that show **Anonymous usage** in Settings. On by default, but nothing is counted until the note has been on screen (again after each restart, until you answer it), and with no answer nothing is sent until all of it has been in sight for 10 minutes, added up across launches. The app posts batches to `yoke.is/ph/app` when it's opened or comes back to the screen, and at once when you press **OK** or turn sharing on. After a batch that wasn't taken, opening the app tries again no sooner than an hour later. The Worker there refuses a whole batch if anything in it is off its list. A batch it takes goes on to PostHog's US cloud with the project key, which isn't in the app, so PostHog gets the Worker's address and not yours. The Worker stores only a salted hash of your address, for its rate limit, and adds `$process_person_profile: false` and `$geoip_disable: true`.
+
+Events: `app_installed`, `app_first_counted` (the first event with a new id on a phone that already had Yoke, `why: updated`, or that turned sharing off and on or was set up from another phone's backup, `why: reset`), `app_launched` (once a launch), `app_day` (`paired` and `signed_in`, each left out when the phone can't tell) and `app_feature_used` (a feature and its count for the day). The features: `projects`, `waiting`, `settings`, `paired`, `unpaired`, `signed_in`, `signed_out`, `stop_used`, `message_sent`, `voice_used`. `paired` counts once the Mac's code is scanned and saved, before the Mac is reached; `stop_used` and `message_sent` count once your Mac says it took them; `voice_used` counts when you press Push to Talk or Speak and the mic opens. Event times are cut to the hour; when a batch arrives can still show about when the app was opened. A day's events go once it's over, dated noon UTC.
+
+Each batch has `v: 1`, its format, `source: ios`, a random v4 UUID for the install, Yoke's version, iOS's major version and the chip, `arm64`. Besides the id and the event times, every value is a number, a boolean, a version or a word from an enum, so free text can't get in. Everything the app sends is listed here; the Worker's list also has words for things the app doesn't send, such as calls and opened notifications. The choice, the id and what waits are in `usage.json` in the app's data folder. Each batch that left the phone is a line in `usage-sent.jsonl` there, with the id (a second try says only how many events went again, beside any new ones); that file stays when you turn sharing off, and **Show what was sent** lists its newest 200 lines. Unsent events are dropped after 7 days. Turning it off clears the id and the queue. If `usage.json` can't be written then, the app says so, sends nothing more, and tries again to clear them; until it can, they stay in the file and the Keychain keeps the off. If the Keychain can't either, the off lasts until the app closes, and the note asks again the next time.
+
+An iPhone backup carries both files, so `usage.json` also holds a random mark, never sent, that is in that phone's Keychain too. Where the two don't match, as on another phone, the app drops the id, the queue and the note's time, and keeps the choice. A backup restored to the same phone brings back the id it had then. A backup made before you turned sharing off, or while only the Keychain had the off, still says on, so turn it off again after restoring from it. The code is in [`src-tauri-ios/src/usage.rs`](https://github.com/yoke-is/yoke/blob/main/src-tauri-ios/src/usage.rs) and [`src/app-events.js`](https://github.com/yoke-is/yoke-website/blob/main/src/app-events.js).
+
 ## Email invites
 
 *For newcomers:*
@@ -1837,35 +1868,6 @@ If Yoke's server must not be able to read a project's messages, keep the project
 *For engineers:*
 
 A hosted project is an append-only log in its room's Durable Object on the relay, in plain text: messages, channels, tasks with their comments, memories, requests to agents, and members' names and roles. Changes add a version and keep the old one. There is no room key. A private channel is kept private by the relay's access check, not by encryption, so whoever runs the relay can read it. Only deleting the project or its creator's Yoke account erases the log; removing a member leaves their id, name and messages in it. When someone still in the project deletes their account, their name is stripped from the log's member events and the rest stays. For someone who had already left or been removed, the name can stay in those events.
-
-## Anonymous usage in Yoke for iPhone
-
-*For newcomers and builders:*
-
-In versions that have **Anonymous usage** in Settings, Yoke for iPhone shares anonymous usage, which shows the team what helps and what to fix. It's on unless you turn it off. It has its own switch and its own random id, apart from Yoke for Mac. Before anything is counted, Yoke shows you a note that says what it sends, with **Turn off** beside **OK**. If you don't answer, nothing is sent until the whole note has been on your screen for 10 minutes, added up over the times you open Yoke. If you close Yoke without answering, the note comes back the next time, and nothing more is counted until it does. You can change your mind at any time in **Settings → Anonymous usage**. The demo isn't counted.
-
-Yoke for iPhone sends these to yoke.is, which passes them to PostHog, the service that keeps the counts:
-
-- That Yoke was installed or opened; or that sharing started on a phone that already had Yoke, started again after you turned it off, or started on a phone set up from another phone's backup.
-- For each day you open Yoke, whether the phone is paired with a Mac and whether you're signed in. Either is left out when the phone can't tell.
-- How many times that day you opened each tab (Projects, Waiting and Settings) and did each of these: paired or unpaired a Mac, signed in or out, used Stop, sent a message, or used voice.
-- With each of those: a random id for this install, the hour it happened (a day's counts carry only the date), your Yoke version, your main iOS version, such as 26, and your phone's type of chip.
-
-It never sends what you write or say, or the name of a person, project, file or task, or a link, or your account. The random id isn't connected to your account, to Yoke on your Mac or to your visits to yoke.is. PostHog doesn't get your network address. yoke.is sees it, as any service on the internet does, and keeps only a scrambled form of it for a short time, to limit how much one address can send.
-
-Yoke sends when you open it or come back to it, and right away when you press **OK** or turn sharing on. It sends nothing in the background. Pressing **Stop** on the phone stops your Mac, not these counts.
-
-Yoke keeps a copy of what it sends on your phone: press **Show what was sent** under **Anonymous usage** in Settings. Turning sharing off deletes anything not sent yet, and sharing again starts with a new random id. What is already on its way can't be called back, PostHog keeps what it already has, and your phone keeps that copy, with the old id in it. A backup of your iPhone includes your choice, that copy and any counts not sent yet. If you set up another phone from it, Yoke there keeps your choice and the copy, and drops the old id and the counts.
-
-*For engineers:*
-
-Only in release builds made with an address to send to, which are the ones that show **Anonymous usage** in Settings. On by default, but nothing is counted until the note has been on screen (again after each restart, until you answer it), and with no answer nothing is sent until all of it has been in sight for 10 minutes, added up across launches. The app posts batches to `yoke.is/ph/app` when it's opened or comes back to the screen, and at once when you press **OK** or turn sharing on. The Worker there refuses a whole batch if anything in it is off its list. A batch it takes goes on to PostHog's US cloud with the project key, which isn't in the app, so PostHog gets the Worker's address and not yours. The Worker stores only a salted hash of your address, for its rate limit, and adds `$process_person_profile: false` and `$geoip_disable: true`.
-
-Events: `app_installed`, `app_first_counted` (the first event with a new id on a phone that already had Yoke, `why: updated`, or that turned sharing off and on or was set up from another phone's backup, `why: reset`), `app_launched` (once a launch), `app_day` (`paired` and `signed_in`, each left out when the phone can't tell) and `app_feature_used` (a feature and its count for the day). The features: `projects`, `waiting`, `settings`, `paired`, `unpaired`, `signed_in`, `signed_out`, `stop_used`, `message_sent`, `voice_used`. `stop_used` and `message_sent` count once your Mac says it took them; `voice_used` counts when you press Push to Talk or Speak and the mic opens. Times are cut to the hour. A day's events go once it's over, dated noon UTC.
-
-Each batch has `v: 1`, its format, `source: ios`, a random v4 UUID for the install, Yoke's version, iOS's major version and the chip, `arm64`. Every value is a number, a boolean, a version or a word from an enum, so free text can't get in. Everything the app sends is listed here; the Worker's list also has words for things the app doesn't send, such as calls and opened notifications. The choice, the id and what waits are in `usage.json` in the app's data folder. Each batch that left the phone is a line in `usage-sent.jsonl` there, with the id; that file stays when you turn sharing off. Unsent events are dropped after 7 days. Turning it off clears the id and the queue.
-
-An iPhone backup carries both files, so `usage.json` also holds a random mark, never sent, that is in that phone's Keychain too. Where the two don't match, the app drops the id, the queue and the note's time, and keeps the choice. If `usage.json` can't be written when you turn sharing off, the Keychain keeps the off until it can. A backup made in between doesn't have that off, so turn sharing off again on a phone you set up from it. The code is in [`src-tauri-ios/src/usage.rs`](https://github.com/yoke-is/yoke/blob/main/src-tauri-ios/src/usage.rs) and [`src/app-events.js`](https://github.com/yoke-is/yoke-website/blob/main/src/app-events.js).
 
 ## Visits to yoke.is
 
