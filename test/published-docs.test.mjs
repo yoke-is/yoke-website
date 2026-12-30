@@ -919,19 +919,23 @@ test('the privacy page names each feature the Worker takes from the Mac app, or 
   chat: 'Chat, ', board: 'Board, ', library: 'Library, ', memory: 'Memory, ', deploy: 'Ship, ', shipped: 'Use, ', inbox: 'Inbox, ', people: 'People and ', settings: 'and Settings',
   message_sent: 'sent a message', direct_message_sent: 'or a direct message', voice_used: 'used voice', sketch_attached: 'attached a sketch', screenshot_taken: 'took a screenshot', short_recorded: 'recorded a short',
   project_added: 'added a project', agent_added: 'added or retired an agent', agent_retired: 'added or retired an agent', autonomy_changed: "an agent's autonomy", job_changed: 'or a job', task_moved: 'moved or changed a task', task_changed: 'moved or changed a task',
-  library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', stop_used: 'resumed after stopping everything',
+  library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', page_made_public: 'made a page public', search: 'searched, ', inbox_item_answered: 'answered something in your Inbox', stop_used: 'resumed after stopping everything',
  };
- // Not sent: these, and which section of Settings was opened.
- const notSent = ['call', 'inbox_item_answered', 'page_made_public', 'search', 'task_created'];
+ // A section of Settings is told of as one kind, not each by name.
+ assert.match(plain, /how many times you opened each section of Settings/);
+ assert.match(engineer, /<code>settings_<\/code> with a section's name/);
+ const notSent = ['call', 'task_created'];
  assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent);
  for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && plain.includes(words) && engineer.includes(`<code>${word}</code>`), word);
- // A new event or field fails here until the page has it. Not sent: app_problem, and app_day's hours and voice.
+ // A new event or field fails here until the page has it.
  assert.deepEqual(Object.fromEntries(Object.entries(EVENTS.mac).map(([event, fields]) => [event, Object.keys(fields)])), {
   app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
   app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai'],
   app_feature_used: ['feature', 'count'], app_problem: ['kind'],
  });
- for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
+ for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used', 'app_problem']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
+ for (const words of [/how many different hours that day you had Yoke in front/, /whether voice \(Speak or Push to talk\) is on/, /checking for an update yourself, restarting into one, a sign-in or a deploy failed: only that it failed, never the error/, /What you search for and what you answer are never sent/, /sent only by versions whose note names them/]) assert.match(plain, words);
+ for (const words of [/<code>hours<\/code>, the number of clock hours/, /<code>voice<\/code>, whether Speak or Push to talk was on/, /<code>update_failed<\/code>, for a check you asked for or a restart into an update; <code>sign_in_failed<\/code> or <code>deploy_failed<\/code>, each at most once a day, without the error/, /come only from versions whose note names them/, /such as crashes and calls/]) assert.match(engineer, words);
 });
 
 test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
