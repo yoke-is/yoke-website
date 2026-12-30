@@ -257,24 +257,35 @@ test("the row's id is not the key that opens its text", async () => {
   await assert.rejects(opened, { name: "OperationError" });
 });
 
-test("what is logged when the database fails holds neither a token nor the text", async (t) => {
+test("what is logged holds neither a token nor the text, whether a request works, is refused or fails", async (t) => {
   const { env, req, make, admin } = setup();
-  const made = await make();
+  const logged = [];
+  // Bytes print as numbers, so each line is kept as printed and again with any bytes read as text.
+  const readable = (_, value) => value instanceof ArrayBuffer || ArrayBuffer.isView(value) ? Buffer.from(value).toString() : value;
+  for (const level of ["debug", "log", "info", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(`${format(...args)} ${JSON.stringify(args, readable)}`));
+  const signIn = bearer("signin_secret");
+  const [made, reported] = [await make(TEXT, signIn), await make(TEXT, signIn)];
   // The delete token of a recoverable upload is made on the Mac, which sends only its hash until it deletes.
   const saved = "c".repeat(48);
   const delete_hash = await sha256Hex(`yoke-logs-delete:${saved}`);
-  const logged = [];
-  for (const level of ["debug", "log", "info", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(format(...args)));
+  const all = async () => [
+    (await make(TEXT, signIn)).status,
+    (await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: signIn })).status,
+    (await req("/api/log-uploads", { method: "DELETE", headers: bearer(saved) })).status,
+    (await req(path(made.url))).status,
+    (await admin("POST", { url: made.url })).status,
+    (await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status,
+    (await admin("DELETE", { url: reported.url })).status,
+  ];
+  assert.deepEqual(await all(), Array(7).fill(200));
+  // The upload was cancelled and both links are gone.
+  assert.deepEqual(await all(), [200, 409, 200, 404, 404, 404, 404]);
+  const before = logged.length;
   env.DB = { prepare: () => { throw new Error("D1 down"); } };
-  assert.equal((await make()).status, 503);
-  assert.equal((await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: bearer("ann") })).status, 503);
-  assert.equal((await req("/api/log-uploads", { method: "DELETE", headers: bearer(saved) })).status, 503);
-  assert.equal((await req(path(made.url))).status, 503);
-  assert.equal((await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status, 503);
-  for (const method of ["POST", "DELETE"]) assert.equal((await admin(method, { url: made.url })).status, 503, method);
-  assert.deepEqual(logged.map((line) => line.includes("D1 down")), Array(7).fill(true));
-  // The refused link's tokens are never sent back, so any run of hex as long as a token counts.
-  for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line/i);
+  assert.deepEqual(await all(), Array(7).fill(503));
+  assert.deepEqual(logged.slice(before).map((line) => line.includes("D1 down")), Array(7).fill(true));
+  // Some of these tokens are never sent back, so any run of hex as long as a token counts.
+  for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line|signin_secret/i);
 });
 
 test("a deleted link shows nothing, and only its delete token deletes it", async () => {
