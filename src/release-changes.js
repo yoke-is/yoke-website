@@ -85,6 +85,16 @@ const CHANGES = {
   "v0.1.53": {
     "answer-link": ["1be94cde0509"],
   },
+  "v0.1.54": {
+    "catch-up": ["f037c8368e64"],
+    "other-mac-login": ["369df5408f9d"],
+    "mention-viewers": ["f8cb67064504"],
+  },
+  "v0.1.55": {
+    "thread-names": ["0b4387fa445b"],
+    "one-key-shortcuts": ["69def847847e"],
+    "first-examples": ["3209dd581975"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>

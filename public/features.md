@@ -81,7 +81,7 @@ Press Listen on a reply, or choose Speak to hear each one as it arrives, every w
 
 ## Pinged only when you're needed
 
-A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. Click an item to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
+A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. For one project, **Catch up** puts what waits on you, what you’re waiting for and what was decided on one page. Click an item in the Inbox to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
@@ -91,7 +91,7 @@ Sparkle is a real-time moments API classifier that pulls meaning out of everythi
 
 ## Bring your team in
 
-Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, and type **@all** to reach everyone at once. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, type **@all** to reach everyone at once, and @mention anyone in the project, Viewers too. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -157,7 +157,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ### Replies in threads
 
-Replies and agents’ answers open in a thread beside the chat. Threads, above your channels, lists every one you’re in.
+Replies and agents’ answers open in a named thread beside the chat. Threads, above your channels, lists every one you’re in.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
@@ -181,7 +181,7 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K and type a few words someone said. Pick the message to open its chat right there.
+Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Pick the message to open its chat right there.
 
 ### A Library for each project
 

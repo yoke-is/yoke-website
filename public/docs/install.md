@@ -45,7 +45,7 @@ To host, your Mac needs the AI agent and a few free tools Yoke uses to run it. Y
 1. Wait a moment while Yoke checks your Mac. The checklist covers the swarm runtime, task tracker, **Claude Code**, **tmux** and Claude sign-in. Each gets a ✓ when ready.
 2. Click **Install what's missing**. Yoke installs the tools one after another into your own user folder, so it doesn't need your Mac's admin password.
 3. Click **Sign in…** next to **Sign in to Claude**. A Terminal window opens with Claude's sign-in; follow the steps there (you need a Claude account). When it says you're signed in, come back to Yoke and click **Check again**.
-4. When every item has a ✓, click **Choose a folder and open its lead agent…** and pick the folder of a project you want your agents to work on. Pick only a folder you trust: the agents can read, change and run what's in it.
+4. When every item has a ✓, click **Choose a folder and open its lead agent…** and pick the folder of a project you want your agents to work on. Pick only a folder you trust: the agents can read, change and run what's in it. If you already have a project of your own, the button opens that one instead (since v0.1.55).
 
 Your project appears in the sidebar on the left. If you clicked **Skip** or quit halfway, the checklist comes back the next time you open Yoke, and while you have no projects you can open it again with the **Set up this Mac** link.
 
@@ -60,7 +60,7 @@ Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitch
 - **tmux**: Yoke ships one inside the app; **Use Yoke's** copies it into place.
 - **Sign in to Claude**: opens Terminal on `claude auth login`; click **Check again** when you're done.
 
-**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Set up this Mac** link. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
+**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Set up this Mac** link. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
 
 *For engineers:*
 

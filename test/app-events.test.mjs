@@ -10,7 +10,7 @@ const AT = "2026-12-24T17:00:00Z";
 const ID = "5f0c1b7e-3a52-4c1d-9e0b-2d6f8a714c90";
 const ADDRESS = "203.0.113.7";
 
-/** One batch with every event and field, as the Mac app sends it. */
+/** One batch with every event and field, as the Mac app may send it. */
 const example = () => ({
   v: 1, source: "mac", id: ID, app: "0.1.36", os: "27", chip: "arm64",
   events: [
@@ -74,7 +74,7 @@ test("a batch with every event reaches PostHog whole, with the site's key and no
   assert.deepEqual(logged, []);
 });
 
-// Written out here, not read from the code: each app sends these words, and one that isn't taken costs it the batch.
+// Written out here, not read from the code: each app may send these words, and one that isn't taken costs it the batch.
 const COUNTED = {
   mac: `
     chat board library memory deploy shipped inbox people settings
@@ -89,7 +89,8 @@ const COUNTED = {
     settings_1password settings_plow settings_previews_from_removed_projects settings_push_to_talk
     settings_read_aloud settings_risk_levels settings_shipped_chart settings_stop_everything
     settings_text_replacements settings_tool_paths_on_this_mac settings_try_a_bot settings_updates
-    settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice`,
+    settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice
+    settings_accounts_on_your_other_macs settings_concierge settings_disk_space settings_keyboard_shortcuts settings_sending_messages settings_shared_projects settings_your_phone`,
   ios: `
     projects waiting settings paired unpaired signed_in signed_out
     message_sent voice_used notification_opened call stop_used`,
