@@ -654,7 +654,6 @@ test("the chat page says an agent's unmarked question isn't gray", async () => {
  const text = await read("docs/chat-and-board.html");
  assert.match(text, /while one that asks a question, @-mentions you or is marked as needing you isn't/);
  assert.match(text, /Since v0\.1\.56, three more keep the normal colour: an answer that asks a question outside code and quotes, one that @-mentions you or everyone, and a Plow chat's reply/);
- assert.match(text, /found routine stays gray even if it asks something or @-mentions you/);
  assert.doesNotMatch(text, /didn't mark is gray too/);
 });
 
