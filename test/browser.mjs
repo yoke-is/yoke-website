@@ -1,4 +1,5 @@
 import {createServer} from 'node:http';
+import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,8 +12,10 @@ export async function withBrowser(run, handler = () => new Response(null, {statu
   const pub = fileURLToPath(new URL('../public/', import.meta.url));
   const server = createServer(async (req, res) => {
     const name = new URL(req.url, 'http://local').pathname;
-    // As Cloudflare's static assets do, /features serves features.html.
-    const path = resolve(pub, '.' + (name === '/' ? '/index.html' : extname(name) ? name : name + '.html'));
+    // As Cloudflare's static assets do, /features serves features.html, and /handbook/ its folder's index.html.
+    // Cloudflare redirects /handbook there; here it serves the same page.
+    const page = resolve(pub, `.${name.replace(/(?<=.)\/$/, '')}.html`);
+    const path = extname(name) ? resolve(pub, '.' + name) : name !== '/' && existsSync(page) ? page : resolve(pub, `.${name}/index.html`);
     try {
       if (!path.startsWith(pub)) throw new Error('outside public');
       const body = await readFile(path);

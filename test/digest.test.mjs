@@ -27,6 +27,7 @@ test("render shows each source, and says which one is missing", () => {
   const days = reportDays(new Date("2026-12-12T10:00:00Z"));
   const ph = {
     byDay: new Map([["2026-12-11", { views: 42, clicks: 7 }], ["2026-12-10", { views: 21, clicks: 0 }]]),
+    visitors: new Map([["2026-12-11", 14], ["2026-12-10", 7]]),
     pages: [["/", 30], ["/docs", 12]], referrers: [["news.ycombinator.com", 9]], countries: [["United States", 25]],
   };
   const wl = { byDay: new Map([["2026-12-11", 3]]), total: 17 };
@@ -35,6 +36,7 @@ test("render shows each source, and says which one is missing", () => {
   for (const want of ["Page views", "42", "+100%", "news.ycombinator.com", "United States", "Total on the list: 17", "120, +8 since the last email", "v0.1.4"]) {
     assert.ok(text.includes(want), want);
   }
+  assert.match(text, /Unique visitors +14 +vs 7 +\(\+100%\s*\) +7-day avg 3\.0/);
   const partial = render(days, null, wl, null).text;
   assert.match(partial, /PostHog numbers unavailable/);
   assert.match(partial, /Release downloads: unavailable/);
@@ -66,6 +68,10 @@ function fakeFetch(log) {
     log.push(u);
     if (u.includes("posthog.com")) {
       const q = JSON.parse(init.body).query.query;
+      if (q.includes("DISTINCT distinct_id")) {
+        assert.match(q, /distinct_id LIKE 'day-%'/);
+        return Response.json({ results: [["2026-12-11", 12]] });
+      }
       return Response.json({ results: q.includes("countIf") ? [["2026-12-11", 40, 4]] : [["/", 40]] });
     }
     if (u.includes("api.resend.com")) return Response.json({ id: "msg_123" });
@@ -91,6 +97,7 @@ test("dry run returns the email without sending it or storing a snapshot", async
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.dry, true);
+  assert.match(body.text, /Unique visitors +\d/, "the count's own query was accepted");
   assert.match(body.text, /Release downloads \(GitHub, all time\): 55, \+5 since the last email/);
   assert.ok(!log.some((u) => u.includes("resend")));
   assert.equal(e.DB.writes.length, 0);
@@ -122,6 +129,15 @@ test("a failing source leaves the rest of the email", async () => {
   assert.match(text, /PostHog numbers unavailable/);
   assert.match(text, /Total on the list: 9/);
   assert.match(subject, /^Yoke daily stats: n\/a page views, \d+ sign-ups/);
+});
+
+test("a failed visitor count leaves the page views", async () => {
+  const ok = fakeFetch([]);
+  globalThis.fetch = async (url, init) => (String(init?.body).includes("DISTINCT") ? new Response("nope", { status: 400 }) : ok(url, init));
+  const { text } = await buildDigest(env());
+  assert.match(text, /Unique visitors: unavailable/);
+  assert.match(text, /Page views/);
+  assert.match(text, /Top countries/);
 });
 
 test("reportDays never repeats or skips a day across DST changes, even near local midnight", () => {

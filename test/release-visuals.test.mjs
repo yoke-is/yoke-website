@@ -1,17 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { releaseMessage } from '../src/release-mail.js';
-import { loadReleaseVisuals, stillImage } from '../src/release-visuals.js';
+import { loadReleaseVisuals, stillImage, showsEveryPicture } from '../src/release-visuals.js';
 const source = 'a'.repeat(40);
 const image = (name) => ({src:`/release-visuals/${source}/${name}.png`,alt:'A <still> & scene',width:640,height:360});
 const visuals = {tag:'v1.2.3',source,sections:[{key:'agents',title:'Agents & chat',banner:image('banner-agents'),bullets:[{text:'Rename <agents> safely',demo:{id:'rename',...image('demo-rename')}},{text:'No demo here',demo:null}]}]};
 const entry = {slug:'one',title:'Fallback title',summary:'Summary',bullets:['A detail']};
 
-test('release email uses shared section banners and still PNGs with live changelog links and plain text', () => {
+test('release email shows each still the full width of the column above its item, no section drawing, and plain text', () => {
   const mail = releaseMessage({tag:'v1.2.3'},[entry],'a'.repeat(64),visuals);
   assert.match(mail.html, /Agents &amp; chat/);
-  assert.match(mail.html, /banner-agents\.png/);
-  assert.match(mail.html, /demo-rename\.png/);
+  assert.doesNotMatch(mail.html, /banner-/);
+  assert.match(mail.html, /demo-rename\.png"[^>]* width="592" height="333"[^>]*><\/a>Rename &lt;agents&gt; safely<\/div>/);
   assert.match(mail.html, /href="https:\/\/yoke.is\/changelog#v1.2.3"><img/);
   assert.match(mail.html, /Rename &lt;agents&gt; safely/);
   assert.match(mail.html, /alt="A &lt;still&gt; &amp; scene"/);
@@ -35,6 +35,23 @@ test('release asset loader reads only the matching tag and images stay within th
   for(const src of ['https://elsewhere.test/x.png','javascript:alert(1)','/release-visuals/../secret.png']) assert.equal(stillImage({...image('demo-rename'),src}),null);
 });
 
+test('an export with no section keys, as the app now draws them, keeps its pictures in email, and so does every published one', async () => {
+  const {readFile,readdir}=await import('node:fs/promises');
+  const load=(data)=>loadReleaseVisuals({ASSETS:{fetch:async()=>Response.json(data)}},data.tag);
+  const keyless={...visuals,sections:visuals.sections.map(({key,banner,...rest})=>rest)};
+  assert.match(releaseMessage({tag:'v1.2.3'},[entry],'a'.repeat(64),await load(keyless)).html,/demo-rename\.png/);
+  const dir=new URL('../public/release-visuals/',import.meta.url);
+  const published=(await readdir(dir)).filter((f)=>f.endsWith('.json'));
+  assert.ok(published.length>=7);
+  for(const f of published) assert.ok(showsEveryPicture(JSON.parse(await readFile(new URL(f,dir),'utf8')),f.slice(0,-5)),f);
+  const unshowable=structuredClone(keyless);unshowable.sections[0].bullets[0].demo.src='/elsewhere.png';
+  assert.equal(showsEveryPicture(keyless,'v1.2.3'),true);
+  assert.equal(showsEveryPicture(unshowable,'v1.2.3'),false,'the exporter stops at a picture email would leave out');
+  const rest=releaseMessage({tag:'v1.2.3'},[entry],'a'.repeat(64),await load(unshowable)).html;
+  assert.match(rest,/Rename &lt;agents&gt; safely/,'email keeps the notes');
+  assert.doesNotMatch(rest,/elsewhere/);
+});
+
 test('committed export keeps the release bullets separate from the scenes and contains PNGs for all 13 demos', async () => {
   const {readFile,readdir}=await import('node:fs/promises');
   const data=JSON.parse(await readFile(new URL('../public/release-visuals/v0.1.10.json',import.meta.url),'utf8'));
@@ -54,31 +71,19 @@ test('committed export keeps the release bullets separate from the scenes and co
   }
 });
 
-test('stills: banners may be JPEG, demos stay PNG', () => {
-  assert.ok(stillImage({...image('demo-rename'),src:`/release-visuals/${source}/banner-agents.jpg`}));
+test('stills: only demo PNGs, never a section drawing', () => {
+  assert.ok(stillImage(image('demo-rename')));
+  assert.equal(stillImage(image('banner-agents')),null);
+  assert.equal(stillImage({...image('demo-rename'),src:`/release-visuals/${source}/banner-agents.jpg`}),null);
   assert.equal(stillImage({...image('demo-rename'),src:`/release-visuals/${source}/demo-rename.jpg`}),null);
-  assert.equal(stillImage({...image('demo-rename'),src:`/release-visuals/${source}/banner-agents.webp`}),null);
 });
 
-test('v0.1.28 export: every section has its banner, every marked bullet its capture still, and the email shows them', async () => {
+test('v0.1.28 export: every marked bullet has its capture still, and the email shows those and no drawing', async () => {
   const {readFile}=await import('node:fs/promises');
   const data=JSON.parse(await readFile(new URL('../public/release-visuals/v0.1.28.json',import.meta.url),'utf8'));
-  assert.deepEqual(data.sections.map(s=>[s.key,s.banner?.src.split('/').pop()]),[
-    ['chat-and-task-details','banner-chat-and-task-details.jpg'],
-    ['your-swarm','banner-your-swarm.jpg'],
-    ['settings-and-updates','banner-settings-and-updates.jpg'],
-    ['fixes','banner-fixes.jpg'],
-  ]);
   assert.deepEqual(data.sections.flatMap(s=>s.bullets).filter(b=>b.demo).map(b=>b.demo.id),
     ['guest-channels','private-channels','channel-agents','mention-menu','board-facets','connect-linear','autonomy-from-settings','local-web']);
   for(const section of data.sections){
-    assert.ok(stillImage(section.banner),section.key);
-    const jpg=await readFile(new URL(`../public${section.banner.src}`,import.meta.url));
-    assert.equal(jpg.subarray(0,3).toString('hex'),'ffd8ff',section.key);
-    assert.ok(jpg.length<250_000,`${section.key} banner is ${jpg.length} bytes`);
-    assert.equal(section.banner.alt,section.title);
-    const sof=[...jpg.keys()].find(i=>jpg[i]===0xff&&(jpg[i+1]===0xc0||jpg[i+1]===0xc2));
-    assert.deepEqual([jpg.readUInt16BE(sof+7),jpg.readUInt16BE(sof+5)],[section.banner.width*2,section.banner.height*2],section.key);
     for(const bullet of section.bullets.filter(b=>b.demo)){
       assert.ok(stillImage(bullet.demo),bullet.demo.id);
       const png=await readFile(new URL(`../public${bullet.demo.src}`,import.meta.url));
@@ -87,10 +92,11 @@ test('v0.1.28 export: every section has its banner, every marked bullet its capt
     }
   }
   const mail=releaseMessage({tag:'v0.1.28'},[],'a'.repeat(64),data);
-  assert.equal((mail.html.match(/<img src="https:\/\/yoke\.is\/release-visuals\/[a-f0-9]{40}\/banner-[a-z-]+\.jpg" alt="[A-Z]/g)||[]).length,4);
+  assert.equal(mail.html.match(/<img /g).length,8);
   assert.equal((mail.html.match(/<img src="https:\/\/yoke\.is\/release-visuals\/[a-f0-9]{40}\/demo-[a-z-]+\.png"/g)||[]).length,8);
-  const {readdir}=await import('node:fs/promises');
-  assert.equal((await readdir(new URL(`../public/release-visuals/${data.source}/`,import.meta.url))).length,12,'four banners and eight demos, nothing unreferenced');
+  // Emails sent before drawings went still load them from here.
+  const {access}=await import('node:fs/promises');
+  for(const section of data.sections) await access(new URL(`../public${section.banner.src}`,import.meta.url));
   assert.match(mail.text,/Chat and task details\n- /);
 });
 

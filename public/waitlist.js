@@ -75,8 +75,6 @@
     }
 
     if (res.ok && body && body.ok === true) {
-      // No email or other personal data in the event.
-      window.posthog?.capture?.("waitlist_signup", { confirmation: body.confirmation === true });
       // The server sets confirmation only when it is emailing this address (new sign-up, sending on).
       show("ok", body.confirmation === true
         ? "You’re on the list. Check your inbox for a confirmation."

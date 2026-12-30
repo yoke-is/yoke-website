@@ -27,7 +27,7 @@ test("a signed-in person sees the tickets made from their account and older ones
   assert.equal(r.status, 200);
   assert.deepEqual(subjects(r), ["Made signed in", "Old one"]);
   assert.deepEqual(r.body.tickets[0], {
-    number: own.number, subject: "Made signed in", status: "awaiting_user",
+    number: own.number, subject: "Made signed in", status: "awaiting_user", type: null,
     created_at: r.body.tickets[0].created_at, updated_at: "2030-01-01T00:00:00.000Z", url: own.url, signed_in: true,
   });
   assert.equal(r.body.tickets[1].status, "awaiting_support");

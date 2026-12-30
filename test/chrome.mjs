@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdir, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {performance} from 'node:perf_hooks';
@@ -21,13 +22,33 @@ async function settledWithin(promise, ms) {
   } finally { clearTimeout(timer); }
 }
 
+// Ends what a test run leaves behind. The browser has its own process group, so a run that is killed,
+// even by SIGKILL, would leave it running for days. This shell waits on a pipe from the run: a line
+// means the browser is closed, and a pipe that closes without one means the run is gone. It starts
+// before the profile and the browser, so a run killed between them is covered too. It finds the
+// browser and its helpers by the profile's name, a new UUID that is in their arguments. That name
+// reaches the shell in its environment: in its arguments, the shell would match itself. pkill reads
+// a pattern, so the folder above, which can hold characters like +, isn't part of it.
+const KEEPER = `read -r closed && exit
+pkill -TERM -f "\${PROFILE##*/}"; sleep 1; while pkill -KILL -f "\${PROFILE##*/}"; do sleep 1; done; rm -rf "\${PROFILE:?}"`;
+function keep(profile) {
+  const keeper = spawn('/bin/sh', ['-c', KEEPER], {stdio: ['pipe', 'ignore', 'ignore'], detached: true, env: {...process.env, PROFILE: profile}});
+  for (const part of [keeper, keeper.stdin]) { part.on('error', () => {}); part.unref(); }
+  return () => keeper.stdin.end('closed\n');
+}
+
 /** Start one isolated browser; cold Linux initialization needs its own readiness budget. */
-export async function launchChrome({executable = chromePath, timeoutMs = 20000, now = () => performance.now()} = {}) {
-  const profile = await mkdtemp(join(tmpdir(), 'yoke-site-chrome-'));
+export async function launchChrome({executable = chromePath, timeoutMs = 20000, now = () => performance.now(), kill = process.kill} = {}) {
+  const profile = join(tmpdir(), `yoke-site-chrome-${randomUUID()}`);
+  const release = process.platform === 'win32' ? () => {} : keep(profile);
+  await mkdir(profile, {mode: 0o700});
   const started = now();
   const browser = spawn(executable, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', 'about:blank',
+    '--no-first-run',
+    // A computer with a mouse, whatever this one has: CI's has none, so its Chrome says nothing hovers.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+    'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32'});
   let stderr = '', spawnError, closed = false, closing;
   browser.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
@@ -41,7 +62,7 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
     if (!browser.pid || closed) return;
     try {
       if (process.platform === 'win32') browser.kill(name);
-      else process.kill(-browser.pid, name);
+      else kill(-browser.pid, name);
     } catch (error) {
       if (error.code === 'ESRCH') return;
       // macOS answers EPERM for a group whose members have all exited but are not reaped yet: any
@@ -59,12 +80,20 @@ export async function launchChrome({executable = chromePath, timeoutMs = 20000, 
     if (!await settledWithin(exited, 500)) {
       await signal('SIGKILL');
       if (!await settledWithin(exited, 1500)) {
-        if (!leaderReaped) throw new Error('Chrome did not exit after SIGKILL');
+        // Nothing can ignore SIGKILL, but a busy machine can take seconds to act on it. A test that
+        // got this far has checked its page, so a browser still not gone is reported, not thrown.
+        if (!leaderReaped && !await settledWithin(reaped, 5000)) {
+          console.warn(`Chrome ${browser.pid} was still running 7 seconds after it was told to quit`);
+          browser.unref();
+        }
         // A helper that left the browser's group can hold stderr open after the browser is gone.
         browser.stderr.destroy();
       }
     }
-    await rm(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+    // Until the browser is gone it can still write to its profile, so removing that may fail.
+    await rm(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 100})
+      .catch(error => { if (leaderReaped) throw error; });
+    if (leaderReaped || !browser.pid) release();
   })();
   let lastIssue = 'DevToolsActivePort has not been written';
   const failure = reason => new Error(`${reason}; ${lastIssue}\n${stderr}`, spawnError ? {cause: spawnError} : undefined);

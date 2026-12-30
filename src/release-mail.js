@@ -7,12 +7,13 @@ import { loadReleaseVisuals, stillImage } from "./release-visuals.js";
 const SITE = "https://yoke.is";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Each item's picture is the full width of the column, right above its words.
 function visualSections(visuals, url) {
-  const image = (asset, width) => {
+  const picture = (asset) => {
     const a = stillImage(asset);
-    return a ? `<a href="${url}"><img src="${SITE}${a.src}" alt="${esc(a.alt)}" width="${width}" height="${Math.round(width * a.height / a.width)}" style="display:block;max-width:100%;height:auto;border:0"></a>` : "";
+    return a ? `<a href="${url}"><img src="${SITE}${a.src}" alt="${esc(a.alt)}" width="592" height="${Math.round(592 * a.height / a.width)}" style="display:block;width:100%;max-width:592px;height:auto;margin:0 0 10px;border:1px solid #ddd;border-radius:8px"></a>` : "";
   };
-  return visuals.sections.map((section) => `<tr><td style="padding:20px 0;border-bottom:1px solid #ddd">${image(section.banner, 592)}<h2>${esc(section.title)}</h2>${section.bullets.map((bullet) => `<table role="presentation" style="width:100%;margin:12px 0"><tr>${stillImage(bullet.demo) ? `<td width="160" valign="top" style="padding-right:16px">${image(bullet.demo, 160)}</td>` : ""}<td valign="top">${esc(bullet.text)}</td></tr></table>`).join("")}</td></tr>`).join("");
+  return visuals.sections.map((section) => `<tr><td style="padding:20px 0;border-bottom:1px solid #ddd"><h2 style="margin:0 0 12px;font-size:22px">${esc(section.title)}</h2>${section.bullets.map((bullet) => `<div style="margin:0 0 ${stillImage(bullet.demo) ? 28 : 12}px">${picture(bullet.demo)}${esc(bullet.text)}</div>`).join("")}</td></tr>`).join("");
 }
 
 export function releaseMessage(release, entries, token, visuals = null) {

@@ -90,13 +90,29 @@
       a.textContent = `#${t.id} ${t.subject}`;
       const meta = document.createElement("span");
       meta.className = "who";
-      meta.textContent = `${STATUS[t.status] || t.status} · ${t.email} · ${t.waiting_since ? `waiting since ${when(t.waiting_since)}` : `last change ${when(t.updated_at)}`}`;
+      meta.textContent = `${t.type === "bug" ? "Bug · " : ""}${STATUS[t.status] || t.status} · ${t.email} · ${t.waiting_since ? `waiting since ${when(t.waiting_since)}` : `last change ${when(t.updated_at)}`}`;
       li.append(a, meta);
       return li;
     }));
     ticketBox.hidden = true;
     queueBox.hidden = false;
     if (last) (list.querySelector(`li:has(a[href="${last}"]) + li a`) || list.querySelector("li:last-child a"))?.focus();
+  }
+
+  // The shown ticket's picture, read once for each ticket opened.
+  const picture = $("ticket-picture");
+  let pictured = null;
+  async function showPicture(t) {
+    if (pictured === t.id) return;
+    pictured = t.id;
+    picture.hidden = true;
+    picture.removeAttribute("src");
+    if (!t.picture) return;
+    const r = await call(`/api/support/tickets/${t.id}/picture`);
+    if (pictured !== t.id || refused) return;
+    if (!r.ok) return void (pictured = null);
+    picture.src = r.picture;
+    picture.hidden = false;
   }
 
   async function showTicket(id) {
@@ -117,9 +133,11 @@
     }
     note.textContent = "";
     $("ticket-subject").textContent = `#${t.id} ${t.subject}`;
-    $("ticket-meta").textContent = `${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
+    $("ticket-meta").textContent = `${t.type === "bug" ? "Bug · " : ""}${t.email}${t.signed_in ? " (signed in)" : ""} · ${t.source}` +
       `${t.app_version ? ` · ${t.app_version}` : ""}${t.os ? ` · ${t.os}` : ""} · opened ${when(t.created_at)}`;
     statusForm.elements.status.value = t.status;
+    $("ticket-older").hidden = !t.older;
+    $("ticket-older").textContent = `Only the newest ${t.messages.length} messages are shown.`;
     thread.replaceChildren(...t.messages.map((m) => {
       const li = document.createElement("li");
       li.className = m.role === "admin" ? "is-admin" : "";
@@ -131,6 +149,7 @@
     }));
     queueBox.hidden = true;
     ticketBox.hidden = false;
+    showPicture(t);
   }
 
   const route = () => {

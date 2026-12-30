@@ -43,7 +43,7 @@ test('chapter buttons seek reproducible states in headless Chrome', {skip:chrome
               pause:r.querySelector('.pause').textContent,
               bar:getComputedStyle(win.querySelector('.app-bar')).display,
               memoryIconWidth:parseFloat(getComputedStyle(win.querySelector('[data-tab="memory"] svg')).width),
-              build:win.querySelector('[data-build]').getAttribute('aria-pressed'),
+              tabs:[...win.querySelectorAll('.view-toggle [aria-pressed="true"]')].map(b=>b.textContent.trim()),
               memoryRow:win.querySelector('.side [data-tab="memory"]').getAttribute('aria-current'),
               mapRatio:win.querySelector('.mem-map').getBoundingClientRect().height/win.querySelector('.mem-body').getBoundingClientRect().height};
           })()`);
@@ -54,7 +54,7 @@ test('chapter buttons seek reproducible states in headless Chrome', {skip:chrome
           assert.equal(state.memoryIconWidth,20,'Memory icon in the sidebar has the app size');
           if (chapter===5) assert.ok(Math.abs(state.mapRatio-.65)<.02,'Memory map takes the app’s 65% of its body');
           assert.equal(state.tab,{4:'board',5:'memory',6:'deploy'}[chapter]||'chat');
-          assert.equal(state.build,String(![5,6].includes(chapter)),'Build is pressed while Chat or Board shows');
+          assert.deepEqual(state.tabs,{4:['Build'],5:[],6:['Ship']}[chapter]||['Discuss'],'the open view’s tab, and no other, is pressed');
           assert.equal(state.memoryRow,chapter===5?'page':null,'the sidebar marks Memory only in its chapter');
           assert.equal(state.learn.shown,true,'the playing chapter shows its Learn more link');
           assert.equal(state.learn.text,'Learn more');

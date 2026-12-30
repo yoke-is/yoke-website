@@ -1,0 +1,116 @@
+{
+  "tag": "v0.1.52",
+  "source": "1ee1e31da6fb60580f3853b553c799d3587494ce",
+  "sections": [
+    {
+      "title": "Previews for Admins only",
+      "bullets": [
+        {
+          "text": "Keep a preview to the project's owner and Admins. In the Ship tab, a live preview's Access menu now has Admins only, beside Permissioned and Public. Team leads, Collaborators and Viewers can't open it, even signed in. A link you made in Use still lets in the person who used it. In Use, the preview reads Private, and its details say who can open it.",
+          "demo": {
+            "id": "preview-admins",
+            "src": "/release-visuals/1ee1e31da6fb60580f3853b553c799d3587494ce/demo-preview-admins.png",
+            "alt": "A project’s live preview in the Ship tab, with its access set to Admins only",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Add from the Board",
+      "bullets": [
+        {
+          "text": "Add an epic or a task without leaving the Board. Press + Epic or + Task at the end of the filter row, type its name and press Return. It opens at once, so a filter can't hide it, and Undo closes it again. If it can't be added, your words stay in the form. Viewers don't have these buttons. Neither do people invited to a project that is on someone else's Mac, or a Board kept in Linear or Postgres.",
+          "demo": {
+            "id": "board-add",
+            "src": "/release-visuals/1ee1e31da6fb60580f3853b553c799d3587494ce/demo-board-add.png",
+            "alt": "The Board’s filter row, with + Epic and + Task at its end and the form for a new task open",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Limits of Codex agents on your other Macs",
+      "bullets": [
+        {
+          "text": "See how much of its limits a Codex agent on another Mac has used. In Settings → Accounts, the Agents list now shows it, with when each limit resets, as it does for Claude agents there. It used to say only why there was no number. If Yoke can't read that Mac, the row says so.",
+          "demo": {
+            "id": "codex-limits",
+            "src": "/release-visuals/1ee1e31da6fb60580f3853b553c799d3587494ce/demo-codex-limits.png",
+            "alt": "Settings → Accounts, where the Agents list shows how much of its limit a Codex agent on another Mac has used",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "A new Claude agent starts on your Claude login with the most room. Agents that automatic staffing added on this Mac always started on this Mac's own login, even when another of your logins had more room. Add agents now also counts a login Yoke hasn't read yet as empty, where it used to pass it over. You can still pick another.",
+          "demo": null
+        },
+        {
+          "text": "Answers about design start with a picture. Agents are now told to lead with one labelled concept or actual, then explain briefly and recommend. When a picture in an answer can't be shown, Yoke now says so there.",
+          "demo": null
+        },
+        {
+          "text": "Yoke lets you change the autonomy of agents you said are yours. If you had answered yes to \"Are these agents yours?\", changing one's autonomy could still be refused, sometimes naming you as the person who could.",
+          "demo": null
+        },
+        {
+          "text": "A permission prompt you already have stays put. It could disappear for about half a minute when Yoke couldn't read the project's status.",
+          "demo": null
+        },
+        {
+          "text": "A task that waits for you stays in your Inbox. When Yoke checked such a task and found a problem with its wording, the task could drop out of the Inbox before you had done it.",
+          "demo": null
+        },
+        {
+          "text": "\"Tell it to go on\" shows soon after you interrupt an agent. The button could take up to 20 seconds to appear.",
+          "demo": null
+        },
+        {
+          "text": "A steer that never went out no longer steers your next message. If a message sent with ⌥↩ was held back, the next one you spoke could go into the agent's task in progress instead of waiting its turn.",
+          "demo": null
+        },
+        {
+          "text": "Agents reach each other by the names you gave them. With an agent called Fern and another you named \"Fern Helper\", an agent that wrote to \"@Fern Helper\" reached Fern. If two agents share a name you gave, the message goes to neither, and the chat says so.",
+          "demo": null
+        },
+        {
+          "text": "A usage warning you closed stays closed. It could come back when the limit's reset time was read a second differently.",
+          "demo": null
+        },
+        {
+          "text": "A link to a part of Settings stays on that part. While the rest of Settings loaded, it could be pushed off the bottom of the window.",
+          "demo": null
+        },
+        {
+          "text": "Roll back says why it didn't happen. If the project was removed from Yoke, or you weren't logged in when you pressed it, the Ship tab now says so.",
+          "demo": null
+        },
+        {
+          "text": "Hide sensitive data finds more spellings of a person's name, such as one with accents typed another way, or a first and last name joined by an underscore. It also stops hiding some words that name no one.",
+          "demo": null
+        },
+        {
+          "text": "A page shown in chat keeps your place on the keyboard. Holding Return on one of its buttons now counts as one press, and focus returns to the page's card when you stop it.",
+          "demo": null
+        },
+        {
+          "text": "The tips for Consulted and Informed say what Yoke does. It tells people you've let in when you add them to either list. The tip for Consulted used to say Yoke doesn't message them.",
+          "demo": null
+        },
+        {
+          "text": "Help is at the bottom of the sidebar when it's folded too, right above your account.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
