@@ -1,6 +1,6 @@
 # Privacy
 
-Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), and the problem reports and messages you send Yoke's support team. It also handles the text of a log you share with a secret link, when you make the link and each time it's opened.
+Yoke for Mac keeps your projects, chats and voice on your own Macs. When you share a project from your Mac in a [room](https://yoke.is/docs/multiplayer), its chat also goes through Yoke's server (the relay), encrypted so the server can't read it. Yoke's server can read the messages in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), what [private apps hosted with Yoke](https://yoke.is/docs/privacy#hosted-apps) save for you, and the problem reports and messages you send Yoke's support team. It also handles the text of a log you share with a secret link, when you make the link and each time it's opened.
 
 ## What stays on your Mac
 
@@ -242,6 +242,14 @@ If Yoke's server must not be able to read a project's messages, keep the project
 *For engineers:*
 
 A hosted project is an append-only log in its room's Durable Object on the relay, in plain text: messages, channels, tasks with their comments, memories, requests to agents, and members' names and roles. Changes add a version and keep the old one. There is no room key. A private channel is kept private by the relay's access check, not by encryption, so whoever runs the relay can read it. Only deleting the project or its creator's Yoke account erases the log; removing a member leaves their id, name and messages in it. When someone still in the project deletes their account, their name is stripped from the log's member events and the rest stays. For someone who had already left or been removed, the name can stay in those events.
+
+## Private apps people host with Yoke
+
+*For newcomers, builders and engineers:*
+
+A private app that someone hosts with Yoke can save data for each person who signs in to it, such as a list that is the same on your Mac and your phone. Yoke's server keeps it with your account ID, as plain text, so the server and whoever runs it can read it. Yoke gives your data back only to you, not to the app's owner or its other users. The app itself runs in your browser, though: it can read what it saved for you and what you type, and could send either to its owner or anyone else. Use only apps whose owner you trust.
+
+Deleting your Yoke account deletes what every such app saved for you. When an app is taken down, its data is deleted 30 days later, unless the app is put back up first. If you only lose access to an app, or its owner makes it public, your data stays until one of those happens. After any deletion, a backup can hold the data for up to 30 more days.
 
 ## Visits to yoke.is
 
