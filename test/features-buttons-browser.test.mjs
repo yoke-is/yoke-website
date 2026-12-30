@@ -86,3 +86,28 @@ test('no words in the homepage demo are blank, in any chapter', { skip: !chromeP
     }
   });
 });
+
+test('a card opened on the Board demo scrolls to its last message, with its title in place', { skip: !chromePath, timeout: 60000 }, async () => {
+  await withBrowser(async ({ origin, send, evaluate, sleep }) => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
+    await send('Page.navigate', { url: `${origin}/features` });
+    const board = `[...document.querySelectorAll('.demo-host')].map(h => h.shadowRoot?.querySelector('[data-demo="board"]')).find(Boolean)`;
+    let open = false;
+    for (let i = 0; i < 200 && !open; i++) {
+      open = await evaluate(`(() => { const b = document.readyState === 'complete' && ${board}; b && b.querySelector('[data-card="srch-44"]').click(); return !!b && !!b.querySelector('.drawer .discussion-line'); })()`);
+      if (!open) await sleep(50);
+    }
+    assert.ok(open, 'the card opened');
+    const seen = await evaluate(`(() => {
+      const drawer = ${board}.querySelector('.drawer'), box = drawer.getBoundingClientRect();
+      const last = [...drawer.querySelectorAll('.discussion-line')].at(-1), title = drawer.querySelector('h2');
+      // Longer than any window, so the end is out of view until something scrolls.
+      last.querySelector('.text').textContent = 'word '.repeat(400);
+      const before = title.getBoundingClientRect().top;
+      for (const e of drawer.querySelectorAll('*')) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight;
+      return { past: last.getBoundingClientRect().bottom - box.bottom, moved: title.getBoundingClientRect().top - before };
+    })()`);
+    assert.ok(seen.past <= 1, `the last message ends ${seen.past}px below the panel`);
+    assert.equal(seen.moved, 0, 'the title stays');
+  });
+});

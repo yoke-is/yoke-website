@@ -31,6 +31,16 @@ Put a teammate on a task as Consulted, and their Yoke tells them you’re consul
 
 Want every big job to start with what an agent is guessing? Yoke doesn’t do that by itself. Add it to your Guidelines, which go with every message you send from your Mac.
 
+## Catch the moment it clicks
+
+Somewhere in a good conversation, everyone leans in. Somebody has said the thing you were all circling, often by accident and halfway through a sentence about something else. That’s the bit to keep.
+
+Stop for ten seconds and write it down in the words that person used. Tidy it later, because the untidy version is the one that made you lean in. Give those words to an agent and ask for a first version of it, whether that’s a sketch, an outline or a page of a story. It’s easier to say what you want when there’s something to point at.
+
+- What was said, word for word
+- Who said it
+- What it made you want to make
+
 ## Then, people with agents
 
 Agents make good interviewers, if you let them ask. They don’t get bored, and they aren’t embarrassed to ask the obvious question. [Have one interview you](https://yoke.is/handbook/bring-the-pain#grill-me) before it builds anything.

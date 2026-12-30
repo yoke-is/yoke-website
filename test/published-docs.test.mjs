@@ -1,3 +1,4 @@
+import { EVENTS, FEATURES } from '../src/app-events.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -13,7 +14,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.49\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.55\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -225,7 +226,7 @@ test('v0.1.17 account moves and spend cap, and which project gets the next agent
  };
  const agents = await read('docs/agents.html');
  for (const [level, body] of tiers(agents, 'account-moves')) assert.match(body, /Move back|limit-moves\.jsonl/, `account-moves ${level}`);
- assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, or, last, one whose usage isn't known yet/, 'limit_move::pick takes an unread account last');
+ assert.match(tiers(agents, 'account-moves')[1][1], /the most room wins, and one whose usage isn't known yet counts as empty/, 'limit_move::targets counts an unread account as empty');
  for (const [level, body] of tiers(agents, 'spend-cap')) assert.match(body, /spend|extra_usage/, `spend-cap ${level}`);
  for (const [level, body] of tiers(await read('docs/projects.html'), 'shares')) assert.match(body, /no longer|most active|Each action counts half/, `shares ${level}`);
 });
@@ -473,7 +474,7 @@ test("the Features page gains v0.1.27's main features", async () => {
 test("the Features page gains v0.1.28's main features", async () => {
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) {
   const page = await read(file);
-  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Choose people for a channel and it’s private: from then on, only you and they can read what’s said there/, /which agents each holds with .{0,10}Agents.{0,10} under its name/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
+  for (const words of [/People you invite see the channels they can read; Admins and Collaborators can post in them/, /Make a group for some of your people, and only you, they and the project’s agents can read what’s said there/, /open one and press the gear beside its name to change which agents it holds/, /Type .{0,10}@.{0,10} to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu/, /Filter it by size, priority and risk/, /YOLO in .{0,10}Settings → Autonomy.{0,10} and requests go straight to your agents, the Concierge included/, /a level you pick for one agent still wins/, /Project details → Local web → Open Yoke.{0,10}, while Yoke is running/]) assert.match(page, words, `${file}: ${words}`);
   assert.doesNotMatch(page, /everyone you invited can still read every message/, file);
  }
  for (const file of ['docs/agents.html', 'docs/agents.md', 'llms-full.txt']) {
@@ -496,9 +497,93 @@ test("privacy says where the link of a ticket filed from Help is kept since v0.1
  }
 });
 
+test("the docs follow what v0.1.55 changed", async () => {
+ const says = {
+  "docs/chat-and-board.html": [/The agent that answers you names it, and the name stays the same as the thread grows/, /press the pencil beside the name \(Rename thread\)/, /Press one to put it in the message box, change it if you like, and send it/, /hides the examples for good, in every project/, /Only the project's Owner can rename a thread/, /except one you typed for a thread that began before you shared the project/, /three work with one key in Yoke for Mac/, /untick One-key shortcuts, when you aren't typing/, /scroll with two fingers \(since v0\.1\.55\)/, /it moves smoothly as you scroll and stays under the pointer as you drag/, /follows the scroll position instead of jumping from message to message/, /the caret is where you left it/, /leave the caret alone while a letter is still being composed/],
+  "docs/projects.html": [/press Rename at the foot/],
+  "docs/install.html": [/the button opens that one instead \(since v0\.1\.55\)/, /setup makes no second one/],
+  "docs/multiplayer.html": [/says why sharing needs an account/, /goes only to the people the channel was for when you wrote it/, /The project's Owner needs v0\.1\.55 or later for this/],
+  "features.html": [/open in a named thread beside the chat/, /or just F when you aren’t typing/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em|kbd)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
+test("the docs follow what v0.1.54 changed", async () => {
+ const says = {
+  "docs/chat-and-board.html": [/click Catch up under its name in the sidebar \(since v0\.1\.54\)/, /Looking answers and approves nothing/, /Since v0\.1\.54 it doesn't ask while the agent is working on your message/, /one comes back if you delete the message that answered it/, /a prompt that is yours also shows when its agent has stopped taking tickets/, /Waiting on others is your messages nobody has answered yet/, /a question waits for you again when you delete the message that answered it/],
+  "docs/agents.html": [/press Sign in to another Claude login beside that Mac/, /Yoke never reads or copies it/, /Sign in to another Claude login beside a Mac shows a sign-in link to open or copy/, /waits instead, and Yoke resumes it after the reset/, /Yoke resumes it on its own account after the reset and, since v0\.1\.54, sends it the tickets the limit stopped/],
+  "docs/multiplayer.html": [/everyone in the project can @mention a Viewer in Yoke for Mac/, /one that never reached the agent gives its place back/],
+  "docs/privacy.html": [/Since v0\.1\.54 so do the Viewers' names/, /the names and member ids of the Viewers you let in go too/, /that field also has viewers: the name and member id of each Viewer let in/],
+  "features.html": [/Catch up puts what waits on you, what you’re waiting for and what was decided on one page/, /@mention anyone in the project, Viewers too/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
+test("the docs follow what v0.1.53 changed", async () => {
+ const says = {
+  "docs/multiplayer.html": [/Since v0\.1\.53, that works for an agent's answer too/, /can't link an answer in a private channel, one only you can see, or one that was deleted/],
+  "docs/agents.html": [/Since v0\.1\.53, a review lists only the blocked tasks that are new or changed/],
+  "docs/chat-and-board.html": [/what waits for you is looked at again after 1 hour, then less often, up to every 8/, /a task that has just gone in progress has no time until its comments are read/, /Memory leaves out what it found in a chat message that was deleted/],
+  "features.html": [/Ask an agent for a secret link to its report/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+});
+
+test("the docs follow what v0.1.52 changed", async () => {
+ const says = {
+  "docs.html": [/current release, v0\.1\.55/],
+  "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
+  "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
+  "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
+  "features.html": [/press \+ Epic or \+ Task beside the filters/, /its Access can keep it to Admins/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code|em)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/agents.html"), /which Yoke doesn't read|or, last, one whose usage/);
+});
+
+test("the docs follow what v0.1.51 changed", async () => {
+ const text = (await read("docs/agents.html")).replace(/<\/?strong>/g, "");
+ for (const words of [/"As of its last reply" under them/, /"No limits reported from <em>Mac<\/em> yet"/, /Since v0\.1\.51, a Claude Code agent on another of your Macs shows the limits it last reported/]) assert.match(text, words);
+ const says = {
+  "docs/install.html": [/the one plow-pbc\/kitchen release that Yoke was tested with, installed in ~\/\.yoke\/kitchen and checked against a SHA-256 built into Yoke/, /except the swarm runtime, which since v0\.1\.51 goes into ~\/\.yoke\/kitchen/],
+  "docs/agents.html": [/priority, then what a person asked for, since v0\.1\.51, then the parent epic's rank/, /it names the one that resets last \(since v0\.1\.51\)/],
+  "docs/chat-and-board.html": [/work order is priority, then what people asked for \(since v0\.1\.51\), then epic rank, then age/, /then what people asked for \(since v0\.1\.51\), then follow that order/, /a message that @-mentions only people shows no such line/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const plain = (await read(page)).replace(/<\/?(?:strong|code)>/g, "");
+  for (const w of words) assert.match(plain, w, page);
+ }
+ assert.doesNotMatch(await read("docs/install.html"), /latest GitHub releases|runtime's minisign/);
+});
+
+test("the docs follow what v0.1.50 changed", async () => {
+ const says = {
+  "features.html": [/Yoke v0\.1\.55 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.55</, /What's new in 0\.1\.55</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
+  "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
+  "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
+  "docs/agents.html": [/find Agents below your accounts \(since v0\.1\.50\)/, /agents on this Mac that share one show the same numbers/, /says "Yoke can't read Gemini limits"/, /"5h" is the 5-hour limit, "7d" the weekly one/, /when no Claude agent reports on the account, from Claude's opt-in status line/, /if it was started without one, to this Mac's own login/, /Numbers reported by your Claude agents are never marked Stale/],
+ };
+ for (const [page, words] of Object.entries(says)) {
+  const text = (await read(page)).replace(/<\/?strong>/g, "");
+  for (const w of words) assert.match(text, w, `${page}: ${w}`);
+ }
+});
+
 test("the docs follow what v0.1.49 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.49 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.49</, /What's new in 0\.1\.49</],
   "docs/chat-and-board.html": [/choose ⌘Return sends, Return adds a line \(since v0\.1\.49\)/, /If Settings isn't offered, click your name at the bottom of the sidebar and choose Send messages with ⌘Return \(Ctrl\+Return in a browser that isn't on a Mac\)/, /on this Mac or in this browser/, /or that agents decided because your Autonomy setting lets them, is crossed out/, /is crossed out with the reason, and no longer counted/, /neither is another agent's question/],
   "docs/agents.html": [/Since v0\.1\.49 these reviews run from when Yoke opens/],
   "docs/voice.html": [/make ⌘Return the key that sends/],
@@ -719,7 +804,7 @@ test("Help is a row of the sidebar, not an item of the account menu", async () =
 
 test("the docs follow what v0.1.34 changed", async () => {
  const says = {
-    "features.html": [/Replies in threads/, /agents’ answers open in a thread beside the chat/],
+    "features.html": [/Replies in threads/, /agents’ answers open in a named thread beside the chat/],
   "docs/chat-and-board.html": [/click .{0,10}Reply in thread/, /says in red when an agent needs your answer/, /replies you quoted before v0\.1\.34 are in threads too/],
   "docs/agents.html": [/at YOLO, a pull request that an invited Admin asked for can merge below your threshold/, /a pull request that an invited Admin asked for can also merge at YOLO/, /An agent that an invited Admin adds runs on the Admin's Mac instead/],
   "docs/multiplayer.html": [/opens only for the project's members, unless you choose anyone with the link/, /an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval/, /which run on the Admin's Mac, on the Admin's accounts/],
@@ -850,4 +935,47 @@ test('the multiplayer docs give yoke.is as the default relay, and staging only f
   assert.match(text, /through a relay \(default (<code>|`)https:\/\/yoke\.is(<\/code>|`)/, file);
   assert.match(text, /made earlier on (<code>|`)https:\/\/relay-staging\.yoke\.is(<\/code>|`) stays there until the Owner presses <strong>Move sharing to the live server<\/strong>|made earlier on `https:\/\/relay-staging\.yoke\.is` stays there until the Owner presses \*\*Move sharing to the live server\*\*/, file);
  }
+});
+
+// Counting something new in the app starts with a word on the Worker's list, so a word new there needs its words here.
+test('the privacy page names each feature the Worker takes from the Mac app, or the app does not send it', async () => {
+ const levels = (await read('docs/privacy.html')).split('<h2 id="usage">')[1].split('<h2 ')[0].split('<div class="doc-level"');
+ const [plain, engineer] = ['novice builder', 'engineer'].map(level => levels.find(part => part.startsWith(` data-level="${level}">`)));
+ const said = {
+  chat: 'Chat, ', board: 'Board, ', library: 'Library, ', memory: 'Memory, ', deploy: 'Ship, ', shipped: 'Use, ', inbox: 'Inbox, ', people: 'People and ', settings: 'and Settings',
+  message_sent: 'sent a message', direct_message_sent: 'or a direct message', voice_used: 'used voice', sketch_attached: 'attached a sketch', screenshot_taken: 'took a screenshot', short_recorded: 'recorded a short',
+  project_added: 'added a project', agent_added: 'added or retired an agent', agent_retired: 'added or retired an agent', autonomy_changed: "an agent's autonomy", job_changed: 'or a job', task_moved: 'moved or changed a task', task_changed: 'moved or changed a task',
+  library_item_added: 'added to the Library', memory_saved: 'saved a memory', project_shared: 'shared a project', person_invited: 'invited someone or made an invite link', item_link_made: 'made a link to an item', preview_deployed: 'deployed a preview', stop_used: 'resumed after stopping everything',
+ };
+ // Not sent: these, and which section of Settings was opened.
+ const notSent = ['call', 'inbox_item_answered', 'page_made_public', 'search', 'task_created'];
+ assert.deepEqual(FEATURES.mac.filter(word => !word.startsWith('settings_') && !Object.hasOwn(said, word)).sort(), notSent);
+ for (const [word, words] of Object.entries(said)) assert.ok(FEATURES.mac.includes(word) && plain.includes(words) && engineer.includes(`<code>${word}</code>`), word);
+ // A new event or field fails here until the page has it. Not sent: app_problem, and app_day's hours and voice.
+ assert.deepEqual(Object.fromEntries(Object.entries(EVENTS.mac).map(([event, fields]) => [event, Object.keys(fields)])), {
+  app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
+  app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai'],
+  app_feature_used: ['feature', 'count'], app_problem: ['kind'],
+ });
+ for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
+});
+
+test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
+ const page = await read('docs/privacy.html');
+ const usage = page.split('<h2 id="usage">')[1]?.split('<h2 ')[0] ?? '';
+ const tier = level => usage.split(new RegExp(`<div class="doc-level" data-level="${level}">`))[1]?.split('<div class="doc-level"')[0] ?? '';
+ for (const words of [/It's on unless you turn it off/, /<strong>Show what was sent<\/strong> under <strong>Anonymous usage<\/strong>, in Settings or the menu at the bottom of the sidebar/, /Closing the note counts as <strong>OK<\/strong>/, /it has no Settings: choose <strong>Anonymous usage<\/strong> from the menu at the bottom of the sidebar/, /Before anything is counted, Yoke shows you a note that says what it sends/, /If you quit without answering, the note comes back the next time you open Yoke/, /<strong>Turn off<\/strong> beside <strong>OK<\/strong>/, /nothing is sent until the note has been up for 10 minutes/, /PostHog doesn't get your network address/, /a random id for this install/, /It never sends what you or your agents write/, /Settings → Anonymous usage/, /with the old id in it/, /In versions that have an <strong>Anonymous usage<\/strong> switch, Yoke for Mac shares anonymous usage/, /Earlier versions never send usage counts, and Yoke for iPhone doesn't send any yet/, /Memory, Ship, Use, Inbox/, /sharing started where Yoke was already in use/, /invited someone or made an invite link/]) assert.match(tier('novice builder'), words);
+ for (const words of [/On by default, but nothing is counted until the note has been on screen \(again after each restart, until you answer it\)/, /closing it saves the same choice as <strong>OK<\/strong>/, /yoke\.is\/ph\/app/, /usage-sent\.jsonl/, /that file stays when you turn sharing off/, /Only in versions that have the <strong>Anonymous usage<\/strong> switch; earlier versions send none of this, and neither does Yoke for iPhone yet/, /<code>v: 1<\/code>, its format, and <code>source: mac<\/code>/, /<code>app_installed<\/code>, <code>app_first_counted<\/code>/, /<code>app_day<\/code>/, /<code>app_feature_used<\/code>/, /with no answer nothing is sent until it has been up 10 minutes/, /PostHog gets the Worker's address and not yours/, /stores only a salted hash of your address/, /Everything the app sends is listed here/, /refuses a whole batch if anything in it is off its list\. A batch it takes goes on to PostHog/]) assert.match(tier('engineer'), words);
+ const local = page.split('<h2 id="local">')[1].split('<h2 ')[0];
+ for (const words of [/In versions that have an <strong>Anonymous usage<\/strong> switch, Yoke counts which features you use unless you turn that off/, /you can turn usage counts off/, /<code>usage-sent\.jsonl<\/code>/]) assert.match(local, words);
+ assert.match(page, /In versions that have an <strong>Anonymous usage<\/strong> switch, unless you turn it off: which features/);
+ assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /Yoke's usage endpoint \(<code>yoke\.is\/ph\/app<\/code>\)/);
+ for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics|us\.i\.posthog\.com\/batch|only if you share anonymous usage/, file);
+});
+
+test('the privacy page says how the hosted-page count uses an address, and which signals opt out', async () => {
+ const [plain, engineer] = (await read('docs/privacy.html')).split('<h2 id="visits">')[1].split('data-level="engineer"');
+ assert.match(plain, /The count uses your network address briefly, to limit requests and make the code, and leaves it out of what PostHog gets/);
+ assert.match(engineer, /uses the IP address briefly, to limit requests and make that HMAC, and leaves it out of the event/);
+ assert.match(engineer, /a request with <code>DNT: 1<\/code> or <code>Sec-GPC: 1<\/code> isn't counted/);
 });

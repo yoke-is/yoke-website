@@ -1,0 +1,116 @@
+{
+  "tag": "v0.1.55",
+  "source": "7f7eb9a59129f97e39d9745136fcef8634e19ef6",
+  "sections": [
+    {
+      "title": "Threads",
+      "bullets": [
+        {
+          "text": "Threads have names. A thread now says what it is about, over its messages and in the Threads list. The agent that answers you names it, and the name stays the same as the thread grows. Until then it shows the first words of the message it began with. In your own project, press the pencil beside a name to change it, with Undo if you change your mind.",
+          "demo": {
+            "id": "thread-names",
+            "src": "/release-visuals/7f7eb9a59129f97e39d9745136fcef8634e19ef6/demo-thread-names.png",
+            "alt": "A reply thread headed with its own name, Open day plans, and a pencil to change it",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Keyboard",
+      "bullets": [
+        {
+          "text": "Press F to find, C for Chat and B for Build. One key each, in Yoke for Mac. They wait while you type, and while a dialog, a menu or a sketch is open. ⌘/ lists every shortcut and has a checkbox that turns these three off.",
+          "demo": {
+            "id": "one-key-shortcuts",
+            "src": "/release-visuals/7f7eb9a59129f97e39d9745136fcef8634e19ef6/demo-one-key-shortcuts.png",
+            "alt": "The list of keyboard shortcuts, with F for Find, C for Chat and B for Board, and a checkbox for one-key shortcuts",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "A new project",
+      "bullets": [
+        {
+          "text": "A new project's chat shows you what to ask. Until its first message, it says what your Concierge does and gives four examples in everyday words. Press one to put it in the message box, change it if you like, and send it. Nothing is sent until you do. The x hides the examples for good, in every project.",
+          "demo": {
+            "id": "first-examples",
+            "src": "/release-visuals/7f7eb9a59129f97e39d9745136fcef8634e19ef6/demo-first-examples.png",
+            "alt": "A new project’s chat, which says what the Concierge does and lists four examples to press",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "The caret stays where you left it. If you switched to another app just after typing an accent such as é, or a letter from an input method, the caret could be one character too early when you came back, in any message box.",
+          "demo": null
+        },
+        {
+          "text": "The orange dot beside the chat moves smoothly as you scroll. It used to jump from message to message. It also stays under the pointer when you pick it up and drag, and the red and blue marks for questions and mentions show over it.",
+          "demo": null
+        },
+        {
+          "text": "A zoomed picture stays under the pointer when you drag it. With a large picture, such as a full-screen screenshot, it used to fall behind. You can also move a zoomed picture with a two-finger scroll. Pinch and ⌘-scroll still zoom.",
+          "demo": null
+        },
+        {
+          "text": "Setup makes one project, not two. If you already have a project of your own, setup ends by opening it.",
+          "demo": null
+        },
+        {
+          "text": "Rename is in the projects menu. In a project of your own, open the menu beside its name and press Rename at the foot. Double-click and F2 still work.",
+          "demo": null
+        },
+        {
+          "text": "Sharing says why you need an account. While you sign in in your browser, Yoke says what to do there and offers Open it again and Cancel. When you're done, it comes back to the front on the window you were in.",
+          "demo": null
+        },
+        {
+          "text": "Words you typed in the Library and Ship tab are there after a restart. This covers Paste content and Add a URL in the Library, and the deployment note in Ship.",
+          "demo": null
+        },
+        {
+          "text": "In a small window, an agent's side panel fits beside the view instead of covering part of it, unless you made the panel wider yourself.",
+          "demo": null
+        },
+        {
+          "text": "Pressing Away before you've chosen an iMessage chat shows a short note, and no longer opens a large panel of settings.",
+          "demo": null
+        },
+        {
+          "text": "Ask about this says why when you can't ask. The button looked ready, but pressing it did nothing.",
+          "demo": null
+        },
+        {
+          "text": "A person's card in chat stays out of the way. It keeps clear of the message's own buttons when there is room, and doesn't open over an open menu. It also stays open when the message changes while you are on the name with the keyboard.",
+          "demo": null
+        },
+        {
+          "text": "A right-click while you drag to capture no longer leaves the dotted box on screen.",
+          "demo": null
+        },
+        {
+          "text": "A message you write offline in a private channel goes only to the people the channel was for when you wrote it, even if the channel has changed by the time it arrives. If Yoke can't tell, it doesn't send it and says why. The project's owner needs this version of Yoke.",
+          "demo": null
+        },
+        {
+          "text": "An agent always hears when its request to another agent didn't arrive, so it doesn't wait for an answer that will never come.",
+          "demo": null
+        },
+        {
+          "text": "A message sent while another is waiting is no longer answered twice. After a dropped connection, an agent could get it twice, or get it after you had cancelled it.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}

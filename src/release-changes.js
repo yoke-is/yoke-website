@@ -69,6 +69,32 @@ const CHANGES = {
     "ticket-list": [],
     "inbox-recheck": ["778c2b326ce7"],
   },
+  "v0.1.50": {
+    "task-chat": ["eeed0b7ab44e"],
+    "picture-take-back": ["319afa0cbf0a"],
+    "thread-new-replies": ["71e9c1ca7de0"],
+    "groups": ["4dc75dcb52b9"],
+    "new-chat": ["736d333b6169"],
+    "get-support": ["96aabb81e233"],
+  },
+  "v0.1.52": {
+    "preview-admins": ["2ca8308ffd70"],
+    "board-add": ["700da8ee7cea"],
+    "codex-limits": ["c9846602c580"],
+  },
+  "v0.1.53": {
+    "answer-link": ["1be94cde0509"],
+  },
+  "v0.1.54": {
+    "catch-up": ["f037c8368e64"],
+    "other-mac-login": ["369df5408f9d"],
+    "mention-viewers": ["f8cb67064504"],
+  },
+  "v0.1.55": {
+    "thread-names": ["0b4387fa445b"],
+    "one-key-shortcuts": ["69def847847e"],
+    "first-examples": ["3209dd581975"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>

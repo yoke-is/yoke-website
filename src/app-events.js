@@ -74,7 +74,7 @@ const events = (source) => ({
   app_feature_used: { feature: word(...FEATURES[source]), count: whole(1, 100_000) },
   app_problem: { kind: word("crash", "update_failed", "sign_in_failed", "deploy_failed") },
 });
-const EVENTS = { mac: events("mac"), ios: events("ios") };
+export const EVENTS = { mac: events("mac"), ios: events("ios") };
 const OPTIONAL = new Set(["app_day"]);
 
 const BATCH = {
