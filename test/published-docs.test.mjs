@@ -121,6 +121,32 @@ test("privacy says, at every reading level, that Help's Create ticket sends your
  for (const page of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(page), /It sends no sign-in|only to a relay it trusts\.|your conversations with its support team/, page);
 });
 
+test("the docs say, at every reading level, where the list of your support tickets is, and what it sends and gets", async () => {
+  const at = async (page, id, level) => (await read(page)).split(`<h2 id="${id}">`)[1].split("<h2 ")[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0].replace(/<[^>]+>/g, "");
+  const has = async (page, id, level, ...facts) => { for (const fact of facts) assert.match(await at(page, id, level), fact, `${id}, ${level}`); };
+  await has("docs/multiplayer.html", "account", "novice", /Once you've created a ticket, View all your tickets on its panel \(since v0\.1\.48\) lists the support tickets on your account/);
+  await has("docs/multiplayer.html", "account", "builder engineer", /View all your tickets \(since v0\.1\.48\) lists the ones on your account, up to the 100 most recent/);
+  const privacy = "docs/privacy.html";
+  await has(privacy, "network", "novice builder", /View all your tickets on a ticket sends your sign-in to read the list, and gets back your tickets\. For one you pick there, Yoke checks for answers and sends yours/, /when you use rooms or credits, list your support tickets, write to Yoke/);
+  await has(privacy, "network", "engineer", /yoke\.is\/api\/support\/my-tickets for View all your tickets \(since v0\.1\.48; only your access token\)/, /Clerk sign-in if you use rooms or credits, list your support tickets/, /to read and answer the ticket that makes, or one you pick from your list/);
+  for (const level of ["novice", "builder"]) await has(privacy, "local", level, /to list your support tickets, to write to Yoke/);
+  await has(privacy, "sign-in", "novice", /to list your support tickets/);
+  await has(privacy, "sign-in", "builder", /lists their support tickets/);
+  await has(privacy, "support", "novice builder", /gets back each ticket's number, subject, kind, status, private link, when it was made and last changed, and whether it was made from your account\. The list has the tickets made from your account, and those made without signing in to an email address your account has verified\. Yoke doesn't save the list on your Mac/);
+  // Get support sends what Create ticket does, so nothing about the list comes between them.
+  await has(privacy, "support", "engineer", /posts your answers there, with the ticket's token and no sign-in\. Get support sends the same/, /GET yoke\.is\/api\/support\/my-tickets with your access token/, /never while everything is stopped\. It holds the tickets, links included, in memory only, and reads and answers one you pick through yoke\.is\/api\/tickets\/thread, with that ticket's token and no sign-in/);
+
+  // The engineer text names each field yoke.is answers with.
+  const { MY_TICKETS_MAX, myTickets } = await import("../src/support.js");
+  const row = { id: 1, token: "t", subject: "s", status: "resolved", type: "bug", created_at: "a", updated_at: "b", user_id: null };
+  const env = { DB: { prepare: () => ({ bind: () => null }), batch: async () => [{ results: [row] }] } };
+  const got = await myTickets(env, { issuer: "i", user: "u", email: null });
+  const engineer = await at(privacy, "support", "engineer");
+  for (const field of [...Object.keys(got.tickets[0]), "more"]) assert.match(engineer.split("GET yoke.is/api/support/my-tickets")[1], new RegExp(`\\b${field}\\b`), field);
+  for (const file of ["docs/privacy.md", "llms-full.txt"]) assert.match(await read(file), /sends your sign-in to yoke\.is whenever it reads the list/, file);
+  assert.match(engineer, new RegExp(`up to ${MY_TICKETS_MAX} tickets, newest change first`));
+});
+
 test('privacy names the check for support tickets in the Inbox, and the upload that carries a delete hash', async () => {
  const privacy = await read('docs/privacy.html');
  const section = (id, level) => privacy.split(`<h2 id="${id}">`)[1].split('<h2 ')[0].split(`<div class="doc-level" data-level="${level}">`)[1].split('<div class="doc-level"')[0];
