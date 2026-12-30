@@ -90,7 +90,7 @@ const COUNTED = {
     settings_read_aloud settings_risk_levels settings_shipped_chart settings_stop_everything
     settings_text_replacements settings_tool_paths_on_this_mac settings_try_a_bot settings_updates
     settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice
-    settings_concierge settings_disk_space settings_keyboard_shortcuts settings_sending_messages settings_shared_projects settings_your_phone`,
+    settings_accounts_on_your_other_macs settings_concierge settings_disk_space settings_keyboard_shortcuts settings_sending_messages settings_shared_projects settings_your_phone`,
   ios: `
     projects waiting settings paired unpaired signed_in signed_out
     message_sent voice_used notification_opened call stop_used`,
