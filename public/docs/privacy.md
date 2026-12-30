@@ -18,7 +18,31 @@ Chat history, projects and settings are plain JSON files in `~/Library/Applicati
 
 *For engineers:*
 
-App support (`~/Library/Application Support/is.yoke.app/`): `projects.json`, `config.json` (tool paths, your name), `agents.json` (display names), `owners.json` (whose agent each one is, with past owners), `project-actions.json` (the undo log), `memory/<project>.json` (what Sparkle found), `library/<project>/` (the Library's list and files), `bots.json`, `deploys.jsonl` (each deploy, rollback and takedown), `log-links.json` (your secret links to logs, with the tokens that delete them), `log-links.jsonl` (each one made or deleted, never the link or its token), `threads/<project>.jsonl`, `dm/<project>/` (your [direct messages](https://yoke.is/docs/privacy#direct-messages), a file for each person, with their pictures), `rooms/<project>.json` (room keys), `guest.json` and `guest-rooms/` (each project you joined, with its room key), `help-tickets.json` (the private link of each ticket filed from a chat with Help), `support-tickets.json` (each ticket made with **Create ticket** in Help: its number, subject, private link and when you made it), `usage.json` (your choice about [anonymous usage](https://yoke.is/docs/privacy#usage), and with it on the install's random id and the counts not sent yet), `usage-sent.jsonl` (the counts that were sent), `mode`, `voice-models/`. UI preferences are in WebView localStorage. Agent replies are written to `~/.yoke/replies/` on the agent’s Mac and moved to `shown/` once displayed. No analytics or crash-reporting dependency in `package.json` or `Cargo.toml`: the [usage counts](https://yoke.is/docs/privacy#usage) are Yoke's own code. Yoke never reads Plow's `agent.env` credential.
+App support (`~/Library/Application Support/is.yoke.app/`):
+
+- `agents.json` (display names)
+- `bots.json`
+- `config.json` (tool paths, your name)
+- `deploys.jsonl` (each deploy, rollback and takedown)
+- `dm/<project>/` (your [direct messages](https://yoke.is/docs/privacy#direct-messages), a file for each person, with their pictures)
+- `guest.json` and `guest-rooms/` (each project you joined, with its room key)
+- `help-tickets.json` (the private link of each ticket filed from a chat with Help)
+- `library/<project>/` (the Library's list and files)
+- `log-links.json` (your secret links to logs, with the tokens that delete them)
+- `log-links.jsonl` (each one made or deleted, never the link or its token)
+- `memory/<project>.json` (what Sparkle found)
+- `mode`
+- `owners.json` (whose agent each one is, with past owners)
+- `project-actions.json` (the undo log)
+- `projects.json`
+- `rooms/<project>.json` (room keys)
+- `support-tickets.json` (each ticket made with **Create ticket** in Help: its number, subject, private link and when you made it)
+- `threads/<project>.jsonl`
+- `usage.json` (your choice about [anonymous usage](https://yoke.is/docs/privacy#usage), and with it on the install's random id and the counts not sent yet)
+- `usage-sent.jsonl` (the counts that were sent)
+- `voice-models/`
+
+UI preferences are in WebView localStorage. Agent replies are written to `~/.yoke/replies/` on the agent’s Mac and moved to `shown/` once displayed. No analytics or crash-reporting dependency in `package.json` or `Cargo.toml`: the [usage counts](https://yoke.is/docs/privacy#usage) are Yoke's own code. Yoke never reads Plow's `agent.env` credential.
 
 ## What leaves your Mac
 
