@@ -95,7 +95,7 @@ test('privacy says, at every reading level, what a secret link to your logs send
  // Making a link takes a sign-in and sends the access token to the site, so no level can say otherwise.
  assert.match(section('local', 'novice'), /in Help, and to make a secret link to your logs/);
  assert.match(section('local', 'builder'), /in Help, and to make a secret link to your logs/);
- assert.match(section('local', 'engineer'), /<code>log-links\.json<\/code>.*<code>log-links\.jsonl<\/code> \(each one made or deleted, never the link or its token\)/);
+ assert.match(section('local', 'engineer'), /<code>log-links\.json<\/code>.*<code>log-links\.jsonl<\/code> \(each one made or deleted, never the link or its token\)/s);
  assert.match(plain, /when you use rooms or credits, .* in Help, or make a secret link to your logs/);
  assert.match(section('sign-in', 'builder'), /in Help, or makes a secret link to their logs/);
  assert.match(section('sign-in', 'novice'), /and to make a secret link to your logs/);
