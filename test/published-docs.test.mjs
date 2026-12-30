@@ -650,10 +650,18 @@ test("the docs follow what v0.1.44 changed", async () => {
  }
 });
 
+test("the chat page says an agent's unmarked question isn't gray", async () => {
+ const text = await read("docs/chat-and-board.html");
+ assert.match(text, /while one that asks a question, @-mentions you or is marked as needing you isn't/);
+ assert.match(text, /Since v0\.1\.56, three more keep the normal colour: an answer that asks a question outside code and quotes, one that @-mentions you or everyone, and a Plow chat's reply/);
+ assert.match(text, /found routine stays gray even if it asks something or @-mentions you/);
+ assert.doesNotMatch(text, /didn't mark is gray too/);
+});
+
 test("the docs follow what v0.1.43 changed", async () => {
  const says = {
   "features.html": [/See who said what/, /admin, 10:51/],
-  "docs/chat-and-board.html": [/what other people write is larger, and an agent's routine answers are gray\./, /one marked as needing you isn't/, /where another person starts the next conversation/, /a question the agent didn't mark is gray too/, /such as "admin, 10:32"/, /Needs you and Only you can do both start open/, /such as "Ana's Inbox"/],
+  "docs/chat-and-board.html": [/what other people write is larger, and an agent's routine answers are gray\./, /where another person starts the next conversation/, /such as "admin, 10:32"/, /Needs you and Only you can do both start open/, /such as "Ana's Inbox"/],
  };
  for (const [page, words] of Object.entries(says)) {
   const text = (await read(page)).replace(/<\/?strong>/g, "");
