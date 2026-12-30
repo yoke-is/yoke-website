@@ -142,7 +142,7 @@ If nobody has started on your message after 5 minutes, and it isn't just waiting
 
 Since v0.1.35, a reply shows as soon as Yoke reads it, exactly as the agent wrote it. No other agent reads it first.
 
-What other people write is a size larger than the rest. In a thread, an agent's routine answers are gray, while one marked as needing you isn't. A thin line in the chat marks where another person starts the next conversation.
+What other people write is a size larger than the rest. In a thread, an agent's routine answers are gray, while one that asks a question, @-mentions you or is marked as needing you isn't. A thin line in the chat marks where another person starts the next conversation.
 
 To ask a different project's Concierge, type **@** and pick it from the list.
 
@@ -224,7 +224,7 @@ A sent message shows "Sending to X" until it has gone (since v0.1.41, on the Own
 
 Under a message that's been filed as tasks, a line gives their state: "Received" (nobody is on them yet), "Assigned to X", "Working: X", "Blocked", "Blocked, needs you" or "Done". One blocked task makes it Blocked, and it's Done only when every task is. Point at it to see which tasks say so.
 
-Since v0.1.43, other people's words are 15 px, where yours and the agents' are 14. An agent's answer in a thread is gray unless the agent marked it as needing your answer or as urgent, or it asks how to read two people's requests that may conflict; a question the agent didn't mark is gray too. A line goes above another person's message when an agent's line, or the line for a thread, comes just before it. In a project you own, the time of an invited person's message comes after their role when Yoke knows it, such as "admin, 10:32". In a project you were invited to, it's the time alone, since your Yoke isn't told the others' roles.
+Since v0.1.43, other people's words are 15 px, where yours and the agents' are 14. An agent's answer in a thread is gray unless the agent marked it as needing your answer or as urgent, or it asks how to read two people's requests that may conflict. Since v0.1.56, three more keep the normal colour: an answer that asks a question outside code and quotes, one that @-mentions you or everyone, and a Plow chat's reply. A line goes above another person's message when an agent's line, or the line for a thread, comes just before it. In a project you own, the time of an invited person's message comes after their role when Yoke knows it, such as "admin, 10:32". In a project you were invited to, it's the time alone, since your Yoke isn't told the others' roles.
 
 Since v0.1.48, the time of a Concierge's reply is followed by the model that wrote it, such as "8:25 AM · Opus 5.5"; rest your pointer on it for the full name. It comes from the Concierge's own session log, usually within half a minute of the reply. Only the project's Owner sees it. A reply has no model when the log doesn't say clearly which one wrote it, or when the Concierge wrote unasked.
 
