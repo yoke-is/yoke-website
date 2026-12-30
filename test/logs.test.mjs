@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { format } from "node:util";
 import worker from "../src/worker.js";
 import { LIVE_LINKS, MAX_LOG, STORED_LINKS, WARN_LINKS, purgeLogs, warnLogs } from "../src/logs.js";
 import { d1 } from "./d1.mjs";
@@ -244,6 +245,47 @@ test("what is stored holds neither the text nor a token", async () => {
   for (const s of ["planted-line", btoa("planted-line"), made.url.split("/").pop(), made.delete_token, "203.0.113.9"]) {
     assert.ok(!stored.includes(s), s);
   }
+});
+
+test("the row's id is not the key that opens its text", async () => {
+  const { env, make } = setup();
+  await make();
+  const [{ id, iv, text }] = rows(env);
+  assert.match(id, /^[0-9a-f]{64}$/);
+  const key = await crypto.subtle.importKey("raw", Buffer.from(id, "hex"), "AES-GCM", false, ["decrypt"]);
+  const opened = crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(iv, "base64") }, key, Buffer.from(text, "base64"));
+  await assert.rejects(opened, { name: "OperationError" });
+});
+
+test("what is logged holds neither a token nor the text, whether a request works, is refused or fails", async (t) => {
+  const { env, req, make, admin } = setup();
+  const logged = [];
+  // Bytes print as numbers, so each line is kept as printed and again with any bytes read as text.
+  const readable = (_, value) => value instanceof ArrayBuffer || ArrayBuffer.isView(value) ? Buffer.from(value).toString() : value;
+  for (const level of ["debug", "log", "info", "warn", "error"]) t.mock.method(console, level, (...args) => logged.push(`${format(...args)} ${JSON.stringify(args, readable)}`));
+  const signIn = bearer("signin_secret");
+  const [made, reported] = [await make(TEXT, signIn), await make(TEXT, signIn)];
+  // The delete token of a recoverable upload is made on the Mac, which sends only its hash until it deletes.
+  const saved = "c".repeat(48);
+  const delete_hash = await sha256Hex(`yoke-logs-delete:${saved}`);
+  const all = async () => [
+    (await make(TEXT, signIn)).status,
+    (await req("/api/log-uploads", { method: "POST", body: { text: TEXT, delete_hash }, headers: signIn })).status,
+    (await req("/api/log-uploads", { method: "DELETE", headers: bearer(saved) })).status,
+    (await req(path(made.url))).status,
+    (await admin("POST", { url: made.url })).status,
+    (await req(path(made.url), { method: "DELETE", headers: bearer(made.delete_token) })).status,
+    (await admin("DELETE", { url: reported.url })).status,
+  ];
+  assert.deepEqual(await all(), Array(7).fill(200));
+  // The upload was cancelled and both links are gone.
+  assert.deepEqual(await all(), [200, 409, 200, 404, 404, 404, 404]);
+  const before = logged.length;
+  env.DB = { prepare: () => { throw new Error("D1 down"); } };
+  assert.deepEqual(await all(), Array(7).fill(503));
+  assert.deepEqual(logged.slice(before).map((line) => line.includes("D1 down")), Array(7).fill(true));
+  // Some of these tokens are never sent back, so any run of hex as long as a token counts.
+  for (const line of logged) assert.doesNotMatch(line, /[0-9a-f]{48}|planted-line|signin_secret/i);
 });
 
 test("a deleted link shows nothing, and only its delete token deletes it", async () => {
