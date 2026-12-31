@@ -16,10 +16,10 @@ export function trustedIssuers(env) {
 const bearer = (request) => /^Bearer (\S+)$/.exec(request.headers.get("authorization") || "")?.[1] ?? null;
 
 /**
- * The signed-in account: { signed: { issuer, user, emails?, email?, name? } }, or { error: Response }.
- * With profile, also the addresses Clerk verified and the name. A sign-in from an issuer not in
- * TRUSTED_ISSUERS is refused like no sign-in. A profile costs a call to Clerk, so callers check what they
- * can without it, and accountLimit, first.
+ * The signed-in account: { signed: { issuer, user, emails?, email?, name?, github? } }, or { error: Response }.
+ * With profile, also the addresses Clerk verified, the name and, for someone who linked GitHub, GitHub's
+ * numeric id for them. A sign-in from an issuer not in TRUSTED_ISSUERS is refused like no sign-in. A profile
+ * costs a call to Clerk, so callers check what they can without it, and accountLimit, first.
  */
 export async function signedIn(request, env, { profile = false } = {}) {
   const token = bearer(request);

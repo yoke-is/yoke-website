@@ -122,3 +122,6 @@ crons = ["0 10 * * *", "*/15 * * * *"]
 # puts it itself), to post as @yoke_software; without all three, "true" is a dry run. Rotated tokens live in D1 (x_oauth).
 # LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET (the LinkedIn app) and LINKEDIN_REFRESH_TOKEN (from tools/linkedin-authorize.mjs),
 # with LINKEDIN_ORG_ID above, to post to the page; without all four, "true" is a dry run. Tokens live in D1 (linkedin_oauth).
+# GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and GITHUB_APP_PRIVATE_KEY (a GitHub App installed on yoke-is/yoke with
+# Metadata: read, its key as GitHub gives it), to see who can write to the repository (src/contributor.js).
+# Without all three nobody can work on the blog here.

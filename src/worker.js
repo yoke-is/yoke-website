@@ -27,6 +27,7 @@ import { myTicketsPage } from "./my-tickets-page.js";
 import { handleAdminMessages, handleMessages, warnStorage, warnTicketStorage } from "./support-dm.js";
 import { forgetVisitorDays, handleVisitor } from "./visitor.js";
 import { handleAppEvents } from "./app-events.js";
+import { handleBlogMe } from "./contributor.js";
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:\\]+@[^\s@"<>()[\],;:\\]+\.[^\s@"<>()[\],;:\\]{2,}$/;
 const MAX_BODY = 2048;
@@ -300,6 +301,7 @@ export default {
     if (["/api/changelog/entries", "/api/changelog/known", "/api/changelog/releases", "/api/changelog/downloads", "/api/changelog/credits"].includes(url.pathname)) return handleChangelogApi(request, env, url);
     if (url.pathname === "/api/changelog/subscribe") return handleSubscribe(request, env, ctx);
     if (url.pathname === "/api/blog/subscribe") return handleSubscribe(request, env, ctx, "blog");
+    if (url.pathname === "/api/blog/me") return handleBlogMe(request, env);
     if (url.pathname === "/changelog/confirm") return handleSubscription(request, env, url, "confirm");
     if (url.pathname === "/changelog/unsubscribe") return handleSubscription(request, env, url, "unsubscribe");
     if (url.pathname === "/api/admin/digest") {
