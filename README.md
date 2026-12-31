@@ -70,7 +70,7 @@ The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull
 
 - Every event, field and value has to be on the lists in `src/app-events.js`. `id` is a random version 4 UUID made for that install, in lower case. `at` is on the hour, at most 8 days old and at most a day ahead.
 - `feature` is one of `FEATURES` there, a list for each app. To count something new, add its word and deploy the site before the app sends it: until then one new word gets the whole batch refused.
-- A crash of Yoke for Mac comes as a batch of its own, with one `app_crash` event and an `id` made for that report alone (below). `at` is noon UTC of its day.
+- A crash of Yoke for Mac comes as a batch of its own, with one `app_crash` event and an `id` made for that report alone (below). The app sends each one at a random time, apart from its counts and from other reports: PostHog stores when an event arrives, so ones sent together could be matched. `at` is noon UTC of its day.
 - A batch holds at most 300 events and 64 KiB. An app with more sends it in parts.
 - `202 {"ok": true}`: PostHog has the batch.
 - `400 {"ok": false, "error": "not_on_the_list"}`: the whole batch was refused and nothing was passed on. The app drops it.
