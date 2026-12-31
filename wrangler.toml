@@ -52,6 +52,7 @@ namespace_id = "1006"
 simple = { limit = 60, period = 60 }
 
 # Limit on a signed-in account's lists, my-tickets and ticket-updates together: the app asks twice a minute.
+# Counted apart, by account: checks of who may work on the blog (src/contributor.js).
 [[ratelimits]]
 name = "ACCOUNT_RL"
 namespace_id = "1007"
