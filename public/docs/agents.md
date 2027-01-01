@@ -39,7 +39,7 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
-If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
+If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder. Since v0.1.58 the ticket opens with a short list of facts, such as versions and the step that failed, in a box you can edit. What the box shows is what goes with your message, and nothing is sent until you press **Send report**. It holds no chat, names or log unless you type them in.
 
 If you have more than one Mac, the panel lists you, then **This Mac**, then your other Macs. Since v0.1.46 it keeps that order when a project's agents aren't running, with the message about it under **This Mac**. In a project with jobs turned on, press **All agents** to see that list.
 
@@ -160,6 +160,8 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 **Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
 
 At every level, an agent you write to in your own project is told to look things up itself (since v0.1.47): a console, a status page, a log or a setting, with the access it has and without changing anything there. If it needs you to sign in, it asks for only that.
+
+At **Senior** and **YOLO**, Yoke also clears away the build files of finished work once a day (since v0.1.56). It keeps any work it can't check, and leaves source files alone. **Settings → Disk space** shows whether that's on and what it cleared on each Mac. Stop ends it.
 
 The five levels:
 
@@ -377,7 +379,7 @@ When an agent's job is done, you can send it home: open its **⋯** menu and cli
 
 *For newcomers:*
 
-Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Point at an idle agent to see how long it has left: its picture turns into a thin ring that empties as time runs out, and its row says something like **1 min until retired**, with **Retire now** beside it if you'd rather not wait.
+Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Open an idle agent's **⋯** menu to see how long it has left, such as **1 min until retired**. If you'd rather not wait, choose **Retire** there.
 
 Want to keep an idle agent? Choose **Keep** in its **⋯** menu. It stays until you choose **Auto-retire** there. An agent you add yourself is kept from the start.
 
@@ -385,7 +387,7 @@ To change the time, turn this off, or choose which projects it covers, open **Se
 
 *For builders:*
 
-Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. Hovering an idle agent swaps its icon for a countdown ring with the time left in it, and shows "… until retired" (h, then min, then sec) beside **Retire now**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
+Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. An idle agent's ⋯ menu shows "… until retired" (h, then min, then sec) and **Retire**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
 
 *For engineers:*
 

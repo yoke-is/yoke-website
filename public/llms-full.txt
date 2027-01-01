@@ -6,7 +6,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer). Its do
 
 # Yoke docs
 
-Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.55. Rooms v2 rejects older versions.
+Yoke is a Mac app where people and a team of coding agents work together on the same projects. These docs cover the current release, v0.1.58. Rooms v2 rejects older versions.
 
 *For newcomers:*
 
@@ -41,7 +41,7 @@ Yoke is a Tauri app (Rust and TypeScript, MIT) over [the swarm runtime](https://
 
 Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. Memory keeps those findings alongside your team’s saved lessons.
 
-Memory opens as a project map, with short, connected titles grouped into Rules, Decisions, Preferences, People, Work in flight and Memories. Click a title to explore its connections and read its details beside the map; Back retraces your path. The timeline below keeps the recorded history in view.
+Since v0.1.56 Memory has a **Timeline** and a **Graph**, one at a time. The Graph is a project map, with short, connected titles grouped into Rules, Decisions, Preferences, People, Work in flight and Memories. Click a title to explore its connections and read its details beside the map; Back retraces your path. The timeline below keeps the recorded history in view.
 
 ## Getting help
 
@@ -69,7 +69,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer).
 
 1. Check your Mac: click the Apple menu in the top-left corner of the screen and choose **About This Mac**. Next to **Chip** it should say Apple M1, M2, M3 or newer. If it says Intel, Yoke won't run on this Mac yet.
 2. Click [Get Yoke for Mac](https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg). A file called **Yoke.dmg** downloads.
-3. Open **Yoke.dmg** from your Downloads folder. A window opens with the Yoke icon and an Applications folder.
+3. Open **Yoke.dmg** from your Downloads folder. A window opens that shows Yoke going into Applications.
 4. Drag the Yoke icon onto the Applications folder.
 5. Open your Applications folder and double-click **Yoke**. It opens without a warning because Apple has checked it.
 
@@ -85,47 +85,49 @@ Download [Yoke.dmg](https://github.com/yoke-is/yoke/releases/latest/download/Yok
 
 *For newcomers:*
 
-The first time Yoke opens, it shows the Yoke logo and a button called **Set up this Mac**. Click it: that's the choice for setting Yoke up for yourself, with your agents running on this Mac. Yoke then walks you through [Set up this Mac](https://yoke.is/docs/install#agents-setup), below.
+The first time Yoke opens, it says **Good to have you here.** and shows a button called **Start a project**, with the handbook and these docs beside it (since v0.1.57). Click it to make a project of your own. You don't need agents for that: you can write to people and invite others first, and [set up agents](https://yoke.is/docs/install#agents-setup) later.
 
-You may also see a box called **Join with a link**. That one is only for when someone else has invited you into their project; you can ignore it otherwise. See [rooms](https://yoke.is/docs/multiplayer) for joining someone else's project.
+There is also a box to paste an invite link in. That one is only for when someone else has invited you into their project; you can ignore it otherwise. See [rooms](https://yoke.is/docs/multiplayer) for joining someone else's project.
 
 *For builders:*
 
-The first launch shows **Set up this Mac**: your agents run on this Mac, and Yoke walks you through [Set up this Mac](https://yoke.is/docs/install#agents-setup). When Yoke's room service answers, the same screen also has a **Join with a link** form for joining someone else's project: you sign in to Yoke and paste their invite link, and your Mac needs nothing else. See [Multiplayer](https://yoke.is/docs/multiplayer) for how rooms work.
+Since v0.1.57 the first launch shows **Start a project**, which opens [setup](https://yoke.is/docs/install#agents-setup): make a project without agents, or bring your own agents, which run on this Mac. When Yoke's room service answers, the same screen also has a form to paste an invite link, for joining someone else's project: you sign in to Yoke and paste their invite link, and your Mac needs nothing else. See [Multiplayer](https://yoke.is/docs/multiplayer) for how rooms work.
 
 *For engineers:*
 
-A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
+A fresh install shows **Start a project**, plus a form for an invite link (with a Yoke sign-in) once the room relay answers. Starting a project writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens setup; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
 
 ## Set up agents on this Mac
 
 *For newcomers:*
 
-To host, your Mac needs the AI agent and a few free tools Yoke uses to run it. You don't need to type any commands: after you pick **Set up this Mac**, Yoke shows a **Set up this Mac** checklist and installs what's missing for you.
+You can skip this and press **Make a project without agents** (since v0.1.56): write to people, invite others, and add agents whenever you like. Someone you invite as an **Admin** can bring theirs.
 
-1. Wait a moment while Yoke checks your Mac. The checklist covers the swarm runtime, task tracker, **Claude Code**, **tmux** and Claude sign-in. Each gets a ✓ when ready.
+To run agents, your Mac needs the AI agent and a few free tools Yoke uses to run it. You don't need to type any commands: under **Bring your own agents (optional)**, Yoke shows a checklist and installs what's missing for you.
+
+1. Wait a moment while Yoke checks your Mac. The checklist has five parts, each with a line on what it does for you: **Your agents** (Claude Code), **The engine**, **The task list**, **A place to work** (tmux) and **Your Claude account**. Each gets a ✓ when ready.
 2. Click **Install what's missing**. Yoke installs the tools one after another into your own user folder, so it doesn't need your Mac's admin password.
-3. Click **Sign in…** next to **Sign in to Claude**. A Terminal window opens with Claude's sign-in; follow the steps there (you need a Claude account). When it says you're signed in, come back to Yoke and click **Check again**.
+3. Click **Sign in…** next to **Your Claude account**. A Terminal window opens with Claude's sign-in; follow the steps there (you need a Claude account). When it says you're signed in, come back to Yoke and click **Check again**.
 4. When every item has a ✓, click **Choose a folder and open its lead agent…** and pick the folder of a project you want your agents to work on. Pick only a folder you trust: the agents can read, change and run what's in it. If you already have a project of your own, the button opens that one instead (since v0.1.55).
 
-Your project appears in the sidebar on the left. If you clicked **Skip** or quit halfway, the checklist comes back the next time you open Yoke, and while you have no projects you can open it again with the **Set up this Mac** link.
+Your project appears in the sidebar on the left. If you clicked **Skip** or quit halfway, setup comes back the next time you open Yoke, and while you have no projects you can open it again with the **Bring your own agents** link.
 
 If a step shows an error, copy it into a [GitHub issue](https://github.com/yoke-is/yoke/issues) or use **Help** in the app, and we'll help.
 
 *For builders:*
 
-Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what this Mac needs:
+Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). **Start a project** opens setup. **Make a project without agents** (since v0.1.56) needs none of this; **Bring your own agents (optional)** is a checklist of what this Mac needs:
 
 - The swarm runtime and **bd** (beads): downloaded from their GitHub releases, in the versions Yoke names (for the swarm runtime, since v0.1.51).
 - **Claude Code**: Claude's own installer (`curl -fsSL https://claude.ai/install.sh | bash`).
 - **tmux**: Yoke ships one inside the app; **Use Yoke's** copies it into place.
 - **Sign in to Claude**: opens Terminal on `claude auth login`; click **Check again** when you're done.
 
-**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Set up this Mac** link. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
+**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Bring your own agents** link. Since v0.1.56, installing the tools starts no agents until you ask. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
 
 *For engineers:*
 
-Set up this Mac (since v0.1.4) checks, in order, `kitchen`, `bd`, `claude`, `tmux` and `claude auth status --json` (`loggedIn`). Since v0.1.51, the swarm runtime is the one `plow-pbc/kitchen` release that Yoke was tested with, installed in `~/.yoke/kitchen` and checked against a SHA-256 built into Yoke; before, it was the latest release, in `~/.local/bin`. The other installs land in `~/.local/bin`: bd from the `gastownhall/beads` release Yoke names, checked against its `checksums.txt`; Claude Code via `curl -fsSL https://claude.ai/install.sh | bash`; tmux is copied from the one bundled beside Yoke's binary, which release builds include; a build without one says to `brew install tmux`. Sign-in writes `~/.yoke/claude-sign-in.command` (`claude auth login`) and opens it in Terminal. `claude` and `tmux` are also found in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`.
+Setup (since v0.1.4) checks `kitchen`, `bd`, `claude`, `tmux` and `claude auth status --json` (`loggedIn`). Since v0.1.51, the swarm runtime is the one `plow-pbc/kitchen` release that Yoke was tested with, installed in `~/.yoke/kitchen` and checked against a SHA-256 built into Yoke; before, it was the latest release, in `~/.local/bin`. The other installs land in `~/.local/bin`: bd from the `gastownhall/beads` release Yoke names, checked against its `checksums.txt`; Claude Code via `curl -fsSL https://claude.ai/install.sh | bash`; tmux is copied from the one bundled beside Yoke's binary, which release builds include; a build without one says to `brew install tmux`. Sign-in writes `~/.yoke/claude-sign-in.command` (`claude auth login`) and opens it in Terminal. `claude` and `tmux` are also found in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`.
 
 Opening a folder sets `hasCompletedOnboarding` and marks the folder (and, for a linked worktree, its main checkout's root; never `~` or above) `hasTrustDialogAccepted` in `~/.claude.json`, rewritten atomically with mode 0600, then runs `kitchen open --detach --no-wait` there with a PATH holding every tool's folder, waits for the swarm to be listed and adds it as a project. Pending state is `localStorage["yoke.setupPending"]`.
 
@@ -204,7 +206,7 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
-If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
+If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder. Since v0.1.58 the ticket opens with a short list of facts, such as versions and the step that failed, in a box you can edit. What the box shows is what goes with your message, and nothing is sent until you press **Send report**. It holds no chat, names or log unless you type them in.
 
 If you have more than one Mac, the panel lists you, then **This Mac**, then your other Macs. Since v0.1.46 it keeps that order when a project's agents aren't running, with the message about it under **This Mac**. In a project with jobs turned on, press **All agents** to see that list.
 
@@ -325,6 +327,8 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 **Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
 
 At every level, an agent you write to in your own project is told to look things up itself (since v0.1.47): a console, a status page, a log or a setting, with the access it has and without changing anything there. If it needs you to sign in, it asks for only that.
+
+At **Senior** and **YOLO**, Yoke also clears away the build files of finished work once a day (since v0.1.56). It keeps any work it can't check, and leaves source files alone. **Settings → Disk space** shows whether that's on and what it cleared on each Mac. Stop ends it.
 
 The five levels:
 
@@ -542,7 +546,7 @@ When an agent's job is done, you can send it home: open its **⋯** menu and cli
 
 *For newcomers:*
 
-Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Point at an idle agent to see how long it has left: its picture turns into a thin ring that empties as time runs out, and its row says something like **1 min until retired**, with **Retire now** beside it if you'd rather not wait.
+Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Open an idle agent's **⋯** menu to see how long it has left, such as **1 min until retired**. If you'd rather not wait, choose **Retire** there.
 
 Want to keep an idle agent? Choose **Keep** in its **⋯** menu. It stays until you choose **Auto-retire** there. An agent you add yourself is kept from the start.
 
@@ -550,7 +554,7 @@ To change the time, turn this off, or choose which projects it covers, open **Se
 
 *For builders:*
 
-Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. Hovering an idle agent swaps its icon for a countdown ring with the time left in it, and shows "… until retired" (h, then min, then sec) beside **Retire now**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
+Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. An idle agent's ⋯ menu shows "… until retired" (h, then min, then sec) and **Retire**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
 
 *For engineers:*
 
@@ -748,9 +752,11 @@ Changed in v0.1.35: the bar is **Discuss** | **Build** | **Ship** | **Use**, in 
 
 Added in v0.1.52: a preview's **Access** can be **Admins only**.
 
+Changed in v0.1.56: a private product offers **Invite by email** and **Secret link**, in place of **Add people**.
+
 *For newcomers:*
 
-In the middle of the bar at the top of the window are four tabs, and the open one is amber. **Discuss** is where you talk to the Concierge: in the bar below it, **Chat** shows the conversation and **Sketch** lets you draw something and send it to the chat or, since v0.1.48, to one or more people as a DM. **Build** is the Board, with the project's tasks. **Ship** shows how the project ships. **Use** shows what has gone out: each deploy is a tile with a picture, whether it's up, and when it was deployed. Click a tile to see its address and who built it, then **Go to** to open it. **Private** and **Public**, on the tile, show who can open it: people in the project (and anyone you give a one-time link), or anyone with the address. Since v0.1.52, a Private one can be kept to you and the project's Admins (and anyone who used such a link); its details say which. Click **Private** or **Public** to change it; Yoke asks before it makes one public. Going from Public back to Private lets in everyone in the project, not only Admins. To let one person outside the project open a private one, click its tile and press **Add people**, say who it's for, then **Copy link** and send it to them. They sign in to Yoke to open it. The link works once, for 7 days, and the product stays private.
+In the middle of the bar at the top of the window are four tabs, and the open one is amber. **Discuss** is where you talk to the Concierge: in the bar below it, **Chat** shows the conversation and **Sketch** lets you draw something and send it to the chat or, since v0.1.48, to one or more people as a DM. **Build** is the Board, with the project's tasks. **Ship** shows how the project ships. **Use** shows what has gone out: each deploy is a tile with a picture, whether it's up, and when it was deployed. Click a tile to see its address and who built it, then **Go to** to open it. **Private** and **Public**, on the tile, show who can open it: people in the project (and anyone you give a one-time link), or anyone with the address. Since v0.1.52, a Private one can be kept to you and the project's Admins (and anyone who used such a link); its details say which. Click **Private** or **Public** to change it; Yoke asks before it makes one public. Going from Public back to Private lets in everyone in the project, not only Admins. To let one person outside the project open a private one, click its tile. **Invite by email** writes them a message with a link, for you to send. **Secret link** asks who it's for, then **Copy link** copies one you can paste anywhere. They sign in to Yoke to open it. Each link works once, for 7 days and for that product only, and **Remove** takes the access back. The product stays private. (Before v0.1.56, both were one button, Add people.)
 
 When a task needs you, the [Inbox](https://yoke.is/docs/chat-and-board#inbox) lists it, and the project's [square in the sidebar](https://yoke.is/docs/projects#lights) tells you. An amber number on Build counts the tasks that are waiting on other work.
 
@@ -764,9 +770,11 @@ The [Inbox](https://yoke.is/docs/chat-and-board#inbox), [People](https://yoke.is
 
 The project bar's view switch is **Discuss** | **Build** | **Ship** | **Use**, in the middle of the header, with the open one amber. The members' circles, a plus to invite someone and Here | Away are at its right. While Discuss is open, a slim bar below holds its Chat | Sketch toggle; on Build that bar holds the Board's filters. With no task that needs you, Build carries the amber blocked count; tasks that need you are in the Inbox, and Build's tooltip says how many there are. In a narrow window the four tabs fall back to their icons.
 
-Use lists the project's deploys as tiles: picture, description, state (Live, Paused, Down or Status unknown), when it was deployed and who built it. Clicking a tile opens a panel with its address, who can open it and **Go to**, which opens a private one as you. The **Private** | **Public** switch, on the tile and in the panel, is the Ship tab's Access under another name: Private is Permissioned or, since v0.1.52, Admins only, and the panel says which people can open it. Pressing **Private** on a public one makes it Permissioned, so choose Admins only again in the Ship tab. To let in someone who isn't in the project, open a live private product and press **Add people**: say who it's for, then **Copy link** makes the link and copies it. It works once, for 7 days: whoever opens it first and signs in to Yoke gets in, and can come back without it until you **Remove** the link or take the product down. Under Access, the panel lists each link by the name you gave it and the day it was used, not who used it, so send each link to one person. The Inbox, People, Library and Memory have their own sidebar rows above Search; Memory keeps `⌘⇧M`. Viewers, Collaborators and Team leads see Discuss, Build and the Library of your project: no Ship, Use, People or Memory. An Admin you've let in also gets its People, and Memory shows them what yours found in the chat, but not your saved memories. They have the Ship and Use tabs too, but those only say that the details are on your Mac.
+Use lists the project's deploys as tiles: picture, description, state (Live, Paused, Down or Status unknown), when it was deployed and who built it. Clicking a tile opens a panel with its address, who can open it and **Go to**, which opens a private one as you. The **Private** | **Public** switch, on the tile and in the panel, is the Ship tab's Access under another name: Private is Permissioned or, since v0.1.52, Admins only, and the panel says which people can open it. Pressing **Private** on a public one makes it Permissioned, so choose Admins only again in the Ship tab. To let in someone who isn't in the project, open a live private product (since v0.1.56, pressing **Private** shows this too). **Secret link** asks who it's for, then **Copy link** makes the link and copies it. **Invite by email** takes an address, and **Write email** opens a message with a link for you to send: Yoke doesn't send it. A link works once, for 7 days: whoever opens it first and signs in to Yoke gets in, and can come back without it until you **Remove** the link or take the product down. Under Access, the panel lists each link by the name you gave it and the day it was used, not who used it, so send each link to one person. The Inbox, People, Library and Memory have their own sidebar rows above Search, and so does Chat since v0.1.56, when the Yoke logo began to open the chat too; Memory keeps `⌘⇧M`. Viewers, Collaborators and Team leads see Discuss, Build and the Library of your project: no Ship, Use, People or Memory. An Admin you've let in also gets its People, and Memory shows them what yours found in the chat, but not your saved memories. They have the Ship and Use tabs too, but those only say that the details are on your Mac.
 
-**Deploy preview**, in the Ship tab, publishes a static site from a project on this Mac; for now, only people Yoke has invited to try deploys can do this. **Access** there sets who can open the address. **Permissioned**, where a new preview starts, lets in you and the people admitted to the project's [room](https://yoke.is/docs/multiplayer), once they sign in to Yoke, and anyone you give a one-time link with **Add people** in Use. **Admins only** (since v0.1.52) lets in, of the project's people, only you and its signed-in Admins, plus anyone who used a one-time link: Team leads, Collaborators and Viewers are refused, and someone who stops being an Admin is refused at the next file they open. **Public** lets in anyone with the address. You can switch a live preview without deploying it again; **Public** asks you first. **Deploy preview** is also on the card of a page that only your Mac can reach, in chat and in a task's Media. Its dialog says which folder it publishes, who can open it and the price; **Deploy and share** deploys that built site and posts its address to the project, and matching cards switch to it, for the project's other people too; its Access decides who can open it. It's a copy: newer changes need another deploy. A preview deployed before Access existed shows as Public, and can't be switched until you deploy it again.
+**Deploy preview**, in the Ship tab, publishes a static site from a project on this Mac; for now, only people Yoke has invited to try deploys can do this. **Access** there sets who can open the address. **Permissioned**, where a new preview starts, lets in you and the people admitted to the project's [room](https://yoke.is/docs/multiplayer), once they sign in to Yoke, and anyone you give a one-time link from Use. **Admins only** (since v0.1.52) lets in, of the project's people, only you and its signed-in Admins, plus anyone who used a one-time link: Team leads, Collaborators and Viewers are refused, and someone who stops being an Admin is refused at the next file they open. **Public** lets in anyone with the address. You can switch a live preview without deploying it again; **Public** asks you first. **Deploy preview** is also on the card of a page that only your Mac can reach, in chat and in a task's Media. Its dialog says which folder it publishes, who can open it and the price; **Deploy and share** deploys that built site and posts its address to the project, and matching cards switch to it, for the project's other people too; its Access decides who can open it. It's a copy: newer changes need another deploy. A preview deployed before Access existed shows as Public, and can't be switched until you deploy it again.
+
+Since v0.1.56, when a preview runs your project's own Cloudflare Worker, its section in Ship has **Keys**. Press **Add a key**, name it as your code reads it, paste it once and deploy. The key stays in this Mac's Keychain and goes to the Worker with each deploy; Yoke never shows it again. Visitors get it only if your code sends it to them.
 
 **Add a product**, below the project's own preview in Ship, takes a name and a folder inside the project; its **Deploy preview** deploys that folder as a separate preview. Each product has its own address, Access (it starts Permissioned), history, **Roll back**, **Take down** and credit meter, as the project's own preview does. **Roll back** points the address back at the upload before; no files are sent. A live preview costs 5 credits for each 30 days it's up; if your credits can't cover the next 30 days, its address shows a paused page, and Use shows it as Paused, until you deploy it again. Use shows each product as its own tile. The relay names a product's preview with the project's id plus a code made from the product's name; the name and folder stay on your Mac.
 
@@ -780,6 +788,10 @@ Changed in v0.1.44: a card's first button is the next step, such as **Approve** 
 
 Added in v0.1.54: **Catch up**, one project's questions, unanswered messages and decisions on one page.
 
+Added in v0.1.56: **Support tickets**, **Your ask is out. Did it work?** and an offer to lower Urgent tasks nobody has touched.
+
+Changed in v0.1.57: a task that asks you to merge a pull request has **Review** in place of **Approve**.
+
 *For newcomers:*
 
 **Inbox**, in the sidebar, gathers what's waiting for you in all your projects' chats. **Needs you** lists questions, which stay until you write back. Since v0.1.47 one can also go once the task it's about no longer needs you, and since v0.1.54 one comes back if you delete the message that answered it. **Mentions** lists messages that name you, and **New in your threads** lists answers to your own messages; both clear once you've looked at that project's chat. Click an item to open it there.
@@ -789,6 +801,10 @@ A number beside a project counts what's new in its chat since you last looked. B
 Click a question that's waiting on you, or a blocked task, and it opens as a card: **What it needs from you**, **Why it's waiting** and **Recommended**. **Approve** says yes to what's recommended and tells the agent to go ahead. When Approve isn't all it needs, the first button takes you to the next step instead: **Show in the chat**, **Open PR #N** or **Open on the Board**. **Discuss**, after the buttons, lets you write to the project's lead right in the card. If the agent asked several things at once, or its question neither asks for your go-ahead nor recommends an answer, the card has no Approve: answer it in the chat.
 
 To catch up on one project, click **Catch up** under its name in the sidebar (since v0.1.54). **Your turn** lists the questions and tasks that need you, **Waiting on others** your messages nobody has answered yet, and **Decisions and updates** what was decided or said since. Click a row to open that exact message or task, then **Catch up** above it to go back to the same place. Looking answers and approves nothing.
+
+When the work from a message of yours is out, the Inbox asks **Your ask is out. Did it work?** (since v0.1.56). **Works** records your answer. **Not yet** lets you say what's wrong, reopens the task and tells the Concierge. Both have **Undo**.
+
+If you wrote to Yoke's support while signed in, the answer shows in the Inbox under **Support tickets** (since v0.1.56); press it to open it in your browser. A ticket sent while signed out is still answered by email.
 
 Need more room? Click the button at the top of the sidebar to fold it to its icons. Hover over an icon to see its name. The Inbox becomes a bell with its count on it, red while something there is unread. Click the button again to open the sidebar.
 
@@ -805,6 +821,10 @@ The number beside a project counts the new lines in its chat from anyone but you
 A question waiting on you, or a blocked task under **Tasks that need you**, opens as a card instead of the chat. A question's card is read from the agent's message: a line labelled `Why:` or `Recommendation:` is taken as such; otherwise the question is what's needed and the sentence before it is why. A blocked task's card comes from its latest `Unblock:` comment, as on the Board. **Approve** on a question sends the agent that asked (the Concierge when none is named) `Approved your recommendation: "<recommendation>". Go ahead.`, or `Approved. Go ahead.` when it made no recommendation. On a blocked task it posts `Approved. Go ahead.` as a comment and tells the Concierge, as the Board's Approve does. A blocked task stays listed until the Concierge has been told. A message with a list of asks, more than one question or recommendation, a picture the card can't show, or no question that asks for your go-ahead or comes with a recommendation gets no Approve. Since v0.1.44 a card without Approve starts with the place its step names: **Show in the chat** for a question, or for a task whose step cites a message in the chat; **Open PR #N** when a task's step names a pull request GitHub doesn't say is merged or closed; else **Open on the Board**. While Yoke checks a pull request, a greyed **Checking…** holds that place. The chat or the Board stays a button on every card, except for a question asked inside another card, and **Discuss** opens a conversation with the project's lead in the card. Pull requests the card names are links.
 
 Since v0.1.54, **Catch up**, under a project's name in the sidebar, works out its lists from the project's messages and tasks each time, and keeps nothing: opening a row never takes it off a list, only what happened to it does. **Your turn** is what the Inbox would list for the project. **Waiting on others** is your messages nobody has answered yet. **Decisions and updates** has each decision the Concierge made for you, the newest message from someone else in each thread you're in, and what the Concierge posted on its own, newest first. People you invited have Catch up too, with their own questions and messages.
+
+Since v0.1.56, when a project has more than ten Urgent tasks, the Inbox can offer to lower to High the ones left untouched and free to work on. You choose which to lower or keep, with **Undo**. After you update, the first list takes at least a day to appear. Pressing a task in the Inbox now opens the task itself beside the Inbox, with what it needs from you first.
+
+Since v0.1.57, a task that asks you to merge a pull request has **Review**, not **Approve**, in the Inbox and on the Board. Review opens a card that checks the pull request on GitHub first, and offers **Approve** only when that check allows it.
 
 **Collapse the sidebar**, at its top, folds it to a 56-pixel rail of icons; **Open the sidebar** brings it back. Folded, each button's name is its tooltip, a project's square carries a dot for new lines or mentions (the counts are in its tooltip), and the Inbox is a bell with its count. The count is red while something in the Inbox is unread, and white once you've seen everything. The fold is saved for this window with the panes' widths.
 
@@ -858,13 +878,21 @@ Changed in v0.1.43: what other people write is larger, and an agent's routine an
 
 Added in v0.1.55: threads have names, and a new project's chat gives examples of what to ask.
 
+Added in v0.1.56: **Follow** a thread or pin it, search with filters, put an agreed time in your calendar, and share a picture to X, LinkedIn or Facebook.
+
+Added in v0.1.57: bold, lists and other formatting show in the message box as you type.
+
+Changed in v0.1.58: **New chat** is a page where you type who it's for, Yoke tells you in the thread when something you asked for ships, and pictures have **Copy** and **Download**.
+
 *For newcomers:*
 
 Chat is where you ask for things. Type (or [say](https://yoke.is/docs/voice)) what you want in plain words, like "Make the sign-up page work on phones", and send it.
 
-Under your message Yoke shows what's happening: **Sending to …** until it has gone, in a project you own, then **Waiting for … to pick it up**, then **… is working on it** with a timer, and short progress notes along the way. The Concierge writes back in the chat when it's done. Since v0.1.51, a message that @-mentions only people shows no such line, since Yoke isn't waiting for an agent. If there's no answer to a message you sent in your own project, Yoke asks the agent again by itself for about a day, less and less often, unless the agent was interrupted. Since v0.1.54 it doesn't ask while the agent is working on your message. After five tries, a line under your message says so. A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again. It doesn't do this for messages from people you invited. You can press **Ask again** beside that line at any time, which starts the day over. If the agent still has your message, that sends it a short reminder instead of a second copy. Messages you send while an earlier one still waits are answered together, each with its own reply.
+Under your message Yoke shows what's happening: **Sending to …** until it has gone, in a project you own, then (since v0.1.56) **Received** as soon as it's saved, then one line that changes as an agent takes it: **Waiting for … to pick it up**, then **… is working on it** with a timer, and short progress notes along the way. The Concierge writes back in the chat when it's done. Since v0.1.51, a message that @-mentions only people shows no such line, since Yoke isn't waiting for an agent. If there's no answer to a message you sent in your own project, Yoke asks the agent again by itself for about a day, less and less often, unless the agent was interrupted. Since v0.1.54 it doesn't ask while the agent is working on your message. After five tries, a line under your message says so. A paused or held agent with your message in its queue is reminded too, and reads the reminder once it's running again. It doesn't do this for messages from people you invited. You can press **Ask again** beside that line at any time, which starts the day over. If the agent still has your message, that sends it a short reminder instead of a second copy. Messages you send while an earlier one still waits are answered together, each with its own reply.
 
 Once your message is filed as tasks, a line under it says how far they've got: **Received**, **Assigned**, **Working**, **Blocked** or **Done**. It says Done only when all of them are.
+
+When something you asked for ships, Yoke tells you in the same thread (since v0.1.58). The message names you, says what shipped and links to what's new in that release. In a project without releases, it says the work is live or merged, and links to what changed. People you invited are told too, about what they asked for.
 
 In a project you own, a message is saved before it goes. If Yoke quits while sending it, the message is still in the chat when you open Yoke again. If it hadn't gone yet, Yoke sends it then, or once the agent's Mac can be reached; while everything is stopped, it waits. Once it's a day old, Yoke stops trying. If Yoke can't tell whether it went, the line under it says **Waiting for …**, and later that there's no answer. Hold the pointer over that line and it says Yoke couldn't confirm the message arrived. Yoke doesn't send that one again by itself, so check before you send it again or press **Ask again**. If Yoke couldn't send it, or it has waited a day, the line says **Not sent to …**, with **Ask again**. A message that can't be saved isn't sent, and your words stay in the message box.
 
@@ -898,6 +926,8 @@ When an agent shows you options as pictures, labelled **Option A**, **Option B**
 
 A screenshot, drawing or file can be the whole message: once something is attached, **Send** works even with nothing typed.
 
+You can also drop files from Finder on the message box, one or several (since v0.1.58; before, only PNG pictures worked). A dashed line shows while you hold them over it. If a file can't be attached, Yoke names it and says why. In a project you were invited to, you can attach only pictures.
+
 Pictures stay in the chat. A picture you attach shows in your message, and an agent can put pictures in its reply, for example to show you two designs to choose between. Click a picture to see it larger; press `Esc` or **Close** to go back. If the message has more, go through them with the arrows at the sides or with `←` and `→`. To zoom, pinch on a trackpad, double-click, or press **+** and **−**, then drag, or scroll with two fingers (since v0.1.55), to move around. Pictures are still there after you restart Yoke. A picture you send shows its file name underneath; on the Mac hosting the project, click the name to find the file in Finder.
 
 Sometimes an agent stops to ask permission, for example before it runs a command. Since v0.1.36 the project's lead sees that first and can answer yes or no for that one time. You see it when the lead passes it on, when no lead is running, when the lead is the one asking, or when it needs more than a yes or no. Since v0.1.54 that includes an agent that has stopped taking tickets. If the lead is slow, Yoke asks it again, and the agent's row says it waits on the lead. A card at the end of the chat, with an amber edge, says "\<agent> is waiting on you", shows what it wants to do, and has a button for each answer. Click one and Yoke answers for you, but only if the agent is still asking that same question.
@@ -920,7 +950,9 @@ To answer one message in particular, point at it and click **Reply in thread**, 
 
 **Threads**, above your channels, lists the threads you started, replied to or were mentioned in, from all the project's channels. Since v0.1.45 it starts on **Unread**, and a thread drops out once you open it; pick **All** to see the rest. **Most recent** puts the newest reply first, and **Mentions first** the threads that mention you. Ones with replies you haven't read are marked **New**. One that waits for you says **Needs you** in red. Since v0.1.46 it leaves **Unread** once you've read it, like any other, and a red line above the list says how many threads you've read need you; click it to open **All**. Since v0.1.47 a thread that needs you shows the question that waits, and opens at it. When the question is about one task that needs you, **Needs you** is a button that opens the task's card, which says what it needs (not in a project you were invited to). Click a thread to open it beside the list and answer there. Since v0.1.50, an open thread moves to each new reply while you're at its end. If you've scrolled up, it stays where you're reading, and a button at the bottom says how many new replies came in below; press it to go to the first.
 
-Since v0.1.55, a thread has a name that says what it's about, over its messages and in **Threads**. The agent that answers you names it, and the name stays the same as the thread grows. Until then it shows the first words of the message it began with. In your own project, press the pencil beside the name (**Rename thread**) to change it; **Undo** puts the old name back.
+Since v0.1.56 you can keep up with a thread you haven't written in: open it and press **Follow**. It joins **Threads**, with its new replies unread, and nobody is told. Press **Following** to stop. The pin at the top of a thread keeps it in a **Pinned** list below Threads, newest first. Pins are yours alone and stay on your Mac.
+
+Since v0.1.55, a thread has a name that says what it's about, over its messages and in **Threads**. The agent that answers you names it, and since v0.1.58 the name follows the newest answer, so it says what the thread is about now. Until then it shows the first words of the message it began with. In your own project, press the pencil beside the name (**Rename thread**) to change it; a name you typed stays, and **Undo** puts the old one back.
 
 Since v0.1.55, a new project's chat shows you how to start until its first message: what your Concierge does, and four examples. Press one to put it in the message box, change it if you like, and send it. Nothing is sent until you do. The **X** hides the examples for good, in every project.
 
@@ -934,9 +966,15 @@ To write in a channel, click its name (since v0.1.47): the cursor goes to the me
 
 A **group** is a channel for some of the project's people (since v0.1.50). In a project you own, choose **+ New group** under **Groups**, beside the chat, then name it and tick its people. Only you, those people and the project's agents can read what's said there. Type **@** and the group's name, such as `@engineering`, to mention everyone in it. If you were invited, you see the groups you're in.
 
-**New chat**, at the top of the same list, writes to a channel, a group, or one or more people (since v0.1.50). Tick where it goes, write your message and press **Send**. When you tick several people, each gets a direct message of their own; to talk together, make a group. Writing to people is in Yoke for Mac: in a browser it offers channels and groups only. If you were invited as a Viewer, you don't have it.
+**New chat**, at the top of the same list, writes to a channel, a group, or one or more people. Since v0.1.58 it is a page: type who it's for, press `Return` to add the top match, write your message and press **Send**. With one person, what you said to each other before shows underneath. In a project you own, a message to several people starts one conversation you all share, and picking the same people again goes back to it. The page says who can read it; the project's agents can read one with several people. In a project you were invited to, each person gets a direct message of their own. What you typed stays if you look at something else. Writing to people is in Yoke for Mac: in a browser it offers channels and groups only. If you were invited as a Viewer, you don't have it.
 
 To add an emoji, press the smiley at the right of the message box's tools and pick one, or type a colon and the start of its name, such as `:hap`.
+
+Since v0.1.57 the message box shows your formatting as you type: bold, italic, strikethrough, headings and lists, with their marks dimmed. Select some words and press a button above the box, or a key such as `⌘B` for bold. `⇧↩` (Shift and Return) carries a list on to the next line. Text you paste from a page or a document keeps its headings, links and lists.
+
+When people settle on a time to talk, an agent's answer can offer it as a card, in your time zone (since v0.1.56). **Add to my calendar** opens it in your calendar app, which asks before adding it. Each person adds their own.
+
+To post a picture outside Yoke, open its **Share** menu and pick **X**, **LinkedIn** or **Facebook** (since v0.1.56). Yoke copies the picture, opens a new post in your browser and shows how to add the picture to it. On X and Facebook, **Paste for me…** can paste it, once you give the permission macOS asks for. That permission also covers programs Yoke starts, so give it only if you're comfortable with that. Yoke never presses Post.
 
 You can type **@** and the name of an agent an Admin added from their own Mac, too. The message box says whose agent it is. That person approves or denies your message, unless they let people task their agents without asking. If you added an agent of your own before v0.1.36, press **Add** beside it once so it can take messages. These messages are words only: no pictures, files or quotes.
 
@@ -950,9 +988,11 @@ An image in chat has three buttons: thumbs up, thumbs down and **Sketch** (someo
 
 The composer says "Message \<Concierge> — @ to ask another". **@** suggests other projects' Concierges and any bots in Plow chats you added with the **Plow agent** tile in Add agents, such as `@grok`; `Tab` or `Return` picks one. Each project keeps its own draft.
 
-A sent message shows "Sending to X" until it has gone (since v0.1.41, on the Owner's Mac), then "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. Since v0.1.51, a message that @-mentions only people has none of these waits: the Concierge still gets it, but Yoke doesn't ask again or say there's no answer. If Yoke quit first and couldn't send it since, or it has waited a day (since v0.1.42), it shows "Not sent to X." with **Ask again**. If Yoke can't tell whether X has it, the line says "Waiting for X", then "No answer from X after 10 minutes." with **Ask again** if none comes; hovering either shows "Yoke couldn't confirm that X got this message. It may have arrived: check before sending it again." Yoke doesn't send that one again by itself. A message that can't be saved isn't sent, and its words stay in the composer. With no answer, Yoke asks again on its own, 13 times over about a day: after 10 seconds, then with gaps that double each time (since v0.1.35). Since v0.1.54, no reminder goes and no count shows while the agent is at work on the message; once it goes quiet, the gaps count from when it was last seen at work. That covers only messages from the person whose Mac runs the project, and it leaves alone an agent that was interrupted. After five tries, about five minutes in, a line says how often Yoke has asked, with **Ask again** beside it, which starts the gaps over. It reminds an agent that still has the message, under the same message, and sends the words again only when the agent doesn't have it. Messages you send while an earlier one is still queued join its turn, and each gets its own reply. Replies render Markdown (lists, code, bold, links); links open in your browser.
+A sent message shows "Sending to X" until it has gone (since v0.1.41, on the Owner's Mac), then "Received" as soon as it's saved (since v0.1.56), with one line about who has it: "Waiting for X to pick it up", then "X is working on it" with a timer and "· progress" notes. Since v0.1.51, a message that @-mentions only people has none of these waits: the Concierge still gets it, but Yoke doesn't ask again or say there's no answer. If Yoke quit first and couldn't send it since, or it has waited a day (since v0.1.42), it shows "Not sent to X." with **Ask again**. If Yoke can't tell whether X has it, the line says "Waiting for X", then "No answer from X after 10 minutes." with **Ask again** if none comes; hovering either shows "Yoke couldn't confirm that X got this message. It may have arrived: check before sending it again." Yoke doesn't send that one again by itself. A message that can't be saved isn't sent, and its words stay in the composer. With no answer, Yoke asks again on its own, 13 times over about a day: after 10 seconds, then with gaps that double each time (since v0.1.35). Since v0.1.54, no reminder goes and no count shows while the agent is at work on the message; once it goes quiet, the gaps count from when it was last seen at work. That covers only messages from the person whose Mac runs the project, and it leaves alone an agent that was interrupted. After five tries, about five minutes in, a line says how often Yoke has asked, with **Ask again** beside it, which starts the gaps over. Since v0.1.56 a red mark says when Yoke's own tries have run out. It reminds an agent that still has the message, under the same message, and sends the words again only when the agent doesn't have it. Messages you send while an earlier one is still queued join its turn, and each gets its own reply. Replies render Markdown (lists, code, bold, links); links open in your browser.
 
 Under a message that's been filed as tasks, a line gives their state: "Received" (nobody is on them yet), "Assigned to X", "Working: X", "Blocked", "Blocked, needs you" or "Done". One blocked task makes it Blocked, and it's Done only when every task is. Point at it to see which tasks say so.
+
+Since v0.1.58, Yoke posts in a message's thread when its work ships, naming the person who asked. Yoke goes by the pull requests on the finished task: a task that names none gets no message, and neither does work finished before you had v0.1.58.
 
 Since v0.1.43, other people's words are 15 px, where yours and the agents' are 14. An agent's answer in a thread is gray unless the agent marked it as needing your answer or as urgent, or it asks how to read two people's requests that may conflict; a question the agent didn't mark is gray too. A line goes above another person's message when an agent's line, or the line for a thread, comes just before it. In a project you own, the time of an invited person's message comes after their role when Yoke knows it, such as "admin, 10:32". In a project you were invited to, it's the time alone, since your Yoke isn't told the others' roles.
 
@@ -976,7 +1016,7 @@ The composer's **Take a screenshot** button captures a region you drag out and a
 
 `⌘⇧2` does the same from any app, with Yoke in the background: drag out a region and it's attached to the project on screen in Yoke. It needs the same Screen Recording permission, and takes nothing while everything is stopped.
 
-Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and the [key that sends](https://yoke.is/docs/chat-and-board#send-key) work on an empty box, and the message is the list of attached files.
+Attachments sit inside the message box, above the words; an image shows as a small thumbnail. With something attached, **Send** and the [key that sends](https://yoke.is/docs/chat-and-board#send-key) work on an empty box, and the message is the list of attached files. Since v0.1.58, files dropped from Finder on the message box attach too: any kind **Attach a file** takes, or pictures only in a project you were invited to.
 
 Images show in the message itself: your attached images as a preview, and images an agent puts in its reply as a standalone Markdown image line with the picture embedded (PNG, JPEG, GIF or WebP). Click one to enlarge it; `Esc` or **Close** dismisses it. Since v0.1.40, the arrows at the sides, or `←` and `→`, go through a message's pictures and PDFs, the ones waiting in the message box, or a task's Media, and the viewer says which one is shown ("2 of 4"). A picture zooms up to 8 times its fitted size with a pinch, `⌘`-scroll, a double-click or **+** and **−**, and moves with a drag or, since v0.1.55, a two-finger scroll; a PDF scrolls and doesn't zoom. A sent picture's file name sits under it: on the Owner's Mac it shows the file in Finder, if the file is on that Mac; for invited people, and for files they sent, it's plain text. The image is saved with the thread, so it survives a restart even if the original file is gone. Since v0.1.41, a message, task description or comment that holds only a picture's data as text shows the picture too, or "This image can't be shown." In a project you were invited to, a picture loads when it comes near the view, in a space already kept for it. Yoke never loads an image from a web address, a file path or SVG. In a room, a message too big to share whole reaches invited people with a note in place of the image; the full image stays on the Owner's Mac.
 
@@ -988,9 +1028,9 @@ Since v0.1.36, an agent's permission prompt goes to the project's lead first, wh
 
 Hover a message for Copy, **Reply in thread** and [**More (…)**](https://yoke.is/docs/chat-and-board#more-menu). When the top of a long message is out of view, they show at the top of the part you can see (since v0.1.41). Reply in thread opens that message's thread, with the message box writing in it. Each reply is saved with a quote of the message it answers, and threads are worked out from those quotes, so replies you quoted before v0.1.34 are in threads too. A reply whose message isn't in the loaded history shows in the channel, with its quote.
 
-Since v0.1.55, a thread is named by the first answer in it that gives a name, and later answers don't change it. A name you type with the pencil comes before that one; empty the box to go back to the answers' name. Only the project's Owner can rename a thread. Invited people see the names too, except one you typed for a thread that began before you shared the project, or for one in a channel they can't read. A thread's **Secret link** carries its name.
+Since v0.1.58, a thread is named by the newest answer in it that gives a name; from v0.1.55 until then, the first one named it for good. A name you type with the pencil comes before that one; empty the box to go back to the answers' name. Only the project's Owner can rename a thread. Invited people see the names too, except one you typed for a thread that began before you shared the project, or for one in a channel they can't read. A thread's **Secret link** carries its name.
 
-Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down** and **Sketch**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." Since v0.1.50 the toolbar is under the image, and pressing your own thumb again sends another reply quoting it, "Took back my 👍", which removes it from the count; versions before v0.1.50 show those words as a message and keep counting it. **Sketch** quotes the image in your next reply and opens it on the canvas at its own size to draw over, across the whole window since v0.1.47. This button is the Owner's; an invited person's window doesn't offer it.
+Each image in a message gets a small toolbar: **Thumbs up**, **Thumbs down**, **Sketch** and, since v0.1.58, **Copy** and **Download**. A thumb sends a reply quoting that image; if it can't send, the composer says "Couldn't send your reaction. Try again." Since v0.1.50 the toolbar is under the image, and pressing your own thumb again sends another reply quoting it, "Took back my 👍", which removes it from the count; versions before v0.1.50 show those words as a message and keep counting it. **Sketch** quotes the image in your next reply and opens it on the canvas at its own size to draw over, across the whole window since v0.1.47. This button is the Owner's; an invited person's window doesn't offer it. A message with two or more pictures also has **Download all**, in its row of buttons. Pictures are saved to your Downloads folder and never replace a file that is there.
 
 *For engineers:*
 
@@ -1016,7 +1056,9 @@ Since v0.1.55, the orange dot on the line beside the chat follows the scroll pos
 
 Since v0.1.47, clicking a channel puts the cursor in the message box and closes an open thread, keeping a reply you had started in it. The message box names the channel, or says "in this thread". **+ New channel** is under the list of channels.
 
-Since v0.1.50, a channel with chosen people is listed under **Groups**, private channels made before included. The Owner makes one with **+ New group**. Its name as a handle (`@go-to-market` for "Go to market") mentions its people, unless a person, an agent, a project or an earlier group already has that name. **New chat** sends one message to a channel or group, or a separate direct message to each person ticked; if some fail, it says who, and pressing **Send** again goes only to them. A message it starts never counts as the answer to an agent's last question.
+Since v0.1.50, a channel with chosen people is listed under **Groups**, private channels made before included. The Owner makes one with **+ New group**. Its name as a handle (`@go-to-market` for "Go to market") mentions its people, unless a person, an agent, a project or an earlier group already has that name. **New chat** sends one message to a channel or a group. Since v0.1.58, several people in a project you own become a group, which you can name as you start it; people you already have a group with get it there. In a project you were invited to, each person gets a separate direct message; if some fail, it says who, and pressing **Send** again goes only to them. A message it starts never counts as the answer to an agent's last question.
+
+Since v0.1.56, Viewers can join and leave public channels too, once the Owner's Yoke has that version. In a project you own, the settings of a channel or group nobody has written in have **Remove channel** or **Remove group**; **Undo** adds it back with the same name, agents and people. One with messages stays.
 
 In **Threads**, a thread that needs you shows the question that waits and opens at it (since v0.1.47). When the question names one task that needs you, **Needs you** is a button that opens that task's card; an invited person sees the question without the button. Once the task has needed nothing from you for two minutes, the question can stop counting, in Threads, the channel and the Inbox; a newer question about the task that you haven't answered can keep it waiting. That works only when the question names just that one task, in its first paragraph. A question from before you had v0.1.47 can keep waiting too. If Yoke was closed for a while, a question that came meanwhile can clear before you've answered it, so look through **All** in **Threads** after a long break.
 
@@ -1030,11 +1072,15 @@ The ones you'll use most: `⌘K` to search, `⌘L` to start typing a message, `�
 
 Since v0.1.55, three work with one key in Yoke for Mac: `F` to find, `C` for Chat and `B` for Build. They wait while you type, and while a dialog, a menu or a sketch is open. To turn them off, untick **One-key shortcuts, when you aren't typing** in the `⌘/` list or in Settings.
 
+Since v0.1.56, `⌘F` opens search from every screen. In Settings it searches Settings, and in a text box or the terminal it keeps its usual meaning on a Mac.
+
+You can narrow a search without remembering the exact words (since v0.1.56): choose **From me**, **Includes me**, **Has a link**, **Threads only** or **In Activity**, one or several. **Clear** takes the filters off and keeps your words.
+
 *For builders and engineers:*
 
 | Keys | What it does |
 | --- | --- |
-| `⌘K` or `F` | Search: jump to a project, task, agent, Settings section, action or chat message |
+| `⌘K`, `F` or `⌘F` | Search: jump to a project, task, agent, Settings section, action or chat message |
 | `⌘,` | Settings |
 | `⌘1–⌘9` | Projects, in sidebar order |
 | `⌘[` / `⌘]` | Previous / next project (hold to keep going) |
@@ -1059,7 +1105,7 @@ In search, `↑` and `↓` move through the results, `Return` opens one, `Tab` m
 
 Since v0.1.49, in a menu `↑`, `↓`, `Home` and `End` move through the items. A window such as Share this Project takes the keyboard when it opens, and `Tab` stays inside it. In the terminal drawer, `←` and `→` move between tabs, and `Return` shows one.
 
-Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in.
+Chat messages come last in the results, newest first, up to 50. Type at least two characters: a message matches when it holds every word, whatever the capitals or accents. Each result shows who wrote it, the matching words and the project, and opens the chat at that message. An invited person's search covers only the rooms they're in. Since v0.1.56 the filters **From me**, **Includes me**, **Has a link**, **Threads only** and **In Activity** narrow them, and you can type `is:thread` or `with:@name`. With filters and no words, search shows the newest messages that match, from the history this window has loaded.
 
 A shortcut does what clicking its control does, so it does nothing where that control isn't offered: in a project they were invited to, only an Admin who's been let in has Memory or Ship, and Invite people needs the relay. While a dialog is open only `⌘,`, `⌘⇧.` and `⌘/` work. Most are also in Yoke's menus, under Go, File and Help.
 
@@ -1067,7 +1113,7 @@ A shortcut does what clicking its control does, so it does nothing where that co
 
 *For engineers:*
 
-One table, `src/shortcuts.json`, drives the native menus, the window's key handler, the hover tags and the `⌘/` sheet, and each control carries `aria-keyshortcuts`. Letters match the character they type, so `⌘⇧C` follows the keyboard layout; digits and punctuation match by key position. A combination with Control or Option is never a shortcut, so `⌃K` stays delete-to-end in text fields and the terminal; with Command, search is `⌘K` only. A shortcut that also works as a letter alone has that letter as its `key` in the table (since v0.1.55).
+One table, `src/shortcuts.json`, drives the native menus, the window's key handler, the hover tags and the `⌘/` sheet, and each control carries `aria-keyshortcuts`. Letters match the character they type, so `⌘⇧C` follows the keyboard layout; digits and punctuation match by key position. A combination with Control or Option is never a shortcut, so `⌃K` stays delete-to-end in text fields and the terminal; with Command, search is `⌘K` or, since v0.1.56, `⌘F`. A shortcut that also works as a letter alone has that letter as its `key` in the table (since v0.1.55).
 
 ## Task and memory pills
 
@@ -1129,6 +1175,10 @@ Added in v0.1.38: **Deploy** in an epic's details. The Board also reopens the ca
 
 Added in v0.1.52: **+ Epic** and **+ Task**, at the end of the filters above the Board.
 
+Added in v0.1.56: a **Status** picker on a task's card, **Undo** for every move between columns, and a link to the live session of the agent on a task.
+
+Added in v0.1.57: **@** in a task's or epic's Discussion, and who has each message.
+
 *For newcomers:*
 
 The Board is the to-do list your agents keep for you. Every task the Concierge creates appears as a card in one of four columns:
@@ -1140,7 +1190,9 @@ The Board is the to-do list your agents keep for you. Every task the Concierge c
 
 Big pieces of work (called epics) sit in the same columns, drawn as a stack of cards and numbered #1, #2 and so on in the order you want them done. Click an epic's number to pick a new place; **Undo** puts it back. Agents take the highest priority first, then what people asked for (since v0.1.51), then follow that order. An epic holding an urgent (P0) task shows first.
 
-Click any card to read its details and its **Discussion**: every chat message about it, with the replies, and the comments left on it. Write in the box under it to post in the project's chat; start with **@** and a name to ask one agent or person. Since v0.1.50 the details and the Discussion are one scroll, so the conversation has the whole panel. It opens at the newest message, or at the details when there are no messages or the task needs you. When both don't fit, **Details** and **Chat** at the top take you to either. The **Audit log** keeps agents' progress notes and each change of who's Accountable; click it to open it. A card an agent is working on says which agent and whose agent it is. Click a message's pill in the Discussion to jump to it in the chat. A task's labels show as small chips: click one to see only the tasks with that label, and **Clear** to see them all again. To ask about a task, click the speech-bubble button beside Close: Yoke switches to Chat with `re: <task id>` at the start of your message, ready to type. Once sent, the id shows as the task's pill. A blocked task's details say why it's stuck and, after **Next**, what would get it moving: the steps an agent left, or the tasks to finish first, each with an **Open** button to jump to it. A task that needs you (red) gets the same note, headed **Needs you**. When an agent says all it needs is your go-ahead, click **Approve**. Agents move the cards as they work, and the Board updates by itself. You can drag a card to another column too, and Yoke tells the Concierge.
+Click any card to read its details and its **Discussion**: every chat message about it, with the replies, and the comments left on it. Write in the box under it to post in the project's chat; start with **@** and a name to ask one agent or person. Since v0.1.50 the details and the Discussion are one scroll, so the conversation has the whole panel. It opens at the newest message, or at the details when there are no messages or the task needs you. When both don't fit, **Details** and **Chat** at the top take you to either. The **Audit log** keeps agents' progress notes and each change of who's Accountable; click it to open it. A card an agent is working on says which agent and whose agent it is. Click a message's pill in the Discussion to jump to it in the chat. A task's labels show as small chips: click one to see only the tasks with that label, and **Clear** to see them all again. To ask about a task, click the speech-bubble button beside Close: Yoke switches to Chat with `re: <task id>` at the start of your message, ready to type. Once sent, the id shows as the task's pill. A blocked task's details say why it's stuck and, after **Next**, what would get it moving: the steps an agent left, or the tasks to finish first, each with an **Open** button to jump to it. A task that needs you (red) gets the same note, headed **Needs you**. When an agent says all it needs is your go-ahead, click **Approve**; a task that asks you to merge a pull request has **Review** there instead (since v0.1.57). Agents move the cards as they work, and the Board updates by itself. You can drag a card to another column too, or pick its **Status** on its card, and Yoke tells the Concierge; every move offers **Undo** (since v0.1.56).
+
+Since v0.1.57, **@** in a Discussion picks a person, agent, chat, task or Library item, as in the chat. Name an agent and your message goes to that one, even when another has the task. Each message shows which agent has it and whether it has answered, and the answer comes under it.
 
 Each card in **In progress** says when it last changed, like "Last update 3 hours ago". To find work that has gone quiet, click **Not updated in** in the bar above the Board and pick a time: **Over 1 hour**, **Over 1 day**, **Over 1 week**, or **Over…** to type your own. The lane then keeps only the tasks that haven't changed for that long and says how many it hides. The **×** on the button shows them all again.
 
@@ -1150,7 +1202,7 @@ To deploy what an epic made, open the epic and find **Deploy**. Choose one of th
 
 *For newcomers, builders and engineers:*
 
-To add something yourself (since v0.1.52), press **+ Epic** or **+ Task** at the end of the filters, type its name and press `Return`. It opens at once, so a filter can't hide it, and **Undo** closes it again. If it can't be added, your words stay in the form. Viewers don't see these buttons, nor does anyone invited to a project on someone else's Mac, and a Board kept in Linear or Postgres has none.
+To add something yourself (since v0.1.52), press **+ Epic** or **+ Task** at the end of the filters, type its name and press `Return`. It opens at once, so a filter can't hide it, and **Undo** closes it again. If it can't be added, your words stay in the form. Viewers don't see these buttons, nor does anyone invited to a project on someone else's Mac, and a Board kept in Linear or Postgres has none. In a project you own, a task's card links to the live session of the agent on it, while that agent is still here (since v0.1.56).
 
 Going back to a project's Board while Yoke is open shows the tasks it last loaded at once, then refreshes them; an invited person's Board still waits for the Owner. If the tasks can't be read in time, the last list stays on screen, with a line that says so and **Try again**. An open task keeps its last copy the same way.
 
@@ -1213,7 +1265,7 @@ Every task and epic can hold drawings. Click a card on the Board, then its **Can
 
 When a drawing is ready, click **Send to agents**. Yoke keeps a copy of it as it is right then, with a picture and a description in words, and asks your Concierge to work from it. Drawing more afterwards doesn't change what was sent.
 
-**Export** saves the drawing as a picture or as an Excalidraw file, to send to someone who doesn't use Yoke. **Share** invites someone to draw on it with you (see [Drawing together](https://yoke.is/docs/multiplayer#canvas)).
+**Export** saves the drawing as a picture or as an Excalidraw file, to send to someone who doesn't use Yoke. **Share** invites someone to draw on it with you (see [Drawing together](https://yoke.is/docs/multiplayer#canvas)). When you send a sketch as a DM, you can pick a group to tick everyone in it, then change who is ticked (since v0.1.56). Each person gets one copy, in their own conversation with you.
 
 *For builders:*
 
@@ -1249,6 +1301,8 @@ Added in v0.1.22: keep a file you sent, or an agent's reply, from the chat; edit
 
 Added in v0.1.46: **labels** on items, with a filter.
 
+Added in v0.1.56: follow up an earlier item.
+
 *For newcomers:*
 
 The Library is the project's shelf for things worth keeping: files, pasted text, web links and voice recordings. To open it, click **Library** in the sidebar, just above Memory.
@@ -1260,6 +1314,8 @@ To keep something from the chat, point at a file you sent or at an agent's reply
 Each item has a row of small buttons. The speech bubble puts the item in your next message as a pill, so an agent on this Mac can read it. The others copy a reference to it, open it, download it, edit it or remove it. The pencil renames an item and, for text, changes its words; **Undo** takes your last change back. Removed the wrong thing? **Undo** brings back the last one, then the one before it, for a day or until you quit Yoke.
 
 Labels help you find things again. Yoke labels sketches, images and HTML pages by itself. To add your own, press the tag button on an item, type them with commas between, and press `Return`. Press a label on any item to see everything that has it, or press **Labels** to choose from the whole list.
+
+To add to something you kept earlier, press the bent arrow on it and write a note (since v0.1.56). The note links back to the item, and the item lists its follow-ups with their dates. In a project shared with you, its Owner needs v0.1.56 too.
 
 In a [shared project](https://yoke.is/docs/multiplayer), invited people see the Library too: Admins can add, edit and remove items, Collaborators can add them, and Viewers can look. Everyone can filter by label; adding or changing labels is done in Yoke for Mac, and takes the same role as editing the item. It's all kept on the Owner's Mac.
 
@@ -1291,9 +1347,13 @@ A download is marked as downloaded, so macOS checks it when it's first opened, a
 
 Added in v0.1.15: **Edit** and **Delete** with **Undo** on saved memories, and a side panel for the Memory map.
 
+Changed in v0.1.56: a **Timeline** and a **Graph**, one at a time, and a filter for who created a memory.
+
 *For newcomers:*
 
 Open Memory from its row in the sidebar, just above Search. It shows what your team decided, remembered and agreed to do, and who said it. Every item names the person it came from and has an **In chat** button that jumps to the message. When an agent said it on someone's behalf, it shows both, like "Marcus Webb via crawler". When an agent only repeats back what you just said ("Saved as …"), the memory or decision shows once, credited to you.
+
+Since v0.1.56, **Timeline** and **Graph** at the top switch between a list by date and the Memory map. To see only what one person or agent created, pick their name in the list that starts on **Everyone**.
 
 There are two kinds. **Saved** memories are the ones your agents keep and read before they work; you can edit them and set how important they are. **Found** items are picked out of the chat by [Sparkle](https://sparkle.ai), only for projects you turn on in **Settings → Memory**. Memory reads new chat using your Yoke credits. When credits aren't available, it uses a Sparkle key you saved in an earlier version, if you have one (never while AI Enabled is off), and says "Using your own Sparkle key instead of Yoke credits."; Sparkle then bills your own Sparkle account. With neither, it pauses and keeps showing what it already found. Nothing is sent to Sparkle until you turn a project on.
 
@@ -1301,11 +1361,11 @@ Don't want a found item? Click **Dismiss find**. **Undo dismissal** brings it ba
 
 Each saved memory has a pencil and a trash can. Click the memory or its pencil to change its words or how important it is. Click the trash can to delete it: Memory says it's deleted and offers **Undo**, which puts it back with its words and importance. Undo won't overwrite the memory if someone saved one with the same name since.
 
-Click a group on the Memory map, like Preferences, or any single thought, and it opens in a panel beside the map. A group's panel lists everything in it, not just the few the map shows. Close the panel with **X** or `Esc` to go back to the whole project, and drag its inner edge to make it wider or narrower.
+Click a group on the Memory map (**Graph**), like Preferences, or any single thought, and it opens in a panel beside the map. A group's panel lists everything in it, not just the few the map shows. Close the panel with **X** or `Esc` to go back to the whole project, and drag its inner edge to make it wider or narrower.
 
 *For builders:*
 
-The Memory view (the sidebar's Memory row, above Search, or `⌘⇧M`) has a vertical timeline, newest first, with cards beside a line and a filter for All, People or Agents. Saved memories stay beside the timeline. Picking a group or a thought on the Memory map opens a side panel ("\<group> panel" or **Thought detail**) with **X**, `Esc` and a draggable inner edge; a group's panel counts and lists every thought in the group, not just the five the map shows. Each item is marked **Saved** or **Found** and credited to the person who defined it: what an agent did at someone's request is credited "\<person> via \<agent>", and something an agent raised unasked is credited to that agent. **In chat** appears while the thread still holds the message.
+The Memory view (the sidebar's Memory row, above Search, or `⌘⇧M`) shows a **Timeline** or a **Graph**, one at a time since v0.1.56. The Timeline is vertical, newest first, with cards beside a line. A filter narrows either to who created a memory: everyone, all people, all agents, or one of them. Opening an item in the Timeline shows its detail beside it. Picking a group or a thought on the Memory map opens a side panel ("\<group> panel" or **Thought detail**) with **X**, `Esc` and a draggable inner edge; a group's panel counts and lists every thought in the group, not just the five the map shows. Each item is marked **Saved** or **Found** and credited to the person who defined it: what an agent did at someone's request is credited "\<person> via \<agent>", and something an agent raised unasked is credited to that agent. **In chat** appears while the thread still holds the message.
 
 Saved memories are the project's `bd memories`, highest priority first. Editing changes the text and a priority (none, P0–P4) and writes back with `bd remember`, so every agent sees it. Each saved row has **Edit mem:\<key>** (pencil) and **Delete mem:\<key>** (trash). After a delete the list shows "Deleted mem:\<key>." with **Undo**, which restores the memory's text and priority unless that key was saved again since; a failed undo says "Couldn't undo: …". Found items come from Sparkle: tick a project under **Settings → Memory** ("\<project>: chat + agents + sessions"), which sends the project's chat, its agents' conversations with each other (their requests, final replies, tickets and reports) and, since v0.1.30, their terminal sessions, with passwords, API keys and invite links hidden first. Every box starts unticked. A project ticked before v0.1.30 keeps sending what it did: until you press **Send terminal sessions too** (or **Send agent conversations too** in Memory when neither was allowed yet), its terminal sessions aren't read or sent. Memory asks once. Before sending new lines, Yoke asks its service for a credit allowance sized to them and gets back a Sparkle key that lasts two minutes and is held only in memory; the service sees usage counts, never the chat. With AI Enabled off, no allowance or a Sparkle failure, the view says so in one line, Found items already read stay, and saved memories still show. When no credit allowance comes back, for any reason, Memory falls back to a Sparkle key saved by an earlier version, but only while AI Enabled is on: it appears as **Legacy Sparkle key** ("Saved in Keychain; used when credits aren't available"), with **Remove**, and the view says "Using your own Sparkle key instead of Yoke credits." With no saved key, Memory stays paused with the reason. **Dismiss find** hides a found item and records who dismissed it and when, on this Mac; **Undo dismissal** restores it. Settings counts each kind of find, how many were dismissed and the dismiss rate across the projects you ticked, and suggests considering switching a kind off when most of its finds are dismissed. Sparkle finds memories only for an organization with a live custom moment named `memory`; without one, the view says so and that whoever manages your Sparkle organization can add it, and until then Sparkle finds only decisions and actions.
 
@@ -1349,13 +1409,13 @@ Each project in the project menu is one folder with its own Concierge and agents
 
 *For newcomers:*
 
-Click the project's name in the sidebar, then the **+** beside **Projects**. Give it a name and click **Add project**. Yoke makes a new folder for it in **Projects**, in your home folder, and gets its swarm ready.
+Click the project's name in the sidebar, then the **+** beside **Projects**. Give it a name and click **Add project**. Yoke makes a new folder for it in **Projects**, in your home folder, and gets its swarm ready. To start with people only, tick **Make it without agents** (since v0.1.56): none start until you ask, and someone you invite as an Admin can bring theirs.
 
 Already have a folder, or do the agents run on another computer? Click **Use an existing folder or another Mac…** first, then pick the folder with **Choose…** or set **Host**.
 
 *For builders and engineers:*
 
-Open the project menu from the project's name in the sidebar and click the **+** beside **Projects**. **Add project** needs only a Name: the project gets a new folder under `~/Projects`, named after it with spaces as `-`. A taken name gets `-2`, `-3` and so on, so an existing folder is never reused. **Use an existing folder or another Mac…** shows Host (`local` or an ssh host) and Folder (**Choose…**, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
+Open the project menu from the project's name in the sidebar and click the **+** beside **Projects**. **Add project** needs only a Name: the project gets a new folder under `~/Projects`, named after it with spaces as `-`. A taken name gets `-2`, `-3` and so on, so an existing folder is never reused. **Use an existing folder or another Mac…** shows Host (`local` or an ssh host) and Folder (**Choose…**, local only); another Mac needs a folder. Yoke prepares the project's own swarm, unless you tick **Make it without agents** (since v0.1.56, for a project on this Mac). Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
 
 ## Renaming and forgetting
 
@@ -1381,11 +1441,15 @@ Green and gray come from the project's own in-progress beads, not the agents of 
 
 Changed in v0.1.21: **Settings → Macs** replaces the Swarms page.
 
+Changed in v0.1.56: **Settings → Macs** holds the Macs paired with your account too, which had a section of their own.
+
+Added in v0.1.58: **Remove** another Mac you paired.
+
 *For newcomers and builders:*
 
 A swarm is a project's Concierge and agents, working together on one Mac. **Settings → Macs** lists the other Macs your projects run on, and says **Can't reach** under one that doesn't answer. Open its project to see why and to try again.
 
-In **Settings**, **Paired Macs** (added in v0.1.38) lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. You can't unpair another Mac from here. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
+**Macs paired with your account**, in the same place, lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. Since v0.1.58 each of your other paired Macs has **Remove**, for one you lost, say. Yoke asks first. That Mac stops receiving your projects, but what it already saved stays on it. To use it again, unpair it and pair it again from that Mac. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
 
 To have agents work on another Mac, click **Add a Mac**. Pick it from the Macs Yoke finds on your network, or click **Type its address instead**. Choose the project's folder on that Mac, name its swarm and click **Check this Mac**. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.
 
@@ -1513,25 +1577,29 @@ Changed in v0.1.54: people you invited can @mention Viewers in Yoke for Mac, and
 
 Changed in v0.1.55: a message written offline in a private channel goes only to the people the channel was for when it was written.
 
+Changed in v0.1.56: Share this Project opens on one choice, who to invite and as what, with the rest folded below it.
+
+Changed in v0.1.57: an agent an invited Admin asks for on your Mac starts without your **Approve**.
+
 Changed in v0.1.49: when Yoke can’t email an invite, it turns that invite’s link off and offers **Copy invite link**.
 
 *For newcomers and builders:*
 
 1. Click **Invite people** in the bar at the top of the window (`⌘⇧I`). **Share this Project** opens. If you aren't signed in to Yoke yet, Yoke asks you to sign in first, in your browser. Since v0.1.55 it says why sharing needs an account and what to do in the browser, with **Open it again** and **Cancel**, and comes back to the front when you're done.
-2. Under **Share a secret link**, pick a role: **Admin** (full access), **Team lead** (can add, like a Collaborator, and can change some of the [Library](https://yoke.is/docs/chat-and-board#library)), **Collaborator** (can add, can't delete) or **Viewer** (can only view). Click **Create secret link**: Yoke copies the link, and you send it. Anyone who opens it joins at once with that role, so share it only with people you'd let in. To make a link that stops working after a while, choose how long under **Expiry** first; the default is **Never**. If that role already has a live link, you get that one.
-3. **Invite history**, below, lists the project's secret links and single-use invites: who made each one, whether it's open, used, expired or revoked, and who joined through it. For a secret link, copy it there, change how long it lasts, or revoke it. Each role has one link, and it keeps working until it expires or you revoke it. Revoking stops anyone else joining with it; people already in stay until you remove them.
+2. Under **Invite people**, pick a role: **Admin** (full access), **Team lead** (can add, like a Collaborator, and can change some of the [Library](https://yoke.is/docs/chat-and-board#library)), **Collaborator** (can add, can't delete) or **Viewer** (can only view). Click **Copy secret link**: the button says **Copied**, and you send the link. Anyone who opens it joins at once with that role, so share it only with people you'd let in. To make a link that stops working after a while, open **Link settings** and choose how long under **Expiry** first; the default is **Never**. If that role already has a live link, you get that one.
+3. **Invite history**, folded below, lists the project's secret links and single-use invites: who made each one, whether it's open, used, expired or revoked, and who joined through it. For a secret link, copy it there, change how long it lasts, or revoke it. Each role has one link, and it keeps working until it expires or you revoke it. Revoking stops anyone else joining with it; people already in stay until you remove them.
 
-To invite one person instead, use **Invite by email**: pick the role, type their address and click **Email invite**. Yoke emails them the invite from Yoke’s address, with your name in the message. If Yoke can’t send it, Share says so, turns that invite’s link off and offers **Copy invite link**, which makes a new link for you to send yourself. An invite’s link works once within 7 days. The first person to use it can ask to join and waits for your approval. When they've opened it, a card at the end of the project's chat says they're waiting to join, and the project's [square](https://yoke.is/docs/projects#lights) turns red. Click **Admit \<name>** there, or under **People**. If they leave first, their Yoke tells yours, and the card goes.
+To invite one person instead, pick the role, type their address after **or** and click **Email invite**. Yoke emails them the invite from Yoke’s address, with your name in the message. If Yoke can’t send it, Share says so, turns that invite’s link off and offers **Copy invite link**, which makes a new link for you to send yourself. An invite’s link works once within 7 days. The first person to use it can ask to join and waits for your approval. When they've opened it, a card at the end of the project's chat says they're waiting to join, and the project's [square](https://yoke.is/docs/projects#lights) turns red. Click **Admit \<name>** there, or under **People**. If they leave first, their Yoke tells yours, and the card goes.
 
 **People** lists everyone in the project with their role. **Remove** takes someone out. Invited addresses are listed during this Yoke session as **Emailed**, or as **Link copied** when you copied the link to send yourself (**Link made** if it couldn’t be copied). Click the X to withdraw an invite and stop its link from working. If someone already used it, click **Remove** by their name to take them out. After this session, **Invite history** still lists each invite you haven't withdrawn, until 30 days after it expires, by its role and without the address; **Revoke all links** there stops every open link and invite.
 
-A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. Since v0.1.54, everyone in the project can @mention a Viewer in Yoke for Mac, once the Owner's Yoke has that version too; before, only the Owner could. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Admin added. An **Admin** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, sharing the project (see below), and seeing its [People](https://yoke.is/docs/multiplayer#people), what your [Memory](https://yoke.is/docs/chat-and-board#memory) found in the chat and, since v0.1.45, your agents' [latest pictures](https://yoke.is/docs/agents#pictures). Since v0.1.34, an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval. Since v0.1.54, the agent's row in the Admin's Yoke says it was added, or why it couldn't be. You can remove any of them in the agents panel. Admins, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, with **Add people** in [Use](https://yoke.is/docs/chat-and-board#views).
+A **Viewer** can read the chat and look at the Board and canvases, but can't send messages or draw. Since v0.1.54, everyone in the project can @mention a Viewer in Yoke for Mac, once the Owner's Yoke has that version too; before, only the Owner could. A **Collaborator** can chat and draw, but can't delete what's on a canvas. A **Team lead** can do what a Collaborator can, and can also edit and remove Library items that neither you nor an Admin added. An **Admin** has full access: everything a Collaborator can, plus deleting on a canvas, editing and removing Library items, sharing the project (see below), and seeing its [People](https://yoke.is/docs/multiplayer#people), what your [Memory](https://yoke.is/docs/chat-and-board#memory) found in the chat and, since v0.1.45, your agents' [latest pictures](https://yoke.is/docs/agents#pictures). Since v0.1.34, an Admin can also add their own agents to your project, from their own Mac, without waiting for your approval. Those can run on Claude or Codex, on the login the Admin has there, never yours, and work in a new folder for your project or one the Admin picks (since v0.1.56). Since v0.1.54, the agent's row in the Admin's Yoke says it was added, or why it couldn't be. You can remove any of them in the agents panel. Admins, Team leads and Collaborators can add to the project's [Library](https://yoke.is/docs/chat-and-board#library); a Viewer can look at it. Everyone you let in, whatever their role, can also open the project's [deploy preview](https://yoke.is/docs/chat-and-board#views) while it's **Permissioned**, by signing in to Yoke at its address; **Remove** ends that too. To let in someone you haven't invited to the project, give them a one-time link to the product instead, from [Use](https://yoke.is/docs/chat-and-board#views).
 
 Each project you share gets a room on Yoke's relay, and you can share up to 50. **Settings → Shared projects** lists them, oldest first, with a count like "3 of 50 shared projects". Each is named after its project, or shows "Not open on this Mac" if you shared it from another Mac. To stop sharing one, click **Stop sharing…**, then **Stop sharing** to confirm: "Stop sharing for good? Everyone who joined is disconnected, and its links stop working." You can share it again later. If you're already at 50, Share this Project says so and asks you to stop sharing one first. Your iPhone's link isn't listed and doesn't count.
 
 A message to your agents from someone you invited waits until you press **Approve** or **Deny**, in Share this Project or the [Inbox](https://yoke.is/docs/chat-and-board#inbox), unless the agent it's for [takes their messages without Approve](https://yoke.is/docs/agents#autonomy). To cap how many requests from other people each agent takes in a day, open **Settings → Autonomy** and, under **Requests from others per agent per day**, pick the project and type a number for each role. An empty box means no limit. Requests over a limit wait until the next day, or until you change it. Since v0.1.54, one that never reached the agent gives its place back. (Before v0.1.36 this was one limit, in Project details.)
 
-An Admin can ask to add an agent that runs on your Mac, on your accounts, and that waits for your **Approve** too. New agents start one at a time. Since v0.1.48 one **Approve** is enough: the Inbox and Share this Project then say **Queued**, **Starting** or **Failed**, with the reason. A queued agent starts by itself when it's its turn, even after Yoke restarts, and you can still **Deny** it until then. For a failed one, press **Retry** or **Deny**. While everything is stopped nothing starts; it goes on after Resume.
+An Admin can ask for an agent that runs on your Mac, on your accounts. Since v0.1.57 it starts without your **Approve**. The Admin chooses only its name and Claude or Codex; it works in the project's folder, on your default login. Your Inbox lists each one with who asked, until you press **Dismiss**. On a full Mac it waits for room and starts by itself. Requests that were waiting for your **Approve** when you updated still wait for it: the Inbox and Share this Project then say **Queued**, **Starting** or **Failed**, with the reason, and a failed one has **Retry** and **Deny**. While everything is stopped nothing starts; it goes on after Resume.
 
 Someone who joined as **Admin** can share the project too. Their project facts have a **People** row (**Copy invite link** for a role, and **See who's here** with **Admit** and **Remove…**) and a **Secret links** row (**See secret links**, then, for each role, **Create Viewer link** or **Copy Viewer link** and **Revoke Viewer link**, named for the role). These are the same links your Share this Project shows, and your Yoke makes them, so your Mac has to be online.
 
@@ -1563,17 +1631,23 @@ Added in v0.1.22.
 
 Added in v0.1.25: each person has a page with their roles, their agents and what they shipped.
 
+Added in v0.1.56: who checked in to a shared project in the last hour.
+
 *For newcomers:*
 
 **People**, in the sidebar, lists everyone in your projects: you first, then the people you've let in. Under each name you see what they can do in each project, and which agents are theirs. Click an agent to go to it.
 
 Click a person's name in People, or their @mention in the chat, to open their page: their roles, their agents, and a graph of what they shipped in the project over the last year.
 
+In a shared project, People also says when each person last used Yoke with that project open, if that was in the last hour (since v0.1.56). Only the Owner and Admins see it. It doesn't say what anyone looked at, and never that someone is away.
+
 *For builders and engineers:*
 
 The Owner has **People**, and so does an Admin you've let in, for your project. Other invited people don't. Each person has a line per project with their role (Owner, Admin, Team lead, Collaborator or Viewer) and what it allows. Someone still waiting to be let in isn't listed. Each agent says whether it's free, working, paused or blocked, with its role, its model if you picked one, its project and the task it's on. Clicking it opens that project's chat with the agent's row open.
 
 An agent is listed under its recorded owner (see [Agents](https://yoke.is/docs/agents#agents)), or under you when none is recorded. An owner who is in none of your rooms has an entry too, and so does a Mac's own account, for agents added there before anyone signed in to Yoke. The rooms are read again each time you open the page.
+
+Since v0.1.56, People shows when each other person last clicked, typed or scrolled in Yoke with the shared project open, on a Mac or the web: **Checked in …**, for the last hour only. The Owner's Yoke keeps each person's latest time in memory, never in a file, and shows it to the Owner and Admins. Everyone needs v0.1.56 for it to show.
 
 *For builders and engineers:*
 
@@ -1749,7 +1823,7 @@ UI preferences are in WebView localStorage. Agent replies are written to `~/.yok
 - A project's `.env` file, to your own 1Password account and the vault you chose in **Settings → 1Password**, only when you press **Back up** on it ([how it works](https://yoke.is/docs/projects#env-backup)). With it go its path in the project, a fingerprint of it (SHA-256), the project's name and Yoke's id for the project.
 - A project's built website files, to Yoke's relay, which publishes them on Cloudflare, only when you press **Deploy preview** in the Ship tab (for the project or a product you add there), or **Deploy preview** on a page's card and then **Deploy and share**, or the deploy button in an epic's details on the Board (for now, only people Yoke has invited to try deploys can). Hidden files and ones named like keys or secrets are left out. Only signed-in people in the project can open the address, unless you set its **Access** to **Public** or give someone a one-time link to it; since v0.1.52, **Admins only** narrows that to you, the project's Admins and people who used such a link ([how it works](https://yoke.is/docs/chat-and-board#views)). For a named product, the relay also gets a code made from the product's name, never the name or its folder, which stay on your Mac in `deploys.jsonl` in App support. To charge for a live preview, the relay keeps your account id with it and how far its 30-day credit charge is paid.
 - A cleaned copy of Yoke's recent log, to yoke.is, when you press **Make a secret link** in **Copy logs**, after copying. Copying sends nothing. What goes is exactly the text the dialog shows: your Yoke version, your macOS version, your Mac's type of chip and the log, with everything Yoke doesn't know to be safe replaced by `[hidden]`. Anyone with the link can read it for 7 days, or until you press **Delete link** on the Mac that made it. yoke.is stores the text encrypted, but its server handles the readable text when the link is made and each time it's opened. You need to be signed in: yoke.is keeps which Yoke account made the link, and when, and doesn't show that to people who open the link. The log and that record are deleted when the link is deleted, or about 15 minutes after it expires. Cloudflare, which hosts yoke.is's database, keeps its history for up to 30 days, so whoever runs yoke.is could restore them in that time. The log would still need the link to open; the record of your account wouldn't. Whoever runs yoke.is can remove a link too. Signing out or deleting your Yoke account doesn't delete the link. The recent log also goes with a report or a ticket Help wrote, unless you leave diagnostics out ([what the log can hold there](https://yoke.is/docs/privacy#support)).
-- If you pair this Mac in **Settings → Paired Macs**: its name, the public half of a key made for it and an ID for the Mac, to Yoke's server, and when it was last connected. Until you unpair it, it keeps receiving the projects it hosts on Yoke's server, and can send what its agents write in them and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** pauses that. Unpairing keeps what was already saved.
+- If you pair this Mac in **Settings → Macs**: its name, the public half of a key made for it and an ID for the Mac, to Yoke's server, and when it was last connected. Until you unpair it, it keeps receiving the projects it hosts on Yoke's server, and can send what its agents write in them and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** pauses that. Unpairing keeps what was already saved.
 
 Your agents (Claude Code and others) talk to their own AI services. That's between you and those services, the same as when you use them without Yoke.
 
@@ -1757,7 +1831,7 @@ Your agents (Claude Code and others) talk to their own AI services. That's betwe
 
 Outbound traffic: the updater (`github.com/yoke-is/yoke` releases), the one-time speech model fetch (`huggingface.co`, and the k2-fsa/sherpa-onnx releases on GitHub for the speech detector; before v0.1.48, GitHub for both), the speaker model from `huggingface.co` when you record your voice in Settings, ssh to hosts you configure, the room relay if you use rooms (with your agents' [latest pictures](https://yoke.is/docs/agents#pictures) while an Admin you let in has them open, encrypted and not checked for what they show, since v0.1.45; and Resend through the relay if it emails an invite; what you write in a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted) goes to the relay over HTTPS, with no room key), the `plow` CLI to your private iMessage chat while you're Away (agent feedback with its screenshots, and Yoke's own notes about stuck messages without the messages' text), people's profile pictures from `img.clerk.com` when Yoke shows them (the picture's address only, with no name or access token), Clerk sign-in if you use rooms or credits, write to Yoke with **Create ticket** or **Send DM** in Help or make a secret link to your logs, `yoke.is/api/tickets` when you send a problem report or file a ticket from Help ([what goes](https://yoke.is/docs/privacy#support)), with your access token and the picture when you press **Get support** under a selection, and, with your access token, when you press **Create ticket** there, `yoke.is/api/tickets/thread` to read and answer the ticket that makes, `yoke.is/api/logs` when you make a secret link to your logs (`yoke.is/api/log-uploads` in versions that make the delete token on your Mac), and `yoke.is/logs/<token>` when you delete one (`yoke.is/api/log-uploads` for an upload your Mac couldn't confirm), `yoke.is/api/support/messages` about every 30 seconds while you're signed in, to check for messages from Yoke's support team (your access token and the number of the last message fetched), the same address when you write to that team (your access token and the message; yoke.is has the relay read your name and verified email addresses from Clerk, and keeps the name, not the addresses, with your Clerk issuer and user id), `yoke.is/api/support/team` for who is on it (your access token), `yoke.is/api/support/ticket-updates` about every 30 seconds while you're signed in, in versions that show support tickets in the Inbox (only your access token; it returns the number, subject, page address, time and first 300 characters of the newest message on each ticket made from your account, if that message is the team's answer from the last 30 days, and, for a member of that team, of the latest message from the person who asked on each ticket waiting for an answer, at most 100 of each; when there are any, yoke.is has the relay read your profile from Clerk to refuse a banned account), the relay's `/api/credits` balance read while Settings is open, the relay's Memory credit reservations (usage counts, no chat) before Memory reads new chat, Sparkle's API (`api.sparkle.ai`) for projects ticked in Settings → Memory (chat, agents' conversations and, once allowed, their redacted terminal sessions), the Builder Index's usage endpoint (`tokenmaxxing.odio.dev/api/usage`) about every two hours while its switch in Settings → Integrations is on and its username and key are saved (token counts only; each report is a line in `builder-index.jsonl`), Yoke's usage endpoint (`yoke.is/ph/app`), which also takes crash reports in versions that have them, unless you turn off anonymous usage, the relay's `/api/speech/charge` (a reply's spoken length) when one is read aloud, or `/api/speech` (the text being read, which the relay sends to Google) with Google's voice on, the `op` CLI to your own 1Password account when you set up Settings → 1Password, check a project's `.env` files, or back up or restore one, the relay's `/api/deploys` when you deploy a project's preview, change it, or open the Ship tab, a page card's **Deploy preview** or the details of an epic with a **Deploy** section (site files go only with a deploy), and links you click (opened in your browser). Agent CLIs' own traffic to their providers is outside Yoke.
 
-If you pair this Mac in **Settings → Paired Macs**, `/api/nodes` gets its name, the public half of its key, an ID for the Mac and a signature. Until you unpair it, the Mac keeps a connection to Yoke's server, which carries the projects it hosts there and can carry its agents' output and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** closes it until you resume. Unpairing revokes the key and keeps what was already saved.
+If you pair this Mac in **Settings → Macs**, `/api/nodes` gets its name, the public half of its key, an ID for the Mac and a signature. Until you unpair it, the Mac keeps a connection to Yoke's server, which carries the projects it hosts there and can carry its agents' output and which tasks they're on, even while Yoke is closed or you're signed out. **Stop everything** closes it until you resume. Unpairing revokes the key and keeps what was already saved.
 
 Secret links to your logs: **Copy logs** cleans the log on your Mac and puts it on the clipboard. Copying sends nothing. A line keeps its time, its level, the fixed words of the log call that wrote it, and only the fields known to be safe: counts, durations, status codes, Yoke's own ids, words the call itself chooses between, kinds of errors and, for a crash, the place in Yoke's own code. The rest reads `[hidden]`. **Make a secret link** posts that text, which starts with your Yoke version, macOS version and chip architecture, with your access token; yoke.is takes at most 64 KiB. yoke.is has the relay read your name and verified email addresses from Clerk, to refuse a banned account, and keeps neither. In versions that make the delete token on your Mac, the post also carries a SHA-256 hash of that token, which yoke.is keeps with the link. yoke.is encrypts it with AES-GCM under a key made from the link's token and stores neither the token nor the key, so the stored text can't be opened without the link. The server does handle the plain text when the link is made and each time it's opened. Anyone with the link can read it for 7 days. yoke.is keeps which account made the link (its Clerk issuer and user id), when, and when it expires, to cap an account at 10 live links and so whoever runs yoke.is can remove links, and stores no IP address with the link. An expired link stops working at once, and a job that runs every 15 minutes deletes its row. **Delete link** deletes the row at once, with a token kept only on the Mac that made the link. An upload can also be deleted with its delete token alone, without its link, at `yoke.is/api/log-uploads`: yoke.is then keeps a SHA-256 hash of that token for 7 days, without your account, so a copy that arrives late isn't stored. Cloudflare, which hosts the database, keeps its history for up to 30 days, so a deleted row could be restored in that time. Its text still needs the link to open; the account's issuer and user id aren't encrypted. Signing out or deleting your Yoke account doesn't delete the row.
 
@@ -2028,7 +2102,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together; open one and press the gear beside its name to change which agents it holds. People you invite see the channels they can read; Admins and Collaborators can post in them. Make a group for some of your people, and only you, they and the project’s agents can read what’s said there; type @ and its name to mention everyone in it. **New chat** writes to a channel, a group, or one or more people. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk, or press **+ Epic** or **+ Task** beside the filters to add one yourself. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. It opens at the newest message, or at the details when the task needs you, and fills the panel. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together; open one and press the gear beside its name to change which agents it holds. People you invite see the channels they can read; Admins and Collaborators can post in them. Make a group for some of your people, and only you, they and the project’s agents can read what’s said there; type @ and its name to mention everyone in it. **New chat** is a page where you type who it’s for: a channel, a group, or one or more people. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk, or press **+ Epic** or **+ Task** beside the filters to add one yourself. Move a card by dragging it or from its **Status**, and **Undo** puts it back. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there: type @ to ask an agent, and see which one has your message. It opens at the newest message, or at the details when the task needs you, and fills the panel. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
@@ -2044,23 +2118,23 @@ Press Listen on a reply, or choose Speak to hear each one as it arrives, every w
 
 ## Pinged only when you're needed
 
-A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. For one project, **Catch up** puts what waits on you, what you’re waiting for and what was decided on one page. Click an item in the Inbox to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
+A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. For one project, **Catch up** puts what waits on you, what you’re waiting for and what was decided on one page. Click an item in the Inbox to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. When something you asked for is out, the Inbox asks whether it worked. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
 ## Memory powered by [Sparkle](https://sparkle.ai)
 
-Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Explore findings and saved lessons as short, connected titles in the project map. Click a title to bring its connections into focus and read its details beside the map; Back retraces your path. Memory’s vertical timeline keeps the recorded history below the map. Dismiss a find you don’t want, and undo it if you change your mind.
+Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Memory has two views. **Timeline** lists what was found and saved, newest first. **Graph** shows it as short, connected titles: click one to bring its connections into focus and read its details beside the map, and Back retraces your path. Filter either by who created a memory. Dismiss a find you don’t want, and undo it if you change your mind.
 
 ## Bring your team in
 
-Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, type **@all** to reach everyone at once, and @mention anyone in the project, Viewers too. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, type **@all** to reach everyone at once, and @mention anyone in the project, Viewers too. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. The project’s owner and Admins also see who used it in the last hour. An Admin can bring their own agents, on Claude or Codex. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ## Humans sketch. Agents build
 
-You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents. A quick sketch goes straight to the chat, or to one or more people as a DM.
+You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents. A quick sketch goes straight to the chat, or to one or more people as a DM; pick a group to tick everyone in it.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -2072,7 +2146,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link that works once.
 
 ## More features
 
@@ -2090,6 +2164,10 @@ Projects on this Mac and on others over ssh, each with its own light. Open this 
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
+### Start with people
+
+Make a project without agents and invite others. Add yours later, or let someone you invite as an Admin bring theirs.
+
 ### Agents go where you're active
 
 When several projects have work waiting, the next agent goes to the one you've been most active in. Quieter ones still get a turn.
@@ -2102,7 +2180,7 @@ Each prompt is a tick beside the thread, sized by how much it says. Point at the
 
 ### Pictures in chat
 
-Agents and people see pictures in the thread. Click one to enlarge it, zoom in, or go to the next with the arrows.
+Agents and people see pictures in the thread. Click one to enlarge it, or point at it for Copy and Download.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -2124,6 +2202,18 @@ Replies and agents’ answers open in a named thread beside the chat. Threads, a
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
+### Follow any thread
+
+Press Follow on a thread you aren’t in, and its new replies show in your Threads. Pin one to keep it at hand.
+
+### Start a chat by name
+
+Type who it’s for. In your own project, several people share one conversation, and the page says who can read it.
+
+### Formatting as you type
+
+Bold, headings and lists show in the message box as you write them. Use the buttons, or a key such as ⌘B.
+
 ### See who said what
 
 Others’ words are larger; agents’ routine answers are gray. In your projects, a Concierge’s reply names the model that wrote it.
@@ -2136,6 +2226,14 @@ Open an Inbox item and its first button is what it needs: approve, open the pull
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
+### Told when it ships
+
+Ask for something, and Yoke tells you in the same thread when it’s out, with a link to what’s new.
+
+### Agreed times, in your calendar
+
+When people settle on a time, an agent can offer it as a card. Add to my calendar opens it in your calendar app.
+
 ### Tasks, epics and PRs as pills
 
 Each pill shows its status, priority and size. Click it to open the card or the pull request.
@@ -2144,11 +2242,11 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Pick the message to open its chat right there.
+Press ⌘K, or just F when you aren’t typing, and a few words someone said. Narrow it to From me or Has a link.
 
 ### A Library for each project
 
-Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
+Keep files, pasted text, links and recordings with the project, ready to hand to an agent. Follow one up with a note.
 
 ### Labels in the Library
 
@@ -2188,7 +2286,7 @@ Design principles: [It just works, and it’s yours to change](https://yoke.is/p
 
 ### Attached pictures, full size
 
-A picture you send goes as a tile with its name under it. Click the tile to see it full size, or the name to show it in Finder.
+Drop files from Finder on the message box. A picture goes as a tile with its name; click it to see it full size.
 
 ### Screenshot from any app
 

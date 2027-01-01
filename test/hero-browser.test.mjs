@@ -45,14 +45,14 @@ test('chapter buttons seek reproducible states in headless Chrome', {skip:chrome
               memoryIconWidth:parseFloat(getComputedStyle(win.querySelector('[data-tab="memory"] svg')).width),
               tabs:[...win.querySelectorAll('.view-toggle [aria-pressed="true"]')].map(b=>b.textContent.trim()),
               memoryRow:win.querySelector('.side [data-tab="memory"]').getAttribute('aria-current'),
-              mapRatio:win.querySelector('.mem-map').getBoundingClientRect().height/win.querySelector('.mem-body').getBoundingClientRect().height};
+              memoryViews:[...win.querySelectorAll('.mem-graph,.mem-history')].filter(v=>v.getBoundingClientRect().height>0).map(v=>v.className)};
           })()`);
           assert.equal(state.current,'step',`chapter ${chapter}`);
           assert.equal(state.visibleButtons,7,'mobile keeps every chapter available');
           assert.equal(state.pause,'Play','seeking pauses on the selected moment');
           assert.equal(state.bar,'flex','current app bar styling applies');
           assert.equal(state.memoryIconWidth,20,'Memory icon in the sidebar has the app size');
-          if (chapter===5) assert.ok(Math.abs(state.mapRatio-.65)<.02,'Memory map takes the app’s 65% of its body');
+          if (chapter===5) assert.deepEqual(state.memoryViews,['mem-graph'],'Memory shows one view at a time');
           assert.equal(state.tab,{4:'board',5:'memory',6:'deploy'}[chapter]||'chat');
           assert.deepEqual(state.tabs,{4:['Build'],5:[],6:['Ship']}[chapter]||['Discuss'],'the open view’s tab, and no other, is pressed');
           assert.equal(state.memoryRow,chapter===5?'page':null,'the sidebar marks Memory only in its chapter');
@@ -93,7 +93,7 @@ test('chapter buttons seek reproducible states in headless Chrome', {skip:chrome
   });
 });
 
-test('the Memory chapter connects thoughts above a unified saved and chat history', {skip:!chromePath,timeout:30000}, async () => {
+test('the Memory chapter shows connected thoughts, then a unified saved and chat timeline', {skip:!chromePath,timeout:30000}, async () => {
   await withBrowser(async ({origin,send,evaluate,sleep}) => {
     for(const width of [1440,390])for(const path of ['/','/features.html']){
       await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
@@ -106,11 +106,11 @@ test('the Memory chapter connects thoughts above a unified saved and chat histor
       await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelectorAll('.chapters button')[4].click()`);
       assert.equal(await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelector('[data-node="cap"]').hasAttribute('hidden')&&document.querySelector('#app-demo').shadowRoot.querySelector('[data-connection="cap"]').hasAttribute('hidden')`),true);
       await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelectorAll('.chapters button')[5].click()`);
-      await waitFor(`document.querySelector('#app-demo').shadowRoot.querySelector('[data-history-count]').textContent==='All history (4)'`);
+      await waitFor(`document.querySelector('#app-demo').shadowRoot.querySelector('[data-mem-count]').textContent==='4 saved or found memories'`);
       await evaluate(`document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))`);
       assert.equal(await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelector('[data-node="cap"]').hasAttribute('hidden')||document.querySelector('#app-demo').shadowRoot.querySelector('[data-connection="cap"]').hasAttribute('hidden')`),false);
-      const layout=await evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot;r.querySelectorAll('.chapters button')[5].click();document.querySelector('#app-demo').scrollIntoView({block:'center',behavior:'instant'});const m=r.querySelector('.mem-project-plex'),h=r.querySelector('.mem-history'),b=r.querySelector('.mem-body');const boxes=[...m.querySelectorAll('[data-node]')].map(e=>e.getBoundingClientRect()),box=m.getBoundingClientRect();return {inside:boxes.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1),overlaps:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)),firstCreditBottom:h?.querySelector(".mem-card .mem-credit").getBoundingClientRect().bottom,timelineBottom:h?.querySelector(".mem-timeline").getBoundingClientRect().bottom,map:!!m,mapHeight:m?.getBoundingClientRect().height,visibleNodes:m?[...m.querySelectorAll("[data-node]")].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0).length:0,nodes:m?.querySelectorAll('[data-node]').length,paths:m?.querySelectorAll('path').length,legacy:!!r.querySelector('.mem-lists,.mem-saved'),ratio:r.querySelector('.mem-map').getBoundingClientRect().height/b.getBoundingClientRect().height,history:!!h?.querySelector('.mem-row.saved'),cards:h?.querySelectorAll('.mem-card').length,credit:h?.textContent.includes('Lena Ortiz'),header:h?.querySelector('.mem-history-head').textContent}})()`);
-      assert.equal(layout.inside,true);assert.equal(layout.overlaps,false);assert.ok(layout.firstCreditBottom<=layout.timelineBottom+1,JSON.stringify(layout));assert.equal(layout.map,true);assert.ok(layout.mapHeight>100);assert.ok(layout.visibleNodes>=5);assert.ok(layout.nodes>=5);assert.ok(layout.paths>=4);assert.equal(layout.legacy,false);assert.ok(Math.abs(layout.ratio-.65)<.02);assert.equal(layout.history,true);assert.equal(layout.cards,4);assert.equal(layout.credit,true);assert.match(layout.header,/All history \(4\)/);
+      const layout=await evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot;r.querySelectorAll('.chapters button')[5].click();document.querySelector('#app-demo').scrollIntoView({block:'center',behavior:'instant'});const m=r.querySelector('.mem-project-plex'),h=r.querySelector('.mem-history'),b=r.querySelector('.mem-body');const credit=h.querySelector('.mem-card .mem-credit').getBoundingClientRect().bottom,end=h.querySelector('.mem-timeline').getBoundingClientRect().bottom;b.dataset.memBody='graph';const boxes=[...m.querySelectorAll('[data-node]')].map(e=>e.getBoundingClientRect()),box=m.getBoundingClientRect();return {inside:boxes.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1),overlaps:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)),firstCreditBottom:credit,timelineBottom:end,map:!!m,mapHeight:m?.getBoundingClientRect().height,visibleNodes:m?[...m.querySelectorAll("[data-node]")].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0).length:0,nodes:m?.querySelectorAll('[data-node]').length,paths:m?.querySelectorAll('path').length,legacy:!!r.querySelector('.mem-lists,.mem-saved'),shown:['graph','timeline'].filter(v=>{b.dataset.memBody=v;const full=(v==='graph'?m:h).getBoundingClientRect().height,other=(v==='graph'?h:m).getBoundingClientRect().height;return full>100&&!other;}),history:!!h?.querySelector('.mem-row.saved'),cards:h?.querySelectorAll('.mem-card').length,credit:h?.textContent.includes('Lena Ortiz')}})()`);
+      assert.equal(layout.inside,true);assert.equal(layout.overlaps,false);assert.ok(layout.firstCreditBottom<=layout.timelineBottom+1,JSON.stringify(layout));assert.equal(layout.map,true);assert.ok(layout.mapHeight>100);assert.ok(layout.visibleNodes>=5);assert.ok(layout.nodes>=5);assert.ok(layout.paths>=4);assert.equal(layout.legacy,false);assert.deepEqual(layout.shown,['graph','timeline']);assert.equal(layout.history,true);assert.equal(layout.cards,4);assert.equal(layout.credit,true);
     }
   });
 });
