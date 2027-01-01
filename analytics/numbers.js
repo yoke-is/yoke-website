@@ -56,7 +56,6 @@ export function queries(days, today) {
     apps: {
       by_day: `SELECT toString(${LOCAL_DAY}) AS day, uniqIf(distinct_id, event = 'app_installed') AS installed, ` +
         `uniq(distinct_id) AS active FROM events WHERE ${MAC} AND ${all} GROUP BY day ORDER BY day LIMIT 200`,
-      installed: `SELECT uniq(distinct_id) AS n FROM events WHERE ${MAC} AND event = 'app_installed' AND ${range}`,
       versions: "SELECT version, count() AS n FROM (SELECT distinct_id, argMax(toString(properties.app), timestamp) AS version " +
         `FROM events WHERE ${MAC} AND ${range} GROUP BY distinct_id) GROUP BY version ORDER BY n DESC, version DESC LIMIT 10`,
       features: macs("feature", "app_feature_used"),
@@ -133,6 +132,14 @@ function downloadsByDay(days, today, rows) {
   });
 }
 
+/** The installs of `days`, added up. When a day's number is held back, only what the other days show: with an
+ * exact total, that day could be worked out. */
+function installs(days) {
+  const shown = days.map((d) => d.installed);
+  const sum = shown.reduce((n, one) => n + (typeof one === "number" ? one : 1), 0);
+  return shown.some((n) => typeof n !== "number") ? `${sum}+` : sum;
+}
+
 const newestFirst = (a, b) => b.tag.localeCompare(a.tag, "en", { numeric: true });
 
 const shape = {
@@ -140,16 +147,19 @@ const shape = {
     by_day: byDay(days, r.by_day, ["visitors", "views"]),
     pages: named(r.pages), referrers: named(r.referrers), countries: named(r.countries),
   }),
-  apps: (days, r) => ({
-    by_day: byDay(days, r.by_day, ["installed", "active"]).map((d) => ({ ...d, installed: few(d.installed), active: few(d.active) })),
-    installed: few(Number(r.installed[0]?.[0] ?? 0)),
-    versions: macs(r.versions), features: macs(r.features), problems: macs(r.problems),
-  }),
+  apps: (days, r) => {
+    const by_day = byDay(days, r.by_day, ["installed", "active"]).map((d) => ({ ...d, installed: few(d.installed), active: few(d.active) }));
+    return {
+      by_day, installed: installs(by_day.filter((d) => d.day >= days[7])),
+      versions: macs(r.versions), features: macs(r.features), problems: macs(r.problems),
+    };
+  },
   downloads: (days, r, today) => {
     const releases = r.releases.map(([tag, dmg, updates]) => ({ tag: String(tag), dmg: Number(dmg), updates: Number(updates) }));
     return {
       by_day: downloadsByDay(days, today, r.by_day),
-      total: releases.reduce((sum, { dmg }) => sum + dmg, 0),
+      // No totals sent isn't the same as no downloads.
+      total: releases.length ? releases.reduce((sum, { dmg }) => sum + dmg, 0) : null,
       releases: releases.sort(newestFirst).slice(0, 10),
     };
   },

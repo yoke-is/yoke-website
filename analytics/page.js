@@ -5,7 +5,7 @@ import { RANGES } from "./numbers.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const short = (s, max = 80) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const count = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n === "<5" ? "fewer than 5" : esc(n));
+const count = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n === "<5" ? "fewer than 5" : esc(n).replace(/^(\d+)\+$/, "At least $1"));
 /** A name such as message_sent, as words. */
 const words = (name) => esc(short(name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ") || "Unknown"));
 const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
@@ -14,11 +14,15 @@ const date = (day, options = { month: "short", day: "numeric" }) =>
 
 const MISSING = "These numbers couldn't be read from PostHog just now. Reload the page to try again.";
 
-/** How yesterday compares with the days before it, in words. */
-function change(days, field) {
-  const before = days.slice(-8, -1).map((d) => d[field]);
-  const now = days.at(-1)?.[field];
-  if (before.length < 7 || [now, ...before].some((n) => typeof n !== "number")) return "";
+/** The `count` days that end on `last`, oldest first. */
+const daysTo = (last, count) => Array.from({ length: count }, (_, i) =>
+  new Date(Date.parse(`${last}T12:00:00Z`) - (count - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+
+/** How `day` compares with the 7 days before it, in words; nothing when one of them wasn't counted. */
+function change(all, field, day) {
+  const found = new Map(all.map((d) => [d.day, d[field]]));
+  const [now, ...before] = daysTo(day, 8).reverse().map((d) => found.get(d));
+  if ([now, ...before].some((n) => typeof n !== "number")) return "";
   const average = before.reduce((a, b) => a + b, 0) / 7;
   const by = Math.round((now - average) * 10) / 10;
   const usual = (Math.round(average * 10) / 10).toLocaleString("en-US");
@@ -28,7 +32,7 @@ function change(days, field) {
 function tile(label, part, field, day) {
   const last = part.ok && part.by_day.at(-1);
   const value = !part.ok ? "Not available" : last?.day === day ? count(last[field]) : "Not counted";
-  const note = part.ok && last?.day === day ? change(part.by_day, field) : "";
+  const note = part.ok && last?.day === day ? change(part.by_day, field, day) : "";
   return `<li><span class="label">${label}</span> <strong>${value}</strong>${note && ` <span class="note">${note}</span>`}</li>`;
 }
 
@@ -38,13 +42,11 @@ function axisTop(most) {
 }
 
 /** Columns by day, each naming its day and number when pointed at. The same numbers are in the table below it. */
-function chart(title, all, field, range, one, many) {
-  const last = all.at(-1);
-  if (!last) return "";
-  const end = Date.parse(`${last.day}T12:00:00Z`);
-  const days = Array.from({ length: range }, (_, i) => new Date(end - (range - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+function chart(title, all, field, days, one, many) {
+  const range = days.length;
   const found = new Map(all.map((d) => [d.day, d[field]]));
   const shown = days.filter((d) => found.has(d));
+  if (!shown.length) return `<p class="note">None counted in these days.</p>`;
   const top = axisTop(Math.max(...shown.map((d) => (typeof found.get(d) === "number" ? found.get(d) : 4))));
   const slot = 100 / range;
   const bars = days.map((day, i) => {
@@ -59,8 +61,8 @@ function chart(title, all, field, range, one, many) {
   const began = shown[0] !== days[0] ? `<p class="note">Counted since ${date(shown[0])}.</p>` : "";
   return `<figure><figcaption>${title}</figcaption>
 <div class="plot r${range}"><span class="top">${count(top)}</span><span class="half">${count(top / 2)}</span><span class="zero">0</span>
-<svg role="img" aria-label="${title}, ${date(shown[0])} to ${date(last.day)}. The table below has each day."><line x1="0" x2="100%" y1="0.5" y2="0.5"/><line x1="0" x2="100%" y1="50%" y2="50%"/>${bars}</svg>
-<span class="from">${date(days[0])}</span><span class="to">${date(last.day)}</span></div>${began}</figure>`;
+<svg role="img" aria-label="${title}, ${date(shown[0])} to ${date(days.at(-1))}. The table below has each day."><line x1="0" x2="100%" y1="0.5" y2="0.5"/><line x1="0" x2="100%" y1="50%" y2="50%"/>${bars}</svg>
+<span class="from">${date(days[0])}</span><span class="to">${date(days.at(-1))}</span></div>${began}</figure>`;
 }
 
 const table = (head, rows) =>
@@ -68,8 +70,10 @@ const table = (head, rows) =>
   rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="n">${c}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`).join("") +
   "</tbody></table>";
 const list = (title, head, rows, none) => `<div class="list"><h3>${title}</h3>${rows.length ? table(head, rows) : `<p class="note">${none}</p>`}</div>`;
-const byDay = (head, days, fields, range) =>
-  `<details><summary>Each day</summary>${table(["Day", ...head], days.slice(-range).reverse().map((d) => [date(d.day), ...fields.map((f) => count(d[f]))]))}</details>`;
+function byDay(head, all, fields, days) {
+  const rows = all.filter((d) => d.day >= days[0]).reverse().map((d) => [date(d.day), ...fields.map((f) => count(d[f]))]);
+  return rows.length ? `<details><summary>Each day</summary>${table(["Day", ...head], rows)}</details>` : "";
+}
 
 const countries = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
 const country = (code) => (/^[A-Z]{2}$/.test(code) && countries.of(code)) || "Unknown";
@@ -79,6 +83,7 @@ const section = (id, title, part, draw) =>
 
 function body(t, range) {
   const { site, apps, downloads, relay } = t;
+  const days = daysTo(t.day, range);
   return `<ul class="tiles" aria-label="${date(t.day, { weekday: "long", month: "long", day: "numeric" })}">
 ${tile("Visitors", site, "visitors", t.day)}
 ${tile("Page views", site, "views", t.day)}
@@ -87,19 +92,19 @@ ${tile("New Mac installs", apps, "installed", t.day)}
 ${tile("Macs used", apps, "active", t.day)}
 </ul>
 <nav aria-label="Days shown">${RANGES.map((n) => `<a href="/?days=${n}"${n === range ? ' aria-current="true"' : ""}>${n} days</a>`).join("")}</nav>
-${section("site", "yoke.is", site, (s) => (s.by_day.length ? `${chart("Visitors a day", s.by_day, "visitors", range, "visitor", "visitors")}
-${byDay(["Visitors", "Page views"], s.by_day, ["visitors", "views"], range)}` : `<p class="note">No visits counted in these days.</p>`) + `
+${section("site", "yoke.is", site, (s) => (s.by_day.length ? `${chart("Visitors a day", s.by_day, "visitors", days, "visitor", "visitors")}
+${byDay(["Visitors", "Page views"], s.by_day, ["visitors", "views"], days)}` : `<p class="note">No visits counted in these days.</p>`) + `
 <div class="lists">${list("Top pages", ["Page", "Views"], s.pages.map((p) => [esc(short(p.name || "Unknown")), count(p.n)]), "None in these days.")}
 ${list("Came from", ["Site", "Views"], s.referrers.map((p) => [esc(short(p.name)), count(p.n)]), "No other site sent anyone in these days.")}
 ${list("Countries", ["Country", "Views"], s.countries.map((p) => [country(p.name), count(p.n)]), "None in these days.")}</div>`)}
 ${section("mac", "Yoke for Mac", apps, (a) => (a.by_day.length ? `<p>${a.installed === 0 ? "No new installs" : plural(a.installed, "new install", "new installs")} counted in the last ${range} days.</p>
-${chart("Macs used a day", a.by_day, "active", range, "Mac", "Macs")}
-${byDay(["New installs", "Macs used"], a.by_day, ["installed", "active"], range)}` : `<p class="note">No Mac counted in these days.</p>`) + `
+${chart("Macs used a day", a.by_day, "active", days, "Mac", "Macs")}
+${byDay(["New installs", "Macs used"], a.by_day, ["installed", "active"], days)}` : `<p class="note">No Mac counted in these days.</p>`) + `
 <div class="lists">${list("Versions in use", ["Version", "Macs"], a.versions.map((v) => [esc(short(v.name || "Unknown", 20)), count(v.n)]), "None in these days.")}
 ${list("Features used", ["Feature", "Macs"], a.features.map((f) => [words(f.name), count(f.n)]), "None in these days.")}
 ${list("Problems", ["What failed", "Macs"], a.problems.map((p) => [words(p.name.replace(/_failed$/, "")), count(p.n)]), "None in these days.")}</div>`)}
-${section("downloads", "Mac app downloads", downloads, (d) => `<p>${plural(d.total, "download", "downloads")} of every release so far.</p>
-${chart("Downloads a day", d.by_day, "downloads", range, "download", "downloads")}${d.by_day.length ? byDay(["Downloads"], d.by_day, ["downloads"], range) : `<p class="note">Two days of totals are needed to count a day.</p>`}
+${section("downloads", "Mac app downloads", downloads, (d) => `${d.total === null ? "" : `<p>${plural(d.total, "download", "downloads")} of every release so far.</p>
+`}${chart("Downloads a day", d.by_day, "downloads", days, "download", "downloads")}${byDay(["Downloads"], d.by_day, ["downloads"], days)}
 <div class="lists">${list("Newest releases", ["Release", "Downloads", "Updates"], d.releases.map((r) => [esc(short(r.tag, 20)), count(r.dmg), count(r.updates)]), "None counted yet.")}</div>`)}
 ${section("relay", "Server, last 24 hours", relay, (r) => {
     if (!r.hours.length) return `<p class="note">No hour counted.</p>`;

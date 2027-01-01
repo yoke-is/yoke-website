@@ -23,8 +23,7 @@ const ROWS = {
   pathname: [['/', 50], ['/<script>alert(1)</script>', 2]],
   referring_domain: [['"><img src=x onerror=alert(1)>', 3]],
   geoip: [['US', 40], ['<b>', 1]],
-  active: [[YESTERDAY, 3, 12]],
-  installed: [[3]],
+  active: [['2026-12-29', 8, 10], [YESTERDAY, 3, 12]],
   version: [['0.1.57', 12], ['0.1.58', 2]],
   features: [['message_sent', 12], ['<i>x', 1]],
   problems: [['update_failed', 2]],
@@ -33,7 +32,7 @@ const ROWS = {
   hour: [['2026-12-31 18:00:00', 300, 1, 5], ['2026-12-31 19:00:00', 320, 0, 6]],
 };
 const kind = (sql) => sql.includes('relay_hour') ? 'hour' : sql.includes('AS total') ? 'total' : sql.includes('AS tag') ? 'tag'
-  : sql.includes("'app_feature_used' AND") ? 'features' : sql.includes("'app_problem' AND") ? 'problems' : sql.includes('AS version') ? 'version' : sql.includes('AS active') ? 'active' : sql.includes("event = 'app_installed' AND") ? 'installed'
+  : sql.includes("'app_feature_used' AND") ? 'features' : sql.includes("'app_problem' AND") ? 'problems' : sql.includes('AS version') ? 'version' : sql.includes('AS active') ? 'active'
   : sql.includes('AS visitors') ? 'visitors' : ['pathname', 'referring_domain', 'geoip'].find((w) => sql.includes(`toString(properties.$${w}`));
 /** PostHog's answers: `change` can replace one's rows, or the whole response. */
 function posthog(change = () => undefined) {
@@ -74,15 +73,16 @@ test('fewer than 5 installs or Macs are never told as a number', async () => {
   posthog();
   const handle = await worker();
   const t = await (await handle(get('/totals.json'), env, NOW)).json();
-  assert.deepEqual(t.apps.by_day, [{day: YESTERDAY, installed: '<5', active: 12}]);
-  assert.equal(t.apps.installed, '<5');
+  assert.deepEqual(t.apps.by_day, [{day: '2026-12-29', installed: 8, active: 10}, {day: YESTERDAY, installed: '<5', active: 12}]);
+  // 11 would tell that yesterday had 3.
+  assert.equal(t.apps.installed, '9+');
   assert.deepEqual(t.apps.versions, [{name: '0.1.57', n: 12}, {name: '0.1.58', n: '<5'}]);
   assert.deepEqual(t.apps.features, [{name: 'message_sent', n: 12}, {name: '<i>x', n: '<5'}]);
   assert.deepEqual(t.apps.problems, [{name: 'update_failed', n: '<5'}]);
   const html = await (await handle(get('/'), env, NOW)).text();
   assert.match(html, /New Mac installs<\/span> <strong>fewer than 5</);
   assert.match(html, /Message sent<\/th><td class="n">12</);
-  assert.match(html, /<p>fewer than 5 new installs counted/i);
+  assert.match(html, /<p>At least 9 new installs counted/);
 });
 
 test('a part PostHog fails says so, shows no numbers, and leaves the rest', async () => {
@@ -103,6 +103,27 @@ test("yesterday's downloads aren't told until this morning's total is in", async
   posthog((what) => (what === 'total' ? ROWS.total.slice(0, -1) : undefined));
   const html = await (await (await worker())(get('/'), env, NOW)).text();
   assert.match(html, /Mac app downloads<\/span> <strong>Not counted</);
+  // The chart still ends on yesterday, as the visitors' does, with nothing there.
+  const ends = [...html.matchAll(/class="from">(.+?)<.*?class="to">(.+?)</g)].map((m) => m.slice(1));
+  assert.deepEqual(ends, [['Dec 1', 'Dec 30'], ['Dec 1', 'Dec 30'], ['Dec 1', 'Dec 30']]);
+});
+
+test('no download totals are not zero downloads', async () => {
+  posthog((what) => (['total', 'tag'].includes(what) ? [] : undefined));
+  const handle = await worker();
+  assert.equal((await (await handle(get('/totals.json'), env, NOW)).json()).downloads.total, null);
+  const html = await (await handle(get('/'), env, NOW)).text();
+  assert.doesNotMatch(html, /0 downloads/);
+  assert.match(html, /None counted in these days/);
+});
+
+test('a day is compared with the seven days before it, or not at all', async () => {
+  const totals = daysEnding(NOW, 10).map((d, i) => [d, i * 10]);
+  const told = async () => (await (await (await worker())(get('/'), env, NOW)).text()).match(/Mac app downloads<\/span>.*?<\/li>/)[0];
+  posthog((what) => (what === 'total' ? [...totals, ['2026-12-31', 105]] : undefined));
+  assert.match(await told(), /5 above the 7-day average of 10/);
+  posthog((what) => (what === 'total' ? [...totals.toSpliced(5, 1), ['2026-12-31', 105]] : undefined));
+  assert.doesNotMatch(await told(), /average/);
 });
 
 test('totals are kept for 5 minutes, and a failed read is asked again', async () => {
