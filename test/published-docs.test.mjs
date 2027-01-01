@@ -932,10 +932,11 @@ test('the privacy page names each feature the Worker takes from the Mac app, or 
   app_installed: [], app_first_counted: ['why'], app_launched: [], app_updated: ['from'],
   app_day: ['hours', 'projects', 'agents', 'people', 'agent_kinds', 'signed_in', 'voice', 'ai'],
   app_feature_used: ['feature', 'count'], app_problem: ['kind'],
+  app_crash: ['kind', 'ended_app', 'main_thread', 'macos', 'model', 'build', 'stack', 'test'],
  });
- for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used', 'app_problem']) assert.ok(engineer.includes(`<code>${event}</code>`), event);
+ for (const event of ['app_installed', 'app_first_counted', 'app_launched', 'app_updated', 'app_day', 'app_feature_used', 'app_problem', 'app_crash', ...Object.keys(EVENTS.mac.app_crash)]) assert.ok(engineer.includes(`<code>${event}</code>`), event);
  for (const words of [/how many different hours that day you had Yoke in front/, /whether voice \(Speak or Push to talk\) is on/, /checking for an update yourself, restarting into one, a sign-in or a deploy failed: only that it failed, never the error/, /What you search for and what you answer are never sent/, /sent only by versions whose note names them/]) assert.match(plain, words);
- for (const words of [/<code>hours<\/code>, the number of clock hours/, /<code>voice<\/code>, whether Speak or Push to talk was on/, /<code>update_failed<\/code>, for a check you asked for or a restart into an update; <code>sign_in_failed<\/code> or <code>deploy_failed<\/code>, each at most once a day, without the error/, /come only from versions whose note names them/, /such as crashes and calls/]) assert.match(engineer, words);
+ for (const words of [/<code>hours<\/code>, the number of clock hours/, /<code>voice<\/code>, whether Speak or Push to talk was on/, /<code>update_failed<\/code>, for a check you asked for or a restart into an update; <code>sign_in_failed<\/code> or <code>deploy_failed<\/code>, each at most once a day, without the error/, /come only from versions whose note names them/, /such as calls/]) assert.match(engineer, words);
 });
 
 test('the privacy page says what anonymous usage sends, at every level, and never that there is none', async () => {
@@ -949,6 +950,17 @@ test('the privacy page says what anonymous usage sends, at every level, and neve
  assert.match(page, /In versions that have an <strong>Anonymous usage<\/strong> switch, unless you turn it off: which features/);
  assert.match(page.split('<h2 id="network">')[1].split('<h2 ')[0], /Yoke's usage endpoint \(<code>yoke\.is\/ph\/app<\/code>\)/);
  for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /The app has no analytics|There's no analytics|us\.i\.posthog\.com\/batch|only if you share anonymous usage/, file);
+});
+
+test('the privacy page says what a crash report holds, and no longer that there are none', async () => {
+ const page = await read('docs/privacy.html');
+ const [plain, engineer] = page.split('<h2 id="usage">')[1].split('<h2 ')[0].split('data-level="engineer"');
+ for (const words of [/In versions that have crash reports, Yoke for Mac also tells us when it crashes/, /with the same <strong>Anonymous usage<\/strong> switch/, /The day, the kind of crash, whether it closed Yoke/, /your Mac's model and chip/, /as a list of numbers/, /It doesn't hold the error's message, a file's name or place on your Mac, or anything you or your agents wrote/, /not together with the counts: each one is sent by itself, at a random time/, /a new random id, not the one your usage counts have\. PostHog does note when each report arrives, so we can't promise/, /Some problems send no report: when Yoke hangs, when you force it to quit, when the page inside its window crashes, or when the part of Yoke that runs your agents crashes/, /the note asks you once more, and no crash is recorded or sent until you answer/, /deletes anything not sent yet, crash reports too/]) assert.match(plain, words);
+ for (const words of [/Crash reports come only from versions that have them, and follow the same switch and note/, /a new random UUID for every report, not the install's/, /sent at a random time, apart from the hourly counts and from other reports/, /Not covered: hangs, force quits, a crash of the web page inside the window, and the agents' node/, /A panic's message, file and line are never in it/]) assert.match(engineer, words);
+ for (const kind of ['panic', 'segv', 'bus', 'ill', 'trap', 'fpe', 'abrt']) assert.ok(engineer.includes(`<code>${kind}</code>`), kind);
+ assert.match(page.split('<h2 id="local">')[1].split('<h2 ')[0], /In versions that have crash reports, Yoke for Mac also sends a short report after it crashes or hits an error inside itself/);
+ assert.match(page, /a short report after Yoke crashes or hits an error inside itself goes to the same places, by itself/);
+ for (const file of ['docs/privacy.html', 'docs/privacy.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /no crash reporting|isn't connected to your usage counts|goes with the next hourly send/i, file);
 });
 
 test('the privacy page says how the hosted-page count uses an address, and which signals opt out', async () => {
