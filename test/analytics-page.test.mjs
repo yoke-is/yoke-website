@@ -85,6 +85,13 @@ test('fewer than 5 installs or Macs are never told as a number', async () => {
   assert.match(html, /<p>At least 9 new installs counted/);
 });
 
+test('the least number of installs reads as a sentence', async () => {
+  for (const [days, said] of [[[[YESTERDAY, 2, 9]], 'At least 1 new install counted'], [[['2026-12-29', 1233, 1300], [YESTERDAY, 2, 9]], 'At least 1,234 new installs counted'], [[[YESTERDAY, 5, 9]], '5 new installs counted']]) {
+    posthog((what) => (what === 'active' ? days : undefined));
+    assert.ok((await (await (await worker())(get('/'), env, NOW)).text()).includes(`<p>${said}`), said);
+  }
+});
+
 test('a part PostHog fails says so, shows no numbers, and leaves the rest', async () => {
   posthog((what) => (what === 'visitors' ? new Response(`no: ${KEY}`, {status: 403}) : undefined));
   const handle = await worker();

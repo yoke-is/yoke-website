@@ -5,10 +5,11 @@ import { RANGES } from "./numbers.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const short = (s, max = 80) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const count = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n === "<5" ? "fewer than 5" : esc(n).replace(/^(\d+)\+$/, "At least $1"));
+/** A number as a person reads it: "<5" is one held back, and "9+" a sum with some held back. */
+const count = (n) => (n === "<5" ? "fewer than 5" : `${String(n).endsWith("+") ? "At least " : ""}${parseInt(n, 10).toLocaleString("en-US")}`);
 /** A name such as message_sent, as words. */
 const words = (name) => esc(short(name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ") || "Unknown"));
-const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
+const plural = (n, one, many) => `${count(n)} ${parseInt(n, 10) === 1 ? one : many}`;
 const date = (day, options = { month: "short", day: "numeric" }) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${day}T12:00:00Z`));
 
