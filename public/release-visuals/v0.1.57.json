@@ -1,6 +1,6 @@
 {
   "tag": "v0.1.57",
-  "source": "f5d8060dcbf6a4869030240cb00058966993289b",
+  "source": "f442163b908b53e31070cef352769cfa42c594b3",
   "sections": [
     {
       "title": "Write a message",
@@ -9,7 +9,7 @@
           "text": "See your formatting as you write. In the chat's message box, bold, italic, strikethrough, headings and lists now show as you type them, with their marks dimmed. A row of buttons formats the words you selected, and most have a key, such as ⌘B for bold. Shift+Return carries a list on. Text pasted from a page or document keeps its headings, links and lists.",
           "demo": {
             "id": "format-message",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-format-message.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-format-message.png",
             "alt": "A message being written, with its heading, bold words and bullets shown formatted, and a row of format buttons",
             "width": 320,
             "height": 180
@@ -24,7 +24,7 @@
           "text": "Use @ in a task's or epic's discussion, and see who has your message. Type @ to pick a person, agent, chat, task or Library item, as in the chat. Name an agent and the message goes to that agent, even when another one has the task. Each message shows which agent has it and whether it has answered, and the answer comes under it.",
           "demo": {
             "id": "task-mention",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-task-mention.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-task-mention.png",
             "alt": "A task’s discussion: one message answered by the agent it names, and one picked up by the agent on the task",
             "width": 320,
             "height": 180
@@ -39,7 +39,7 @@
           "text": "An agent an invited Admin asks for on your Mac starts without your Approve. They choose only its name and Claude or Codex; it uses the project's folder and your default login. On a full Mac it waits for room and starts by itself. Your Inbox lists each one with who asked, until you press Dismiss. Requests already waiting for your Approve still wait.",
           "demo": {
             "id": "admin-agent-started",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-admin-agent-started.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-admin-agent-started.png",
             "alt": "The Inbox row for an agent an invited Admin added to your Mac, with who asked and Dismiss",
             "width": 320,
             "height": 180
@@ -49,7 +49,7 @@
           "text": "An invited Admin's own agents can run on Codex. In Add agents, pick Claude or Codex for an agent on your own Mac. It uses the login you have there, never the host's. This came with the last update, whose notes left it out.",
           "demo": {
             "id": "own-agent-codex",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-own-agent-codex.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-own-agent-codex.png",
             "alt": "Add agents in a shared project, with Codex picked for an agent that runs on your own Mac",
             "width": 320,
             "height": 180
@@ -64,7 +64,7 @@
           "text": "The first screens welcome you and explain setup. Start a project or paste an invite link, with the handbook and the docs beside them. Setup gives each tool a plain name and one line on what it does for you, and you can still make a project without agents first.",
           "demo": {
             "id": "first-screen",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-first-screen.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-first-screen.png",
             "alt": "The first screen of a new Yoke: Start a project, a box for an invite link, and links to the handbook and the docs",
             "width": 320,
             "height": 180
@@ -79,7 +79,7 @@
           "text": "X, LinkedIn, Facebook and Blog are tiles with their logos. Copy image and the macOS share sheet sit on top, and the caption below. Blog opens the choice of where to draft a post. What each one does hasn't changed.",
           "demo": {
             "id": "share-social",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-share-social.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-share-social.png",
             "alt": "A picture ready to share, with a caption and buttons for X, LinkedIn and Facebook",
             "width": 320,
             "height": 180
@@ -94,7 +94,7 @@
           "text": "Yoke shares anonymous usage with the Yoke team, unless you turn it off. A note says what is sent before anything goes: which features you use and how often, rough counts of your projects, agents and people, and your Yoke, macOS and chip versions. It never sends messages, names, files, tasks or your account. Press Turn off there, or change it later in Settings, where Show what was sent lists it all.",
           "demo": {
             "id": "usage-note",
-            "src": "/release-visuals/f5d8060dcbf6a4869030240cb00058966993289b/demo-usage-note.png",
+            "src": "/release-visuals/f442163b908b53e31070cef352769cfa42c594b3/demo-usage-note.png",
             "alt": "The note that says what anonymous usage Yoke shares, with Turn off and OK",
             "width": 320,
             "height": 180
