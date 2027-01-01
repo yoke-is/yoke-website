@@ -1,13 +1,14 @@
 // New blog posts by email, to addresses confirmed for the list's blog topic (src/changelog-mail.js).
 //
-// The deployed site lists its posts at /blog/posts.json (tools/blog.mjs). Each run records slugs it
-// hasn't seen in blog_posts and mails confirmed blog subscribers every post first seen after their
+// Each run reads the public posts (src/blog-posts.js publishedPosts), records slugs it hasn't seen in
+// blog_posts and mails confirmed blog subscribers every post first seen after their
 // place. A slug is recorded once, so publishing mails a post and editing it never does. Posts live
 // before the first enabled run, and posts already old when first listed, are recorded as history
 // (first_seen_at = '') and never mailed.
 
 import { sha256Hex } from "./worker.js";
 import { sendBatch } from "./changelog-mail.js";
+import { publishedPosts } from "./blog-posts.js";
 
 const SITE = "https://yoke.is";
 const BATCH = 99;              // as for the changelog: Resend's 100 a call, D1's 100 bound parameters
@@ -26,17 +27,13 @@ const hasSlug = (p) => !!p && typeof p.slug === "string" && SLUG_RE.test(p.slug)
 
 // The listed entries (each with a usable slug) and the readable posts among them.
 async function livePosts(env) {
-  const res = await env.ASSETS.fetch(new Request(`${SITE}/blog/posts.json`));
-  if (!res.ok) throw new Error(`blog posts.json: HTTP ${res.status}`);
-  let list;
-  try { list = await res.json(); } catch { throw new Error("blog posts.json: not JSON"); }
-  if (!Array.isArray(list)) throw new Error("blog posts.json: not a list");
+  const list = await publishedPosts(env);
   const listed = list.filter(hasSlug);
   const valid = listed.filter((p) => typeof p.title === "string" && typeof p.description === "string" && realDate(p.date));
   const ok = new Set(valid);
-  for (const p of list) if (!ok.has(p)) console.error("blog mail: skipping an unreadable posts.json entry", JSON.stringify(p)?.slice(0, 200));
+  for (const p of list) if (!ok.has(p)) console.error("blog mail: skipping an unreadable post", JSON.stringify(p)?.slice(0, 200));
   // No usable slug at all means a format change, not an empty blog: stop before activation records nothing.
-  if (list.length && !listed.length) throw new Error("blog posts.json: no readable posts");
+  if (list.length && !listed.length) throw new Error("blog mail: no readable posts");
   return { listed, valid };
 }
 

@@ -1,5 +1,5 @@
 // Run: node --test test/*.test.mjs. Blog email on the changelog's list: real SQLite with the real
-// migrations, the deployed /blog/posts.json served by a fake ASSETS, and Resend faked by replacing fetch.
+// migrations, the deployed /blog/files.json served by a fake ASSETS, and Resend faked by replacing fetch.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
@@ -24,7 +24,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (n) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
 
-// `posts` is what the deployed site lists at /blog/posts.json; tests change it to "deploy".
+// `posts` is what the deployed site lists in /blog/files.json; tests change it to "deploy".
 function mkEnv(o = {}) {
   const env = {
     posts: [],
@@ -35,7 +35,7 @@ function mkEnv(o = {}) {
     fetch: async (req) => {
       const url = new URL(req.url ?? req);
       env.assetRequests.push(url.pathname);
-      if (url.pathname === "/blog/posts.json") return new Response(JSON.stringify(env.posts), { headers: { "content-type": "application/json" } });
+      if (url.pathname === "/blog/files.json") return new Response(JSON.stringify(env.posts), { headers: { "content-type": "application/json" } });
       return new Response("asset");
     },
   };
@@ -363,14 +363,14 @@ test("blog mail: a first run records unreadable entries as history too, so fixin
   assert.equal(calls.length, 0);
 });
 
-test("blog mail: an unreadable posts.json sends nothing and records nothing", async () => {
+test("blog mail: an unreadable files.json sends nothing and records nothing", async () => {
   const env = mkEnv();
   resend();
   await confirmedReader(env);
   await sendNewPosts(env);
   env.ASSETS = { fetch: async () => new Response("<html>not found</html>", { status: 404 }) };
   const calls = resend();
-  await assert.rejects(sendNewPosts(env), /posts\.json/);
+  await assert.rejects(sendNewPosts(env), /files\.json/);
   assert.equal(calls.length, 0);
 });
 
@@ -405,7 +405,7 @@ test("blog pages: a compact subscribe box at the top of /blog and of every post,
   }
 });
 
-test("blog build: /blog/posts.json lists each post's slug, title, description and date for the mail cron", () => {
+test("blog build: /blog/posts.json lists each post's slug, title, description and date", () => {
   const list = JSON.parse(build()["blog/posts.json"]);
   assert.ok(list.length >= 1);
   for (const p of list) assert.deepEqual(Object.keys(p), ["slug", "title", "description", "date"]);

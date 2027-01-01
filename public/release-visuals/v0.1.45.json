@@ -1,0 +1,113 @@
+{
+  "tag": "v0.1.45",
+  "source": "b7286e86a1741c8cce37ef5dab1233497cd584cb",
+  "sections": [
+    {
+      "title": "See what your agents are building",
+      "bullets": [
+        {
+          "text": "Latest pictures shows each agent's work while it's still under way. Click the pictures button at the top of the Agents panel. Agents making something you can see are now asked to save a picture as they go, and the newest from each shows here with its task, from your other Macs too. If one is heading the wrong way, Write to it from its picture. Admins you invited have the pictures button too, without Write to: they see the pictures from the agents you share with them, once your Yoke and theirs both have this version.",
+          "demo": {
+            "id": "latest-pictures",
+            "src": "/release-visuals/b7286e86a1741c8cce37ef5dab1233497cd584cb/demo-latest-pictures.png",
+            "alt": "Latest pictures beside the chat: the newest picture each agent saved of what it’s building, with its task and a Write to link",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Find the threads that need you",
+      "bullets": [
+        {
+          "text": "Threads shows what's unread first. The list now starts on Unread, and a thread drops out once you open it. Pick All to see the rest, or Mentions first to put the ones that mention you on top. Yoke remembers your last picks. A thread with a question for you says Needs you in red, and stays listed until you answer.",
+          "demo": {
+            "id": "threads-choices",
+            "src": "/release-visuals/b7286e86a1741c8cce37ef5dab1233497cd584cb/demo-threads-choices.png",
+            "alt": "The Threads list with Unread and Mentions first picked: a thread that mentions you on top, and one marked Needs you",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Help when your agents aren't running",
+      "bullets": [
+        {
+          "text": "File a ticket, or fix it yourself with Claude Code. When a project's agents aren't running and Yoke can't restart them safely, two buttons now say what to do next. File a ticket opens a report to Yoke's support. Troubleshoot in Claude Code gives you one text to copy, with what's wrong and Yoke's diagnostics, to paste into Claude Code in Terminal.",
+          "demo": {
+            "id": "agents-not-running",
+            "src": "/release-visuals/b7286e86a1741c8cce37ef5dab1233497cd584cb/demo-agents-not-running.png",
+            "alt": "The Agents panel when a project’s agents aren’t running, with File a ticket and Troubleshoot in Claude Code",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Write to someone faster",
+      "bullets": [
+        {
+          "text": "Rest your pointer on someone's name in chat to see a larger picture of them, with a Message button when you can write to them. Clicking the name still opens their panel.",
+          "demo": {
+            "id": "person-card",
+            "src": "/release-visuals/b7286e86a1741c8cce37ef5dab1233497cd584cb/demo-person-card.png",
+            "alt": "A person’s card over the chat: a larger picture, their name and a Message button",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Send DM lets you choose who to write to. In Help, it still starts on DROdio, and a new To lists the Yoke team, the people in your shared projects, and yourself. Notes to yourself stay in a file on this Mac.",
+          "demo": {
+            "id": "send-dm-to",
+            "src": "/release-visuals/b7286e86a1741c8cce37ef5dab1233497cd584cb/demo-send-dm-to.png",
+            "alt": "A direct message from Help, with To choosing who it goes to",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "Reports to Yoke carry less. The diagnostics sent with a report now keep only what Yoke knows is safe, such as times, counts and its own fixed wording, and hide the rest. Before, a name, a folder or words from a chat could be left in.",
+          "demo": null
+        },
+        {
+          "text": "Memory keeps ordinary ids and file paths. It used to hide many of them as if they were secrets. It now looks for passwords, API keys and invite links, and catches more of those, though it can still miss one.",
+          "demo": null
+        },
+        {
+          "text": "Hide sensitive data finds keys with invisible characters in them. A key with one inside it or just before it could stay in view.",
+          "demo": null
+        },
+        {
+          "text": "The reply box names who will get your reply. In a project you were invited to, it could name an agent when your words were going to the Concierge.",
+          "demo": null
+        },
+        {
+          "text": "A sent report shows only its confirmation, instead of leaving the form behind it.",
+          "demo": null
+        },
+        {
+          "text": "An agent on another Mac goes on by itself when its usage limit resets. If it ran on an account you added in Yoke, it stayed paused. This works with Also move agents already paused on a limit on, in Settings, under Usage limits.",
+          "demo": null
+        },
+        {
+          "text": "Stop no longer says an agent wasn't running when Yoke couldn't tell. It now says that, and asks you to try Stop again.",
+          "demo": null
+        },
+        {
+          "text": "Send DM to the Yoke team opens without a paragraph above the message box. What yoke.is keeps, and can read, is on the privacy page, yoke.is/docs/privacy.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}

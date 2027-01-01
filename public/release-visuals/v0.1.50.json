@@ -1,0 +1,112 @@
+{
+  "tag": "v0.1.50",
+  "source": "3a02b871992fa9635833e76ef5ee9123022f2696",
+  "sections": [
+    {
+      "title": "More room for a task's conversation",
+      "bullets": [
+        {
+          "text": "Open a task or an epic, and its conversation fills the panel. The details and the chat used to be two boxes, each with a scroll of its own. Now they are one, between the title and the message box. It opens at the newest message, or at the details when there are no messages yet or the task is waiting for you. When both don't fit, Details and Chat at the top take you to either.",
+          "demo": {
+            "id": "task-chat",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-task-chat.png",
+            "alt": "A task open on the Board: its conversation fills the panel, with Details and Chat at the top and the message box at the bottom",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pictures in chat",
+      "bullets": [
+        {
+          "text": "A click on a picture only opens it, and you can take a reaction back. The thumbs and Sketch used to cover a corner of the picture. They are under it now: point at the picture to see them, and on a touch screen they always show. Press your own thumb again to take it back, even after an agent has read it: the agent is told, and your message says \"Taken back\". Someone on an older Yoke still sees the thumb counted until they update.",
+          "demo": {
+            "id": "picture-take-back",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-picture-take-back.png",
+            "alt": "A picture in a thread, with your thumbs up counted and the feedback buttons under the picture",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Threads",
+      "bullets": [
+        {
+          "text": "An open thread keeps up with its replies. If you're at the end, it moves to each new reply. If you've scrolled up, it stays where you're reading, and a button says how many came in below. Press it to go to the first of them.",
+          "demo": {
+            "id": "thread-new-replies",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-thread-new-replies.png",
+            "alt": "An open thread, scrolled up, with a button at its foot that says 2 new replies came in below",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Groups, and New chat",
+      "bullets": [
+        {
+          "text": "Make a group, such as Engineering, for some of the people in your project. Choose New group under Groups, beside your chat, then name it and pick its people. Only you, those people and the project's agents can read what's said there. Type @ and the group's name to mention everyone in it. The person hosting the project makes its groups.",
+          "demo": {
+            "id": "groups",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-groups.png",
+            "alt": "The Groups list with a group called Engineering, and its name offered after typing @ in the message box",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "New chat writes to a channel, a group, or one or more people. It's at the top of the list beside your chat. Writing to people is in Yoke for Mac: in a browser, New chat offers channels and groups only. When you pick several people, each gets a direct message of their own; to talk together, make a group. If you were invited as a Viewer, you don't have it.",
+          "demo": {
+            "id": "new-chat",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-new-chat.png",
+            "alt": "New chat, with two people chosen and a message written to them",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Show support what you see",
+      "bullets": [
+        {
+          "text": "Get support sends a part of the window to Yoke's support team in one press. Drag over what you want to show, then press the life-buoy under the picture. That sends a ticket at once, with the picture and the text of what you selected, or as soon as you've signed in. Yoke doesn't check the picture for passwords or keys, so look at it first. You then see the ticket's number, and can add a comment. The button that asks Help is now Ask Help, beside Chat. Get support is in Yoke for Mac, not in a browser.",
+          "demo": {
+            "id": "get-support",
+            "src": "/release-visuals/3a02b871992fa9635833e76ef5ee9123022f2696/demo-get-support.png",
+            "alt": "A support ticket about a selected part of Yoke: a thank-you, the ticket’s number and the picture that was sent",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "See each agent's usage limits in one place. In Settings → Accounts, a list called Agents is under your accounts. It has every agent in the projects your Mac hosts, the most used first, with its AI account, how much of each limit is used and when it resets. Agents on the same account show the same numbers. Yoke reads these for Claude and Codex agents on this Mac; for the others, the list says why there's no number.",
+          "demo": null
+        },
+        {
+          "text": "An agent is told why its message didn't reach another agent, in a few plain words, so it knows what to do next. Before, most agents weren't told.",
+          "demo": null
+        },
+        {
+          "text": "The project's audit log names the person you picked as Accountable for the project, not always the host. Entries from before this version stay as they were.",
+          "demo": null
+        },
+        {
+          "text": "The standard Very high risk text no longer names one person. Under Risk levels in Settings, one example read \"acting as DROdio with third parties\", whoever you are. It now says \"acting as the owner\". Text you wrote yourself stays as it is.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}

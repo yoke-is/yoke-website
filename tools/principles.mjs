@@ -130,10 +130,17 @@ export const FEATURES = [
   { id: "images", serves: {
     "humans-and-agents": "Paste a picture, and people and agents both see it.",
     "every-human-superpower": "Show what you mean with a picture." } },
+  { id: "latest-pictures", serves: {
+    "protect-human-attention": "One look shows what your agents are making, before you’re asked to review it.",
+    "every-human-superpower": "You spot what looks wrong at a glance, while it’s still cheap to change." } },
   { id: "reactions", serves: {
     "humans-and-agents": "Draw on a picture, and the agent sees what you mean." } },
   { id: "reply", serves: {
     "humans-and-agents": "People and agents build on each other’s answers in one thread." } },
+  { id: "voices", serves: {
+    "protect-human-attention": "People’s words stand out, and an agent’s routine answers stay quiet." } },
+  { id: "inbox-card", serves: {
+    "protect-human-attention": "The first button takes you to what’s needed, so you don’t have to look for it." } },
   { id: "pills", serves: {
     "protect-human-attention": "See a task’s status, priority and size without opening it." } },
   { id: "steer", serves: {

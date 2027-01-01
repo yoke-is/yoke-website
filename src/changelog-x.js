@@ -11,6 +11,8 @@
 
 import { sha256Hex, tokenRequest } from "./x-oauth.js";
 import { makePoster } from "./social-post.js";
+import { publishedAt } from "./blog-render.js";
+import { publishedPosts } from "./blog-posts.js";
 
 const SITE = "https://yoke.is";
 export const X_ENDPOINT = "https://api.x.com/2/tweets";
@@ -73,30 +75,12 @@ export function changelogPost(entries) {
   }
 }
 
-// The post's hook (its description, the feed's lead paragraph), or its title if it has none.
+// The post's hook (its description), or its title if it has none.
 export const blogPost = (p) => composePost(p.summary || p.title, null, p.url);
 
-const unescapeXml = (s) => s.replace(/&(lt|gt|quot|apos|#39|amp);/g, (_, e) => ({ lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'", amp: "&" })[e]);
-const tag = (xml, name) => {
-  const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`));
-  return m ? unescapeXml(m[1]).trim() : "";
-};
-
-// The blog's own feed (built by tools/blog.mjs) lists every post: URL, title and lead paragraph.
-export function blogPostsFromRss(xml) {
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
-    const description = tag(item, "description");
-    const para = description.match(/<p>([\s\S]*?)<\/p>/);
-    // The description is HTML inside XML: tags stripped, then its own entities decoded.
-    const summary = unescapeXml((para ? para[1] : description).replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-    return { url: tag(item, "link"), title: tag(item, "title"), summary, published: Date.parse(tag(item, "pubDate")) || 0 };
-  }).filter((p) => p.url.startsWith(`${SITE}/`) && p.title);
-}
-
+/** Every public blog post as the engine takes it: URL, title, lead paragraph and when it came out. */
 export async function loadBlogPosts(env) {
-  const res = await env.ASSETS.fetch(new Request(`${SITE}/blog/rss.xml`));
-  if (!res.ok) throw new Error(`blog feed returned ${res.status}`);
-  return blogPostsFromRss(await res.text());
+  return (await publishedPosts(env)).map((p) => ({ url: `${SITE}/blog/${p.slug}`, title: p.title, summary: p.description.replace(/\s+/g, " ").trim(), published: publishedAt(p) || 0 }));
 }
 
 const hasCredentials = (env) => Boolean(env.X_CLIENT_ID && env.X_CLIENT_SECRET && env.X_REFRESH_TOKEN);

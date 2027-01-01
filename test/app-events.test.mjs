@@ -3,14 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { FEATURES, forPostHog, handleAppEvents, MAX_BODY, MAX_EVENTS } from "../src/app-events.js";
+import { EVENTS, FEATURES, forPostHog, handleAppEvents, MAX_BODY, MAX_EVENTS } from "../src/app-events.js";
 
 const NOW = Date.parse("2026-12-24T17:20:00Z");
 const AT = "2026-12-24T17:00:00Z";
 const ID = "5f0c1b7e-3a52-4c1d-9e0b-2d6f8a714c90";
 const ADDRESS = "203.0.113.7";
 
-/** One batch with every event and field, as the Mac app sends it. */
+/** One batch with every event and field, as the Mac app may send it. */
 const example = () => ({
   v: 1, source: "mac", id: ID, app: "0.1.36", os: "27", chip: "arm64",
   events: [
@@ -74,7 +74,7 @@ test("a batch with every event reaches PostHog whole, with the site's key and no
   assert.deepEqual(logged, []);
 });
 
-// Written out here, not read from the code: each app sends these words, and one that isn't taken costs it the batch.
+// Written out here, not read from the code: each app may send these words, and one that isn't taken costs it the batch.
 const COUNTED = {
   mac: `
     chat board library memory deploy shipped inbox people settings
@@ -89,7 +89,8 @@ const COUNTED = {
     settings_1password settings_plow settings_previews_from_removed_projects settings_push_to_talk
     settings_read_aloud settings_risk_levels settings_shipped_chart settings_stop_everything
     settings_text_replacements settings_tool_paths_on_this_mac settings_try_a_bot settings_updates
-    settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice`,
+    settings_usage_limits settings_what_leaves_the_mac settings_your_macs settings_your_voice
+    settings_accounts_on_your_other_macs settings_concierge settings_disk_space settings_keyboard_shortcuts settings_sending_messages settings_shared_projects settings_your_phone`,
   ios: `
     projects waiting settings paired unpaired signed_in signed_out
     message_sent voice_used notification_opened call stop_used`,
@@ -170,6 +171,112 @@ for (const [what, body] of Object.entries(REFUSED)) {
   });
 }
 
+// A crash report, as the app may send it: every field, and no other.
+const CRASHED = Date.parse("2027-01-13T08:00:00Z");
+const crash = (over = {}, batch = {}) => ({
+  v: 1, source: "mac", id: "5b0c9f0e-3d5a-4c7e-9a41-0f6d2b8e7c13", app: "0.1.57", os: "27", chip: "arm64",
+  events: [{
+    event: "app_crash", at: "2027-01-12T12:00:00Z", kind: "panic", ended_app: true, main_thread: false,
+    macos: "27.3.1", model: "Mac16,11", build: "9E87C022-64DD-3028-81A4-D0AA2027218B",
+    stack: [18350212, 18349004, 9120448, 771320], test: false, ...over,
+  }], ...batch,
+});
+
+test("a crash report reaches PostHog as an exception, from the start of Yoke's program, with nothing about who sent it", async () => {
+  const { result, seen, logged } = await withPostHog(() => handleAppEvents(post(crash()), env(), CRASHED));
+  assert.deepEqual(await answered(result), [202, { ok: true }]);
+  assert.equal(seen.length, 1);
+  assert.deepEqual(seen[0].init.headers, { "content-type": "application/json" });
+  assert.doesNotMatch(JSON.stringify(seen[0]), /203\.0\.113|secret/);
+  const frame = (instruction_addr) => ({ platform: "native", lang: "rust", in_app: true, image_addr: "0x0", instruction_addr });
+  assert.deepEqual(JSON.parse(seen[0].init.body), {
+    api_key: "phc_test",
+    batch: [{
+      event: "$exception", distinct_id: "5b0c9f0e-3d5a-4c7e-9a41-0f6d2b8e7c13", timestamp: "2027-01-12T12:00:00Z",
+      properties: {
+        source: "mac", app: "0.1.57", os: "27", chip: "arm64",
+        kind: "panic", ended_app: true, main_thread: false, macos: "27.3.1", model: "Mac16,11", test: false,
+        $exception_list: [{
+          type: "panic", value: "", mechanism: { handled: false },
+          stacktrace: { type: "raw", frames: [frame("0xbc4f8"), frame("0x8b2ac0"), frame("0x117fbcc"), frame("0x1180084")] },
+        }],
+        $debug_images: [{ type: "macho", debug_id: "9E87C022-64DD-3028-81A4-D0AA2027218B", image_addr: "0x0", arch: "arm64" }],
+        $process_person_profile: false, $geoip_disable: true,
+      },
+    }],
+  });
+  assert.deepEqual(logged, []);
+});
+
+test("takes each kind of crash, each Mac, and a report with no position in Yoke", () => {
+  const take = (over, batch) => forPostHog(crash(over, batch), CRASHED)?.[0].properties;
+  for (const kind of ["panic", "segv", "bus", "ill", "trap", "fpe", "abrt"]) assert.equal(take({ kind })?.$exception_list[0].type, kind);
+  for (const model of ["Mac16,11", "MacBookPro18,3", "MacBookAir10,1", "MacBook10,1", "MacPro7,1", "Macmini9,1", "iMac21,1", "iMacPro1,1", "VirtualMac2,1"]) assert.equal(take({ model })?.model, model);
+  assert.equal(take({ macos: "27.0" })?.macos, "27.0");
+  assert.equal(take({}, { chip: "x86_64" }).$debug_images[0].arch, "x86_64");
+  assert.equal(take({ ended_app: false }).$exception_list[0].mechanism.handled, true);
+  assert.equal(take({ stack: Array(64).fill(2 ** 30) }).$exception_list[0].stacktrace.frames.length, 64);
+  assert.equal("stacktrace" in take({ stack: [] }).$exception_list[0], false);
+  assert.equal(take({ test: true }).test, true);
+});
+
+const NO_CRASH = {
+  "an extra field": crash({ message: "couldn't open /Users/dana/plan" }),
+  "an extra field on the batch": crash({}, { name: "Dana" }),
+  "PostHog's own field": crash({ $ip: ADDRESS }),
+  "the iPhone as its source": crash({}, { source: "ios" }),
+  "one with a count beside it": crash({}, { events: [...crash().events, { event: "app_launched", at: "2027-01-12T12:00:00Z" }] }),
+  "two in one batch": crash({}, { events: [...crash().events, ...crash().events] }),
+  "the hour it happened": crash({ at: "2027-01-12T17:00:00Z" }),
+  "a day too long ago": crash({ at: "2027-01-04T12:00:00Z" }),
+  "another kind": crash({ kind: "hang" }),
+  "free text for a kind": crash({ kind: "panic: Dana's plan" }),
+  "a kind in a list": crash({ kind: ["panic"] }),
+  "a yes as text": crash({ ended_app: "true" }),
+  "a yes as a number": crash({ main_thread: 1 }),
+  "a test as text": crash({ test: "Dana" }),
+  "only macOS's major version": crash({ macos: "27" }),
+  "text after macOS's version": crash({ macos: "27.3.1 on Dana's Mac" }),
+  "a line after macOS's version": crash({ macos: "27.3.1\n" }),
+  "text before macOS's version": crash({ macos: "Dana 27.3.1" }),
+  "a person's name shaped like a model": crash({ model: "Dana16,11" }),
+  "a name before the model": crash({ model: "DanaMac16,11" }),
+  "a name inside the model": crash({ model: "MacDana16,11" }),
+  "text after the model": crash({ model: "Mac16,11 Dana" }),
+  "an iPhone's model": crash({ model: "iPhone18,1" }),
+  "a build in small letters": crash({ build: "9e87c022-64dd-3028-81a4-d0aa2027218b" }),
+  "a build with text after it": crash({ build: "9E87C022-64DD-3028-81A4-D0AA2027218B Dana" }),
+  "a build with text before it": crash({ build: "Dana 9E87C022-64DD-3028-81A4-D0AA2027218B" }),
+  "a build that isn't an id": crash({ build: "Dana" }),
+  "65 positions": crash({ stack: Array(65).fill(1) }),
+  "a position as text": crash({ stack: [18350212, "Dana"] }),
+  "a position in a list": crash({ stack: [[18350212]] }),
+  "a position that isn't whole": crash({ stack: [1.5] }),
+  "a position before the program": crash({ stack: [-1] }),
+  "the program's very start": crash({ stack: [0] }),
+  "a real memory address": crash({ stack: [0x104a3c000] }),
+  "positions that aren't a list": crash({ stack: { length: 1, 0: 18350212 } }),
+  "one position alone": crash({ stack: 18350212 }),
+  "the old word for a crash": crash({}, { events: [{ event: "app_problem", at: "2027-01-12T12:00:00Z", kind: "crash" }] }),
+};
+for (const field of ["at", ...Object.keys(EVENTS.mac.app_crash)]) {
+  NO_CRASH[`no ${field}`] = crash({ [field]: undefined });
+  NO_CRASH[`nothing for ${field}`] = crash({ [field]: null });
+}
+for (const [what, body] of Object.entries(NO_CRASH)) {
+  test(`a crash report with ${what} is refused, with nothing passed on`, async () => {
+    const { result, seen, logged } = await withPostHog(() => handleAppEvents(post(body), env(), CRASHED));
+    assert.deepEqual(await answered(result), [400, { ok: false, error: "not_on_the_list" }]);
+    assert.deepEqual([seen, logged], [[], []]);
+  });
+}
+
+test("the README's crash report is one the site takes", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const [, example] = readme.split("A crash report, with every field it needs:")[1].split(/```(?:json)?\n/);
+  assert.deepEqual(JSON.parse(example), crash());
+});
+
 test("one bad event among good ones refuses the whole batch", async () => {
   const body = example();
   body.events.push({ event: "app_launched", at: AT, note: "Dana" });
@@ -179,7 +286,7 @@ test("one bad event among good ones refuses the whole batch", async () => {
 });
 
 test("a field sent twice is passed on once, as checked", async () => {
-  const body = JSON.stringify(only({ event: "app_problem", at: AT, kind: "crash" })).replace('"kind"', '"kind":"Dana","kind"');
+  const body = JSON.stringify(only({ event: "app_problem", at: AT, kind: "update_failed" })).replace('"kind"', '"kind":"Dana","kind"');
   const { result, seen } = await withPostHog(() => handleAppEvents(post(body), env(), NOW));
   assert.equal(result.status, 202);
   assert.doesNotMatch(seen[0].init.body, /Dana/);

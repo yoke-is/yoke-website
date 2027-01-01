@@ -12,7 +12,7 @@ import { loadReleases, setPublished, shownDate } from "./releases.js";
 import { storeDownloads } from "./downloads.js";
 import { isAdmin } from "./tickets.js";
 import { SITE_NAV } from "./site-nav.js";
-import { staleCredits, storeCredits, withContributors } from "./changelog-credits.js";
+import { nameOf, staleCredits, storeCredits, withContributors } from "./changelog-credits.js";
 
 const SITE = "https://yoke.is";
 const RELEASES_PAGE = "https://github.com/yoke-is/yoke/releases";
@@ -505,7 +505,7 @@ function pagesNav({ page, pages, view }) {
 // The people to choose from, above the totals; nothing while no entry names anyone.
 function contributorHtml(people, chosen) {
   if (!people.length) return "";
-  const options = people.map((p) => `<option value="${esc(p.id)}"${p.id === chosen ? " selected" : ""}>${esc(p.login)}</option>`).join("");
+  const options = people.map((p) => `<option value="${esc(p.id)}"${p.id === chosen ? " selected" : ""}>${esc(nameOf(p))}</option>`).join("");
   return `<label class="cl-contributor">Contributor: <select autocomplete="off"><option value="">All</option>${options}</select></label>`;
 }
 

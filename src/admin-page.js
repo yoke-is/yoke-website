@@ -83,6 +83,7 @@ export function adminPage(request, env) {
           </label>
           <button class="button" type="submit">Change status</button>
         </form>
+        <img id="ticket-picture" class="ticket-picture" alt="The part of Yoke's window this ticket is about" hidden>
         <p id="ticket-older" class="dl-note" hidden></p>
         <ol id="ticket-thread" class="thread"></ol>
         <form id="reply-form" class="ticket-form">

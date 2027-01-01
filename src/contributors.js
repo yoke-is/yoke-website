@@ -3,7 +3,7 @@
 // it does for the changelog's Contributor filter, so a count here is the number of entries its link shows.
 
 import { CSP, esc, fmtDate, loadEntries, queryOf } from "./changelog.js";
-import { withContributors } from "./changelog-credits.js";
+import { nameOf, withContributors } from "./changelog-credits.js";
 import { SITE_NAV } from "./site-nav.js";
 
 const KINDS = [["feature", "feature shipped", "features shipped"], ["enhancement", "enhancement shipped", "enhancements shipped"], ["bug_fix", "bug fixed", "bugs fixed"]];
@@ -55,7 +55,7 @@ function heatmap(p, { from, to, weeks }) {
     const i = (ms - from) / DAY;
     return `<rect class="heat-${Math.ceil((4 * n) / most)}" x="${Math.floor(i / 7) * 14}" y="${(i % 7) * 14}" width="11" height="11" rx="2"><title>${shownDay(keyOf(ms))}: ${changes(n)}</title></rect>`;
   }).join("");
-  const said = `Changes by ${p.login} each day, ${shownDay(keyOf(from))} to ${shownDay(keyOf(to))}: ` +
+  const said = `Changes by ${nameOf(p)} each day, ${shownDay(keyOf(from))} to ${shownDay(keyOf(to))}: ` +
     (days.length ? `some on ${days.length} ${days.length === 1 ? "day" : "days"}, at most ${most.toLocaleString("en-US")} in one day.` : "none.");
   return `<svg class="heatmap" role="img" aria-label="${esc(said)}" viewBox="0 0 ${width} 95" width="${width}" height="95">${back}${squares}</svg>`;
 }
@@ -63,14 +63,14 @@ function heatmap(p, { from, to, weeks }) {
 const link = (p, types = []) => `/changelog${esc(queryOf({ types, contributor: p.id }))}`;
 
 function personHtml(p, days) {
-  const by = `<span class="visually-hidden"> by ${esc(p.login)}</span>`;   // so a link says whose, read on its own
+  const by = `<span class="visually-hidden"> by ${esc(nameOf(p))}</span>`;   // so a link says whose, read on its own
   const counts = KINDS.map(([kind, one, many]) => {
     const n = p.kinds[kind] ?? 0, body = `<span class="contributor-n">${n.toLocaleString("en-US")}</span> ${n === 1 ? one : many}`;
     return `<li>${n ? `<a href="${link(p, [kind])}">${body}${by}</a>` : `<span>${body}</span>`}</li>`;
   }).join("");
   return `      <li class="contributor" id="${esc(p.id)}">
         <span class="contributor-rank"><span class="visually-hidden">Number </span>${p.rank}</span>
-        <div class="contributor-who"><h2 id="contributor-${esc(p.login.toLowerCase())}"><a href="https://github.com/${esc(p.login)}">${esc(p.login)}</a></h2><a href="${link(p)}">${changes(p.total)} shipped${by}</a></div>
+        <div class="contributor-who"><h2 id="contributor-${esc(p.login.toLowerCase())}"><a href="https://github.com/${esc(p.login)}">${esc(nameOf(p))}</a></h2><a href="${link(p)}">${changes(p.total)} shipped${by}</a></div>
         <ul class="contributor-counts">${counts}</ul>
         ${heatmap(p, days)}
       </li>`;
@@ -79,10 +79,7 @@ function personHtml(p, days) {
 export function renderContributors(credits, now = Date.now()) {
   const list = ranked(credits), days = span(credits.entries, now);
   if (!list.length) return `    <p>Nobody is credited in the changelog yet.</p>`;
-  const unknown = credits.entries.filter((e) => !e.contributors.length).length;
-  const nobody = unknown ? ` ${changes(unknown)} can’t be tied to anyone and ${unknown === 1 ? "counts" : "count"} for nobody.` : "";
-  return `    <p class="contributors-how"><strong>Ordered by changes shipped, all time.</strong> A change in the <a href="/changelog">changelog</a> counts for each person whose GitHub account wrote it, agents working from that account included, whoever asked for the work.${nobody} Each count opens those changes.</p>
-    <p class="contributors-key">Each square is a day, ${shownDay(keyOf(days.from))} to ${shownDay(keyOf(days.to))}. The darker it is, the closer it comes to that person’s busiest day shown.</p>
+  return `    <p class="contributors-intro">Yoke is a free, open source project maintained by contributors with a passion for helping people build more effectively.</p>
     ${SQUARE}
     <ol class="contributors">
 ${list.map((p) => personHtml(p, days)).join("\n")}

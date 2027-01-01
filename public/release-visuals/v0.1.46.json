@@ -1,0 +1,95 @@
+{
+  "tag": "v0.1.46",
+  "source": "041695150e949130aba99e007bd0660d115df116",
+  "sections": [
+    {
+      "title": "See when someone means you",
+      "bullets": [
+        {
+          "text": "A message that mentions you is tinted blue, and your name in it stands out. That covers your name, @all and @all-people, from people and from agents, in the chat and in threads. The tint stays after you've read the message.",
+          "demo": {
+            "id": "mention-tint",
+            "src": "/release-visuals/041695150e949130aba99e007bd0660d115df116/demo-mention-tint.png",
+            "alt": "Two chat messages that mention you, tinted blue across their width, and one between them that isn’t",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "The same Agents panel in every project",
+      "bullets": [
+        {
+          "text": "Your Macs keep their places, whether or not a project's agents are running. With more than one Mac, the panel lists you, then This Mac, then your other Macs. When a project's agents aren't running, those headings now stay, and the message about it sits under This Mac. Before, your name and This Mac went away, and the message sat on top. In a project with jobs turned on, the panel opens on Leads; pick All agents to see this list.",
+          "demo": {
+            "id": "agents-panel-layout",
+            "src": "/release-visuals/041695150e949130aba99e007bd0660d115df116/demo-agents-panel-layout.png",
+            "alt": "The Agents panel of a project whose agents aren’t running: the note sits under This Mac, with the other Mac’s agents in their usual place below",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Find things in the Library",
+      "bullets": [
+        {
+          "text": "Give Library items labels, and filter by them. In Yoke for Mac, press the tag button on an item to add your own. Yoke labels sketches, images and HTML pages by itself. Press a label to see the items that have it, or open Labels to find one, choose several, or rename one everywhere. Admins you invited can add labels too, and Team leads can on the items they're allowed to change. Everyone in the project can filter by them.",
+          "demo": {
+            "id": "library-labels",
+            "src": "/release-visuals/041695150e949130aba99e007bd0660d115df116/demo-library-labels.png",
+            "alt": "The Library showing only items labelled Launch, with the list of labels open and labels on each item",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Shorter links in chat",
+      "bullets": [
+        {
+          "text": "A long web address shows its site and the start of its path instead of filling the message. Rest your pointer on it to see all of it, or click to open it. A copy of the message keeps the whole address.",
+          "demo": {
+            "id": "short-links",
+            "src": "/release-visuals/041695150e949130aba99e007bd0660d115df116/demo-short-links.png",
+            "alt": "A chat where long web addresses show their site and the start of their path",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "On an image, Annotate is now called Sketch, with a pencil icon. Video, which records your screen, has a new icon with a red dot.",
+          "demo": null
+        },
+        {
+          "text": "Resting your pointer on a thread's replies shows long replies in full. The card used to cut them short and leave out older ones. It now scrolls through the newest 20, and an id in it opens the task or message it names.",
+          "demo": null
+        },
+        {
+          "text": "Yoke asks whether agents you added before signing in are yours. Say yes, and it can move them off a Claude account that has reached its limit, as it does your other agents. A project's Concierge still stays where it is.",
+          "demo": null
+        },
+        {
+          "text": "Taken out of several shared projects at once, you're told about each one. Only one of them used to be named.",
+          "demo": null
+        },
+        {
+          "text": "The message box no longer says who a message goes to after you've sent it. With a long paste or a file on its way, it could still name an agent above the empty box.",
+          "demo": null
+        },
+        {
+          "text": "In Threads, Unread drops a thread once you've read it, even one that still needs you. It used to stay listed until you answered, so opening it seemed to do nothing. A red line above the list now says how many threads you've read need you. Click it to open All, where each of them says Needs you.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
