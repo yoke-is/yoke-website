@@ -116,6 +116,15 @@ const CHANGES = {
     "who-can-open": ["3fb1edbdda00"],
     "build-disk-space": ["9e7085dc3609"],
   },
+  "v0.1.57": {
+    "format-message": ["a23e107f68ba"],
+    "task-mention": ["cdca25f50a69"],
+    "admin-agent-started": ["8d4373c66736"],
+    "own-agent-codex": ["aedbc3621d53"],
+    "first-screen": ["9f9bd2536265"],
+    "share-social": ["ed09eea0dc1d"],
+    "usage-note": ["8666b00631ce"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
