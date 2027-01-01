@@ -59,7 +59,7 @@ The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull
 
 `analytics/` is a small Worker of its own that shows a project's members how many people visit yoke.is and install and use Yoke for Mac. It reads PostHog on the server and sends the browser a finished page with no script, so the key and the queries never leave the Worker. `/totals.json` on the same address has the same totals for a program to read. Deploying the site doesn't deploy it.
 
-To host it with Yoke, add the `analytics` folder as a product, and save two keys under **Keys**:
+Yoke builds it with the Wrangler installed in its folder, so install that first, from the repository's root: `npm install --no-save --prefix analytics wrangler@4`. Then add the `analytics` folder as a product in Yoke, save two keys under **Keys**, and deploy:
 
 - `POSTHOG_READ_KEY`: a personal PostHog key with `query:read` and nothing else.
 - `POSTHOG_PROJECT_ID`: the number of the project the site and the apps send to.
