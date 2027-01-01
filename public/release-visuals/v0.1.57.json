@@ -146,6 +146,14 @@
           "demo": null
         },
         {
+          "text": "An agent that asks another project's agent gets the answer itself. Before, the answer showed only in the Agent-to-agent chat log. Each hand-over is a line in the Audit log, and Stop holds answers until Resume.",
+          "demo": null
+        },
+        {
+          "text": "Stop ends a preview's Deploy or Roll back that was still waiting, also after you resume, and the Ship tab says why.",
+          "demo": null
+        },
+        {
           "text": "A channel's settings stay closed after you switch project and come back.",
           "demo": null
         },
@@ -167,6 +175,10 @@
         },
         {
           "text": "Threads have names that say what they are about. An agent names a new thread with a full sentence, and the pencil to change it shows when you point at it. This also came with the last update, whose notes left it out.",
+          "demo": null
+        },
+        {
+          "text": "When a project's agents can't start, Yoke says why. It tells you when to log in to the other Mac, and when the start may still finish. A new project's folder stays in that case, and the message names it so you can try again there.",
           "demo": null
         }
       ]
