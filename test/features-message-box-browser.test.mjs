@@ -26,7 +26,7 @@ test('every message box on the Features page has the app\'s tools, the smiley la
         return { words: b.querySelector('.vc-text').value ?? 'voice', tools: [...b.querySelectorAll('.vc-tools > .vc-tool')].map(t => t.title),
           cut: [...b.querySelectorAll('.vc-tool, .vc-send')].filter(t => { const r = t.getBoundingClientRect(); return !r.width || r.left < frame.left || r.right > frame.right || r.bottom > frame.bottom; }).length };
       }))`);
-      assert.deepEqual(boxes, ['voice', 'Can you turn these into tasks?', 'Why are these out of order?'].map(words => ({ words, tools: TOOLS, cut: 0 })), `at ${width}px`);
+      assert.deepEqual(boxes, ['voice', 'voice', 'Can you turn these into tasks?', 'Why are these out of order?'].map(words => ({ words, tools: TOOLS, cut: 0 })), `at ${width}px`);
     }
   });
 });
@@ -44,7 +44,7 @@ test('the middle mode button reads "[Fn] to talk" in every demo, with the key as
           fits: [...m.children].every(c => { const r = c.getBoundingClientRect(); return r.width && r.left >= box.left && r.right <= box.right && c.scrollWidth <= c.clientWidth && c.offsetHeight < 34; }) };
       })`);
       const button = { words: 'Fn to talk', key: 'Fn', name: 'Push to talk: choose it, then hold Fn to talk', pill: '4px', fits: true };
-      assert.deepEqual(buttons, [button, button, button, button], `at ${width}px`);
+      assert.deepEqual(buttons, [button, button, button, button, button], `at ${width}px`);
       // Chosen, it says what the app's says.
       const chosen = await page.evaluate(`(() => {
         const f = ${FRAMES}.find(f => f.matches('.frame-voice')), b = f.querySelector('[data-mode="ptt"]'), names = [];

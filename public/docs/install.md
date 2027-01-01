@@ -8,7 +8,7 @@ Yoke runs on macOS 13 or later on a Mac with Apple silicon (M1 or newer).
 
 1. Check your Mac: click the Apple menu in the top-left corner of the screen and choose **About This Mac**. Next to **Chip** it should say Apple M1, M2, M3 or newer. If it says Intel, Yoke won't run on this Mac yet.
 2. Click [Get Yoke for Mac](https://github.com/yoke-is/yoke/releases/latest/download/Yoke.dmg). A file called **Yoke.dmg** downloads.
-3. Open **Yoke.dmg** from your Downloads folder. A window opens with the Yoke icon and an Applications folder.
+3. Open **Yoke.dmg** from your Downloads folder. A window opens that shows Yoke going into Applications.
 4. Drag the Yoke icon onto the Applications folder.
 5. Open your Applications folder and double-click **Yoke**. It opens without a warning because Apple has checked it.
 
@@ -24,47 +24,49 @@ Download [Yoke.dmg](https://github.com/yoke-is/yoke/releases/latest/download/Yok
 
 *For newcomers:*
 
-The first time Yoke opens, it shows the Yoke logo and a button called **Set up this Mac**. Click it: that's the choice for setting Yoke up for yourself, with your agents running on this Mac. Yoke then walks you through [Set up this Mac](https://yoke.is/docs/install#agents-setup), below.
+The first time Yoke opens, it says **Good to have you here.** and shows a button called **Start a project**, with the handbook and these docs beside it (since v0.1.57). Click it to make a project of your own. You don't need agents for that: you can write to people and invite others first, and [set up agents](https://yoke.is/docs/install#agents-setup) later.
 
-You may also see a box called **Join with a link**. That one is only for when someone else has invited you into their project; you can ignore it otherwise. See [rooms](https://yoke.is/docs/multiplayer) for joining someone else's project.
+There is also a box to paste an invite link in. That one is only for when someone else has invited you into their project; you can ignore it otherwise. See [rooms](https://yoke.is/docs/multiplayer) for joining someone else's project.
 
 *For builders:*
 
-The first launch shows **Set up this Mac**: your agents run on this Mac, and Yoke walks you through [Set up this Mac](https://yoke.is/docs/install#agents-setup). When Yoke's room service answers, the same screen also has a **Join with a link** form for joining someone else's project: you sign in to Yoke and paste their invite link, and your Mac needs nothing else. See [Multiplayer](https://yoke.is/docs/multiplayer) for how rooms work.
+Since v0.1.57 the first launch shows **Start a project**, which opens [setup](https://yoke.is/docs/install#agents-setup): make a project without agents, or bring your own agents, which run on this Mac. When Yoke's room service answers, the same screen also has a form to paste an invite link, for joining someone else's project: you sign in to Yoke and paste their invite link, and your Mac needs nothing else. See [Multiplayer](https://yoke.is/docs/multiplayer) for how rooms work.
 
 *For engineers:*
 
-A fresh install shows **Set up this Mac**, plus **Join with a link** (a Yoke sign-in plus the invite link) once the room relay answers. Choosing to host writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens Set up this Mac; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
+A fresh install shows **Start a project**, plus a form for an invite link (with a Yoke sign-in) once the room relay answers. Starting a project writes `mode` in `~/Library/Application Support/is.yoke.app/` and opens setup; if `mode` or `projects.json` already exists there, Yoke starts as an Owner without asking. On first run as an Owner it creates projects from an optional `seed.json` in that folder, or else from the swarms running on this Mac.
 
 ## Set up agents on this Mac
 
 *For newcomers:*
 
-To host, your Mac needs the AI agent and a few free tools Yoke uses to run it. You don't need to type any commands: after you pick **Set up this Mac**, Yoke shows a **Set up this Mac** checklist and installs what's missing for you.
+You can skip this and press **Make a project without agents** (since v0.1.56): write to people, invite others, and add agents whenever you like. Someone you invite as an **Admin** can bring theirs.
 
-1. Wait a moment while Yoke checks your Mac. The checklist covers the swarm runtime, task tracker, **Claude Code**, **tmux** and Claude sign-in. Each gets a ✓ when ready.
+To run agents, your Mac needs the AI agent and a few free tools Yoke uses to run it. You don't need to type any commands: under **Bring your own agents (optional)**, Yoke shows a checklist and installs what's missing for you.
+
+1. Wait a moment while Yoke checks your Mac. The checklist has five parts, each with a line on what it does for you: **Your agents** (Claude Code), **The engine**, **The task list**, **A place to work** (tmux) and **Your Claude account**. Each gets a ✓ when ready.
 2. Click **Install what's missing**. Yoke installs the tools one after another into your own user folder, so it doesn't need your Mac's admin password.
-3. Click **Sign in…** next to **Sign in to Claude**. A Terminal window opens with Claude's sign-in; follow the steps there (you need a Claude account). When it says you're signed in, come back to Yoke and click **Check again**.
+3. Click **Sign in…** next to **Your Claude account**. A Terminal window opens with Claude's sign-in; follow the steps there (you need a Claude account). When it says you're signed in, come back to Yoke and click **Check again**.
 4. When every item has a ✓, click **Choose a folder and open its lead agent…** and pick the folder of a project you want your agents to work on. Pick only a folder you trust: the agents can read, change and run what's in it. If you already have a project of your own, the button opens that one instead (since v0.1.55).
 
-Your project appears in the sidebar on the left. If you clicked **Skip** or quit halfway, the checklist comes back the next time you open Yoke, and while you have no projects you can open it again with the **Set up this Mac** link.
+Your project appears in the sidebar on the left. If you clicked **Skip** or quit halfway, setup comes back the next time you open Yoke, and while you have no projects you can open it again with the **Bring your own agents** link.
 
 If a step shows an error, copy it into a [GitHub issue](https://github.com/yoke-is/yoke/issues) or use **Help** in the app, and we'll help.
 
 *For builders:*
 
-Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). Choosing **Set up this Mac** opens **Set up this Mac**, a checklist of what this Mac needs:
+Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitchen) and [beads](https://github.com/gastownhall/beads). **Start a project** opens setup. **Make a project without agents** (since v0.1.56) needs none of this; **Bring your own agents (optional)** is a checklist of what this Mac needs:
 
 - The swarm runtime and **bd** (beads): downloaded from their GitHub releases, in the versions Yoke names (for the swarm runtime, since v0.1.51).
 - **Claude Code**: Claude's own installer (`curl -fsSL https://claude.ai/install.sh | bash`).
 - **tmux**: Yoke ships one inside the app; **Use Yoke's** copies it into place.
-- **Sign in to Claude**: opens Terminal on `claude auth login`; click **Check again** when you're done.
+- **Your Claude account**: **Sign in…** opens Terminal on `claude auth login`; click **Check again** when you're done.
 
-**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Set up this Mac** link. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
+**Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Bring your own agents** link. Since v0.1.56, installing the tools starts no agents until you ask. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
 
 *For engineers:*
 
-Set up this Mac (since v0.1.4) checks, in order, `kitchen`, `bd`, `claude`, `tmux` and `claude auth status --json` (`loggedIn`). Since v0.1.51, the swarm runtime is the one `plow-pbc/kitchen` release that Yoke was tested with, installed in `~/.yoke/kitchen` and checked against a SHA-256 built into Yoke; before, it was the latest release, in `~/.local/bin`. The other installs land in `~/.local/bin`: bd from the `gastownhall/beads` release Yoke names, checked against its `checksums.txt`; Claude Code via `curl -fsSL https://claude.ai/install.sh | bash`; tmux is copied from the one bundled beside Yoke's binary, which release builds include; a build without one says to `brew install tmux`. Sign-in writes `~/.yoke/claude-sign-in.command` (`claude auth login`) and opens it in Terminal. `claude` and `tmux` are also found in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`.
+Setup (since v0.1.4) checks `kitchen`, `bd`, `claude`, `tmux` and `claude auth status --json` (`loggedIn`). Since v0.1.51, the swarm runtime is the one `plow-pbc/kitchen` release that Yoke was tested with, installed in `~/.yoke/kitchen` and checked against a SHA-256 built into Yoke; before, it was the latest release, in `~/.local/bin`. The other installs land in `~/.local/bin`: bd from the `gastownhall/beads` release Yoke names, checked against its `checksums.txt`; Claude Code via `curl -fsSL https://claude.ai/install.sh | bash`; tmux is copied from the one bundled beside Yoke's binary, which release builds include; a build without one says to `brew install tmux`. Sign-in writes `~/.yoke/claude-sign-in.command` (`claude auth login`) and opens it in Terminal. `claude` and `tmux` are also found in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`.
 
 Opening a folder sets `hasCompletedOnboarding` and marks the folder (and, for a linked worktree, its main checkout's root; never `~` or above) `hasTrustDialogAccepted` in `~/.claude.json`, rewritten atomically with mode 0600, then runs `kitchen open --detach --no-wait` there with a PATH holding every tool's folder, waits for the swarm to be listed and adds it as a project. Pending state is `localStorage["yoke.setupPending"]`.
 

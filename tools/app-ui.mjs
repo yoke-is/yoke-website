@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const APP_REPO = "yoke-is/yoke";
-export const APP_FILES = ["src/theme.css", "src/styles.css", "src/agents.css", "src/voice/voice.css", "src/board.css", "src/drag/drag.css", "src/memory.css", "src/reply.css", "src/settings.css", "src/library.css", "src/pastedPill.css", "src/commandPalette.css", "src/components/progressPictures.css"];
+export const APP_FILES = ["src/theme.css", "src/styles.css", "src/agents.css", "src/voice/voice.css", "src/board.css", "src/drag/drag.css", "src/memory.css", "src/reply.css", "src/settings.css", "src/library.css", "src/pastedPill.css", "src/commandPalette.css", "src/components/progressPictures.css", "src/components/threadFollow.css"];
 export const DEPLOY_FILE = "src/deploy.css";
 export const OUT = fileURLToPath(new URL("../public/app-ui.css", import.meta.url));
 export const DEPLOY_OUT = fileURLToPath(new URL("../public/deploy-demo.css", import.meta.url));

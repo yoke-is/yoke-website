@@ -6,13 +6,13 @@ Each project in the project menu is one folder with its own Concierge and agents
 
 *For newcomers:*
 
-Click the project's name in the sidebar, then the **+** beside **Projects**. Give it a name and click **Add project**. Yoke makes a new folder for it in **Projects**, in your home folder, and gets its swarm ready.
+Click the project's name in the sidebar, then the **+** beside **Projects**. Give it a name and click **Add project**. Yoke makes a new folder for it in **Projects**, in your home folder, and gets its swarm ready. To start with people only, tick **Make it without agents** (since v0.1.56): none start until you ask, and someone you invite as an Admin can bring theirs.
 
 Already have a folder, or do the agents run on another computer? Click **Use an existing folder or another Mac…** first, then pick the folder with **Choose…** or set **Host**.
 
 *For builders and engineers:*
 
-Open the project menu from the project's name in the sidebar and click the **+** beside **Projects**. **Add project** needs only a Name: the project gets a new folder under `~/Projects`, named after it with spaces as `-`. A taken name gets `-2`, `-3` and so on, so an existing folder is never reused. **Use an existing folder or another Mac…** shows Host (`local` or an ssh host) and Folder (**Choose…**, local only); another Mac needs a folder. Yoke prepares the project's own swarm. Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
+Open the project menu from the project's name in the sidebar and click the **+** beside **Projects**. **Add project** needs only a Name: the project gets a new folder under `~/Projects`, named after it with spaces as `-`. A taken name gets `-2`, `-3` and so on, so an existing folder is never reused. **Use an existing folder or another Mac…** shows Host (`local` or an ssh host) and Folder (**Choose…**, local only); another Mac needs a folder. Yoke prepares the project's own swarm, unless you tick **Make it without agents** (since v0.1.56, for a project on this Mac). Leave the form while Yoke is still adding the project and you stay where you went; a notice says when it's added, or why it couldn't be. One project is added at a time. Yoke stores projects in `projects.json` in app support.
 
 ## Renaming and forgetting
 
@@ -38,11 +38,15 @@ Green and gray come from the project's own in-progress beads, not the agents of 
 
 Changed in v0.1.21: **Settings → Macs** replaces the Swarms page.
 
+Changed in v0.1.56: **Settings → Macs** holds the Macs paired with your account too, which had a section of their own.
+
+Added in v0.1.58: **Remove** another Mac you paired.
+
 *For newcomers and builders:*
 
 A swarm is a project's Concierge and agents, working together on one Mac. **Settings → Macs** lists the other Macs your projects run on, and says **Can't reach** under one that doesn't answer. Open its project to see why and to try again.
 
-In **Settings**, **Paired Macs** (added in v0.1.38) lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. You can't unpair another Mac from here. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
+**Macs paired with your account**, in the same place, lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. Since v0.1.58 each of your other paired Macs has **Remove**, for one you lost, say. Yoke asks first. That Mac stops receiving your projects, but what it already saved stays on it. To use it again, unpair it and pair it again from that Mac. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
 
 To have agents work on another Mac, click **Add a Mac**. Pick it from the Macs Yoke finds on your network, or click **Type its address instead**. Choose the project's folder on that Mac, name its swarm and click **Check this Mac**. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.
 

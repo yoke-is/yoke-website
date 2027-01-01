@@ -134,11 +134,11 @@
 
         </section>
         <section class="view view-memory memory">
-          <div class="sub-bar mem-head"><span class="mem-filter-label">History</span><div class="sub-seg mem-filter" role="group" aria-label="History author"><button type="button" tabindex="-1" aria-pressed="true">All</button><button type="button" tabindex="-1" aria-pressed="false">People</button><button type="button" tabindex="-1" aria-pressed="false">Agents</button></div><span class="mem-by">Powered by Sparkle</span></div>
+          <div class="sub-bar mem-head"><div class="modes mem-view-switch" role="group" aria-label="Memory view"><button type="button" tabindex="-1" aria-pressed="false" data-mem-view="timeline">Timeline</button><button type="button" tabindex="-1" aria-pressed="true" data-mem-view="graph">Graph</button></div><select class="mem-who-filter" aria-label="Created by" tabindex="-1"><option>Everyone</option></select><span class="mem-by">Powered by Sparkle</span></div>
           <p class="mem-redaction">When chat is sent to Sparkle, the passwords, API keys and invite links Yoke recognizes are replaced with [REDACTED SECRET]. It can miss one.</p>
-          <div class="mem-body">
-            <section class="mem-map" aria-label="Memory map">
-              <header class="mem-map-head"><h2>Project memory</h2><button type="button" tabindex="-1" disabled>Search</button><button type="button" class="mem-map-back" tabindex="-1" disabled>Back</button></header>
+          <div class="mem-body" data-mem-body="graph">
+            <div class="mem-graph"><section class="mem-map" aria-label="Memory map">
+              <header class="mem-map-head"><h2>Project memory</h2><span class="mem-map-count" data-mem-count>2 saved or found memories</span></header>
               <div class="mem-plex"><div class="mem-plex-viewport"><div class="mem-project-plex" aria-label="Connected thoughts">
                 <svg class="mem-project-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 45 Q25 45 25 20"/><path d="M50 45 Q75 45 75 20"/><path d="M25 20 Q17 45 17 78"/><path d="M25 20 Q50 45 50 78" data-connection="cap" hidden/><path d="M75 20 Q83 45 83 78"/></svg>
                 <button type="button" tabindex="-1" class="mem-thought-select mem-plex-focus" data-node="project" aria-current="true"><span class="mem-thought-title">Search</span></button>
@@ -148,9 +148,8 @@
                 <button type="button" tabindex="-1" class="mem-thought-select mem-plex-leaf mem-tone-decisions" data-node="cap" hidden title="Tests before the fresh_first flag ships — Lena Ortiz"><span class="mem-thought-title">Tests before it ships</span></button>
                 <button type="button" tabindex="-1" class="mem-thought-select mem-plex-leaf mem-tone-rules" data-node="privacy" title="Zero-result queries are logged without the user’s IP — Lena Ortiz"><span class="mem-thought-title">Never log the user’s IP</span></button>
               </div></div></div>
-            </section>
-            <section class="mem-history" aria-label="Memory history">
-              <header class="mem-history-head"><h2>Timeline</h2><div class="mem-history-scope" role="group" aria-label="Timeline scope"><button type="button" tabindex="-1" aria-pressed="true" data-history-count>All history (2)</button></div><button type="button" tabindex="-1">Newest</button></header>
+            </section></div>
+            <section class="mem-history" aria-label="Memory timeline">
               <ol class="mem-timeline" aria-label="Timeline" data-mems><li class="mem-day">Sun, Dec 13</li><li class="mem-row decision"><article class="mem-card"><div class="mem-card-head"><time>10:20 AM</time><span class="mem-kind">Decision</span></div><p class="mem-text">Crawl the top 500 news sites every 15 minutes; the rest after a day of clean error rates.</p><span class="mem-credit"><span class="mem-who">Marcus Webb</span></span></article></li><li class="mem-row saved"><article class="mem-card"><div class="mem-card-head"><time>9:15 AM</time><span class="mem-origin">Saved</span><span class="mem-pri">P1</span></div><p class="mem-text">Zero-result queries are logged without the user’s IP.</p><span class="mem-credit"><span class="mem-who">Lena Ortiz</span></span></article></li></ol>
             </section>
           </div>
@@ -170,7 +169,12 @@
     const remember = (text, who, where, when, node) => {
       $("[data-mems] .mem-day").insertAdjacentHTML("afterend", MEM(text, who, where, when));
       if (node) for (const el of win.querySelectorAll(`[data-node="${node}"], [data-connection="${node}"]`)) el.removeAttribute("hidden");
-      $("[data-history-count]").textContent = `All history (${$("[data-mems]").querySelectorAll(".mem-card").length})`;
+      $("[data-mem-count]").textContent = `${$("[data-mems]").querySelectorAll(".mem-card").length} saved or found memories`;
+    };
+    // Memory shows its Graph or its Timeline, one at a time.
+    const memView = (name) => {
+      $("[data-mem-body]").dataset.memBody = name;
+      for (const b of win.querySelectorAll("[data-mem-view]")) b.setAttribute("aria-pressed", String(b.dataset.memView === name));
     };
     const ASK = "Fresher news results for Thursday’s launch, behind a flag. Tests before it ships.";
     const root = host.attachShadow({ mode: "open" });
@@ -370,9 +374,10 @@
       [25700, () => { move("srch-43", "done", ""); now("tests", "52 tests passing"); }],
       [26500, () => move("srch-42", "done", "")],
       [27600, () => { chapter(5); wide(); tab("memory"); }],
-      [28300, () => aim([".mem-map", ".mem-history"])],
+      [28300, () => aim([".mem-head", ".mem-body"])],
       [28800, () => remember("Tests before the fresh_first flag ships.", "Lena Ortiz", "in chat", "10:36 AM", "cap")],
       [30300, () => remember("Fresher news ships behind <span class=\"code\">fresh_first</span>.", "Priya Raman", "spoken in chat", "10:41 AM")],
+      [30700, () => memView("timeline")],
       [32800, () => { chapter(6); wide(); tab("deploy"); }],
       [33500, () => aim([".deploy-title", ".deploy-methods"])],
       [35500, () => aim(["[data-note]"])],
