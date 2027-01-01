@@ -223,7 +223,8 @@ test('the page fits a phone and a desktop, and its columns say their numbers', {
         told: document.querySelector('svg g:last-of-type title').textContent, paper: getComputedStyle(document.body).backgroundColor})`);
       assert.ok(seen.over <= 0, `${width}px wide scrolls sideways by ${seen.over}`);
       assert.equal(seen.bars.length, 7);
-      assert.ok(seen.bars.every(([w]) => w > 4 && w <= 24));
+      // A column between two pixels can measure 24.00001 wide.
+      assert.ok(seen.bars.every(([w]) => w > 4 && Math.round(w) <= 24), `columns ${seen.bars.map(([w]) => w)} wide`);
       assert.equal(seen.told, 'Wed, Dec 30: 15 visitors');
       assert.equal(seen.paper, scheme === 'dark' ? 'rgb(21, 20, 15)' : 'rgb(255, 255, 255)');
     }
