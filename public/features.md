@@ -205,7 +205,7 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K, or just F when you aren’t typing, and a few words someone said. Narrow it to From me or Has a link.
+Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.
 
 ### A Library for each project
 

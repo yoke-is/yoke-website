@@ -250,6 +250,5 @@
 .yk.frame-format, .yk.frame-no-agents { display: flex; flex-direction: column; justify-content: center; }
 .frame-format { padding: 16px; }
 .frame-format .vc-text { min-height: 84px; }
-.frame-format .mark { color: var(--vc-muted); opacity: 0.6; }
 .frame-no-agents { padding: 24px; }
 .frame-steps .thread { padding: 16px; }

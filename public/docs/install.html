@@ -137,7 +137,7 @@
 
             <li><strong>tmux</strong>: Yoke ships one inside the app; <strong>Use Yoke's</strong> copies it into place.</li>
 
-            <li><strong>Sign in to Claude</strong>: opens Terminal on <code>claude auth login</code>; click <strong>Check again</strong> when you're done.</li>
+            <li><strong>Your Claude account</strong>: <strong>Sign in…</strong> opens Terminal on <code>claude auth login</code>; click <strong>Check again</strong> when you're done.</li>
           </ul>
           <p><strong>Install what's missing</strong> runs the tool steps in order and stops at the first failure. Everything goes into <code>~/.local/bin</code>, except the swarm runtime, which since v0.1.51 goes into <code>~/.yoke/kitchen</code>: no Homebrew or admin rights needed, and tools you already have (in <code>~/.local/bin</code>, <code>/opt/homebrew/bin</code> or <code>/usr/local/bin</code>) are left alone. When every step is ticked, <strong>Choose a folder and open its lead agent…</strong> starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is <strong>Open</strong> and its name, and setup makes no second one. Setup stays pending until you open a folder or click <strong>Skip</strong>, so quitting partway brings it back at the next launch; with no projects, the empty window has a <strong>Bring your own agents</strong> link. Since v0.1.56, installing the tools starts no agents until you ask. After that, add more projects with <strong>+</strong> beside Projects (see <a href="/docs/projects">Projects</a>).</p>
         </div>

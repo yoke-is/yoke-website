@@ -153,7 +153,7 @@ To open a new single-use invite, use Yoke for Mac v0.1.23 or later. In an older 
 *For newcomers:*
 
 1. [Install Yoke](https://yoke.is/docs/install#download).
-2. Open the invite link and click **Open in Yoke**. Yoke opens on its first screen with **Join with a link** already filled in. If it doesn't, open Yoke, choose **Join with a link** and paste the link.
+2. Open the invite link and click **Open in Yoke**. Yoke opens on its first screen with your link already under **Have an invite link?** If it isn't there, paste it in that box.
 3. Click **Join**. If you aren't signed in to Yoke yet, Yoke asks you to: click **Sign in**, sign in on the page that opens in your browser, and Yoke finishes joining by itself. The Owner sees the name from your Yoke account.
 4. With a secret link, you're in. With an email invite, wait for the Owner to let you in.
 
@@ -163,7 +163,7 @@ You can be in several shared projects at once. Open an invite to another one and
 
 *For builders and engineers:*
 
-Open the invite link: the join page's **Open in Yoke** hands Yoke a `yoke://join/…` link, which fills the Join form: on the first screen on a first launch, and under **Add project** on a Mac already set up to host or to join. An invite to a project you're already in opens that project. Or choose **Join with a link** on first launch and paste it. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. **Leave project…** is final until you open a working link again. Each joined project has its own connection, room key, role and outbox: the first is kept in `guest.json`, the others in `guest-rooms/`. When you leave the project kept in `guest.json`, that file is deleted. The next project you join is kept there. A Yoke older than v0.1.37 opens only the one in `guest.json`.
+Open the invite link: the join page's **Open in Yoke** hands Yoke a `yoke://join/…` link, which fills the Join form: on the first screen on a first launch, and under **Add project** on a Mac already set up to host or to join. An invite to a project you're already in opens that project. Or paste it under **Have an invite link?** on the first screen, or under **Join with a link** in **Add project**. Joining is always your click; sign in to Yoke when asked (browser sign-in; the Owner sees your account's name). A secret link lets you in at once with its role; an email invite waits for the Owner's Admit. Messages sent while offline queue in an outbox. "Owner offline" appears after 45 s without the Owner's presence beat. Auto-send in Speak defaults to off for invited people. **Leave project…** is final until you open a working link again. Each joined project has its own connection, room key, role and outbox: the first is kept in `guest.json`, the others in `guest-rooms/`. When you leave the project kept in `guest.json`, that file is deleted. The next project you join is kept there. A Yoke older than v0.1.37 opens only the one in `guest.json`.
 
 ## Drawing together
 

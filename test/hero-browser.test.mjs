@@ -78,6 +78,11 @@ test('chapter buttons seek reproducible states in headless Chrome', {skip:chrome
           await sleep(100);
           const replaying = await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelector('.stage').getAnimations({subtree:true}).filter(a => ['hd-in','hd-swap'].includes(a.animationName) && a.playState === 'running').length`);
           assert.equal(replaying,0,'Play after a seek does not replay settled entrances');
+          const memory = () => evaluate(`(()=>{const r=document.querySelector('#app-demo').shadowRoot;return {pressed:[...r.querySelectorAll('[data-mem-view][aria-pressed="true"]')].map(b=>b.textContent),shown:[...r.querySelectorAll('.mem-graph,.mem-history')].filter(v=>v.getBoundingClientRect().height>0).map(v=>v.className)};})()`);
+          const timeline = {pressed:['Timeline'],shown:['mem-history']};
+          let now = await memory();
+          for (let i=0;i<60 && now.pressed[0]!=='Timeline';i++) {await sleep(30); now = await memory();}
+          assert.deepEqual(now,timeline,'playing on, Memory goes from its Graph to its Timeline by itself');
           await evaluate(`document.querySelector('#app-demo').shadowRoot.querySelector('.pause').click()`);
         }
         assert.deepEqual(errors,[],'demo has no uncaught JavaScript errors');

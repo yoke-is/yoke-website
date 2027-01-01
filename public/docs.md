@@ -35,7 +35,7 @@ Yoke is a Tauri app (Rust and TypeScript, MIT) over [the swarm runtime](https://
 
 Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. Memory keeps those findings alongside your team’s saved lessons.
 
-Since v0.1.56 Memory has a **Timeline** and a **Graph**, one at a time. The Graph is a project map, with short, connected titles grouped into Rules, Decisions, Preferences, People, Work in flight and Memories. Click a title to explore its connections and read its details beside the map; Back retraces your path. The timeline below keeps the recorded history in view.
+Since v0.1.56 Memory has a **Timeline** and a **Graph**, one at a time. The Graph is a project map, with short, connected titles grouped into Rules, Decisions, Preferences, People, Work in flight and Memories. Click a title to explore its connections and read its details beside the map; Back retraces your path. The Timeline lists the recorded history by date, newest first.
 
 ## Getting help
 

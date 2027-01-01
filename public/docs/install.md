@@ -60,7 +60,7 @@ Yoke drives agents through [the swarm runtime](https://github.com/plow-pbc/kitch
 - The swarm runtime and **bd** (beads): downloaded from their GitHub releases, in the versions Yoke names (for the swarm runtime, since v0.1.51).
 - **Claude Code**: Claude's own installer (`curl -fsSL https://claude.ai/install.sh | bash`).
 - **tmux**: Yoke ships one inside the app; **Use Yoke's** copies it into place.
-- **Sign in to Claude**: opens Terminal on `claude auth login`; click **Check again** when you're done.
+- **Your Claude account**: **Sign in…** opens Terminal on `claude auth login`; click **Check again** when you're done.
 
 **Install what's missing** runs the tool steps in order and stops at the first failure. Everything goes into `~/.local/bin`, except the swarm runtime, which since v0.1.51 goes into `~/.yoke/kitchen`: no Homebrew or admin rights needed, and tools you already have (in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin`) are left alone. When every step is ticked, **Choose a folder and open its lead agent…** starts a swarm in that folder and adds it as a project. Since v0.1.55, when this Mac already has a project of your own, the button is **Open** and its name, and setup makes no second one. Setup stays pending until you open a folder or click **Skip**, so quitting partway brings it back at the next launch; with no projects, the empty window has a **Bring your own agents** link. Since v0.1.56, installing the tools starts no agents until you ask. After that, add more projects with **+** beside Projects (see [Projects](https://yoke.is/docs/projects)).
 
