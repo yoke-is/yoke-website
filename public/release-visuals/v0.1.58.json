@@ -1,6 +1,6 @@
 {
   "tag": "v0.1.58",
-  "source": "805434fd6f66d48b4df148956d3d6e31db4ea519",
+  "source": "44d560fa2472b6b0358745cf6a78b0376fcc1b3a",
   "sections": [
     {
       "title": "Start a chat",
@@ -9,7 +9,7 @@
           "text": "New chat is a page where you type who it's for. Press New chat and type a name, a group or a channel; Return adds the top match. With one person, what you said to each other before shows underneath. In a project you host, a message to several people starts one conversation you all share, and picking the same people again goes back to it. The page says who can read it, and the project's agents can read one with several people. In a project you were invited to, each person still gets a direct message of their own. What you typed stays if you look at another view.",
           "demo": {
             "id": "new-chat",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-new-chat.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-new-chat.png",
             "alt": "New chat, with two people in its To field, a name for the conversation and a message written to them",
             "width": 320,
             "height": 180
@@ -24,7 +24,7 @@
           "text": "Yoke tells you in the thread when something you asked for ships. Ask for something in a project's chat, and once the work is out, a message in that thread names you, says what shipped and links to what's new in that release. In a project without releases, it says the work is live or merged, and links to what changed. Invited people are told too. Yoke goes by the pull requests on the finished task, so a task that names none gets no message, and neither does work finished before this update.",
           "demo": {
             "id": "shipped-thread",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-shipped-thread.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-shipped-thread.png",
             "alt": "A thread where Yoke tells the person who asked for something that it is out, with a link to what’s new",
             "width": 320,
             "height": 180
@@ -39,7 +39,7 @@
           "text": "Copy or download a picture right from the chat. Point at a picture in a message for Copy and Download. A message with two or more pictures also has Download all, in its row of buttons. Pictures are saved to your Downloads folder and never replace a file that is there.",
           "demo": {
             "id": "save-pictures",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-save-pictures.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-save-pictures.png",
             "alt": "A message with two pictures, each with Copy and Download, and Download all for the message",
             "width": 320,
             "height": 180
@@ -49,7 +49,7 @@
           "text": "Drop files from Finder on the message box to attach them. Drop one file or several, of any kind that Attach a file takes; before, only PNG pictures worked. A dashed line shows while you hold them over the box, and a file that can't be attached is named with the reason. In a project you were invited to, only pictures can be attached.",
           "demo": {
             "id": "drop-files",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-drop-files.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-drop-files.png",
             "alt": "Three files dropped on the message box, attached to a message, with a dashed line around the box",
             "width": 320,
             "height": 180
@@ -64,7 +64,7 @@
           "text": "Remove another Mac you paired, such as a lost one. In Settings → Macs, each of your other paired Macs has Remove. Yoke asks first and says what happens: that Mac stops receiving your projects, and what it already saved stays on it. To use it again, unpair it and pair it again from that Mac.",
           "demo": {
             "id": "remove-mac",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-remove-mac.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-remove-mac.png",
             "alt": "The question Yoke asks before it removes another of your paired Macs, with what happens to that Mac",
             "width": 320,
             "height": 180
@@ -79,7 +79,7 @@
           "text": "See and change what a report says when your agents don't start. Press File a ticket beside that message, and the report opens with a short list of facts, such as versions and the step that failed, in a box you can edit. What the box shows is what goes with your message, and nothing is sent until you press Send report. It holds no chat, names or log unless you type them in.",
           "demo": {
             "id": "edit-report",
-            "src": "/release-visuals/805434fd6f66d48b4df148956d3d6e31db4ea519/demo-edit-report.png",
+            "src": "/release-visuals/44d560fa2472b6b0358745cf6a78b0376fcc1b3a/demo-edit-report.png",
             "alt": "Report a problem after agents didn’t start, with the facts that will be sent in a box you can edit",
             "width": 320,
             "height": 180
@@ -156,10 +156,6 @@
         },
         {
           "text": "An agent gets a secret link it asked for only after Resume, when you pressed Stop while the link was being made.",
-          "demo": null
-        },
-        {
-          "text": "Late answers in a private channel from Yoke 0.1.34 or earlier go only to the host, also on a Mac that has been updated several times since. The chat says so.",
           "demo": null
         },
         {
