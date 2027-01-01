@@ -19,6 +19,7 @@ tools/          generators: blog.mjs (blog/*.md to public/blog), llms.mjs (llms.
                 handbook.mjs (the Handbook's index and its links between chapters),
                 principles.mjs (the design principles' pages, and the pills on /features that open them),
                 app-ui.mjs (public/app-ui.css from the Yoke app), og.html, and screenshot scripts
+analytics/      a page of its own for a project's members, not part of this Worker ("The analytics page", below)
 blog/           sources of the blog posts kept as files; other posts live in the database (src/blog-posts.js)
 wrangler.toml   the Worker's settings: route, D1 binding, rate limits, variables and schedules
 ```
@@ -53,6 +54,19 @@ Yoke's apps can send anonymous usage events and crash reports through the site t
 A few links are still fixed to `https://yoke.is` in the code: the `SITE` constants in `src/tickets.js` (the support thread links in ticket emails) and `src/logs.js` (log links), `src/changelog-mail.js`, `src/blog-mail.js`, `src/release-mail.js`, `src/changelog.js` and `src/changelog-x.js` (links in emails, posts and the changelog page), the release-visuals address in `src/release-visuals.js`, the trusted invite origins in `src/join.js`, and `SITE_ORIGIN` in `src/identity.js` (the page origin browser sign-ins are pinned to). Change them to your own address.
 
 The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull request. It doesn't deploy anything.
+
+## The analytics page
+
+`analytics/` is a small Worker of its own that shows a project's members how many people visit yoke.is and install and use Yoke for Mac. It reads PostHog on the server and sends the browser a finished page with no script, so the key and the queries never leave the Worker. `/totals.json` on the same address has the same totals for a program to read. Deploying the site doesn't deploy it.
+
+To host it with Yoke, add the `analytics` folder as a product, and save two keys under **Keys**:
+
+- `POSTHOG_READ_KEY`: a personal PostHog key with `query:read` and nothing else.
+- `POSTHOG_PROJECT_ID`: the number of the project the site and the apps send to.
+
+**Keep the page Private.** Yoke lets in only members then, before the Worker runs. The Worker has no sign-in of its own, so if the page is made Public anyone can read the numbers.
+
+Any number of Macs under 5 shows as "fewer than 5", and a part PostHog can't answer says so instead of showing zero. `test/analytics-page.test.mjs` tests it with made-up answers.
 
 ## Usage events from the apps
 
