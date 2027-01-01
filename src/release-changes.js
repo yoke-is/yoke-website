@@ -125,6 +125,14 @@ const CHANGES = {
     "share-social": ["ed09eea0dc1d"],
     "usage-note": ["8666b00631ce"],
   },
+  "v0.1.58": {
+    "new-chat": ["75a7b2c5b43c"],
+    "shipped-thread": ["8d0fb3f400d6"],
+    "save-pictures": ["89bc243af2bf"],
+    "drop-files": ["a4badcca8e29"],
+    "remove-mac": ["6befcc2020bf"],
+    "edit-report": ["ba2c8bf6a8f2"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
