@@ -33,6 +33,12 @@
 .yk .deploy-pulls li { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding: 10px 0; }
 .yk .deploy-pulls li a { color: var(--ink); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
 .yk .deploy-pull-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.yk .deploy-queue-intro { margin: 0 0 8px; color: var(--muted); }
+.yk .deploy-queue ul li { grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; }
+.yk .deploy-queue-place { color: var(--muted); font-variant-numeric: tabular-nums; }
+.yk .deploy-queue-what { display: grid; gap: 4px; min-width: 0; }
+.yk .deploy-queue-name { overflow-wrap: anywhere; }
+.yk .deploy-queue-said { margin: 0; font-size: 12px; }
 .yk .deploy-kw { margin-top: 20px; }
 .yk .deploy-kw > ul { list-style: none; padding: 0; margin: 0; }
 .yk .deploy-kw > ul > li { border-top: 1px solid var(--rule); padding: 14px 0; }
@@ -62,6 +68,12 @@
 .yk .deploy-product-form label { display: grid; gap: 5px; max-width: 320px; }
 .yk .deploy-product-form input, .yk .epic-deploy-target { min-width: 0; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; }
 .yk .deploy-product-folder { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; overflow-wrap: anywhere; }
+.yk .deploy-preview > .worker-keys:first-child h4 { margin-top: 0; }
+.yk .worker-keys ul { list-style: none; padding: 0; margin: 0 0 10px; }
+.yk .worker-keys li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--rule); padding: 6px 0; }
+.yk .worker-keys code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 12px var(--mono, ui-monospace, monospace); }
+.yk .worker-key-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.yk .worker-key-form input { flex: 1 1 160px; min-width: 0; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; }
 .yk .deploy-history { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: 12px; }
 .yk .deploy-history li { border-top: 1px solid var(--rule); padding: 6px 0; overflow-wrap: anywhere; }
 .yk .deploy-view p.deploy-checks { color: var(--ink); overflow-wrap: anywhere; }

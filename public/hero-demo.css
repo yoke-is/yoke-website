@@ -132,7 +132,8 @@
 .hero-window .memory .code { font-family: ui-monospace, "SF Mono", monospace; }
 
 /* The scripted map uses the app's project-plex layout inside the smaller preview viewport. */
-.hero-window .memory .mem-body { grid-template-rows: minmax(0, 65fr) minmax(0, 35fr); }
+.hero-window .memory [data-mem-body="graph"] .mem-history, .hero-window .memory [data-mem-body="timeline"] .mem-graph { display: none; }
+.hero-window .memory .mem-history .saved { width: auto; }
 .hero-window .memory .mem-plex { display: flex; flex: 1; min-height: 0; }
 .hero-window .memory .mem-plex-viewport { flex: 1; min-height: 0; height: 100%; }
 .hero-window .memory .mem-project-plex { position: relative; height: 100%; min-height: 0; min-width: 0; overflow: hidden; }

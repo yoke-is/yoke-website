@@ -59,13 +59,13 @@ In the project’s audit log, on the Owner’s Mac
 
 ## One Concierge, a team of any agents
 
-Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a **Front desk** agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.
+Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. In a project on your Mac, Yoke answers you at once: with the answer when it knows it, or with the name of the agent that has your message.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention) [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
 
 ## Chat, and a board the agents keep
 
-Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together; open one and press the gear beside its name to change which agents it holds. People you invite see the channels they can read; Admins and Collaborators can post in them. Make a group for some of your people, and only you, they and the project’s agents can read what’s said there; type @ and its name to mention everyone in it. **New chat** writes to a channel, a group, or one or more people. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk, or press **+ Epic** or **+ Task** beside the filters to add one yourself. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there. It opens at the newest message, or at the details when the task needs you, and fills the panel. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
+Every task lands on a live board: epics in your order, blocked work, and every chat message that names a card. Add channels beside **General** to keep your messages on each subject together; open one and press the gear beside its name to change which agents it holds. People you invite see the channels they can read; Admins and Collaborators can post in them. Make a group for some of your people, and only you, they and the project’s agents can read what’s said there; type @ and its name to mention everyone in it. **New chat** is a page where you type who it’s for: a channel, a group, or one or more people. Type **@** to find people, agents, chats, epics, tasks, Library items, memories and projects in one menu. Task references link chat to the Board. Click an epic or a card to read it (in a wide window, its status, priority and people sit in a column beside the description), or press ⌘K to jump to any task; ⌘/ lists every [keyboard shortcut](https://yoke.is/docs/chat-and-board#shortcuts). From the Agent-to-agent chat log, cancel a request one agent sent another, or resend one Yoke couldn't confirm was delivered. Each task in progress says when it was last updated, and the **Not updated in** filter keeps only the ones that have gone quiet. **Show** puts epics, tasks or both on the Board. Filter it by size, priority and risk, or press **+ Epic** or **+ Task** beside the filters to add one yourself. Move a card by dragging it or from its **Status**, and **Undo** puts it back. A task’s or epic’s **Discussion** gathers every chat message about it, and you can answer right there: type @ to ask an agent, and see which one has your message. It opens at the newest message, or at the details when the task needs you, and fills the panel. A task’s audit log lists each change to its status, priority or assignee, with who made it and when. A done task says how far its pull request got: **PR open**, **Merged** or **In production**.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower) [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
@@ -81,23 +81,23 @@ Press Listen on a reply, or choose Speak to hear each one as it arrives, every w
 
 ## Pinged only when you're needed
 
-A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. For one project, **Catch up** puts what waits on you, what you’re waiting for and what was decided on one page. Click an item in the Inbox to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
+A banner when a person or an answer needs you; the rest waits in one Inbox for all your projects. For one project, **Catch up** puts what waits on you, what you’re waiting for and what was decided on one page. Click an item in the Inbox to open it as a card that says what it needs and why: its first button is the next step, and **Discuss** lets you ask the project’s lead about it. A project turns red when it needs you, amber when something else blocks a task. Fold the sidebar to its icons and the Inbox becomes a bell with its count. In the Inbox, **Only you can do** lists the steps only you can take, and **Tasks that need you** lists every task waiting on you, in all your projects. **Merge approvals** lists the pull requests waiting for your yes. When something you asked for is out, the Inbox asks whether it worked. Search the Inbox, or filter it by priority or project. Step out and Away copies what needs you to your iMessage.
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
 ## Memory powered by [Sparkle](https://sparkle.ai)
 
-Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Explore findings and saved lessons as short, connected titles in the project map. Click a title to bring its connections into focus and read its details beside the map; Back retraces your path. Memory’s vertical timeline keeps the recorded history below the map. Dismiss a find you don’t want, and undo it if you change your mind.
+Sparkle is a real-time moments API classifier that pulls meaning out of everything your agents and your team do. For projects you turn on, new chat lines go once to Sparkle. Memory has two views. **Timeline** lists what was found and saved, newest first. **Graph** shows it as short, connected titles: click one to bring its connections into focus and read its details beside the map, and Back retraces your path. Filter either by who created a memory. Dismiss a find you don’t want, and undo it if you change your mind.
 
 ## Bring your team in
 
-Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, type **@all** to reach everyone at once, and @mention anyone in the project, Viewers too. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
+Share a project with a secret link or an email invite, which names the project and the role you offer. Teammates chat with your Concierge and see the board. Message one person directly; only the two of you see it, and no agent does. Join several shared projects and stay in all of them. Type @ to write to someone on the Yoke team. React to a message with 👍 or 🎉, type **@all** to reach everyone at once, and @mention anyone in the project, Viewers too. People shows who’s in each project and whose agents are whose, and each person has a page with their roles, their agents and what they shipped. The project’s owner and Admins also see who used it in the last hour. An Admin can bring their own agents, on Claude or Codex. Ask an agent for a secret link to its report, and it makes one that opens that answer alone. Someone who opens an item you shared can ask to join; **Admit** sends them an invite. A message someone you invited sends your agents waits under **Requests to your agents** until you **Approve** it. Pick YOLO in **Settings → Autonomy** and requests go straight to your agents, the Concierge included; a level you pick for one agent still wins. For a project shared on Yoke’s test server, **Move sharing to the live server** moves only its sharing, and everyone you let in keeps their access. Use **Edit profile** to set the name and photo teammates see.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
 ## Humans sketch. Agents build
 
-You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents. A quick sketch goes straight to the chat, or to one or more people as a DM.
+You don’t have to be technical to use Yoke. Invite anyone to sketch with the team, then hand the canvas to agents. A quick sketch goes straight to the chat, or to one or more people as a DM; pick a group to tick everyone in it.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -109,7 +109,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link, for one person or for several.
 
 ## More features
 
@@ -127,6 +127,10 @@ Projects on this Mac and on others over ssh, each with its own light. Open this 
 
 Design principles: [Small teams, large swarms](https://yoke.is/principles/small-teams-large-swarms)
 
+### Start with people
+
+Make a project without agents and invite others. Add yours later, or let someone you invite as an Admin bring theirs.
+
 ### Agents go where you're active
 
 When several projects have work waiting, the next agent goes to the one you've been most active in. Quieter ones still get a turn.
@@ -139,7 +143,7 @@ Each prompt is a tick beside the thread, sized by how much it says. Point at the
 
 ### Pictures in chat
 
-Agents and people see pictures in the thread. Click one to enlarge it, zoom in, or go to the next with the arrows.
+Agents and people see pictures in the thread. Click one to enlarge it, or point at it for Copy and Download.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Every human superpower](https://yoke.is/principles/every-human-superpower)
 
@@ -161,6 +165,22 @@ Replies and agents’ answers open in a named thread beside the chat. Threads, a
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents)
 
+### Follow any thread
+
+Press Follow on a thread you aren’t in, and its new replies show in your Threads. Pin one to keep it at hand.
+
+### An answer at once
+
+In a project on your Mac, Yoke answers when it knows, or says which agent has your message. It runs on your own Claude account.
+
+### Start a chat by name
+
+Type who it’s for. In your own project, several people share one conversation, and the page says who can read it.
+
+### Formatting as you type
+
+Bold, headings and lists show in the message box as you write them. Use the buttons, or a key such as ⌘B.
+
 ### See who said what
 
 Others’ words are larger; agents’ routine answers are gray. In your projects, a Concierge’s reply names the model that wrote it.
@@ -173,6 +193,18 @@ Open an Inbox item and its first button is what it needs: approve, open the pull
 
 Design principles: [Protect human attention](https://yoke.is/principles/protect-human-attention)
 
+### Told when it ships
+
+Ask for something, and Yoke tells you in the same thread when it’s out, with a link to what’s new.
+
+### Agreed times, in your calendar
+
+When people settle on a time, an agent can offer it as a card. Add to my calendar opens it in your calendar app.
+
+### The merge queue, in Ship
+
+See what’s being checked and what waits behind it. Admins can move a pull request to the front, with 10 seconds to undo.
+
 ### Tasks, epics and PRs as pills
 
 Each pill shows its status, priority and size. Click it to open the card or the pull request.
@@ -181,11 +213,11 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Pick the message to open its chat right there.
+Press **Search chats** above the chat, ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.
 
 ### A Library for each project
 
-Keep files, pasted text, links and recordings with the project, ready to hand to an agent.
+Keep files, pasted text, links and recordings with the project, ready to hand to an agent. Follow one up with a note.
 
 ### Labels in the Library
 
@@ -225,7 +257,7 @@ Design principles: [It just works, and it’s yours to change](https://yoke.is/p
 
 ### Attached pictures, full size
 
-A picture you send goes as a tile with its name under it. Click the tile to see it full size, or the name to show it in Finder.
+Drop files from Finder on the message box. A picture goes as a tile with its name; click it to see it full size.
 
 ### Screenshot from any app
 

@@ -121,8 +121,8 @@ test("hero demo: Talk to your swarm is voice first, like the app's composer", ()
 
 test("hero demo: Memory uses the app's header and filter labels", () => {
   assert.match(js, /class="mem-by">Powered by Sparkle/);
-  assert.match(js, /<span class="mem-filter-label">History<\/span><div class="sub-seg mem-filter" role="group" aria-label="History author">/);
-  for (const label of ["All", "People", "Agents"]) assert.ok(js.includes(`>${label}</button>`));
+  assert.match(js, /<div class="modes mem-view-switch" role="group" aria-label="Memory view">.*<select class="mem-who-filter" aria-label="Created by"/);
+  for (const label of ["Timeline", "Graph"]) assert.ok(js.includes(`>${label}</button>`));
 });
 
 test("hero demo: no Coming soon tags, like the pages around it", () => {

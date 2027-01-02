@@ -15,7 +15,7 @@ const SKIP_DIRS = new Set([join(PUBLIC, "vendor")]);
 
 // Fictional examples the pages show on purpose, by file.
 const ALLOWED = {
-  "public/features.html": ["#412"],
+  "public/features.html": ["#412", "#415", "#418"],
   "public/docs/chat-and-board.md": ["yoke-7k2"],
   "public/docs/chat-and-board.html": ["yoke-7k2"],
   "public/llms-full.txt": ["yoke-7k2"],

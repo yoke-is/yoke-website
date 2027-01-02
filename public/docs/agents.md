@@ -14,7 +14,7 @@ The Concierge always stays on the job. It is never retired.
 
 *For builders:*
 
-The Concierge is the project's lead agent. Your chat messages go to it; it breaks the work into tasks on the [Board](https://yoke.is/docs/chat-and-board#board), brings in other agents for them, and replies in the chat. It's shown as "Concierge" unless the project gives it another name. It's never retired, by hand or automatically.
+The Concierge is the project's lead agent. Your chat messages go to it, except those Yoke [answers at once](https://yoke.is/docs/chat-and-board#chat) or hands to another agent (since v0.1.59); it breaks the work into tasks on the [Board](https://yoke.is/docs/chat-and-board#board), brings in other agents for them, and replies in the chat. It's shown as "Concierge" unless the project gives it another name. It's never retired, by hand or automatically.
 
 Besides swarm agents, the Concierge can hand a task to any agent you added from a Plow chat (the `@` names, such as `@grok`) and read its answer, when the project's swarm is on this Mac. Its reply names the agent it asked.
 
@@ -22,7 +22,7 @@ The Concierge can also hand project work to a Plow agent on its own. Yoke record
 
 *For engineers:*
 
-The Concierge is the swarm's **sous**. It's labelled "Concierge" unless the project has a `chief` name set in `projects.json`. Chat messages are delivered to it as swarm tickets (see [Chat](https://yoke.is/docs/chat-and-board#chat)). It's excluded from manual and automatic retirement.
+The Concierge is the swarm's **sous**. It's labelled "Concierge" unless the project has a `chief` name set in `projects.json`. Chat messages that instant replies don't answer or hand to another agent (since v0.1.59) are delivered to it as swarm tickets (see [Chat](https://yoke.is/docs/chat-and-board#chat)). It's excluded from manual and automatic retirement.
 
 For a Concierge whose swarm is on this Mac, each message's preamble lists the Plow-chat agents (`@alias: chat cht_…`) and the `plow` command that reaches them, quoted for the shell and with `PLOW_HOME` when Yoke has one set. A task is written to a file and sent on stdin with `plow chat send`; the answer is read with `plow chat read` (JSON, newest first, its own messages marked outbound). A send is tried once, so on exit 5 the Concierge reads the chat before sending again. The block is left out for a swarm on another Mac, for a message from someone invited to the project, and when no agents are set up or `plow` isn't found.
 
@@ -39,7 +39,7 @@ The other AI helpers in a project are listed under **Agents in** your project's 
 
 Point at the icon to see why it has that colour. Click an agent to open its row: you see its task, what it's doing and, if it isn't yours, whose agent it is. Click the icon or the arrow to close the row again. While it's open, click the name to give the agent a friendlier one.
 
-If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder.
+If a project's agents aren't running and Yoke can't restart them safely, the panel and the chat say so. Since v0.1.45, **File a ticket** there reports it to Yoke's support, and **Troubleshoot in Claude Code** gives you one text to copy and paste into Claude Code in Terminal, opened in your project's folder. Since v0.1.58, when Yoke tried to start them and couldn't, the ticket opens with a short list of facts, such as versions and the step that failed, in a box you can edit. What the box shows is what goes with your message, and nothing is sent until you press **Send report**. It holds no chat, names or log unless you type them in.
 
 If you have more than one Mac, the panel lists you, then **This Mac**, then your other Macs. Since v0.1.46 it keeps that order when a project's agents aren't running, with the message about it under **This Mac**. In a project with jobs turned on, press **All agents** to see that list.
 
@@ -160,6 +160,8 @@ Added in v0.1.21: see what agents are told at each level, and put it in your own
 **Settings → Autonomy** sets how much your agents do before they ask you. Drag the slider to one of its five levels, then click **Save autonomy**. A level you didn't save isn't kept. Text you typed in Settings is, since v0.1.44: it's still there after you leave Settings or restart Yoke. Where text needs saving, a note says it isn't saved yet, with **Discard** to go back to what's saved. Yoke never keeps an unsaved password or key.
 
 At every level, an agent you write to in your own project is told to look things up itself (since v0.1.47): a console, a status page, a log or a setting, with the access it has and without changing anything there. If it needs you to sign in, it asks for only that.
+
+At **Senior** and **YOLO**, Yoke also clears away the build files of finished work once a day (since v0.1.56). It keeps any work it can't check, and leaves source files alone. **Settings → Disk space** shows whether that's on and what it cleared on each Mac. Stop ends it.
 
 The five levels:
 
@@ -355,11 +357,15 @@ The Owner checks once a minute and moves at most one agent per check; **Move pau
 
 While an agent works, its open row shows the one line on its screen that says so, such as `✻ Thinking… (2m 10s)`, without the keyboard hints. Click that line to open its **Live view**: you see exactly what the agent sees, updated every couple of seconds. You can type a line to it and press `Return`, or paste an image. With no working line (done, idle, or waiting at a prompt), the row shows its task or state instead, and a row with nothing to show yet says **Show the live screen**.
 
+When an agent stops at a question on its screen, the Live view shows the question under the screen with a button for each answer (since v0.1.59). Press one and Yoke presses it for you, if the agent is still asking that. A question that takes several answers has no buttons: use the terminal button, below.
+
 To work in the agent's own terminal, for example to answer something on its screen yourself, click the terminal button next to the X at the top of the Live view. Yoke opens a new tab in the project's terminal drawer, named after the agent, already connected to it, and closes the Live view so you're looking at the terminal. To leave the agent's terminal, press `Ctrl`-`b`, then `d`. If it can't open the terminal, the Live view stays open and a note under the screen says why. Other commands Yoke offers to run (from a chat reply, for example) are still only pasted: you press `Return` for those. People invited to a room don't get this button.
 
 *For engineers:*
 
 An agent row's line is the lowest status line on the agent's screen: a spinner word ending in `…` (Claude Code) or Codex's `Working (…)` with its interrupt hint. Key hints are dropped and secrets on the line are hidden; bulleted prose with a time in brackets isn't taken for a status. The Live view polls `kitchen peek` every 2 s. Typing sends `kitchen type` plus Enter; a pasted image is sent as a file path. The screen no longer ends in the swarm runtime's status line.
+
+Since v0.1.59, a question on an agent's screen has its options as buttons in the Live view. While one shows, Yoke reads that screen every 5 seconds, and it reads it again before a press: if the question has gone, nothing is pressed and the view says so. A question with several answers, or one whose start is off the screen, has no buttons.
 
 The terminal button asks the core for the line when you click: `kitchen attach --kitchen <kitchen> -- <agent>`, using the swarm runtime's full path on the agent's Mac (sshd's PATH has no `~/.local/bin`), and for an agent on another Mac `ssh -t -- <host> '…'` with the remote command as one quoted argument. Every word is quoted for `sh`; a host, swarm, path or agent name with a line break or other control character is refused, since a pasted newline would run the line. Each attach line opens a fresh tab of its own, titled with the agent's name, and is written to the terminal with a carriage return, so it runs at once; the tab gets focus and the Live view closes. Nothing else is pasted into that tab later. If the line can't be built (the swarm runtime isn't available on that Mac) or the write fails, the new tab is closed, the Live view stays open and the note under the screen says why. Command blocks from chat still paste without Return.
 
@@ -377,7 +383,7 @@ When an agent's job is done, you can send it home: open its **⋯** menu and cli
 
 *For newcomers:*
 
-Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Point at an idle agent to see how long it has left: its picture turns into a thin ring that empties as time runs out, and its row says something like **1 min until retired**, with **Retire now** beside it if you'd rather not wait.
+Agents that sit idle with nothing to do retire by themselves after 2 minutes, so they don't pile up. Yoke keeps one that has a job running, a task in progress or an open pull request. Reviewers, and agents with no set role, get 2 hours. Open an idle agent's **⋯** menu to see how long it has left, such as **1 min until retired**. If you'd rather not wait, choose **Retire** there.
 
 Want to keep an idle agent? Choose **Keep** in its **⋯** menu. It stays until you choose **Auto-retire** there. An agent you add yourself is kept from the start.
 
@@ -385,7 +391,7 @@ To change the time, turn this off, or choose which projects it covers, open **Se
 
 *For builders:*
 
-Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. Hovering an idle agent swaps its icon for a countdown ring with the time left in it, and shows "… until retired" (h, then min, then sec) beside **Retire now**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
+Since v0.1.35, an agent idle with nothing queued is retired after 2 minutes (or choose 1, 2, 4 or 8 hours in **Settings → Idle agents**). Reviewers and agents with no set role get at least 2 hours. Each project is on or off there: the ones already on your Mac when you updated start on, and later ones and those on other Macs start off. An agent with a job still running, a task in progress or an open pull request is kept, as is one Yoke can't check. An idle agent's ⋯ menu shows "… until retired" (h, then min, then sec) and **Retire**, which doesn't ask. While it counts, **Keep** in the ⋯ menu pins the agent; **Auto-retire** there unpins it. Agents you add with **Add agents** start out kept. The clock restarts whenever the agent picks up work. While [automatic staffing](https://yoke.is/docs/agents#staffing) is on, the agents it added follow its rules instead and show no countdown.
 
 *For engineers:*
 

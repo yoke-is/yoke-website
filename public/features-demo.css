@@ -59,8 +59,6 @@
 
 .yk.frame-agents { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 380px; }
 .frame-agents .live-view { position: relative; top: auto; width: auto; box-shadow: none; z-index: auto; }
-.yk .agent:focus-visible .mark .count { display: flex; }
-.yk .agent:focus-visible .mark:has(.count) .kind { visibility: hidden; }
 
 .yk.frame-mini { height: 230px; }
 /* A demo with messages grows until its last one shows. */
@@ -242,3 +240,20 @@
 .yk.frame-library-labels .lib-actions { display: none; }
 .yk.frame-library-open .library { padding: 14px; }
 .yk.frame-library-open .library .lib-items.normal { grid-template-columns: minmax(0, 1fr); }
+
+/* Newer cards: each shows one part of the app, in the middle of its frame. */
+.yk.frame-follow, .yk.frame-new-chat, .yk.frame-format, .yk.frame-no-agents { height: auto; min-height: 230px; }
+.frame-follow .side-panel { position: static; width: 100%; max-width: none; border: 0; box-shadow: none; }
+.frame-follow button, .frame-new-chat button, .frame-format button, .frame-no-agents button, .frame-steps button { cursor: default; }
+.frame-follow .side-panel-body p { margin: 0; }
+.frame-new-chat .new-chat-page { padding: 16px; overflow: visible; }
+.yk.frame-format, .yk.frame-no-agents { display: flex; flex-direction: column; justify-content: center; }
+.frame-format { padding: 16px; }
+.frame-format .vc-text { min-height: 84px; }
+.frame-no-agents { padding: 24px; }
+.frame-steps .thread { padding: 16px; }
+/* The Ship tab's merge queue, without the rest of its tab. */
+.yk.frame-queue { height: auto; min-height: 230px; }
+.frame-queue .deploy-view { padding: 16px; }
+.frame-queue .deploy-pulls { margin-top: 0; }
+.frame-queue button { cursor: default; }

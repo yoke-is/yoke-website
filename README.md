@@ -48,7 +48,7 @@ The generated files are committed. After you edit their sources, rebuild them wi
 5. Visitor stats use PostHog through the Worker's `/ph` proxy, with no cookies and no storage in the browser. Unique visitors are counted by an id made for one day from the visitor's address and browser name (`src/visitor.js`); the secret behind it is deleted when the day ends. Put your own project token in `public/analytics.js`, or remove that file's `<script>` tags to turn stats off.
 6. Deploy with `npx wrangler@4 deploy`.
 
-Yoke's apps can send anonymous usage events through the site too (below). That is off until `POSTHOG_PROJECT_KEY` in `wrangler.toml` holds your project token.
+Yoke's apps can send anonymous usage events and crash reports through the site too (below). That is off until `POSTHOG_PROJECT_KEY` in `wrangler.toml` holds your project token.
 
 A few links are still fixed to `https://yoke.is` in the code: the `SITE` constants in `src/tickets.js` (the support thread links in ticket emails) and `src/logs.js` (log links), `src/changelog-mail.js`, `src/blog-mail.js`, `src/release-mail.js`, `src/changelog.js` and `src/changelog-x.js` (links in emails, posts and the changelog page), the release-visuals address in `src/release-visuals.js`, the trusted invite origins in `src/join.js`, and `SITE_ORIGIN` in `src/identity.js` (the page origin browser sign-ins are pinned to). Change them to your own address.
 
@@ -70,10 +70,29 @@ The `Test` workflow in `.github/workflows/test.yml` runs the tests on every pull
 
 - Every event, field and value has to be on the lists in `src/app-events.js`. `id` is a random version 4 UUID made for that install, in lower case. `at` is on the hour, at most 8 days old and at most a day ahead.
 - `feature` is one of `FEATURES` there, a list for each app. To count something new, add its word and deploy the site before the app sends it: until then one new word gets the whole batch refused.
+- A crash of Yoke for Mac comes as a batch of its own, with one `app_crash` event and an `id` made for that report alone (below). The app sends each one at a random time, apart from its counts and from other reports: PostHog stores when an event arrives, so ones sent together could be matched. `at` is noon UTC of its day.
 - A batch holds at most 300 events and 64 KiB. An app with more sends it in parts.
 - `202 {"ok": true}`: PostHog has the batch.
 - `400 {"ok": false, "error": "not_on_the_list"}`: the whole batch was refused and nothing was passed on. The app drops it.
 - `429` (more than 20 batches a minute from one address) and `503` (no token, no rate limiter, or PostHog didn't take it): the app keeps the batch and tries again later.
+
+A crash report, with every field it needs:
+
+```json
+{
+  "v": 1, "source": "mac", "id": "5b0c9f0e-3d5a-4c7e-9a41-0f6d2b8e7c13", "app": "0.1.57", "os": "27", "chip": "arm64",
+  "events": [{
+    "event": "app_crash", "at": "2027-01-12T12:00:00Z", "kind": "panic", "ended_app": true, "main_thread": false,
+    "macos": "27.3.1", "model": "Mac16,11", "build": "9E87C022-64DD-3028-81A4-D0AA2027218B",
+    "stack": [18350212, 18349004, 9120448, 771320], "test": false
+  }]
+}
+```
+
+- `kind` is `panic`, `segv`, `bus`, `ill`, `trap`, `fpe` or `abrt`. `build` is the program's build id in capitals, as `dwarfdump --uuid` prints it.
+- `stack` holds at most 64 positions in Yoke's own program, in bytes from its start, the crash first; it may be empty. Each is a return address: PostHog looks up the byte before it, so an app that has the exact address of a fault adds 1.
+- `model` has to start with one of the names Apple uses, listed in `src/app-events.js`. If Apple makes a new one, add it there first.
+- It goes to PostHog as an `$exception` event (`exception` in `src/app-events.js`), where the symbol file uploaded for that `build` turns the positions into names.
 
 ## Log links
 

@@ -23,7 +23,7 @@ test('hero Memory uses the current project map and unified history structure', a
   for (const hook of ['mem-map', 'mem-project-plex', 'mem-history', 'mem-timeline', 'mem-redaction']) {
     assert.ok(hero.includes(`class="${hook}"`), hook);
   }
-  assert.ok(hero.includes('class="sub-bar mem-head"') && hero.includes('class="sub-seg mem-filter"'), 'mem-head and mem-filter are sub-bar parts');
+  assert.ok(hero.includes('class="sub-bar mem-head"') && hero.includes('class="modes mem-view-switch"'), 'mem-head is a sub-bar, and Memory has its view switch');
 });
 
 test('demo app bars use the current app class', async () => {
