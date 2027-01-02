@@ -41,10 +41,10 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
       items: document.querySelectorAll("#queue-list li, #ticket-thread li").length })`);
 
     await open("tok-eve");
-    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
+    assert.deepEqual(await shown(), { note: "The support queue is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
     await evaluate(`location.hash = "#t${waiting}"`);
     await sleep(200);
-    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 }, "a ticket link shows nothing either");
+    assert.deepEqual(await shown(), { note: "The support queue is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 }, "a ticket link shows nothing either");
 
     await open();
     assert.equal((await shown()).note, "Sign in with your Yoke account, then open yoke.is/admin again.");
@@ -90,7 +90,7 @@ test("admin page: a member works the queue; anyone else sees a refusal and no ti
     s.db.prepare("DELETE FROM cs_members WHERE handle = ?1").run(mark);
     await evaluate(`location.hash = "#t${answered}"`);
     await until(`document.getElementById("admin-status").textContent.includes("customer success group")`, "the refusal");
-    assert.deepEqual(await shown(), { note: "This page is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
+    assert.deepEqual(await shown(), { note: "The support queue is for Yoke's customer success group, and your account isn't in it.", queue: false, ticket: false, items: 0 });
 
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     s.db.prepare("INSERT INTO cs_members (handle, issuer, user_id, name, added_at) VALUES (?1, 'https://clerk.yoke.is', 'user_mark', 'Mark', '2026-12-21')").run(mark);

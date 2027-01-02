@@ -40,7 +40,7 @@
     thread.replaceChildren();
     if (error === "sign_in_required") return signInNote();
     note.textContent = error === "not_a_member"
-      ? "This page is for Yoke's customer success group, and your account isn't in it."
+      ? "The support queue is for Yoke's customer success group, and your account isn't in it."
       : "The support queue isn't available right now. Try again in a minute.";
   };
 
@@ -59,6 +59,28 @@
     const body = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 403) refuse(body.error || "unavailable");
     return { status: r.status, ...body };
+  }
+
+  // Whether this account may work on the blog, as the server answers it. Apart from the queue: most people
+  // who may do one may not do the other, so a no here leaves the queue alone, and the other way round.
+  async function showBlogAccess() {
+    const line = $("blog-access");
+    line.textContent = "Blog: checking your GitHub access…";
+    let answer = {};
+    try {
+      const token = await clerk.session?.getToken();
+      const r = await fetch("/api/blog/me", { headers: { authorization: `Bearer ${token}` } });
+      answer = await r.json();
+    } catch { /* said below as not known */ }
+    if (answer.ok) line.textContent = `Blog: yes, you can work on it, as ${answer.login} on GitHub.`;
+    else if (answer.error === "not_a_contributor") line.textContent = "Blog: no, you can't work on it. The GitHub account connected to your Yoke account doesn't have write access to yoke-is/yoke.";
+    else if (answer.error === "github_not_linked") {
+      const a = document.createElement("a");
+      a.href = "/sign-in/connect-github?from=admin";
+      a.textContent = "Connect GitHub";
+      line.replaceChildren("Blog: no, you can't work on it. Your Yoke account has no GitHub account connected. ", a);
+    } else if (answer.error === "sign_in_required") line.textContent = "Blog: no, your sign-in has ended. Sign in again.";
+    else line.textContent = "Blog: couldn't check whether you can work on it. Reload this page in a minute.";
   }
 
   const ticketId = () => (/^#t(\d+)$/.exec(location.hash) || [])[1] || null;
@@ -205,6 +227,7 @@
       return refuse("unavailable");
     }
     if (!clerk.session) return refuse("sign_in_required");
+    showBlogAccess();
     route();
   });
 })();
