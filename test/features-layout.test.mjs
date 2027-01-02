@@ -22,7 +22,7 @@ test('Features grid and its demos fit phone, tablet and desktop viewports', {ski
           cards: [...grid.querySelectorAll('.mini')].map(card => ({ id: card.id, width: card.getBoundingClientRect().width,
             frame: card.querySelector('.demo-host').shadowRoot.querySelector('.yk-frame').getBoundingClientRect().width })) };
       })()`);
-      assert.equal(layout.cards.length, 42);
+      assert.equal(layout.cards.length, 44);
       assert.equal(layout.viewport, width, 'Chrome applied the requested viewport');
       assert.ok(layout.page <= layout.client + 1, `${width}px viewport: page is ${layout.page}px, client is ${layout.client}px`);
       for (const card of layout.cards) {

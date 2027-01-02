@@ -14,7 +14,7 @@ The Concierge always stays on the job. It is never retired.
 
 *For builders:*
 
-The Concierge is the project's lead agent. Your chat messages go to it; it breaks the work into tasks on the [Board](https://yoke.is/docs/chat-and-board#board), brings in other agents for them, and replies in the chat. It's shown as "Concierge" unless the project gives it another name. It's never retired, by hand or automatically.
+The Concierge is the project's lead agent. Your chat messages go to it, except those Yoke [answers at once](https://yoke.is/docs/chat-and-board#chat) or hands to another agent (since v0.1.59); it breaks the work into tasks on the [Board](https://yoke.is/docs/chat-and-board#board), brings in other agents for them, and replies in the chat. It's shown as "Concierge" unless the project gives it another name. It's never retired, by hand or automatically.
 
 Besides swarm agents, the Concierge can hand a task to any agent you added from a Plow chat (the `@` names, such as `@grok`) and read its answer, when the project's swarm is on this Mac. Its reply names the agent it asked.
 
@@ -22,7 +22,7 @@ The Concierge can also hand project work to a Plow agent on its own. Yoke record
 
 *For engineers:*
 
-The Concierge is the swarm's **sous**. It's labelled "Concierge" unless the project has a `chief` name set in `projects.json`. Chat messages are delivered to it as swarm tickets (see [Chat](https://yoke.is/docs/chat-and-board#chat)). It's excluded from manual and automatic retirement.
+The Concierge is the swarm's **sous**. It's labelled "Concierge" unless the project has a `chief` name set in `projects.json`. Chat messages that instant replies don't answer or hand to another agent (since v0.1.59) are delivered to it as swarm tickets (see [Chat](https://yoke.is/docs/chat-and-board#chat)). It's excluded from manual and automatic retirement.
 
 For a Concierge whose swarm is on this Mac, each message's preamble lists the Plow-chat agents (`@alias: chat cht_…`) and the `plow` command that reaches them, quoted for the shell and with `PLOW_HOME` when Yoke has one set. A task is written to a file and sent on stdin with `plow chat send`; the answer is read with `plow chat read` (JSON, newest first, its own messages marked outbound). A send is tried once, so on exit 5 the Concierge reads the chat before sending again. The block is left out for a swarm on another Mac, for a message from someone invited to the project, and when no agents are set up or `plow` isn't found.
 
@@ -357,11 +357,15 @@ The Owner checks once a minute and moves at most one agent per check; **Move pau
 
 While an agent works, its open row shows the one line on its screen that says so, such as `✻ Thinking… (2m 10s)`, without the keyboard hints. Click that line to open its **Live view**: you see exactly what the agent sees, updated every couple of seconds. You can type a line to it and press `Return`, or paste an image. With no working line (done, idle, or waiting at a prompt), the row shows its task or state instead, and a row with nothing to show yet says **Show the live screen**.
 
+When an agent stops at a question on its screen, the Live view shows the question under the screen with a button for each answer (since v0.1.59). Press one and Yoke presses it for you, if the agent is still asking that. A question that takes several answers has no buttons: use the terminal button, below.
+
 To work in the agent's own terminal, for example to answer something on its screen yourself, click the terminal button next to the X at the top of the Live view. Yoke opens a new tab in the project's terminal drawer, named after the agent, already connected to it, and closes the Live view so you're looking at the terminal. To leave the agent's terminal, press `Ctrl`-`b`, then `d`. If it can't open the terminal, the Live view stays open and a note under the screen says why. Other commands Yoke offers to run (from a chat reply, for example) are still only pasted: you press `Return` for those. People invited to a room don't get this button.
 
 *For engineers:*
 
 An agent row's line is the lowest status line on the agent's screen: a spinner word ending in `…` (Claude Code) or Codex's `Working (…)` with its interrupt hint. Key hints are dropped and secrets on the line are hidden; bulleted prose with a time in brackets isn't taken for a status. The Live view polls `kitchen peek` every 2 s. Typing sends `kitchen type` plus Enter; a pasted image is sent as a file path. The screen no longer ends in the swarm runtime's status line.
+
+Since v0.1.59, a question on an agent's screen has its options as buttons in the Live view. While one shows, Yoke reads that screen every 5 seconds, and it reads it again before a press: if the question has gone, nothing is pressed and the view says so. A question with several answers, or one whose start is off the screen, has no buttons.
 
 The terminal button asks the core for the line when you click: `kitchen attach --kitchen <kitchen> -- <agent>`, using the swarm runtime's full path on the agent's Mac (sshd's PATH has no `~/.local/bin`), and for an agent on another Mac `ssh -t -- <host> '…'` with the remote command as one quoted argument. Every word is quoted for `sh`; a host, swarm, path or agent name with a line break or other control character is refused, since a pasted newline would run the line. Each attach line opens a fresh tab of its own, titled with the agent's name, and is written to the terminal with a carriage return, so it runs at once; the tab gets focus and the Live view closes. Nothing else is pasted into that tab later. If the line can't be built (the swarm runtime isn't available on that Mac) or the write fails, the new tab is closed, the Live view stays open and the note under the screen says why. Command blocks from chat still paste without Return.
 

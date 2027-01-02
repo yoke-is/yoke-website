@@ -252,3 +252,8 @@
 .frame-format .vc-text { min-height: 84px; }
 .frame-no-agents { padding: 24px; }
 .frame-steps .thread { padding: 16px; }
+/* The Ship tab's merge queue, without the rest of its tab. */
+.yk.frame-queue { height: auto; min-height: 230px; }
+.frame-queue .deploy-view { padding: 16px; }
+.frame-queue .deploy-pulls { margin-top: 0; }
+.frame-queue button { cursor: default; }
