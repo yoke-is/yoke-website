@@ -42,6 +42,8 @@ Changed in v0.1.56: **Settings → Macs** holds the Macs paired with your accoun
 
 Added in v0.1.58: **Remove** another Mac you paired.
 
+Changed in v0.1.59: **Add a Mac** puts the Yoke app there too.
+
 *For newcomers and builders:*
 
 A swarm is a project's Concierge and agents, working together on one Mac. **Settings → Macs** lists the other Macs your projects run on, and says **Can't reach** under one that doesn't answer. Open its project to see why and to try again.
@@ -49,6 +51,8 @@ A swarm is a project's Concierge and agents, working together on one Mac. **Sett
 **Macs paired with your account**, in the same place, lists each Mac paired with your Yoke account, and whether it's online or when it was last seen. You can pair or unpair the Mac you're using there; pairing asks for Touch ID or your password. Since v0.1.58 each of your other paired Macs has **Remove**, for one you lost, say. Yoke asks first. That Mac stops receiving your projects, but what it already saved stays on it. To use it again, unpair it and pair it again from that Mac. See [what a paired Mac sends](https://yoke.is/docs/privacy#network).
 
 To have agents work on another Mac, click **Add a Mac**. Pick it from the Macs Yoke finds on your network, or click **Type its address instead**. Choose the project's folder on that Mac, name its swarm and click **Check this Mac**. Yoke installs the tools it needs, walks you through the sign-ins and starts the agents there.
+
+Setup also puts the latest Yoke app in that Mac's Applications folder if it has none (since v0.1.59). Yoke doesn't open it, and leaves a Yoke already there as it is. It needs an Apple silicon Mac with macOS 13 or later. If the app can't be added, the agents still start; get it from yoke.is on that Mac.
 
 Yoke doesn't find it? On that Mac, open **System Settings → General → Sharing** and turn on **Remote Login**, then click **Look again**. There's more under [Projects on another Mac](https://yoke.is/docs/projects#remote).
 

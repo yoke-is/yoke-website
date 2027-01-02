@@ -14,7 +14,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.58\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.59\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -141,7 +141,7 @@ test('privacy names the check for support tickets in the Inbox, and the upload t
 test('privacy says, at every reading level, what the relay keeps when you open a product with a link', async () => {
  const privacy = await read('docs/privacy.html');
  assert.match(privacy, /data-level="novice builder engineer">\s*<p>You also sign in to open a private product[^<]* keeps your account id and when you used the link until that person removes the link or takes the product down/);
- assert.match(privacy, /Only signed-in people in the project can open the address, unless [^.]* or give someone a one-time link to it/);
+ assert.match(privacy, /Only signed-in people in the project can open the address, unless [^.]* or give someone a secret link to it/);
 });
 
 test('0.1.14 docs describe the Memory key fallback and the new controls as shipped', async () => {
@@ -333,18 +333,18 @@ test('every page that says who can open a deploy preview says a new one is for t
  assert.match(await read('docs/multiplayer.html'), /deploy preview<\/a> while it's <strong>Permissioned<\/strong>/);
 });
 
-test('every page that says who can open a private product names the one-time link, at every reading level', async () => {
+test('every page that says who can open a private product names the secret link, at every reading level', async () => {
  const chat = await read('docs/chat-and-board.html');
  const views = chat.split('<h2 id="views">')[1].split('<h2 ')[0];
  const [novice, builder] = ['novice', 'builder engineer'].map(level => views.split(`data-level="${level}">`)[1].split('</div>')[0]);
- assert.match(novice, /<strong>Secret link<\/strong> asks who it's for, then <strong>Copy link<\/strong>[^.]*\. They sign in to Yoke to open it\. Each link works once, for 7 days and for that product only/);
- assert.match(novice, /Only signed-in people in the project, and anyone you give a one-time link from Use, can open the address/);
- assert.match(builder, /<strong>Secret link<\/strong> asks who it's for, then <strong>Copy link<\/strong> makes the link and copies it\..*A link works once, for 7 days/);
+ assert.match(novice, /<strong>Secret link<\/strong> asks who it's for, then <strong>Copy link<\/strong>[^.]*\. They sign in to Yoke to open it\. A link for <strong>One person<\/strong> works once, for 7 days and for that product only/);
+ assert.match(novice, /Only signed-in people in the project, and anyone you give a secret link from Use, can open the address/);
+ assert.match(builder, /<strong>Secret link<\/strong> asks who it's for, then <strong>Copy link<\/strong> makes the link and copies it\..*A link for <strong>One person<\/strong> works once, for 7 days/);
  assert.match(builder, /until you <strong>Remove<\/strong> the link or take the product down/);
- assert.match(builder, /once they sign in to Yoke, and anyone you give a one-time link from Use/);
+ assert.match(builder, /once they sign in to Yoke, and anyone you give a secret link from Use/);
  assert.match(views, /Added in v0\.1\.23: <strong>Add people<\/strong>/);
- assert.match(await read('docs/multiplayer.html'), /give them a one-time link to the product instead, from <a href="\/docs\/chat-and-board#views">Use<\/a>/);
- for (const md of ['docs/chat-and-board.md', 'docs/multiplayer.md']) assert.match(await read(md), /one-time link/);
+ assert.match(await read('docs/multiplayer.html'), /give them a secret link to the product instead, from <a href="\/docs\/chat-and-board#views">Use<\/a>/);
+ for (const md of ['docs/chat-and-board.md', 'docs/multiplayer.md']) assert.match(await read(md), /secret link/);
 });
 
 test("the agents' chat log opens beside the Agents heading, not from the chat", async () => {
@@ -537,7 +537,7 @@ test("the docs follow what v0.1.53 changed", async () => {
 
 test("the docs follow what v0.1.52 changed", async () => {
  const says = {
-  "docs.html": [/current release, v0\.1\.58/],
+  "docs.html": [/current release, v0\.1\.59/],
   "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
   "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
   "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
@@ -567,7 +567,7 @@ test("the docs follow what v0.1.51 changed", async () => {
 
 test("the docs follow what v0.1.50 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.58 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.58</, /What's new in 0\.1\.58</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "features.html": [/Yoke v0\.1\.59 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.59</, /What's new in 0\.1\.59</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
@@ -991,4 +991,19 @@ test('the privacy page says how the hosted-page count uses an address, and which
  assert.match(plain, /The count uses your network address briefly, to limit requests and make the code, and leaves it out of what PostHog gets/);
  assert.match(engineer, /uses the IP address briefly, to limit requests and make that HMAC, and leaves it out of the event/);
  assert.match(engineer, /a request with <code>DNT: 1<\/code> or <code>Sec-GPC: 1<\/code> isn't counted/);
+});
+
+test('v0.1.59 is in the docs where a reader looks for it, and what it replaced is gone', async () => {
+ const chat = await read('docs/chat-and-board.html');
+ const section = (html, id) => html.split(`<h2 id="${id}">`)[1].split('<h2 ')[0];
+ assert.match(section(chat, 'chat'), /Yoke answers you at once \(since v0\.1\.59\)[\s\S]*Search chats[\s\S]*Move to channel/);
+ assert.match(section(chat, 'views'), /Several people[\s\S]*Jump queue/);
+ assert.match(section(chat, 'library'), /Add files/);
+ // What an instant reply sends, and to whom, is on the privacy page, with the way to end it.
+ const network = section(await read('docs/privacy.html'), 'network');
+ assert.match(network, /the messages you write go to Anthropic under your own Claude account/);
+ assert.match(network, /turning off <strong>AI Enabled<\/strong> ends it/);
+ // The app no longer offers a Front desk agent, and everyone let in has a Ship tab for the merge queue.
+ for (const file of ['features.html', 'features.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /Front desk/, file);
+ assert.doesNotMatch(chat, /no Ship, Use, People or Memory|send each link to one person/);
 });

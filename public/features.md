@@ -59,7 +59,7 @@ In the project’s audit log, on the Owner’s Mac
 
 ## One Concierge, a team of any agents
 
-Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a **Front desk** agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.
+Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. In a project on your Mac, Yoke answers you at once: with the answer when it knows it, or with the name of the agent that has your message.
 
 Design principles: [Humans and agents, each at their best](https://yoke.is/principles/humans-and-agents) [Protect human attention](https://yoke.is/principles/protect-human-attention) [It just works, and it’s yours to change](https://yoke.is/principles/it-just-works)
 
@@ -109,7 +109,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link that works once.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link, for one person or for several.
 
 ## More features
 
@@ -169,6 +169,10 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 Press Follow on a thread you aren’t in, and its new replies show in your Threads. Pin one to keep it at hand.
 
+### An answer at once
+
+In a project on your Mac, Yoke answers when it knows, or says which agent has your message. It runs on your own Claude account.
+
 ### Start a chat by name
 
 Type who it’s for. In your own project, several people share one conversation, and the page says who can read it.
@@ -197,6 +201,10 @@ Ask for something, and Yoke tells you in the same thread when it’s out, with a
 
 When people settle on a time, an agent can offer it as a card. Add to my calendar opens it in your calendar app.
 
+### The merge queue, in Ship
+
+See what’s being checked and what waits behind it. Admins can move a pull request to the front, with 10 seconds to undo.
+
 ### Tasks, epics and PRs as pills
 
 Each pill shows its status, priority and size. Click it to open the card or the pull request.
@@ -205,7 +213,7 @@ Design principles: [Protect human attention](https://yoke.is/principles/protect-
 
 ### Find any chat message
 
-Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.
+Press **Search chats** above the chat, ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.
 
 ### A Library for each project
 

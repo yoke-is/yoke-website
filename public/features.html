@@ -131,7 +131,7 @@
     <section class="fband wrap feature" id="concierge" aria-labelledby="f-concierge">
       <div class="feature-head">
         <h2 id="f-concierge">One Concierge, a team of <span class="accent">any</span> agents</h2>
-        <p>Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. Choose a <strong>Front desk</strong> agent to take your messages first: it answers quick questions itself or hands them to a helper, so they don’t wait behind the lead.</p>
+        <p>Tell the Concierge what you want. It brings in Claude Code, Codex or Gemini agents, asks Grok through your Plow chats, hands out the work and reports back. In a project on your Mac, Yoke answers you at once: with the answer when it knows it, or with the name of the agent that has your message.</p>
         <p class="serves"><span class="visually-hidden">Design principles: </span><a href="/principles/humans-and-agents">Humans and agents, each at their best</a> <a href="/principles/protect-human-attention">Protect human attention</a> <a href="/principles/it-just-works">It just works, and it’s yours to change</a></p>
       </div>
       <figure class="demo">
@@ -438,7 +438,7 @@
     <section class="fband wrap" id="deploy" aria-labelledby="f-deploy">
       <div class="feature-head">
         <h2 id="f-deploy">Deploy what you <span class="accent">built</span></h2>
-        <p>The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find <strong>Deploy</strong> to put it online. A preview opens for the people in your project; its <strong>Access</strong> can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link that works once.</p>
+        <p>The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find <strong>Deploy</strong> to put it online. A preview opens for the people in your project; its <strong>Access</strong> can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link, for one person or for several.</p>
       </div>
       <figure class="demo">
         <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css"><link rel="stylesheet" href="/deploy-demo.css">
@@ -612,6 +612,16 @@
           </div>
 </template></div>
         </article>
+        <!-- instant replies -->
+        <article class="mini" id="instant-replies" aria-labelledby="f-instant-replies">
+          <h3 id="f-instant-replies">An answer at once</h3>
+          <p>In a project on your Mac, Yoke answers when it knows, or says which agent has your message. It runs on your own Claude account.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
+<div class="yk yk-frame frame-mini frame-steps" role="img" aria-label="Ana asks when the crawl runs and is answered the same minute; she then asks why search is slow, and is told that the agent ranker has her message">
+            <div class="thread"><div class="col"><div class="msg spoken me"><div class="who"><span class="member-avatar msg-face" aria-hidden="true">AL</span><b>Ana Lee</b><span>you</span><span class="who-at">11:01</span></div><div class="bubble">When does the next crawl run?</div></div><div class="msg spoken"><div class="who"><span class="kind msg-face" aria-hidden="true"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span><b>Concierge</b><span class="who-at">11:01</span></div><p>Tonight at 2.</p></div><div class="msg spoken me"><div class="who"><span class="member-avatar msg-face" aria-hidden="true">AL</span><b>Ana Lee</b><span>you</span><span class="who-at">11:02</span></div><div class="bubble">Search feels slow. Can someone find out why?</div></div><div class="msg spoken"><div class="who"><span class="kind msg-face" aria-hidden="true"><svg aria-hidden="true" fill="currentColor" fill-rule="evenodd" height="1em" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg></span><b>Concierge</b><span class="who-at">11:02</span></div><p>I’m passing this to ranker now.</p><p class="note">With ranker · picked up 11:02</p></div></div></div>
+          </div>
+</template></div>
+        </article>
         <!-- new chat -->
         <article class="mini" id="new-chat" aria-labelledby="f-new-chat">
           <h3 id="f-new-chat">Start a chat by name</h3>
@@ -678,6 +688,16 @@
           </div>
 </template></div>
         </article>
+        <!-- merge queue -->
+        <article class="mini" id="merge-queue" aria-labelledby="f-merge-queue">
+          <h3 id="f-merge-queue">The merge queue, in Ship</h3>
+          <p>See what’s being checked and what waits behind it. Admins can move a pull request to the front, with 10 seconds to undo.</p>
+          <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css"><link rel="stylesheet" href="/deploy-demo.css">
+<div class="yk yk-frame frame-mini frame-queue" role="img" aria-label="A merge queue of three pull requests: the first is next to merge, and each of the two behind it has a Jump queue button">
+            <div class="deploy-view"><section class="deploy-pulls deploy-queue"><h3 role="presentation">Merge queue</h3><p class="deploy-queue-intro">3 PRs. They merge from the top, once their checks pass.</p><ul><li><span class="deploy-queue-place">1</span><div class="deploy-queue-what"><a>#412 Retry failed crawls</a><span class="deploy-pull-meta"><span>@sam</span><span>Checks running</span><span>Next to merge</span></span></div></li><li><span class="deploy-queue-place">2</span><div class="deploy-queue-what"><a>#415 Log slow queries</a><span class="deploy-pull-meta"><span>@dev</span><span>Checks running</span><span>Waiting behind #412</span></span></div><button type="button" class="btn" tabindex="-1">Jump queue</button></li><li><span class="deploy-queue-place">3</span><div class="deploy-queue-what"><a>#418 Cache the index</a><span class="deploy-pull-meta"><span>@lena</span><span>Not started</span><span>Waiting behind #412 and #415</span></span></div><button type="button" class="btn" tabindex="-1">Jump queue</button></li></ul></section></div>
+          </div>
+</template></div>
+        </article>
         <!-- pills -->
         <article class="mini" id="pills" aria-labelledby="f-pills">
           <h3 id="f-pills">Tasks, epics and PRs as pills</h3>
@@ -694,7 +714,7 @@
         <!-- chat-search -->
         <article class="mini" id="chat-search" aria-labelledby="f-chat-search">
           <h3 id="f-chat-search">Find any chat message</h3>
-          <p>Press ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.</p>
+          <p>Press <strong>Search chats</strong> above the chat, ⌘K, or just F when you aren’t typing, and enter a few words someone said. Narrow it to From me or Has a link.</p>
           <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
 <div class="yk yk-frame frame-mini frame-palette" role="img" aria-label="The ⌘K palette searching fresher ranking, with Marcus Webb’s message Put fresher ranking behind a flag, off by default as the first result">
             <section class="command-palette"><div class="command-search"><input tabindex="-1" aria-label="Search commands" autocomplete="off" spellcheck="false" placeholder="Jump to a project, task, agent, action or message…" value="fresher ranking"><button tabindex="-1" type="button" class="command-close" aria-label="Close command palette">esc</button></div><div class="command-results" aria-label="Destinations"><div aria-label="Messages"><h2 role="presentation">Messages</h2><button type="button" class="command-option" tabindex="-1" aria-selected="true"><span class="command-option-label">Marcus Webb<span class="command-snippet">Put <mark>fresher</mark> ranking behind a flag, off by default</span></span><span class="command-option-detail">Yoke</span></button></div></div><footer class="command-footer"><span><kbd>↑ ↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></footer></section>
@@ -881,7 +901,7 @@ Pasted text. Open in the Library."><svg xmlns="http://www.w3.org/2000/svg" width
 <div class="yk yk-frame frame-mini frame-update" role="img" aria-label="Yoke's update prompt: a new version is ready, with Update now and an automatic-restart checkbox">
             <div class="update-prompt" role="dialog" aria-label="Update ready">
               <span class="dialog-x" aria-hidden="true">×</span>
-              <p><strong>Yoke v0.1.58 is ready.</strong> It installs when Yoke restarts.</p>
+              <p><strong>Yoke v0.1.59 is ready.</strong> It installs when Yoke restarts.</p>
               <div class="actions"><button type="button" class="btn primary" tabindex="-1">Update now</button></div>
               <label class="update-auto"><input type="checkbox" checked tabindex="-1"><span>Automatically restart when agents are at a good stopping point</span></label>
             </div>
@@ -894,7 +914,7 @@ Pasted text. Open in the Library."><svg xmlns="http://www.w3.org/2000/svg" width
           <p>Your name at the bottom of the sidebar opens Settings and updates. Just above is Help, where you can write to the Yoke team.</p>
           <div class="demo-host"><template shadowrootmode="open"><link rel="stylesheet" href="/app-ui.css"><link rel="stylesheet" href="/features-demo.css">
 <div class="yk yk-frame frame-mini frame-account" role="img" aria-label="The account menu for Ana Lee, Hooli hackathon: Edit profile, Settings, Sign out, then Yoke’s version, What’s new, Check for updates and Install updates automatically">
-            <div class="account-menu" role="menu" aria-label="Account"><button tabindex="-1" type="button" class="item menu-head" aria-expanded="false"><span class="avatar" aria-hidden="true">A</span><span class="who"><b>Ana Lee</b><span class="sub">Hooli hackathon</span></span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m9 18 6-6-6-6"></path></svg></button><button tabindex="-1" type="button" class="item" role="menuitem">Edit profile</button><button tabindex="-1" type="button" class="item" role="menuitem">Settings</button><button tabindex="-1" type="button" class="item" role="menuitem">Sign out</button><hr role="separator"><div class="menu-version"><span>Yoke v0.1.58</span></div><button tabindex="-1" type="button" class="item" role="menuitem">What's new in 0.1.58</button><button tabindex="-1" type="button" class="item" role="menuitem">Check for updates</button><button tabindex="-1" type="button" class="item check-item" role="menuitemcheckbox" aria-checked="false"><span class="tick"></span>Install updates automatically</button></div>
+            <div class="account-menu" role="menu" aria-label="Account"><button tabindex="-1" type="button" class="item menu-head" aria-expanded="false"><span class="avatar" aria-hidden="true">A</span><span class="who"><b>Ana Lee</b><span class="sub">Hooli hackathon</span></span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="m9 18 6-6-6-6"></path></svg></button><button tabindex="-1" type="button" class="item" role="menuitem">Edit profile</button><button tabindex="-1" type="button" class="item" role="menuitem">Settings</button><button tabindex="-1" type="button" class="item" role="menuitem">Sign out</button><hr role="separator"><div class="menu-version"><span>Yoke v0.1.59</span></div><button tabindex="-1" type="button" class="item" role="menuitem">What's new in 0.1.59</button><button tabindex="-1" type="button" class="item" role="menuitem">Check for updates</button><button tabindex="-1" type="button" class="item check-item" role="menuitemcheckbox" aria-checked="false"><span class="tick"></span>Install updates automatically</button></div>
           </div>
 </template></div>
         </article>
