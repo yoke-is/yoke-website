@@ -133,6 +133,18 @@ const CHANGES = {
     "remove-mac": ["6befcc2020bf"],
     "edit-report": ["ba2c8bf6a8f2"],
   },
+  "v0.1.59": {
+    "instant-replies": ["d0f1bea6d771"],
+    "search-chats": ["160f2883b3f7"],
+    "move-message": ["6379efcbd497"],
+    "answer-live": ["09ea4cbcc165"],
+    "joined-inbox": ["a5e04bbe679b"],
+    "approve-inbox": ["cde7f0d9a8d6"],
+    "merge-queue": ["6226207916a8"],
+    "page-link-people": ["4c774c40e318"],
+    "card-files-invited": ["c491ee9e0470"],
+    "mac-gets-app": ["87bce234d890"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>

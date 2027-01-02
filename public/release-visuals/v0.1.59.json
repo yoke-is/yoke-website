@@ -1,0 +1,233 @@
+{
+  "tag": "v0.1.59",
+  "source": "05dca8efcfb075d056cd71a98b1d0ce637f4cf25",
+  "sections": [
+    {
+      "title": "Instant replies",
+      "bullets": [
+        {
+          "text": "Yoke answers your messages at once, in each project you host that has agents and keeps its chat on your Mac. You get a reply when it knows the answer, or the name of the agent it passed your message to, and the line under your message follows that agent. It runs on your own Claude account, and there is nothing to turn on. When no account has room, your message goes the usual way, to the Concierge or the agent you named. So do messages from people you invited, messages in private channels or in a project moved to yoke.is, and ones with a sketch or for several agents.",
+          "demo": {
+            "id": "instant-replies",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-instant-replies.png",
+            "alt": "A chat where Yoke answers one question at once and names the agent that has the next one",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Chat",
+      "bullets": [
+        {
+          "text": "Search your chats from the bar above the chat. Press Search chats, type a few words, and press a message to open it. It looks through the chat history this Mac has loaded and shows up to 50 messages, newest first.",
+          "demo": {
+            "id": "search-chats",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-search-chats.png",
+            "alt": "Search chats open over the chat, listing the messages that match",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Move a message to another channel. In a project you host, open More on a message and choose Move to channel; its replies go along, and Undo brings it back. Messages can't be moved into or out of a private channel.",
+          "demo": {
+            "id": "move-message",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-move-message.png",
+            "alt": "A message’s menu with Move to channel open, listing the channels it can go to",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Answer an agent's question from its live view. When an agent stops at a question on its terminal, the answers are buttons under its screen, and Yoke presses the one you pick.",
+          "demo": {
+            "id": "answer-live",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-answer-live.png",
+            "alt": "An agent’s live view with its question under the screen and a button for each answer",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inbox",
+      "bullets": [
+        {
+          "text": "Mentions and replies from projects you joined show in your Inbox, beside those from your own.",
+          "demo": {
+            "id": "joined-inbox",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-joined-inbox.png",
+            "alt": "The Inbox with a mention and a reply from a project someone else shared with you",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Approve a fix right from Only you can do. An item there now says what is in the way, what your agent proposes and what you can do, with Approve under it.",
+          "demo": {
+            "id": "approve-inbox",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-approve-inbox.png",
+            "alt": "Only you can do in the Inbox, with what blocks a task, the proposed fix and an Approve button",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ship and use",
+      "bullets": [
+        {
+          "text": "See the merge queue in Ship, and move a pull request to the front. It lists what is being checked and what waits behind it. The host and Admins can press Jump queue, and have 10 seconds to undo it.",
+          "demo": {
+            "id": "merge-queue",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-merge-queue.png",
+            "alt": "The Ship tab’s merge queue, with Jump queue on the pull requests that wait",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "Share a private page with several people by one link. In Use, a secret link can let in up to 25 people over 7 days. You see who is in by it, and can remove one person, stop new people or remove the link.",
+          "demo": {
+            "id": "page-link-people",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-page-link-people.png",
+            "alt": "A private page in In Use with one link that three people are in by, and places left",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Work with others",
+      "bullets": [
+        {
+          "text": "People you invite can add files to a task's card. They press Add files or drop them on the card, and everyone in the project sees them there. The host needs this version too.",
+          "demo": {
+            "id": "card-files-invited",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-card-files-invited.png",
+            "alt": "A task’s card in a project you were invited to, with a file you added",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Your Macs",
+      "bullets": [
+        {
+          "text": "Adding a Mac puts the latest Yoke app there too. Set up this Mac used to install only the tools agents need. Yoke places the app and doesn't open it, and a Yoke already on that Mac is left as it is.",
+          "demo": {
+            "id": "mac-gets-app",
+            "src": "/release-visuals/05dca8efcfb075d056cd71a98b1d0ce637f4cf25/demo-mac-gets-app.png",
+            "alt": "Adding a Mac, with the Yoke app in the list of what setup installed there",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "New or changed Codex hooks no longer stop each new agent with a question for you. At YOLO the project's lead agent trusts them; at any other Autonomy it goes on without them.",
+          "demo": null
+        },
+        {
+          "text": "Sketch on a task's card opens in the full window, and the Library opens your past sketches.",
+          "demo": null
+        },
+        {
+          "text": "An agent's question on its terminal shows in General and the Inbox, not at the end of every channel.",
+          "demo": null
+        },
+        {
+          "text": "On a shared canvas, moving or resizing a shape reaches everyone, and a pasted image no longer arrives blank.",
+          "demo": null
+        },
+        {
+          "text": "A line written just before a channel was made private reaches everyone once the channel is open again.",
+          "demo": null
+        },
+        {
+          "text": "The line under a message names the agent that has it now, and says when that agent has left.",
+          "demo": null
+        },
+        {
+          "text": "The Concierge no longer answers a message that only mentions other people.",
+          "demo": null
+        },
+        {
+          "text": "Stop holds back a waiting message that Yoke was about to send again.",
+          "demo": null
+        },
+        {
+          "text": "A message cut off on its way to another Mac isn't sent twice when that Mac's own tools printed an error.",
+          "demo": null
+        },
+        {
+          "text": "An agent whose task is blocked turns amber instead of staying green.",
+          "demo": null
+        },
+        {
+          "text": "Retire asks whether to retire an agent anyway when a turn it was released from is still running.",
+          "demo": null
+        },
+        {
+          "text": "An Admin's own agents stay listed, and can be stopped, after a shared project moves.",
+          "demo": null
+        },
+        {
+          "text": "A project you were just let in to says its tasks are loading, instead of showing an empty Board, and an epic no longer says it has no tasks when they weren't sent.",
+          "demo": null
+        },
+        {
+          "text": "Leave takes you out of the project as you joined it, and not out of a newer join made while you were signing in.",
+          "demo": null
+        },
+        {
+          "text": "Undo of a removed private channel works after someone in it has left the project.",
+          "demo": null
+        },
+        {
+          "text": "Share keeps the role you picked after Invite someone with agents opened it.",
+          "demo": null
+        },
+        {
+          "text": "A task's card shows ARCI as its four letters, with the words when you point at them.",
+          "demo": null
+        },
+        {
+          "text": "Inbox questions show their pictures, and never Yoke's hidden marks. Closing an Inbox card puts the keyboard back where it was.",
+          "demo": null
+        },
+        {
+          "text": "Removing a Claude account never leaves its token in the Keychain.",
+          "demo": null
+        },
+        {
+          "text": "The Touch ID prompt to raise a Concierge names its project and folder.",
+          "demo": null
+        },
+        {
+          "text": "Hide sensitive data finds a Persian name typed with a space, and keys in colored terminal text are hidden in what you drag to chat.",
+          "demo": null
+        },
+        {
+          "text": "Drag to capture no longer says \"Open a project first\" while it is off.",
+          "demo": null
+        },
+        {
+          "text": "View request in Chat, on the Ship tab, opens the request itself, in the channel that holds it.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
