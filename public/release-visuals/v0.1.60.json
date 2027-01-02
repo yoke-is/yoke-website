@@ -1,0 +1,98 @@
+{
+  "tag": "v0.1.60",
+  "source": "eda8af092a3811834b596e21bfb9c8c58a986c78",
+  "sections": [
+    {
+      "title": "Work with others",
+      "bullets": [
+        {
+          "text": "Sign in to Claude or Codex right where you add your own agent. If someone made you an Admin of their project, press Add agents and choose On my Mac. The form now shows which account your agent will use, and when you aren't signed in, you can do it there. Then press Start on this Mac.",
+          "demo": {
+            "id": "own-agent-sign-in",
+            "src": "/release-visuals/eda8af092a3811834b596e21bfb9c8c58a986c78/demo-own-agent-sign-in.png",
+            "alt": "Add agents in a shared project, with the sign-in to Claude open in the form for your own agent",
+            "width": 320,
+            "height": 180
+          }
+        },
+        {
+          "text": "A thread's secret link takes in later replies. What is written in the thread afterwards shows when the page is refreshed, while Yoke is open on your Mac. Nothing more is added once any of the thread is in a private channel, or it is named in one, or it gets too long for one page; the Secret link dialog says so. Links made before this version stay as they were: revoke one and make a new one to have it follow.",
+          "demo": {
+            "id": "thread-link-follows",
+            "src": "/release-visuals/eda8af092a3811834b596e21bfb9c8c58a986c78/demo-thread-link-follows.png",
+            "alt": "The Secret link dialog of a reply thread, saying later messages are added while Yoke is open",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Your agents",
+      "bullets": [
+        {
+          "text": "An agent that gets nowhere on a task is told to stop and say why. Each task an agent takes from your Board now comes with a limit: 3 tries, or $25 of its own model use at API prices. At either one, its instructions are to write what went wrong on the task and leave it in Blocked, where no agent picks it up until the block is lifted.",
+          "demo": {
+            "id": "agent-gives-up",
+            "src": "/release-visuals/eda8af092a3811834b596e21bfb9c8c58a986c78/demo-agent-gives-up.png",
+            "alt": "A blocked task where an agent says it gave up after 3 tries, and why",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Getting started",
+      "bullets": [
+        {
+          "text": "Log in from the first screen. If you already have an account, press Log in beside Start a project. Yoke opens your browser, then says who is signed in.",
+          "demo": {
+            "id": "first-log-in",
+            "src": "/release-visuals/eda8af092a3811834b596e21bfb9c8c58a986c78/demo-first-log-in.png",
+            "alt": "Yoke’s first screen, with Log in beside Start a project",
+            "width": 320,
+            "height": 180
+          }
+        }
+      ]
+    },
+    {
+      "title": "Fixes",
+      "bullets": [
+        {
+          "text": "Join with an empty box asks for the invite link, instead of starting a sign-in with no explanation.",
+          "demo": null
+        },
+        {
+          "text": "Setup says what went wrong in plain words, with the technical text under Details. When Yoke can't check your Claude sign-in, you can go on if you are signed in. Where a project's records are kept is now under \"I'm technical, let me decide\".",
+          "demo": null
+        },
+        {
+          "text": "When an agent hasn't started on your message, the note says Not started yet and opens the agent's live screen. It tells you how it ended if that happens while you look.",
+          "demo": null
+        },
+        {
+          "text": "Speak's mute button is now a switch in Settings, under Read aloud. With Read replies aloud in Speak off, no audio is made, so it uses no credits. If you had muted replies, it starts off.",
+          "demo": null
+        },
+        {
+          "text": "Agents in a shared project are told the exact @names that reach its people, so their mentions reach the person they mean.",
+          "demo": null
+        },
+        {
+          "text": "At YOLO, agents are told to ship a small, safe version first and to settle an open question with a sensible default. If you saved your own wording for YOLO, it stays as it is.",
+          "demo": null
+        },
+        {
+          "text": "Pressing Withdraw on your own agent by keyboard keeps your place in the agents panel, and a screen reader says it is on its way.",
+          "demo": null
+        },
+        {
+          "text": "In a channel from before v0.1.36 that is or was private, later answers to its oldest messages stay with the host. Those versions kept no record of who could read what, so some that were for everyone are held back too. What was said since keeps its readers.",
+          "demo": null
+        }
+      ]
+    }
+  ]
+}
