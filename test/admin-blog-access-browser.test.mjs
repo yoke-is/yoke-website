@@ -11,7 +11,7 @@ if (process.env.CI && !chromePath) throw new Error("CI requires Chrome for the a
 
 const CLERK = `(() => {
   const as = new URLSearchParams(location.search).get("as");
-  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => as } : null };
+  window.Clerk = { load: async () => {}, session: as ? { getToken: async () => window.signedOut ? null : as } : null };
 })()`;
 // GitHub's id and login for each account, and what GitHub says it may do on yoke-is/yoke.
 const GITHUB = { writer: [1, "ada-example", "write"], stranger: [2, "sam-example", "read"], down: [3, "kim-example", null], support: [4, "mark-example", "read"] };
@@ -21,7 +21,7 @@ test("admin page: says yes to someone who can write to the repository, and no wi
   await s.addMember("user_support", "Mark");
   await s.ticket("Cannot sign in");
   const key = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs1", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } }).privateKey;
-  const whoami = async (token, { profile = false } = {}) => token === "ended" ? { ok: false, error: "signed_out" }
+  const whoami = async (token, { profile = false } = {}) => token === "ended" || (token === "banned" && profile) ? { ok: false, error: "signed_out" }
     : { ok: true, signed: { issuer: LIVE, user: `user_${token}`, ...(profile && { emails: [], email: "", name: "", github: GITHUB[token] ? String(GITHUB[token][0]) : null }) } };
   const env = { ...s.env, IDENTITY: { whoami }, GITHUB_APP_ID: "77", GITHUB_APP_INSTALLATION_ID: "88", GITHUB_APP_PRIVATE_KEY: key };
 
@@ -37,11 +37,11 @@ test("admin page: says yes to someone who can write to the repository, and no wi
     return permission ? Response.json({ permission, user: { id, login } }) : new Response("", { status: 500 });
   };
 
-  let asked = 0;
+  let asked = 0, held = null;
   // Served as production would, with no issuer for the page itself so no real Clerk loads.
-  const page = (req) => {
+  const page = async (req) => {
     const { pathname } = new URL(req.url);
-    if (pathname === "/api/blog/me") asked++;
+    if (pathname === "/api/blog/me") { asked++; await held; }
     return worker.fetch(req, pathname === "/admin" ? { ...env, TRUSTED_ISSUERS: "" } : env, s.ctx);
   };
   await withBrowser(async ({ origin, send, evaluate, sleep, errors }) => {
@@ -63,7 +63,26 @@ test("admin page: says yes to someone who can write to the repository, and no wi
     assert.deepEqual(await open("unlinked"), { blog: "Blog: no, you can't work on it. Your Yoke account has no GitHub account connected. Connect GitHub", queue: false });
     assert.equal(await evaluate(`document.querySelector("#blog-access a").getAttribute("href")`), "/sign-in/connect-github?from=admin");
     assert.deepEqual(await open("down"), { blog: "Blog: couldn't check whether you can work on it. Reload this page in a minute.", queue: false });
-    assert.deepEqual(await open("ended"), { blog: "Blog: no, your sign-in has ended. Sign in again.", queue: false });
+    assert.deepEqual(await open("ended"), { blog: "", queue: false }, "only the sign-in link shows");
+    assert.deepEqual(await open("banned"), { blog: "Blog: no, your sign-in has ended. Sign in again.", queue: false });
+
+    // Signed out elsewhere while the page is open: the next call says so, and the GitHub login goes too.
+    await open("support");
+    await evaluate(`window.signedOut = true; document.getElementById("queue-view").dispatchEvent(new Event("change"))`);
+    for (let n = 0; n < 250 && await evaluate(`!document.getElementById("queue").hidden`); n++) await sleep(20);
+    assert.deepEqual(await evaluate(`[document.getElementById("blog-access").textContent, document.querySelector("#admin-status a").textContent]`), ["", "Sign in"]);
+
+    // The same while the blog's answer is still on its way: it is dropped when it comes.
+    let answer;
+    held = new Promise((go) => { answer = go; });
+    await send("Page.navigate", { url: `${origin}/admin?as=support` });
+    for (let n = 0; n < 250 && !await evaluate(`document.readyState === "complete" && !document.getElementById("queue").hidden`); n++) await sleep(20);
+    await evaluate(`window.signedOut = true; document.getElementById("queue-view").dispatchEvent(new Event("change"))`);
+    for (let n = 0; n < 250 && await evaluate(`!document.getElementById("queue").hidden`); n++) await sleep(20);
+    answer();
+    held = null;
+    await sleep(500);
+    assert.equal(await evaluate(`document.getElementById("blog-access").textContent`), "");
 
     asked = 0;
     assert.deepEqual(await open(), { blog: "", queue: false }, "signed out, only the sign-in link shows");
