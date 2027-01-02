@@ -109,7 +109,7 @@ Design principles: [Humans and agents, each at their best](https://yoke.is/princ
 
 ## Deploy what you built
 
-The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link that works once.
+The Ship tab shows how each project ships, from your repository’s own evidence. Ask the Concierge to write it down in .yoke/deploy.md. Or open an epic on the Board and find **Deploy** to put it online. A preview opens for the people in your project; its **Access** can keep it to Admins, or let in anyone with the address. To let one person outside the project open a private one, send an email invite or a secret link, for one person or for several.
 
 ## More features
 
