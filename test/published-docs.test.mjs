@@ -1003,6 +1003,9 @@ test('v0.1.59 is in the docs where a reader looks for it, and what it replaced i
  const network = section(await read('docs/privacy.html'), 'network');
  assert.match(network, /the messages you write go to Anthropic under your own Claude account/);
  assert.match(network, /turning off <strong>AI Enabled<\/strong> ends it/);
+ // An agent's answer can repeat what an invited person wrote, so the page doesn't say their words stay out.
+ assert.match(network, /but not that person's own messages\./);
+ assert.doesNotMatch(network, /that person's own words/);
  // The app no longer offers a Front desk agent, and everyone let in has a Ship tab for the merge queue.
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /Front desk/, file);
  assert.doesNotMatch(chat, /no Ship, Use, People or Memory|send each link to one person/);
