@@ -183,15 +183,15 @@ In a project [hosted on yoke.is](https://yoke.is/docs/privacy#hosted), Yoke's se
 
 *For newcomers and builders:*
 
-For each project you share through yoke.is or host there, Yoke's server counts how many hours it's active each month and how much it stores. It counts to see whether your projects are within [fair use](https://yoke.is/docs/multiplayer#sharing-cost), and the count never includes what's in them. Today, going past fair use stops nothing and costs nothing.
+For each project you share through Yoke's server or host there, or share something from by link, that server counts how many hours it's active each month and how much it stores. It counts to see whether your projects are within [fair use](https://yoke.is/docs/multiplayer#sharing-cost), and the count never includes what's in them. Today, going past fair use stops nothing and costs nothing.
 
-The counts are kept with your Yoke account, and deleting your account deletes them. A server you run yourself counts nothing.
+The counts are kept with your Yoke account, and deleting your account deletes them; Cloudflare's storage history can hold them for up to 30 days more. If you delete a project, its hours can stay until you delete your account. A server you run yourself counts nothing.
 
 *For engineers:*
 
-Each project's room on the relay adds up the time it's awake in the UTC month, at 10 seconds for each request, message or alarm that isn't already covered. While it's in use it reports that total and the size of its database to a record kept for its creator's account, at most once an hour. The record holds the project's id, the month, the time and the size, for the last month the project was in use. Nothing is refused, slowed or charged because of it.
+Each project's room on the relay adds up the time it's awake in the UTC month, at 10 seconds for each request, message or alarm that isn't already covered. Other people's requests count too, including opening a link you shared, and a project you only shared a link from has a room as well. While it's in use it reports that total and the size of its database to a record kept for its creator's account, at most once an hour. The record holds the project's id, the month, the time and the size, for the last month the project was in use. Today, nothing is refused, slowed or charged because of it.
 
-Deleting a project sets its size to zero at once. Its time goes when another of your projects reports in a later month, or when you delete your account, which deletes the whole record. A server you run yourself counts nothing.
+Deleting a project sets its size to zero at once. Its time goes when another of your projects reports in a later month, or when you delete your account, which deletes the whole record; Cloudflare's storage history can hold what was deleted for up to 30 days more. A server you run yourself counts nothing.
 
 ## Problem reports and tickets
 
