@@ -31,9 +31,9 @@ const range = word("0", "1", "2-5", "6-20", "21+");
 
 /** The sections of Yoke for Mac's Settings, by the name each shows. */
 const SETTINGS = [
-  "accounts", "accounts_on_your_other_macs", "agents", "anonymous_usage", "appearance", "automatic_staffing", "autonomy", "blogs", "concierge", "credits", "disk_space",
+  "accounts", "accounts_on_your_other_macs", "agents", "anonymous_usage", "appearance", "automatic_staffing", "autonomy", "blogs", "concierge", "credits", "disk_space", "drag_to_capture",
   "guidelines", "help", "idle_agents", "integrations", "keep_improving", "keyboard_shortcuts", "knightwatch_reviews", "macs", "memory",
-  "1password", "plow", "previews_from_removed_projects", "push_to_talk", "read_aloud", "risk_levels", "sending_messages", "shared_projects", "shipped_chart",
+  "1password", "plow", "previews_from_removed_projects", "pull_requests", "push_to_talk", "read_aloud", "risk_levels", "sending_messages", "shared_projects", "shipped_chart",
   "stop_everything", "text_replacements", "tool_paths_on_this_mac", "try_a_bot", "updates", "usage_limits",
   "what_leaves_the_mac", "your_macs", "your_phone", "your_voice",
 ].map((name) => `settings_${name}`);
