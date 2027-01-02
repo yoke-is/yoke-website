@@ -145,6 +145,12 @@ const CHANGES = {
     "card-files-invited": ["c491ee9e0470"],
     "mac-gets-app": ["87bce234d890"],
   },
+  "v0.1.60": {
+    "own-agent-sign-in": ["340b23b1afe2"],
+    "thread-link-follows": ["164f276d9e5c"],
+    "agent-gives-up": ["f3934a01f09a"],
+    "first-log-in": ["92e3fc4723c6"],
+  },
 };
 
 const HOMES = new Map(Object.entries(CHANGES).flatMap(([tag, items]) =>
