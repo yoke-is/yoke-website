@@ -118,19 +118,19 @@
         <div class="doc-level" data-level="novice">
           <p>In Speak, Yoke also reads each new reply aloud as it finishes, one at a time. While it reads, the bar says <strong>Responding</strong>.</p>
 
-          <p>To keep the replies quiet, click the speaker button in the bar, or press <kbd>⌘⇧R</kbd>. While a reply plays muted, the bar says <strong>Muted</strong> and its words still light up as they would be read. A muted reply still uses credits. Press the button or <kbd>⌘⇧R</kbd> again to hear them.</p>
+          <p>To have replies arrive as text only, turn off <strong>Read replies aloud in Speak</strong> in <strong>Settings → Read aloud</strong> (since v0.1.60). Yoke then makes no audio, so it uses no credits for it. <strong>Listen</strong> still reads one when you press it.</p>
 
           <p>Press <kbd>Esc</kbd> or <strong>Stop</strong> while a reply is being read and it ends. Speak then reads no more replies until you switch to <strong>Send</strong> or <strong>Push to talk</strong> and back to <strong>Speak</strong>. Reading aloud uses credits: with none left, or with AI Enabled off, Speak stops reading replies until credits or AI Enabled come back.</p>
         </div>
         <div class="doc-level" data-level="builder">
           <p>Since v0.1.23, Speak reads each reply that finishes in the open chat, one at a time and never over another reading, and the top bar's <strong>Read aloud</strong> switch is gone. It doesn't read replies in a project you joined as an invited person. The voice and speed are the ones in <strong>Settings → Read aloud</strong>, and each reply costs 1 credit per started 1,000 characters, at least 1 (see <a href="/docs/chat-and-board#chat">Chat</a>).</p>
 
-          <p>The speaker button in the bar, shown only in Speak, and <kbd>⌘⇧R</kbd> mute or unmute reply audio. Yoke remembers the choice, and it also applies to <strong>Listen</strong> while you're in Speak. A muted reply is still charged and still highlights its words; the bar says "Muted" instead of "Responding".</p>
+          <p>Since v0.1.60, <strong>Read replies aloud in Speak</strong> in <strong>Settings → Read aloud</strong> takes the place of the speaker button in the bar and <kbd>⌘⇧R</kbd>. It's on unless you had muted replies. Off, no audio is made and nothing is charged, and <strong>Listen</strong> still works; turning it off while Speak reads a reply stops that one. Before, a muted reply was still charged.</p>
 
           <p><kbd>Esc</kbd> or the global <strong>Stop</strong> during a reading holds Speak's reading until you switch away from Speak and back; clicking Speak while it's already chosen doesn't lift it. If a reply's charge is refused (no credits, or AI Enabled off), Speak reads no more replies until a later status check shows credits and AI Enabled are back.</p>
         </div>
         <div class="doc-level" data-level="engineer">
-          <p>Since v0.1.23. Replies are queued as they finish in the open chat's own project, never a joined one, and played one at a time through the same player and per-reply charge as <strong>Listen</strong>. The mute state is stored in localStorage as <code>yoke.voice.replyMuted</code>; muted playback still authorizes the charge and runs the word timing, without sound, and the bar's caption is "Muted" instead of "Responding". <kbd>⌘⇧R</kbd> toggles it.</p>
+          <p>Since v0.1.23. Replies are queued as they finish in the open chat's own project, never a joined one, and played one at a time through the same player and per-reply charge as <strong>Listen</strong>. With <strong>Read replies aloud in Speak</strong> off (since v0.1.60), nothing is queued, made or charged. The bar's caption while one plays is "Responding".</p>
 
           <p>A stop during automatic playback (<kbd>Esc</kbd>, or the global Stop) clears the queue and holds reading until Speak is turned off and on again (choosing it while it's already on is a no-op). A charge the relay refuses clears the queue and holds reading until an AI status read reports credits and AI Enabled, or Speak is turned on again; the refusal shows as "Last playback attempt: …". An AI status read that reports AI Enabled off or no credits holds reading the same way, and shows that status instead.</p>
         </div>

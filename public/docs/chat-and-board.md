@@ -140,7 +140,7 @@ Added in v0.1.22: a note when nobody has picked up your message, a line that say
 
 Changed in v0.1.22: **Reply** is a button of its own, beside Copy, and every reply is read aloud in one voice, picked in Settings.
 
-Changed in v0.1.23: **Speak** reads each new reply aloud, and the top bar's **Read aloud** switch is gone. `⌘⇧R` now mutes or unmutes reply audio in Speak; a muted reply still uses credits.
+Changed in v0.1.23: **Speak** reads each new reply aloud, and the top bar's **Read aloud** switch is gone. Until v0.1.60, `⌘⇧R` muted reply audio there.
 
 Changed in v0.1.34: replies, and agents' answers, open in a thread beside the chat instead of filling the channel.
 
@@ -171,6 +171,8 @@ Added in v0.1.57: bold, lists and other formatting show in the message box as yo
 Changed in v0.1.58: **New chat** is a page where you type who it's for, Yoke tells you in the thread when something you asked for ships, and pictures have **Copy** and **Download**.
 
 Added in v0.1.59: **instant replies**, **Search chats** above the chat, and **Move to channel**.
+
+Changed in v0.1.60: a **Not started yet** note opens the agent's live screen, and **Read replies aloud in Speak**, in Settings, takes the place of Speak's mute button.
 
 *For newcomers:*
 
@@ -294,7 +296,7 @@ Since v0.1.43, other people's words are 15 px, where yours and the agents' are 1
 
 Since v0.1.48, the time of a Concierge's reply is followed by the model that wrote it, such as "8:25 AM · Opus 5.5"; rest your pointer on it for the full name. It comes from the Concierge's own session log, usually within half a minute of the reply. Only the project's Owner sees it. A reply has no model when the log doesn't say clearly which one wrote it, or when the Concierge wrote unasked.
 
-When nobody has been on a message for 5 minutes, one **Needs you** note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. An interrupted agent isn't asked again until you press **Ask again**. A request from one agent to another gets its note only in the **Agent-to-agent chat log**: since v0.1.47 it isn't marked **Needs you**, and Yoke doesn't notify or text you about it.
+When nobody has been on a message for 5 minutes, one **Needs you** note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. Since v0.1.60, when the agent just hasn't started, the note says **Not started yet** and opens the agent's live screen, and if it ends while you look, a line says how. An interrupted agent isn't asked again until you press **Ask again**. A request from one agent to another gets its note only in the **Agent-to-agent chat log**: since v0.1.47 it isn't marked **Needs you**, and Yoke doesn't notify or text you about it.
 
 Since v0.1.35, replies and outbox posts show as the agent wrote them: nothing reviews, holds, edits or labels them. Tasks labelled `needs-you` still get a check from a reviewer agent, and nothing waits for it.
 
@@ -392,7 +394,6 @@ You can narrow a search without remembering the exact words (since v0.1.56): cho
 | `⌥↩` | In the message box: steer a busy agent, so your words go into its current work |
 | `⌘⇧2` | From any app: take a screenshot and attach it to the project on screen |
 | `⌘N` | New project |
-| `⌘⇧R` | Mute or unmute reply audio in Speak |
 | `⌘⇧A` | Add agents |
 | `⌘⇧I` | Invite people |
 | `⌘⇧.` | Emergency stop (asks first) |

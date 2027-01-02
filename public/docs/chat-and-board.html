@@ -212,7 +212,7 @@
 
           <p>Changed in v0.1.22: <strong>Reply</strong> is a button of its own, beside Copy, and every reply is read aloud in one voice, picked in Settings.</p>
 
-          <p>Changed in v0.1.23: <strong>Speak</strong> reads each new reply aloud, and the top bar's <strong>Read aloud</strong> switch is gone. <kbd>⌘⇧R</kbd> now mutes or unmutes reply audio in Speak; a muted reply still uses credits.</p>
+          <p>Changed in v0.1.23: <strong>Speak</strong> reads each new reply aloud, and the top bar's <strong>Read aloud</strong> switch is gone. Until v0.1.60, <kbd>⌘⇧R</kbd> muted reply audio there.</p>
 
           <p>Changed in v0.1.34: replies, and agents' answers, open in a thread beside the chat instead of filling the channel.</p>
 
@@ -243,6 +243,8 @@
           <p>Changed in v0.1.58: <strong>New chat</strong> is a page where you type who it's for, Yoke tells you in the thread when something you asked for ships, and pictures have <strong>Copy</strong> and <strong>Download</strong>.</p>
 
           <p>Added in v0.1.59: <strong>instant replies</strong>, <strong>Search chats</strong> above the chat, and <strong>Move to channel</strong>.</p>
+
+          <p>Changed in v0.1.60: a <strong>Not started yet</strong> note opens the agent's live screen, and <strong>Read replies aloud in Speak</strong>, in Settings, takes the place of Speak's mute button.</p>
         </div>
         <div class="doc-level" data-level="novice">
           <p>Chat is where you ask for things. Type (or <a href="/docs/voice">say</a>) what you want in plain words, like "Make the sign-up page work on phones", and send it.</p>
@@ -363,7 +365,7 @@
 
           <p>Since v0.1.48, the time of a Concierge's reply is followed by the model that wrote it, such as "8:25 AM · Opus 5.5"; rest your pointer on it for the full name. It comes from the Concierge's own session log, usually within half a minute of the reply. Only the project's Owner sees it. A reply has no model when the log doesn't say clearly which one wrote it, or when the Concierge wrote unasked.</p>
 
-          <p>When nobody has been on a message for 5 minutes, one <strong>Needs you</strong> note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. An interrupted agent isn't asked again until you press <strong>Ask again</strong>. A request from one agent to another gets its note only in the <strong>Agent-to-agent chat log</strong>: since v0.1.47 it isn't marked <strong>Needs you</strong>, and Yoke doesn't notify or text you about it.</p>
+          <p>When nobody has been on a message for 5 minutes, one <strong>Needs you</strong> note says so and why: the agent isn't working on it, is paused or blocked, or has left the swarm. If the swarm can't be read, the note says Yoke can't tell whether the agent has it. Time behind the agent's other work, or under Stop, doesn't count. The note closes when the message is answered, cancelled or picked up, or when you write to that agent or the Concierge. Since v0.1.60, when the agent just hasn't started, the note says <strong>Not started yet</strong> and opens the agent's live screen, and if it ends while you look, a line says how. An interrupted agent isn't asked again until you press <strong>Ask again</strong>. A request from one agent to another gets its note only in the <strong>Agent-to-agent chat log</strong>: since v0.1.47 it isn't marked <strong>Needs you</strong>, and Yoke doesn't notify or text you about it.</p>
 
           <p>Since v0.1.35, replies and outbox posts show as the agent wrote them: nothing reviews, holds, edits or labels them. Tasks labelled <code>needs-you</code> still get a check from a reviewer agent, and nothing waits for it.</p>
 
@@ -457,7 +459,6 @@
             <tr><td><kbd>⌥↩</kbd></td><td>In the message box: steer a busy agent, so your words go into its current work</td></tr>
             <tr><td><kbd>⌘⇧2</kbd></td><td>From any app: take a screenshot and attach it to the project on screen</td></tr>
             <tr><td><kbd>⌘N</kbd></td><td>New project</td></tr>
-            <tr><td><kbd>⌘⇧R</kbd></td><td>Mute or unmute reply audio in Speak</td></tr>
             <tr><td><kbd>⌘⇧A</kbd></td><td>Add agents</td></tr>
             <tr><td><kbd>⌘⇧I</kbd></td><td>Invite people</td></tr>
             <tr><td><kbd>⌘⇧.</kbd></td><td>Emergency stop (asks first)</td></tr>
