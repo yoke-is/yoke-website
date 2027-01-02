@@ -48,7 +48,7 @@ Live words are drawn in a lighter shade right after the draft's last character, 
 
 In Speak, Yoke also reads each new reply aloud as it finishes, one at a time. While it reads, the bar says **Responding**.
 
-To keep the replies quiet, click the speaker button in the bar, or press `⌘⇧R`. While a reply plays muted, the bar says **Muted** and its words still light up as they would be read. A muted reply still uses credits. Press the button or `⌘⇧R` again to hear them.
+To have replies arrive as text only, turn off **Read replies aloud in Speak** in **Settings → Read aloud** (since v0.1.60). Yoke then makes no audio, so it uses no credits for it. **Listen** still reads one when you press it.
 
 Press `Esc` or **Stop** while a reply is being read and it ends. Speak then reads no more replies until you switch to **Send** or **Push to talk** and back to **Speak**. Reading aloud uses credits: with none left, or with AI Enabled off, Speak stops reading replies until credits or AI Enabled come back.
 
@@ -56,13 +56,13 @@ Press `Esc` or **Stop** while a reply is being read and it ends. Speak then read
 
 Since v0.1.23, Speak reads each reply that finishes in the open chat, one at a time and never over another reading, and the top bar's **Read aloud** switch is gone. It doesn't read replies in a project you joined as an invited person. The voice and speed are the ones in **Settings → Read aloud**, and each reply costs 1 credit per started 1,000 characters, at least 1 (see [Chat](https://yoke.is/docs/chat-and-board#chat)).
 
-The speaker button in the bar, shown only in Speak, and `⌘⇧R` mute or unmute reply audio. Yoke remembers the choice, and it also applies to **Listen** while you're in Speak. A muted reply is still charged and still highlights its words; the bar says "Muted" instead of "Responding".
+Since v0.1.60, **Read replies aloud in Speak** in **Settings → Read aloud** takes the place of the speaker button in the bar and `⌘⇧R`. It's on unless you had muted replies. Off, no audio is made and nothing is charged, and **Listen** still works; turning it off while Speak reads a reply stops that one. Before, a muted reply was still charged.
 
 `Esc` or the global **Stop** during a reading holds Speak's reading until you switch away from Speak and back; clicking Speak while it's already chosen doesn't lift it. If a reply's charge is refused (no credits, or AI Enabled off), Speak reads no more replies until a later status check shows credits and AI Enabled are back.
 
 *For engineers:*
 
-Since v0.1.23. Replies are queued as they finish in the open chat's own project, never a joined one, and played one at a time through the same player and per-reply charge as **Listen**. The mute state is stored in localStorage as `yoke.voice.replyMuted`; muted playback still authorizes the charge and runs the word timing, without sound, and the bar's caption is "Muted" instead of "Responding". `⌘⇧R` toggles it.
+Since v0.1.23. Replies are queued as they finish in the open chat's own project, never a joined one, and played one at a time through the same player and per-reply charge as **Listen**. With **Read replies aloud in Speak** off (since v0.1.60), nothing is queued, made or charged. The bar's caption while one plays is "Responding".
 
 A stop during automatic playback (`Esc`, or the global Stop) clears the queue and holds reading until Speak is turned off and on again (choosing it while it's already on is a no-op). A charge the relay refuses clears the queue and holds reading until an AI status read reports credits and AI Enabled, or Speak is turned on again; the refusal shows as "Last playback attempt: …". An AI status read that reports AI Enabled off or no credits holds reading the same way, and shows that status instead.
 

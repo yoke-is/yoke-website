@@ -14,7 +14,7 @@ test('v0.1.17 chat features are documented on the Chat page at every level', asy
 });
 test('published docs identify the current release and retire preparation labels', async () => {
  const overview = await read('docs.html');
- assert.match(overview, /These docs cover the current release, v0\.1\.59\. Rooms v2 rejects older versions\./);
+ assert.match(overview, /These docs cover the current release, v0\.1\.60\. Rooms v2 rejects older versions\./);
  for (const file of ['docs.html','features.html','docs/agents.html','docs/chat-and-board.html','docs/install.html','docs/privacy.html','docs/projects.html','docs/voice.html']) {
   assert.doesNotMatch(await read(file), /Coming in v0\.1\.1[2-7]|Coming in the next release|v0\.1\.1[2-7], which is being prepared|latest published release is v0\.1\.1[1-6]/i, file);
  }
@@ -179,11 +179,11 @@ test('Memory disclosures say agents\' conversations with each other go to Sparkl
  assert.doesNotMatch(chat, /\("Send &lt;project&gt;'s chat to Sparkle"\)/);
 });
 
-test('Chat and Board lists every keyboard shortcut Yoke 0.1.22 ships, and ⌘K only', async () => {
+test('Chat and Board lists the keyboard shortcuts Yoke 0.1.22 shipped and still has, and ⌘K only', async () => {
  const chat = await read('docs/chat-and-board.html');
  const section = chat.match(/<h2 id="shortcuts">[\s\S]*?(?=<h2 )/)?.[0] ?? '';
- // The app's src/shortcuts.json at v0.1.22, as the ⌘/ sheet shows it.
- for (const keys of ['⌘,', '⌘1–⌘9', '⌘←', '⌘[', '⌘]', '⌘⇧C', '⌘⇧B', '⌘⇧M', '⌘⇧D', '⌘L', '⌘N', '⌘⇧A', '⌘⇧I', '⌘⇧R', '⌘⇧2', '⌘⇧.', 'Esc', '⌘/', '⌘K']) {
+ // The app's src/shortcuts.json at v0.1.22, as the ⌘/ sheet shows it, without ⌘⇧R, which v0.1.60 dropped.
+ for (const keys of ['⌘,', '⌘1–⌘9', '⌘←', '⌘[', '⌘]', '⌘⇧C', '⌘⇧B', '⌘⇧M', '⌘⇧D', '⌘L', '⌘N', '⌘⇧A', '⌘⇧I', '⌘⇧2', '⌘⇧.', 'Esc', '⌘/', '⌘K']) {
   assert.ok(section.includes(`<kbd>${keys}</kbd>`), keys);
  }
  // ⌃K stays the text fields' delete-to-end; the palette is ⌘K alone.
@@ -537,7 +537,7 @@ test("the docs follow what v0.1.53 changed", async () => {
 
 test("the docs follow what v0.1.52 changed", async () => {
  const says = {
-  "docs.html": [/current release, v0\.1\.59/],
+  "docs.html": [/current release, v0\.1\.60/],
   "docs/agents.html": [/a Codex agent there shows the limits its Codex login last recorded on that Mac/, /"Yoke couldn't read its limits from Mac"/, /starts on the signed-in Claude account with the most room/, /one whose usage isn't known yet counts as empty/],
   "docs/chat-and-board.html": [/Admins only \(since v0\.1\.52\) lets in, of the project's people, only you and its signed-in Admins/, /Private is Permissioned or, since v0\.1\.52, Admins only/, /a Private one can be kept to you and the project's Admins/, /press \+ Epic or \+ Task at the end of the filters, type its name and press Return/, /nor does anyone invited to a project on someone else's Mac/],
   "docs/privacy.html": [/since v0\.1\.52, Admins only narrows that/],
@@ -567,7 +567,7 @@ test("the docs follow what v0.1.51 changed", async () => {
 
 test("the docs follow what v0.1.50 changed", async () => {
  const says = {
-  "features.html": [/Yoke v0\.1\.59 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.59</, /What's new in 0\.1\.59</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
+  "features.html": [/Yoke v0\.1\.60 is ready/, /<div class="menu-version"><span>Yoke v0\.1\.60</, /What's new in 0\.1\.60</, /Press your thumb again to take it back/, /Get support sends the picture to Yoke’s team/],
   "docs/chat-and-board.html": [/choose \+ New group under Groups/, /in a browser it offers channels and groups only/, /your message says Taken back/, /says how many new replies came in below/, /It opens at the newest message, or at the details when there are no messages or the task needs you/],
   "docs/voice.html": [/one press sends the picture and its text to Yoke's support team/, /its name is Ask Help since v0\.1\.50/],
   "docs/privacy.html": [/Since v0\.1\.50, Get support is the life-buoy/],
@@ -1009,4 +1009,18 @@ test('v0.1.59 is in the docs where a reader looks for it, and what it replaced i
  // The app no longer offers a Front desk agent, and everyone let in has a Ship tab for the merge queue.
  for (const file of ['features.html', 'features.md', 'llms-full.txt']) assert.doesNotMatch(await read(file), /Front desk/, file);
  assert.doesNotMatch(chat, /no Ship, Use, People or Memory|send each link to one person/);
+});
+
+test('v0.1.60 is in the docs where a reader looks for it, and what it replaced is gone', async () => {
+ const section = (html, id) => html.split(`<h2 id="${id}">`)[1].split('<h2 ')[0];
+ const multiplayer = await read('docs/multiplayer.html');
+ assert.match(section(multiplayer, 'join-requests'), /Since v0\.1\.60, what is written in the thread later shows[\s\S]*Nothing more is added once any of the thread is in a private channel/);
+ assert.match(section(multiplayer, 'host'), /since v0\.1\.60 the form shows which account the agent will use/);
+ assert.match(section(await read('docs/agents.html'), 'work-order'), /3 tries, or \$25 of its own model use/);
+ assert.match(section(await read('docs/install.html'), 'first-launch'), /Press <strong>Log in<\/strong> beside <strong>Start a project<\/strong>/);
+ assert.match(section(await read('docs/privacy.html'), 'network'), /The names go on to that agent's AI provider/);
+ // Speak's mute button, its shortcut and its stored setting are gone from the app.
+ assert.match(section(await read('docs/voice.html'), 'reply-audio'), /Read replies aloud in Speak/);
+ assert.doesNotMatch(await read('docs/voice.html'), /replyMuted|click the speaker button/);
+ assert.doesNotMatch(await read('docs/chat-and-board.html'), /Mute or unmute reply audio/);
 });

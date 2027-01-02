@@ -67,7 +67,14 @@
   .yk .compact-guest :is(dd button.link, .agent .caret.agent-pill, .channel-row, .channel-join, .channel-leave) { min-height: 44px; }
   .yk .compact-guest .card .task-id-pill .pill-open { border-block: 15px solid transparent; margin-block: -15px; background-clip: padding-box; }
   .yk .compact-guest .card .task-id-pill { margin-bottom: 15px; }
+  .yk .compact-guest :is(.btn, .filter-btn, .thread-bar, .vc-send, .side .add, .side-home, .account-row, .account-menu .item, .theme-choices button, .task-places button) { min-height: 44px; }
+  .yk .compact-guest :is(.vc-tool, .command-launch, .people-invite, .panel-add-agent, .panel-pictures, .panel .help-ask, .availability-modes button, .drawer .close, .drawer .refer, .thread-pin, .side-panel-close, .side-panel-head .secret-link-button) { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+  .yk .compact-guest .msg .who-tools :is(.copy, .message-reply, .more) { min-width: 44px; min-height: 44px; margin-block: -10px; display: inline-flex; align-items: center; justify-content: center; }
+  .yk .compact-guest :is(.owner-head, .mac-head) { min-height: 44px; }
+  .yk .compact-guest .fold-caret { position: relative; z-index: 1; }
+  .yk .compact-guest .fold-caret::after { content: ""; position: absolute; inset: -15px; }
 }
+.yk .compact-guest .vc-text[data-empty]::before { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yk .side { container: side / inline-size; grid-row: 1 / 3; background: var(--side); border-right: 1px solid var(--rule); display: flex; flex-direction: column; padding: 16px 10px 12px; min-height: 0; }
 .yk .side .lockup { width: 92px; object-fit: contain; object-position: left; }
 .yk .side .lockup-line { width: auto; height: 22px; }
@@ -833,6 +840,8 @@
 .yk .msg.one-reading:focus { outline: none; }
 .yk .msg.agent-needs-you { color: var(--ink); margin-top: 20px; padding: 8px 12px; border-radius: 6px; background: var(--side); }
 .yk .agent-needs-label { color: var(--danger); }
+.yk .agent-waits-label { color: var(--ink); }
+.yk .agent-note-over { color: var(--muted); }
 .yk .agent-needs-card { border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--paper); padding: 1px 8px; font-size: 12.5px; cursor: pointer; }
 .yk .agent-needs-you .agent-chat-direction span { color: var(--ink); }
 .yk .agent-needs-you .agent-chat-direction { max-width: 65%; }
@@ -1181,6 +1190,7 @@
 .yk .msg.pending.saved .bubble { opacity: 1; }
 .yk .msg.pending .note { margin-top: 4px; }
 .yk .no-agents .actions { flex-wrap: wrap; }
+.yk :is(.project-storage-fold, .first-run-problem) > summary { width: fit-content; color: var(--muted); cursor: pointer; }
 .yk .report .field { display: grid; gap: 4px; margin: 0 0 10px; font-weight: 500; }
 .yk .report input:not([type=checkbox]), .yk .report textarea { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .yk .copy-logs .copy-logs-text { max-height: 320px; overflow: auto; margin: 6px 0 0; padding: 8px; border-radius: 6px; background: rgb(var(--tint) / 0.05); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2248,8 +2258,6 @@
 .yk .vc-send:disabled { opacity: 0.4; }
 .yk .vc-listen[data-tone="responding"] .vc-state { color: var(--vc-ink); }
 .yk .vc-listen[data-tone="responding"] .vc-level i.on, .yk .vc-listen[data-tone="responding"] .vc-dot { background: var(--vc-ink); box-shadow: none; }
-.yk .vc-mute { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 22px; padding: 3px; border: 0; border-radius: 4px; background: transparent; color: var(--vc-ink); }
-.yk .vc-mute:hover { background: var(--side, #f3f2ee); }
 .yk .vc-mark.agent-mention { font: 500 12px/1 ui-monospace, "SF Mono", monospace; white-space: nowrap; }
 .yk .vc-mark.agent-mention .kind { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
 .yk .vc-mark.agent-mention .kind svg { display: block; width: 100%; height: 100%; }
