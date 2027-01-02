@@ -5,6 +5,7 @@
   const STATUS = { awaiting_support: "Needs a reply", awaiting_user: "Waiting on the person", resolved: "Resolved" };
   const $ = (id) => document.getElementById(id);
   const note = $("admin-status");
+  const blogLine = $("blog-access");
   const queueBox = $("queue");
   const list = $("queue-list");
   const view = $("queue-view");
@@ -17,6 +18,7 @@
   const ticketStatus = $("ticket-status");
   let clerk = null;
   let refused = false;
+  let signedOut = false;
   let shown = null; // the ticket on screen, which a reply or status change goes to
   let latest = 0; // counts loads: an answer to any but the latest one is dropped
   const drafts = new Map(); // unsent replies, by ticket
@@ -31,16 +33,20 @@
     a.textContent = "Sign in";
     note.replaceChildren(a, " with your Yoke account, then open yoke.is/admin again.");
   };
-  // Anyone the server turns away sees only this: no queue, no ticket.
+  // Anyone the server turns away sees only this: no queue, no ticket. The blog's line goes only with the sign-in.
   const refuse = (error) => {
     refused = true;
     queueBox.hidden = true;
     ticketBox.hidden = true;
     list.replaceChildren();
     thread.replaceChildren();
-    if (error === "sign_in_required") return signInNote();
+    if (error === "sign_in_required") {
+      signedOut = true;
+      blogLine.replaceChildren();
+      return signInNote();
+    }
     note.textContent = error === "not_a_member"
-      ? "This page is for Yoke's customer success group, and your account isn't in it."
+      ? "The support queue is for Yoke's customer success group, and your account isn't in it."
       : "The support queue isn't available right now. Try again in a minute.";
   };
 
@@ -59,6 +65,28 @@
     const body = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 403) refuse(body.error || "unavailable");
     return { status: r.status, ...body };
+  }
+
+  // Whether this account may work on the blog, as the server answers it. Apart from the queue: most people
+  // who may do one may not do the other, so a no here leaves the queue alone, and the other way round.
+  async function showBlogAccess() {
+    blogLine.textContent = "Blog: checking your GitHub access…";
+    let answer = {};
+    try {
+      const token = await clerk.session?.getToken();
+      const r = await fetch("/api/blog/me", { headers: { authorization: `Bearer ${token}` } });
+      answer = await r.json();
+    } catch { /* said below as not known */ }
+    if (signedOut) return;
+    if (answer.ok) blogLine.textContent = `Blog: yes, you can work on it, as ${answer.login} on GitHub.`;
+    else if (answer.error === "not_a_contributor") blogLine.textContent = "Blog: no, you can't work on it. The GitHub account connected to your Yoke account doesn't have write access to yoke-is/yoke.";
+    else if (answer.error === "github_not_linked") {
+      const a = document.createElement("a");
+      a.href = "/sign-in/connect-github?from=admin";
+      a.textContent = "Connect GitHub";
+      blogLine.replaceChildren("Blog: no, you can't work on it. Your Yoke account has no GitHub account connected. ", a);
+    } else if (answer.error === "sign_in_required") blogLine.textContent = "Blog: no, your sign-in has ended. Sign in again.";
+    else blogLine.textContent = "Blog: couldn't check whether you can work on it. Reload this page in a minute.";
   }
 
   const ticketId = () => (/^#t(\d+)$/.exec(location.hash) || [])[1] || null;
@@ -205,6 +233,7 @@
       return refuse("unavailable");
     }
     if (!clerk.session) return refuse("sign_in_required");
+    showBlogAccess();
     route();
   });
 })();

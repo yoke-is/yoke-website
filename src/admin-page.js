@@ -1,6 +1,7 @@
-// yoke.is/admin: the customer success group's support queue. The page holds no data: public/admin.js
-// signs in with Clerk in the browser and calls /api/support/*, which checks the group on every call, so
-// anyone else sees the API's refusal. It is served here rather than from public/ because it loads
+// yoke.is/admin: the customer success group's support queue, and a line saying whether whoever is signed in
+// may work on the blog. The page holds no data: public/admin.js signs in with Clerk in the browser, then
+// calls /api/support/*, which checks the group on every call, so anyone else sees the API's refusal. It
+// calls /api/blog/me for the blog's line. It is served here rather than from public/ because it loads
 // Clerk's script from the trusted issuer, which the site-wide policy in public/_headers doesn't allow.
 
 import { trustedIssuers } from "./identity.js";
@@ -56,6 +57,7 @@ export function adminPage(request, env) {
     <section class="band wrap" aria-labelledby="queue-title">
       <h1 id="queue-title">Support queue</h1>
       <p id="admin-status" class="dl-note" role="status" aria-live="polite">Loading…</p>
+      <p id="blog-access" class="dl-note" role="status" aria-live="polite"></p>
       <div id="queue" hidden>
         <label class="queue-view">Show
           <select id="queue-view">
